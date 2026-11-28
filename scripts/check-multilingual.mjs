@@ -53,6 +53,28 @@ const failures = [];
 for (const file of pages) {
   const rel = path.relative(root, file);
   if (excluded.has(rel) || excludedPrefixes.some(prefix => rel.startsWith(prefix))) continue;
+  // Research serves complete, independently indexable language editions.
+  const research = rel.match(/^everyday-research\/(index|er-001)(?:-(zh|fr|es))?\.html$/);
+  if (research) {
+    const [, page, locale = 'en'] = research;
+    const edition = fs.readFileSync(file, 'utf8');
+    const nav = edition.match(/<nav class="research-languages"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
+    if (!edition.includes(`<html lang="${locale === 'zh' ? 'zh-CN' : locale}">`)) failures.push(`${rel}: incorrect document language`);
+    for (const lang of ['en', 'zh', 'fr', 'es', 'x-default']) {
+      const route = lang === 'en' || lang === 'x-default'
+        ? (page === 'index' ? '' : 'er-001.html')
+        : `${page}-${lang}.html`;
+      const url = `https://runlu.ca/everyday-research/${route}`;
+      if (!fs.existsSync(path.join(root, 'everyday-research', route || 'index.html'))) failures.push(`${rel}: missing edition ${url}`);
+      if (!edition.includes(`rel="alternate" hreflang="${lang}" href="${url}"`)) failures.push(`${rel}: missing alternate ${lang}`);
+      if (lang !== 'x-default') {
+        const current = lang === locale ? ' aria-current="page"' : '';
+        if (!nav.includes(`hreflang="${lang}" href="./${route}"${current}>`)) failures.push(`${rel}: invalid navigation for ${lang}`);
+      }
+      if (lang === locale && !edition.includes(`rel="canonical" href="${url}"`)) failures.push(`${rel}: missing self canonical`);
+    }
+    continue;
+  }
   // Season 2–4 Chinese masters may initially precede translations. Once all
   // editions exist, validate the actual route-switching navigation instead.
   if (/^wellness-season-(?:02|03|04)-\d{2}\.html$/.test(rel)) {

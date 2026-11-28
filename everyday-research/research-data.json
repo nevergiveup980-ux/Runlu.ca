@@ -1,0 +1,90 @@
+{
+  "id": "ER-001",
+  "version": "1.0",
+  "currency": "CAD",
+  "years": 5,
+  "evidence_type": "hypothetical scenario, not actual records or national averages",
+  "defaults": {
+    "annual_old_maintenance": 3000,
+    "new_depreciation": 20000,
+    "annual_energy_savings": 1700
+  },
+  "baseline": {
+    "old": {
+      "depreciation": 3000,
+      "maintenance": 15000,
+      "energy": 12000,
+      "insurance": 7000,
+      "purchase_tax_financing": 0
+    },
+    "new": {
+      "depreciation": 20000,
+      "maintenance": 3000,
+      "energy": 3500,
+      "insurance": 10000,
+      "purchase_tax_financing": 4000
+    }
+  },
+  "formulas": {
+    "old": "22000 + 5*r",
+    "new": "d + 29000 - 5*e",
+    "break_even": "(new - 22000)/5",
+    "difference": "new - old"
+  },
+  "tests": [
+    {
+      "r": 3000,
+      "d": 20000,
+      "e": 1700,
+      "old": 37000,
+      "new": 40500,
+      "new_minus_old": 3500,
+      "break_even": 3700.0
+    },
+    {
+      "r": 3699,
+      "d": 20000,
+      "e": 1700,
+      "old": 40495,
+      "new": 40500,
+      "new_minus_old": 5,
+      "break_even": 3700.0
+    },
+    {
+      "r": 3700,
+      "d": 20000,
+      "e": 1700,
+      "old": 40500,
+      "new": 40500,
+      "new_minus_old": 0,
+      "break_even": 3700.0
+    },
+    {
+      "r": 3701,
+      "d": 20000,
+      "e": 1700,
+      "old": 40505,
+      "new": 40500,
+      "new_minus_old": -5,
+      "break_even": 3700.0
+    },
+    {
+      "r": 5000,
+      "d": 20000,
+      "e": 1700,
+      "old": 47000,
+      "new": 40500,
+      "new_minus_old": -6500,
+      "break_even": 3700.0
+    },
+    {
+      "r": 0,
+      "d": 10000,
+      "e": 2400,
+      "old": 22000,
+      "new": 27000,
+      "new_minus_old": 5000,
+      "break_even": 1000.0
+    }
+  ]
+}
