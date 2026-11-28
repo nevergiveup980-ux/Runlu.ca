@@ -58,6 +58,8 @@ jobs:
         run: node scripts/check-commerce.mjs
       - name: Enforce complete four-language pages
         run: node scripts/check-multilingual.mjs
+      - name: Check ER-001 calculator scenarios
+        run: node scripts/check-everyday-research.mjs
       - name: Check RUNLU Account public contract
         run: node scripts/check-account-pilot.mjs
       - name: Check GUANSHI protected-page access
