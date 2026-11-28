@@ -138,7 +138,7 @@ It is the one that safely and reliably meets our needs at a total cost we can re
 - Financial Consumer Agency of Canada — Financial Risks When Buying a Car: https://www.canada.ca/en/financial-consumer-agency/services/loans/financing-car/risks.html
 - Transport Canada — Vehicle Defects and Recalls: https://tc.canada.ca/en/road-transportation/defects-recalls-vehicles-tires-child-car-seats
 
-**Research version:** 1.0 — Editorial draft
+**Research version:** 1.0
 
 **RUNLU EVERYDAY RESEARCH**
 
