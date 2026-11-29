@@ -1,6 +1,6 @@
 // Explicit deployment source allowlist; never include audio, env, .git or other apps.
 import {readFile} from 'node:fs/promises';
-const paths=['music-studio-v2.html','runlu-language.js','music/ui-language.js','music/v2/studio.css','music/v2/studio.mjs','music/v2/cloud.mjs','music/v2/library.mjs','music/v2/media.mjs','music-studio-tools/when-the-lights-go-down-v2.json','music/v2/server/handler.mjs','music/v2/server/supabase-backend.mjs'];
+const paths=['music-studio-v2.html','runlu-language.js','music/ui-language.js','music/v2/studio.css','music/v2/studio.mjs','music/v2/cloud.mjs','music/v2/library.mjs','music/v2/media.mjs','music/v2/transport.mjs','music-studio-tools/when-the-lights-go-down-v2.json','music/v2/server/handler.mjs','music/v2/server/supabase-backend.mjs'];
 const files=[];
 for(const path of paths)files.push({file:path,data:await readFile(path,'utf8')});
 let api=await readFile('music/v2/deploy/api.mjs','utf8');

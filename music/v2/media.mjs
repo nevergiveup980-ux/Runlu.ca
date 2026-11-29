@@ -19,5 +19,5 @@ export function connectMedia(audio, title, version, onError=()=>{}) {
  audio.addEventListener('pause',paused);audio.addEventListener('ended',paused);
  for(const event of ['loadedmetadata','timeupdate','seeked','ratechange'])audio.addEventListener(event,position);
  // Only the latest playing element owns OS handlers.
- return ()=>{if(active===audio&&nav?.mediaSession){safe(()=>{nav.mediaSession.playbackState='none';nav.mediaSession.metadata=null;});for(const action of ['play','pause','seekto','seekbackward','seekforward'])safe(()=>nav.mediaSession.setActionHandler(action,null));}if(active===audio)active=null;};
+ return ()=>{if(active===audio&&nav?.mediaSession){safe(()=>{nav.mediaSession.playbackState='none';nav.mediaSession.metadata=null;});for(const action of ['play','pause','seekto','seekbackward','seekforward','previoustrack','nexttrack'])safe(()=>nav.mediaSession.setActionHandler(action,null));}if(active===audio)active=null;};
 }

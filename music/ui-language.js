@@ -697,6 +697,66 @@
     "Import processing finished. Check the result for each song.",
     "Import terminé. Consultez le résultat de chaque morceau.",
     "Importación finalizada. Revisa el resultado de cada canción."
+  ],
+  [
+    "上一首",
+    "Previous",
+    "Précédent",
+    "Anterior"
+  ],
+  [
+    "下一首",
+    "Next",
+    "Suivant",
+    "Siguiente"
+  ],
+  [
+    "后退 10 秒",
+    "Back 10s",
+    "Reculer 10 s",
+    "Retroceder 10 s"
+  ],
+  [
+    "前进 10 秒",
+    "Forward 10s",
+    "Avancer 10 s",
+    "Avanzar 10 s"
+  ],
+  [
+    "播放",
+    "Play",
+    "Lire",
+    "Reproducir"
+  ],
+  [
+    "暂停",
+    "Pause",
+    "Pause",
+    "Pausar"
+  ],
+  [
+    "重复：关闭",
+    "Repeat: Off",
+    "Répéter : non",
+    "Repetir: no"
+  ],
+  [
+    "重复：单曲",
+    "Repeat: One",
+    "Répéter : un",
+    "Repetir: una"
+  ],
+  [
+    "重复：全部",
+    "Repeat: All",
+    "Répéter : tout",
+    "Repetir: todas"
+  ],
+  [
+    "无法开始播放，请点击该歌曲播放器重试。",
+    "Could not start playback. Tap this song’s player to retry.",
+    "Lecture impossible. Touchez le lecteur du morceau pour réessayer.",
+    "No se pudo reproducir. Toca el reproductor de la canción para reintentar."
   ]
 ];
  const dictionary=new Map();for(const row of rows)for(const text of row)dictionary.set(text,row);

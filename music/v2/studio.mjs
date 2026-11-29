@@ -1,3 +1,4 @@
+import {addTransport} from './transport.mjs';
 import {connectMedia} from './media.mjs';
 import {openLibrary,transact,validateAudio,filename,storedAudioBlob} from './library.mjs';
 const $=id=>document.getElementById(id),urls=new Set(),mediaCleanups=new Set();let db;
@@ -30,7 +31,8 @@ async function render(selected){
    } catch(error){message.textContent=`下载失败：${error.message}`;}finally{button.disabled=false;}
   };
   message.textContent=row.downloadStatus==='requested'?'此前已发起下载（实际保存需自行确认）。':'尚未下载';
-  card.append(heading,meta,audio,button,saveLink,message);$('songs').append(card);
+  const transport=addTransport(audio,$('songs'));mediaCleanups.add(transport.cleanup);
+  card.append(heading,meta,audio,transport.element,button,saveLink,message);$('songs').append(card);
   if(row.id===selected){card.scrollIntoView({block:'nearest'});}
  }
 }

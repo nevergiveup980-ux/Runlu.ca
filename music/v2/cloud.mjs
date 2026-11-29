@@ -1,3 +1,4 @@
+import {addTransport} from './transport.mjs';
 import {connectMedia} from './media.mjs';
 // Explicit account-library login. Tokens stay in memory and never enter URLs/storage.
 const ROOT='https://ekrnknlawekeoszzkamd.supabase.co';
@@ -37,6 +38,7 @@ function addSong(row){
    audio.onloadedmetadata=()=>{if(ticket===epoch&&time<audio.duration)audio.currentTime=time;};audio.load();note.textContent='链接已更新，请点击播放器播放。';
   }catch(error){note.textContent=error.message;}finally{play.disabled=false;}
  };
+ audio.preparePlayback=()=>play.onclick();
  download.onclick=async()=>{
   const ticket=epoch;download.disabled=true;
   try{const data=await api(`songs/${row.id}/access?download=1`);if(ticket!==epoch)return;
@@ -49,12 +51,13 @@ function addSong(row){
    note.textContent='已发起下载。Safari 如显示预览，可分享并存储到“文件”；请确认已保存。';
   }catch(error){note.textContent=error.message;}finally{download.disabled=false;}
  };
- card.append(heading,meta,play,audio,download,saveLink,note);$('cloud-songs').append(card);
+ const transport=addTransport(audio,$('cloud-songs'));mediaCleanups.add(transport.cleanup);
+ card.append(heading,meta,play,audio,transport.element,download,saveLink,note);$('cloud-songs').append(card);
 }
 async function load(more=false){
  const ticket=epoch,sequence=++listSequence;$('cloud-more').disabled=true;
  try{const data=await api('library?limit=20'+(more&&nextCursor?'&before='+encodeURIComponent(nextCursor):''));if(ticket!==epoch||sequence!==listSequence)return;
-  if(!more)$('cloud-songs').replaceChildren();data.items.forEach(addSong);nextCursor=data.next_cursor;$('cloud-more').hidden=!data.has_more;
+  if(!more){for(const cleanup of mediaCleanups)cleanup();mediaCleanups.clear();for(const url of urls)URL.revokeObjectURL(url);urls.clear();$('cloud-songs').replaceChildren();}data.items.forEach(addSong);nextCursor=data.next_cursor;$('cloud-more').hidden=!data.has_more;
   message(data.items.length?'已读取账号私人歌曲库。':'账号歌曲库暂无已保存歌曲。本机歌曲不会自动上传。');
  }catch(error){if(ticket===epoch&&sequence===listSequence)message(error.message);}finally{if(sequence===listSequence)$('cloud-more').disabled=false;}
 }
