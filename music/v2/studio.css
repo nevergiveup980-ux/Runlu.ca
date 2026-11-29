@@ -11,3 +11,5 @@ textarea{box-sizing:border-box;width:100%;border:1px solid #73849a;background:#1
 select{-webkit-appearance:none;appearance:none;min-height:48px}select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 .free-job{border-top:1px solid #47576a;margin-top:24px;padding-top:12px}.free-job button{background:#293b50;color:#f7efe5}#create-job-id{overflow-wrap:anywhere}
+
+.auth-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.auth-modes button{background:#293b50;color:#f7efe5}.auth-modes [aria-pressed="true"]{background:#edc18a;color:#172031}#cloud-help button{background:#293b50;color:#f7efe5}

@@ -4,9 +4,10 @@ import {connectMedia} from './media.mjs';
 const ROOT='https://ekrnknlawekeoszzkamd.supabase.co';
 const KEY='sb_publishable_Jr12gnQ7UrU6Wv9xz4L1aA_bcTZiGqn';
 const $=id=>document.getElementById(id);
+let authMode='signin';
 let session=null,epoch=0,nextCursor=null,listSequence=0;const urls=new Set(),mediaCleanups=new Set();
 function message(text){$('cloud-status').textContent=text;}
-function clear(){ window.dispatchEvent(new Event('runlu:music-session-ended')); $('cloud-login').hidden=false;$('cloud-help').hidden=false;$('cloud-account').hidden=true;$('cloud-account').textContent='';$('cloud-refresh').disabled=true;$('cloud-logout').disabled=true;epoch++;listSequence++;document.querySelectorAll('#cloud-songs audio').forEach(audio=>{audio.pause();audio.removeAttribute('src');audio.load();});session=null;nextCursor=null;for(const cleanup of mediaCleanups)cleanup();mediaCleanups.clear();for(const url of urls)URL.revokeObjectURL(url);urls.clear();$('cloud-songs').replaceChildren();$('cloud-more').hidden=true;}
+function clear(){ $('account-nav').textContent='登录／注册';window.dispatchEvent(new Event('runlu:music-session-ended')); $('cloud-auth-modes').hidden=false;$('cloud-login').hidden=false;$('cloud-help').hidden=false;$('cloud-account').hidden=true;$('cloud-account').textContent='';$('cloud-refresh').disabled=true;$('cloud-logout').disabled=true;epoch++;listSequence++;document.querySelectorAll('#cloud-songs audio').forEach(audio=>{audio.pause();audio.removeAttribute('src');audio.load();});session=null;nextCursor=null;for(const cleanup of mediaCleanups)cleanup();mediaCleanups.clear();for(const url of urls)URL.revokeObjectURL(url);urls.clear();$('cloud-songs').replaceChildren();$('cloud-more').hidden=true;}
 async function api(path,options={}){
  if(!session||Date.now()>=session.expires_at){clear();message('会话已过期，请重新登录。');throw Error('会话已过期，请重新登录。');}
  let response;try{response=await fetch('/api/music/'+path,{...options,headers:{Authorization:'Bearer '+session.access_token,...options.headers},cache:'no-store',signal:AbortSignal.timeout(20000)});}catch{throw Error(path.startsWith('jobs')?'任务请求未确认，请稍后手动重试；不会自动提交新任务。':'已登录，但无法连接歌曲服务，请稍后点击刷新。');}
@@ -62,16 +63,44 @@ async function load(more=false){
   message(data.items.length?'已读取账号私人歌曲库。':'账号歌曲库暂无已保存歌曲。本机歌曲不会自动上传。');
  }catch(error){if(ticket===epoch&&sequence===listSequence)message(error.message);}finally{if(sequence===listSequence)$('cloud-more').disabled=false;}
 }
+function setAuthMode(mode){
+ authMode=mode;const signup=mode==='signup';
+ $('cloud-signin-mode').setAttribute('aria-pressed',String(!signup));$('cloud-signup-mode').setAttribute('aria-pressed',String(signup));
+ $('cloud-confirm-field').hidden=!signup;$('cloud-confirm').disabled=!signup;$('cloud-confirm').required=signup;
+ $('cloud-signup-help').hidden=!signup;$('cloud-password').minLength=signup?8:0;$('cloud-password').autocomplete=signup?'new-password':'current-password';
+ $('cloud-submit').textContent=signup?'创建我的账号':'登录并打开歌曲库';$('cloud-password').value='';$('cloud-confirm').value='';
+}
+$('cloud-signin-mode').onclick=()=>setAuthMode('signin');$('cloud-signup-mode').onclick=()=>setAuthMode('signup');
+async function publicAuth(path,body){
+ const response=await fetch(ROOT+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
+ const data=await response.json().catch(()=>null);
+ if(!data)throw Error('账号服务响应异常，请稍后重试。');
+ if(!response.ok){const code=data.error_code||data.code;const errors={signup_disabled:'目前暂未开放新用户注册，请稍后再试。',email_address_not_authorized:'邮件服务暂未开放公众投递，请联系管理员。',over_email_send_rate_limit:'邮件发送过于频繁，请稍后再试。',email_address_invalid:'请填写有效的邮箱地址。',weak_password:'密码不符合要求，请至少使用 8 个字符并增强强度。',captcha_failed:'需要完成验证码验证，请前往账号页或联系管理员。'};throw Error(response.status===429?'请求过于频繁，请稍后再试。':errors[code]||'申请未完成，请稍后重试或前往账号页。');}
+ return data;
+}
+$('cloud-reset').onclick=async()=>{
+ if(!$('cloud-email').value.trim()||!$('cloud-email').reportValidity()){message('请先填写有效的邮箱地址。');$('cloud-email').focus();return;}
+ $('cloud-reset').disabled=true;
+ try{await publicAuth('recover?redirect_to='+encodeURIComponent('https://runlu.ca/account.html'),{email:$('cloud-email').value.trim()});message('如果该邮箱已注册，你会收到重置邮件。完成后请回到工作室登录。');}
+ catch(error){message(error instanceof TypeError||error.name==='TimeoutError'?'无法连接账号服务，请检查网络后再试。':error.message);}finally{$('cloud-reset').disabled=false;}
+};
 $('cloud-login').onsubmit=async event=>{
- event.preventDefault();clear();const ticket=epoch;$('cloud-submit').disabled=true;message('正在登录…');
- try{const response=await fetch(ROOT+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('cloud-email').value.trim(),password:$('cloud-password').value}),signal:AbortSignal.timeout(20000)});
+ event.preventDefault();const mode=authMode;clear();const ticket=epoch;$('cloud-submit').disabled=true;$('cloud-signin-mode').disabled=$('cloud-signup-mode').disabled=true;message(mode==='signup'?'正在创建账号…':'正在登录…');
+ try{
+  if(mode==='signup'){
+   if($('cloud-password').value!==$('cloud-confirm').value)throw Error('两次输入的密码不一致。');
+   const data=await publicAuth('signup?redirect_to='+encodeURIComponent('https://runlu.ca/account.html'),{email:$('cloud-email').value.trim(),password:$('cloud-password').value});
+   if(ticket!==epoch)return;setAuthMode('signin');
+   message(data.access_token?'账号已创建，请使用邮箱和密码登录。':'注册申请已提交。请按邮件提示验证邮箱；如已有账号，请直接登录。');return;
+  }
+  const response=await fetch(ROOT+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('cloud-email').value.trim(),password:$('cloud-password').value}),signal:AbortSignal.timeout(20000)});
   const data=await response.json().catch(()=>null);if(ticket!==epoch)return;
   if(!data)throw Error('账号服务响应异常，请稍后重试。');
-  if(!response.ok){const code=data.error_code||data.code;const errors={invalid_credentials:'邮箱或 RUNLU 密码不正确。忘记密码可通过下方账号页找回。',email_not_confirmed:'请先在邮箱中确认 RUNLU 注册邮件，再登录。',user_banned:'此账号暂时不可用，请联系 RUNLU 支持。'};throw Error(response.status===429?'登录尝试过于频繁，请稍后再试。':errors[code]||'登录未成功，请通过下方 RUNLU 账号页检查账号状态。');}
-  if(!data.access_token||data.user?.is_anonymous)throw Error('请使用已注册的 RUNLU 账号登录。');
+  if(!response.ok){const code=data.error_code||data.code;const errors={invalid_credentials:'邮箱或密码不正确。可以申请重置密码。',email_not_confirmed:'请先完成邮箱验证，再登录。',user_banned:'此账号暂时不可用，请联系 RUNLU 支持。'};throw Error(response.status===429?'登录尝试过于频繁，请稍后再试。':errors[code]||'登录未成功，请检查账号状态或申请重置密码。');}
+  if(!data.access_token||data.user?.is_anonymous)throw Error('请先使用自己的邮箱创建账号，再登录。');
   if(data.user?.factors?.some(factor=>factor.status==='verified'))throw Error('此账号需要多因素验证，请使用现有账号页面完成验证后再接入。');
-  session={access_token:data.access_token,expires_at:Date.now()+data.expires_in*1000};$('cloud-login').hidden=true;$('cloud-help').hidden=true;$('cloud-account').textContent='已登录：'+$('cloud-email').value.trim();$('cloud-account').hidden=false;$('cloud-refresh').disabled=false;$('cloud-logout').disabled=false;message('已登录，正在读取私人歌曲库…');await load();
- }catch(error){message(error instanceof TypeError||error.name==='TimeoutError'?'无法连接 RUNLU 账号服务，请检查网络后再试。':error.message);$('cloud-status').scrollIntoView({block:'center'});}finally{$('cloud-password').value='';$('cloud-submit').disabled=false;}
+  $('account-nav').textContent='我的账号';session={access_token:data.access_token,expires_at:Date.now()+data.expires_in*1000};$('cloud-auth-modes').hidden=true;$('cloud-login').hidden=true;$('cloud-help').hidden=true;$('cloud-account').textContent='已登录：'+$('cloud-email').value.trim();$('cloud-account').hidden=false;$('cloud-refresh').disabled=false;$('cloud-logout').disabled=false;message('已登录，正在读取私人歌曲库…');await load();
+ }catch(error){message(error instanceof TypeError||error.name==='TimeoutError'?'无法连接 RUNLU 账号服务，请检查网络后再试。':error.message);$('cloud-status').scrollIntoView({block:'center'});}finally{$('cloud-password').value='';$('cloud-confirm').value='';$('cloud-submit').disabled=false;$('cloud-signin-mode').disabled=$('cloud-signup-mode').disabled=false;}
 };
 $('cloud-refresh').onclick=()=>load();$('cloud-more').onclick=()=>load(true);
 $('cloud-logout').onclick=async()=>{const token=session?.access_token;clear();message('已清除本页会话与私人播放链接。');if(token)try{await fetch(ROOT+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)});}catch{message('本页已退出；远端退出请求未确认。');}};

@@ -55,6 +55,7 @@ jobs:
           python music-studio-tools/test_transport_browser.py
           python music-studio-tools/test_creation_browser.py
           python music-studio-tools/test_free_jobs_browser.py
+          python music-studio-tools/test_consumer_auth_browser.py
       - name: Assert no provider key is needed
         run: |
           env -u GEMINI_API_KEY python music-studio-tools/generate_preview.py --project music-studio-tools/sample-project.json

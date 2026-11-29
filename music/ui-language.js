@@ -1147,6 +1147,204 @@
     "Limit of 20 free tasks per 24 hours reached. Try later.",
     "Limite de 20 tests gratuits en 24 heures atteinte. Réessayez plus tard.",
     "Límite de 20 tareas gratis en 24 horas alcanzado. Reintenta más tarde."
+  ],
+  [
+    "我的云端歌曲库",
+    "My cloud library",
+    "Ma bibliothèque cloud",
+    "Mi biblioteca en la nube"
+  ],
+  [
+    "用自己的邮箱登录；新用户可以创建账号。",
+    "Sign in with your own email, or create an account.",
+    "Connectez-vous avec votre e-mail ou créez un compte.",
+    "Inicia sesión con tu correo o crea una cuenta."
+  ],
+  [
+    "邮箱",
+    "Email",
+    "E-mail",
+    "Correo electrónico"
+  ],
+  [
+    "登录并打开歌曲库",
+    "Sign in and open my library",
+    "Se connecter et ouvrir ma bibliothèque",
+    "Iniciar sesión y abrir mi biblioteca"
+  ],
+  [
+    "邮箱登录",
+    "Email sign-in",
+    "Connexion par e-mail",
+    "Acceso por correo"
+  ],
+  [
+    "创建账号",
+    "Create account",
+    "Créer un compte",
+    "Crear cuenta"
+  ],
+  [
+    "创建我的账号",
+    "Create my account",
+    "Créer mon compte",
+    "Crear mi cuenta"
+  ],
+  [
+    "再次输入密码",
+    "Confirm password",
+    "Confirmer le mot de passe",
+    "Confirmar contraseña"
+  ],
+  [
+    "使用你自己的邮箱注册。按邮件提示完成验证后，回到此页面登录。",
+    "Register with your own email. Follow the verification email, then return here to sign in.",
+    "Inscrivez-vous avec votre e-mail. Validez le message reçu, puis revenez vous connecter.",
+    "Regístrate con tu correo. Verifica el mensaje y vuelve aquí para iniciar sesión."
+  ],
+  [
+    "忘记密码？发送重置邮件",
+    "Forgot password? Send reset email",
+    "Mot de passe oublié ? Envoyer un e-mail",
+    "¿Olvidaste la contraseña? Enviar correo"
+  ],
+  [
+    "填写上方邮箱后可申请重置。邮件链接会打开现有账号页，完成后请返回音乐工作室登录。",
+    "Enter your email above to request a reset. The email opens the existing account page; return to the studio to sign in after resetting.",
+    "Saisissez votre e-mail pour réinitialiser le mot de passe. Le lien ouvre la page de compte ; revenez ensuite au studio.",
+    "Introduce tu correo para restablecer la contraseña. El enlace abre la página de cuenta; vuelve al estudio al terminar."
+  ],
+  [
+    "打开账号管理页",
+    "Open account settings",
+    "Ouvrir la page de compte",
+    "Abrir ajustes de cuenta"
+  ],
+  [
+    "请先填写有效的邮箱地址。",
+    "Enter a valid email address first.",
+    "Saisissez une adresse e-mail valide.",
+    "Primero introduce un correo válido."
+  ],
+  [
+    "两次输入的密码不一致。",
+    "The passwords do not match.",
+    "Les mots de passe ne correspondent pas.",
+    "Las contraseñas no coinciden."
+  ],
+  [
+    "如果该邮箱已注册，你会收到重置邮件。完成后请回到工作室登录。",
+    "If this email is registered, you will receive reset instructions. Return to the studio to sign in afterward.",
+    "Si cet e-mail est inscrit, vous recevrez les instructions. Revenez ensuite vous connecter au studio.",
+    "Si el correo está registrado, recibirás instrucciones. Vuelve al estudio para iniciar sesión después."
+  ],
+  [
+    "注册申请已提交。请按邮件提示验证邮箱；如已有账号，请直接登录。",
+    "Registration requested. Follow the email verification instructions; if you already have an account, sign in.",
+    "Inscription demandée. Suivez la vérification par e-mail ; si vous avez un compte, connectez-vous.",
+    "Registro solicitado. Sigue la verificación por correo; si ya tienes cuenta, inicia sesión."
+  ],
+  [
+    "账号已创建，请使用邮箱和密码登录。",
+    "Account created. Sign in with your email and password.",
+    "Compte créé. Connectez-vous avec votre e-mail et mot de passe.",
+    "Cuenta creada. Accede con tu correo y contraseña."
+  ],
+  [
+    "目前暂未开放新用户注册，请稍后再试。",
+    "New registrations are currently closed. Try later.",
+    "Les inscriptions sont fermées. Réessayez plus tard.",
+    "Los registros están cerrados. Reintenta más tarde."
+  ],
+  [
+    "邮件服务暂未开放公众投递，请联系管理员。",
+    "Public email delivery is not available yet. Contact the administrator.",
+    "L’envoi public d’e-mails est indisponible. Contactez un administrateur.",
+    "El envío público de correo no está disponible. Contacta al administrador."
+  ],
+  [
+    "邮件发送过于频繁，请稍后再试。",
+    "Too many email requests. Try later.",
+    "Trop de demandes d’e-mail. Réessayez plus tard.",
+    "Demasiadas solicitudes de correo. Reintenta más tarde."
+  ],
+  [
+    "请求过于频繁，请稍后再试。",
+    "Too many requests. Try later.",
+    "Trop de demandes. Réessayez plus tard.",
+    "Demasiadas solicitudes. Reintenta más tarde."
+  ],
+  [
+    "请填写有效的邮箱地址。",
+    "Enter a valid email address.",
+    "Saisissez une adresse e-mail valide.",
+    "Introduce un correo válido."
+  ],
+  [
+    "密码不符合要求，请至少使用 8 个字符并增强强度。",
+    "Use at least 8 characters and a stronger password.",
+    "Utilisez au moins 8 caractères et un mot de passe plus fort.",
+    "Usa al menos 8 caracteres y una contraseña más segura."
+  ],
+  [
+    "需要完成验证码验证，请前往账号页或联系管理员。",
+    "CAPTCHA verification is required. Open the account page or contact the administrator.",
+    "Une vérification CAPTCHA est requise. Ouvrez la page de compte ou contactez un administrateur.",
+    "Se requiere CAPTCHA. Abre la página de cuenta o contacta al administrador."
+  ],
+  [
+    "申请未完成，请稍后重试或前往账号页。",
+    "Request not completed. Try later or open the account page.",
+    "Demande non terminée. Réessayez ou ouvrez la page de compte.",
+    "Solicitud incompleta. Reintenta o abre la página de cuenta."
+  ],
+  [
+    "无法连接账号服务，请检查网络后再试。",
+    "Cannot reach account services. Check your connection.",
+    "Service de compte inaccessible. Vérifiez la connexion.",
+    "No se puede conectar. Revisa tu conexión."
+  ],
+  [
+    "邮箱或密码不正确。可以申请重置密码。",
+    "Incorrect email or password. You can request a password reset.",
+    "E-mail ou mot de passe incorrect. Demandez une réinitialisation.",
+    "Correo o contraseña incorrectos. Puedes solicitar un restablecimiento."
+  ],
+  [
+    "请先完成邮箱验证，再登录。",
+    "Verify your email before signing in.",
+    "Vérifiez votre e-mail avant de vous connecter.",
+    "Verifica tu correo antes de iniciar sesión."
+  ],
+  [
+    "登录未成功，请检查账号状态或申请重置密码。",
+    "Sign-in failed. Check your account or reset your password.",
+    "Connexion impossible. Vérifiez votre compte ou réinitialisez le mot de passe.",
+    "No se pudo acceder. Revisa tu cuenta o restablece la contraseña."
+  ],
+  [
+    "请先使用自己的邮箱创建账号，再登录。",
+    "Create an account with your own email, then sign in.",
+    "Créez un compte avec votre e-mail, puis connectez-vous.",
+    "Crea una cuenta con tu correo y luego inicia sesión."
+  ],
+  [
+    "正在创建账号…",
+    "Creating your account…",
+    "Création du compte…",
+    "Creando tu cuenta…"
+  ],
+  [
+    "登录／注册",
+    "Sign in / Sign up",
+    "Connexion / Inscription",
+    "Acceder / Registrarse"
+  ],
+  [
+    "我的账号",
+    "My account",
+    "Mon compte",
+    "Mi cuenta"
   ]
 ];
  const dictionary=new Map();for(const row of rows)for(const text of row)dictionary.set(text,row);
