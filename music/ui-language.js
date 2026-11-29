@@ -915,10 +915,10 @@
     "Las voces, tonalidad y duración son objetivos sin garantía. Sin letra, se necesitará crearla a partir de tu idea."
   ],
   [
-    "真实生成暂未开放：任务队列、生成服务和自动归档仍待接入及费用确认。本页不会扣费，也不会把草稿当作成品歌曲。",
-    "Real generation is not enabled. Job processing, generation and automatic archiving need integration and cost approval. No charges or finished songs are created here.",
-    "La génération réelle est désactivée. Les tâches, la génération et l’archivage attendent leur intégration et l’accord sur les coûts. Aucun débit ni chanson créée ici.",
-    "La generación real está desactivada. Faltan las tareas, generación y archivo, además de aprobar los costes. Aquí no se cobra ni se crean canciones terminadas."
+    "真实收费生成未启用。可以先提交免费联调任务检查服务流程；验证完成不会产生歌曲或音频。",
+    "Paid generation is disabled. Submit a free task to test the service flow; validation does not produce songs or audio.",
+    "La génération payante est désactivée. Testez le service gratuitement ; la validation ne produit ni chanson ni audio.",
+    "La generación de pago está desactivada. Prueba el servicio gratis; la validación no produce canciones ni audio."
   ],
   [
     "草稿仅在点击保存后存于当前浏览器，不自动上传。共享设备上的其他人可读取；清理网站数据会删除草稿，请导出备份。",
@@ -1003,6 +1003,150 @@
     "Choose a valid style, voice and song language.",
     "Choisissez un style, une voix et une langue valides.",
     "Elige un estilo, voz e idioma válidos."
+  ],
+  [
+    "免费任务联调 · 不生成歌曲",
+    "Free task test · No song generation",
+    "Test gratuit · Aucune chanson générée",
+    "Prueba gratuita · No genera canciones"
+  ],
+  [
+    "提交后创作内容会发送到本人的私人任务记录；只检查参数，不调用收费模型。",
+    "Submitting sends your draft to your private task record. Only parameters are checked; no paid model is called.",
+    "Votre brouillon est envoyé à votre tâche privée pour vérifier les paramètres, sans modèle payant.",
+    "El borrador se envía a tu tarea privada para revisar los parámetros, sin modelos de pago."
+  ],
+  [
+    "提交免费联调任务",
+    "Submit a free test task",
+    "Soumettre un test gratuit",
+    "Enviar tarea de prueba gratis"
+  ],
+  [
+    "刷新或恢复任务",
+    "Refresh or restore task",
+    "Actualiser ou restaurer",
+    "Actualizar o restaurar tarea"
+  ],
+  [
+    "登录后可提交或恢复本人的免费任务。",
+    "Sign in to submit or restore your free tasks.",
+    "Connectez-vous pour soumettre ou restaurer vos tests.",
+    "Inicia sesión para enviar o restaurar tus tareas."
+  ],
+  [
+    "任务 ID：",
+    "Task ID:",
+    "ID de tâche :",
+    "ID de tarea:"
+  ],
+  [
+    "免费任务已排队，尚未生成歌曲。",
+    "Free task queued. No song generated.",
+    "Test en attente. Aucune chanson générée.",
+    "Tarea en cola. No se generó canción."
+  ],
+  [
+    "正在执行免费参数检查，未调用音乐模型。",
+    "Checking parameters for free. No music model called.",
+    "Vérification gratuite des paramètres, sans modèle musical.",
+    "Revisando parámetros gratis, sin modelo musical."
+  ],
+  [
+    "免费任务验证完成，没有生成音频，也没有扣费。",
+    "Free task validated. No audio generated and no charge.",
+    "Test validé. Aucun audio généré ni frais.",
+    "Tarea validada. Sin audio generado ni cobros."
+  ],
+  [
+    "免费任务检查失败，请修改创作内容后重试。",
+    "Free validation failed. Edit your draft and try again.",
+    "Échec du test. Modifiez le brouillon et réessayez.",
+    "La validación falló. Edita el borrador y reintenta."
+  ],
+  [
+    "任务中断，需要人工核查；不会自动重新执行。",
+    "Task interrupted. Manual review required; no automatic retry.",
+    "Tâche interrompue. Vérification manuelle, sans nouvel essai automatique.",
+    "Tarea interrumpida. Revisión manual, sin reintentos automáticos."
+  ],
+  [
+    "任务状态无法识别，请手动刷新。",
+    "Unknown task status. Refresh manually.",
+    "État inconnu. Actualisez manuellement.",
+    "Estado desconocido. Actualiza manualmente."
+  ],
+  [
+    "免费任务服务尚待配置，请联系管理员。",
+    "Free task service needs configuration. Contact the administrator.",
+    "Le service de test doit être configuré. Contactez un administrateur.",
+    "Falta configurar el servicio de prueba. Contacta al administrador."
+  ],
+  [
+    "任务服务暂不可用，请稍后手动重试。",
+    "Task service unavailable. Try again manually later.",
+    "Service indisponible. Réessayez manuellement plus tard.",
+    "Servicio no disponible. Reintenta manualmente más tarde."
+  ],
+  [
+    "正在提交免费联调任务，不会生成音频或扣费。",
+    "Submitting a free test task. No audio generation or charge.",
+    "Envoi du test gratuit, sans audio ni frais.",
+    "Enviando tarea gratis, sin generar audio ni cobrar."
+  ],
+  [
+    "尚无可恢复的任务，请先提交免费任务。",
+    "No task to restore. Submit a free task first.",
+    "Aucune tâche à restaurer. Soumettez un test gratuit.",
+    "No hay tarea para restaurar. Envía una tarea gratuita."
+  ],
+  [
+    "任务服务响应异常，请手动刷新。",
+    "Unexpected task response. Refresh manually.",
+    "Réponse inattendue. Actualisez manuellement.",
+    "Respuesta inesperada. Actualiza manualmente."
+  ],
+  [
+    "收费生成保持关闭。",
+    "Paid generation remains disabled.",
+    "La génération payante reste désactivée.",
+    "La generación de pago sigue desactivada."
+  ],
+  [
+    "同一任务的内容发生冲突，请修改后重新提交。",
+    "Task content conflicts. Edit and resubmit.",
+    "Contenu de tâche en conflit. Modifiez et renvoyez.",
+    "Conflicto en el contenido. Edita y vuelve a enviar."
+  ],
+  [
+    "创作内容无效，请重新检查。",
+    "Invalid draft. Please check it again.",
+    "Brouillon invalide. Vérifiez-le.",
+    "Borrador no válido. Revísalo de nuevo."
+  ],
+  [
+    "任务不存在或无权访问。",
+    "Task not found or access denied.",
+    "Tâche introuvable ou accès refusé.",
+    "Tarea inexistente o acceso denegado."
+  ],
+  [
+    "任务请求未确认，请稍后手动重试；不会自动提交新任务。",
+    "Task request unconfirmed. Retry manually later; no automatic new submission.",
+    "Requête non confirmée. Réessayez manuellement ; aucun nouvel envoi automatique.",
+    "Solicitud sin confirmar. Reintenta manualmente; no se enviará otra automáticamente."
+  ],
+  [
+    "已登录，但无法连接歌曲服务，请稍后点击刷新。",
+    "Signed in, but the song service is unreachable. Refresh later.",
+    "Connecté, mais le service musical est inaccessible. Actualisez plus tard.",
+    "Sesión iniciada, pero el servicio musical no responde. Actualiza más tarde."
+  ],
+  [
+    "已达到 24 小时内 20 个免费任务上限，请稍后再试。",
+    "Limit of 20 free tasks per 24 hours reached. Try later.",
+    "Limite de 20 tests gratuits en 24 heures atteinte. Réessayez plus tard.",
+    "Límite de 20 tareas gratis en 24 horas alcanzado. Reintenta más tarde."
   ]
 ];
  const dictionary=new Map();for(const row of rows)for(const text of row)dictionary.set(text,row);

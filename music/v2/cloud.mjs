@@ -6,11 +6,12 @@ const KEY='sb_publishable_Jr12gnQ7UrU6Wv9xz4L1aA_bcTZiGqn';
 const $=id=>document.getElementById(id);
 let session=null,epoch=0,nextCursor=null,listSequence=0;const urls=new Set(),mediaCleanups=new Set();
 function message(text){$('cloud-status').textContent=text;}
-function clear(){ $('cloud-login').hidden=false;$('cloud-help').hidden=false;$('cloud-account').hidden=true;$('cloud-account').textContent='';$('cloud-refresh').disabled=true;$('cloud-logout').disabled=true;epoch++;listSequence++;document.querySelectorAll('#cloud-songs audio').forEach(audio=>{audio.pause();audio.removeAttribute('src');audio.load();});session=null;nextCursor=null;for(const cleanup of mediaCleanups)cleanup();mediaCleanups.clear();for(const url of urls)URL.revokeObjectURL(url);urls.clear();$('cloud-songs').replaceChildren();$('cloud-more').hidden=true;}
-async function api(path){
+function clear(){ window.dispatchEvent(new Event('runlu:music-session-ended')); $('cloud-login').hidden=false;$('cloud-help').hidden=false;$('cloud-account').hidden=true;$('cloud-account').textContent='';$('cloud-refresh').disabled=true;$('cloud-logout').disabled=true;epoch++;listSequence++;document.querySelectorAll('#cloud-songs audio').forEach(audio=>{audio.pause();audio.removeAttribute('src');audio.load();});session=null;nextCursor=null;for(const cleanup of mediaCleanups)cleanup();mediaCleanups.clear();for(const url of urls)URL.revokeObjectURL(url);urls.clear();$('cloud-songs').replaceChildren();$('cloud-more').hidden=true;}
+async function api(path,options={}){
  if(!session||Date.now()>=session.expires_at){clear();message('会话已过期，请重新登录。');throw Error('会话已过期，请重新登录。');}
- let response;try{response=await fetch('/api/music/'+path,{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store',signal:AbortSignal.timeout(20000)});}catch{throw Error('已登录，但无法连接本机歌曲服务。请确认验收服务器正在运行后点击刷新。');}
+ let response;try{response=await fetch('/api/music/'+path,{...options,headers:{Authorization:'Bearer '+session.access_token,...options.headers},cache:'no-store',signal:AbortSignal.timeout(20000)});}catch{throw Error(path.startsWith('jobs')?'任务请求未确认，请稍后手动重试；不会自动提交新任务。':'已登录，但无法连接歌曲服务，请稍后点击刷新。');}
  const data=await response.json().catch(()=>({}));
+ if(!response.ok&&path.startsWith('jobs')){const errors={FREE_JOB_LIMIT:'已达到 24 小时内 20 个免费任务上限，请稍后再试。',NOT_FOUND:'任务不存在或无权访问。',FREE_JOBS_NOT_CONFIGURED:'免费任务服务尚待配置，请联系管理员。',PAID_GENERATION_DISABLED:'收费生成保持关闭。',IDEMPOTENCY_CONFLICT:'同一任务的内容发生冲突，请修改后重新提交。',INVALID_REQUEST:'创作内容无效，请重新检查。'};if(response.status!==401)throw Error(errors[data.error_code]||'任务服务暂不可用，请稍后手动重试。');}
  if(response.status===401){clear();message('登录已失效，请重新登录。');throw Error('登录已失效，请重新登录。');}
  if(!response.ok)throw Error(({NOT_FOUND:'歌曲不存在或无权访问。',AUDIO_NOT_READY:'歌曲尚未保存为可播放音频。',BACKEND_UNAVAILABLE:'歌曲服务暂不可用，请在本机验收服务器打开本页。'})[data.error_code]||'请求失败，请重试。');
  return data;
@@ -75,3 +76,5 @@ $('cloud-login').onsubmit=async event=>{
 $('cloud-refresh').onclick=()=>load();$('cloud-more').onclick=()=>load(true);
 $('cloud-logout').onclick=async()=>{const token=session?.access_token;clear();message('已清除本页会话与私人播放链接。');if(token)try{await fetch(ROOT+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)});}catch{message('本页已退出；远端退出请求未确认。');}};
 window.addEventListener('pagehide',clear);
+
+export function requestMusicJob(path,options={}){if(!/^jobs(?:\/[0-9a-f-]+)?$/i.test(path))throw Error('INVALID_REQUEST');return api(path,options);}

@@ -9,3 +9,5 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.7}sum
 textarea{box-sizing:border-box;width:100%;border:1px solid #73849a;background:#101722;color:#fff;font:inherit;line-height:1.6;padding:14px;border-radius:10px;resize:vertical;min-height:120px}.studio-nav{display:flex;gap:20px;flex-wrap:wrap}.creation-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.draft-actions button{background:#293b50;color:#f7efe5}.creation-path{padding-left:22px;line-height:2;color:#c3cedb}#create{border-color:#e9bd80}#create-status{min-height:2em}#create-generate:disabled{cursor:not-allowed}
 
 select{-webkit-appearance:none;appearance:none;min-height:48px}select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+.free-job{border-top:1px solid #47576a;margin-top:24px;padding-top:12px}.free-job button{background:#293b50;color:#f7efe5}#create-job-id{overflow-wrap:anywhere}

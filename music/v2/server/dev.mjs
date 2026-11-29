@@ -3,18 +3,18 @@
 import {createServer} from 'node:http';
 import {readFile,realpath} from 'node:fs/promises';
 import {resolve,sep,extname} from 'node:path';
-import {createMusicHandler} from './handler.mjs';
-import {createSupabaseBackend} from './supabase-backend.mjs';
+import {createPreviewRouter} from './router.mjs';
 const root=await realpath(new URL('../../../',import.meta.url).pathname),port=4173;
-const backend=createSupabaseBackend({url:'https://ekrnknlawekeoszzkamd.supabase.co',publishableKey:'sb_publishable_Jr12gnQ7UrU6Wv9xz4L1aA_bcTZiGqn'});
-const handler=createMusicHandler({backend,allowedOrigins:[`http://127.0.0.1:${port}`]});
+const handler=createPreviewRouter({origin:`http://127.0.0.1:${port}`,serverKey:process.env.RUNLU_MUSIC_SUPABASE_SERVER_KEY,freeJobsEnabled:process.env.RUNLU_MUSIC_FREE_JOBS_ENABLED==='true'});
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.json':'application/json'};
 createServer(async(req,res)=>{
  try {
   if(req.headers.host!==`127.0.0.1:${port}`){res.writeHead(403);res.end();return;}
   const url=new URL(req.url,`http://127.0.0.1:${port}`);
   if(url.pathname.startsWith('/api/music/')){
-   const response=await handler(new Request(url,{method:req.method,headers:req.headers}));
+   const chunks=[];let size=0;
+   for await(const chunk of req){size+=chunk.length;if(size>65536){res.writeHead(413);res.end('Request too large');return;}chunks.push(chunk);}
+   const response=await handler(new Request(url,{method:req.method,headers:req.headers,body:req.method==='POST'?Buffer.concat(chunks):undefined}));
    res.writeHead(response.status,Object.fromEntries(response.headers));
    if(response.body)for await(const chunk of response.body)res.write(chunk);
    res.end();return;
