@@ -1,7 +1,7 @@
 # Au-delà de l’album familial
 *Un plan sur trente ans pour préserver les souvenirs de famille*
 
-RUNLU · Études du quotidien | ER-002 | V1.0 — version éditoriale candidate
+RUNLU · Études du quotidien | ER-002 | V1.0
 
 Par JOHN ZHANG / RUNLU
 

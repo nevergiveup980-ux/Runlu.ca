@@ -1,7 +1,7 @@
 # Beyond the Family Album
 *A Thirty-Year Plan for Preserving Family Memories*
 
-RUNLU EVERYDAY RESEARCH | ER-002 | V1.0 — editorial candidate
+RUNLU EVERYDAY RESEARCH | ER-002 | V1.0
 
 By JOHN ZHANG / RUNLU
 
