@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {prepareCreation} from './creation-contract.mjs';
+const draft={title:'Original',prompt:'An emotional reunion duet',lyrics:'',voice:'duet',style:'blues_pop',language:'en'};
+test('prompt-only draft retains intent without a fake job/audio or generation approval',()=>{const result=prepareCreation({...draft,user_id:'forged',paid:true,job_id:'fake'});assert.equal(result.project.voice,'duet');assert.equal(result.project.lyrics_mode,'from_idea');assert.equal(result.provider_requests,0);assert.equal(result.audio_available,false);assert.equal(result.generation_enabled,false);assert.equal(result.job_id,null);assert.ok(!('user_id' in result.project));assert.equal(result.status,'draft_checked');});
+test('provided lyrics and instrumental draft modes are explicit',()=>{assert.equal(prepareCreation({...draft,lyrics:'Original lyrics'}).project.lyrics_mode,'provided');assert.equal(prepareCreation({...draft,voice:'instrumental'}).project.lyrics_mode,'none');});
+test('reject invalid or oversize content before any external work',()=>{for(const patch of [{prompt:' '},{prompt:'x'.repeat(2001)},{lyrics:'x'.repeat(10001)},{voice:'impersonate'},{style:'unknown'},{language:'xx'},{title:null}])assert.throws(()=>prepareCreation({...draft,...patch}));});

@@ -25,7 +25,7 @@ def main():
             page.locator('#recipe-load').click()
             page.wait_for_function("() => !document.querySelector('#recipe-view').hidden")
             lyrics=page.locator('#recipe-lyrics').inner_text();notes=page.locator('#recipe-notes').inner_text()
-            for lang,heading in [('en','Let the melody stay.'),('fr','Que la mélodie reste.'),('es','Que la melodía permanezca.'),('zh','让旋律留下来。')]:
+            for lang,heading in [('en','Turn an idea into a song.'),('fr','Transformez une idée en chanson.'),('es','Convierte una idea en canción.'),('zh','把想法，写成一首歌。')]:
                 page.locator('[data-runlu-language-select]').select_option(lang)
                 page.wait_for_function('(expected)=>document.querySelector("h1").textContent===expected',arg=heading)
                 assert page.locator('#title').input_value()=='自写标题 · Mon titre'

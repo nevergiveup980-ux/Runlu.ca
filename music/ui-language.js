@@ -757,6 +757,252 @@
     "Could not start playback. Tap this song’s player to retry.",
     "Lecture impossible. Touchez le lecteur du morceau pour réessayer.",
     "No se pudo reproducir. Toca el reproductor de la canción para reintentar."
+  ],
+  [
+    "把想法，写成一首歌。",
+    "Turn an idea into a song.",
+    "Transformez une idée en chanson.",
+    "Convierte una idea en canción."
+  ],
+  [
+    "描述你的故事与声音，开始创作。",
+    "Describe your story and sound.",
+    "Décrivez votre histoire et votre son.",
+    "Describe tu historia y tu sonido."
+  ],
+  [
+    "创作歌曲",
+    "Create a song",
+    "Créer une chanson",
+    "Crear una canción"
+  ],
+  [
+    "账号歌曲库",
+    "Account library",
+    "Bibliothèque du compte",
+    "Biblioteca de la cuenta"
+  ],
+  [
+    "CREATE · 创作",
+    "CREATE · Your song",
+    "CRÉER · Votre chanson",
+    "CREAR · Tu canción"
+  ],
+  [
+    "你想创作怎样的歌曲？",
+    "What song would you like to create?",
+    "Quelle chanson voulez-vous créer ?",
+    "¿Qué canción quieres crear?"
+  ],
+  [
+    "从一句想法开始，补充曲风、人声和歌词。可以先免费检查并保存草稿。",
+    "Start with an idea. Add style, voice and lyrics. Check and save a draft for free.",
+    "Décrivez une idée, puis le style, la voix et les paroles. Vérifiez et enregistrez gratuitement.",
+    "Describe una idea, el estilo, la voz y la letra. Revisa y guarda un borrador gratis."
+  ],
+  [
+    "歌曲想法与提示词",
+    "Song idea and prompt",
+    "Idée et consigne",
+    "Idea e indicaciones"
+  ],
+  [
+    "歌曲名称（可选）",
+    "Song title (optional)",
+    "Titre (facultatif)",
+    "Título (opcional)"
+  ],
+  [
+    "曲风",
+    "Style",
+    "Style",
+    "Estilo"
+  ],
+  [
+    "人声方向",
+    "Vocal direction",
+    "Voix souhaitée",
+    "Dirección vocal"
+  ],
+  [
+    "歌曲语言",
+    "Song language",
+    "Langue de la chanson",
+    "Idioma de la canción"
+  ],
+  [
+    "添加自己的歌词（可选）",
+    "Add your lyrics (optional)",
+    "Ajouter vos paroles (facultatif)",
+    "Añadir tu letra (opcional)"
+  ],
+  [
+    "歌词",
+    "Lyrics",
+    "Paroles",
+    "Letra"
+  ],
+  [
+    "免费检查创作内容",
+    "Check my draft · Free",
+    "Vérifier · Gratuit",
+    "Revisar borrador · Gratis"
+  ],
+  [
+    "生成歌曲 · 尚未启用",
+    "Generate song · Not enabled yet",
+    "Générer · Pas encore activé",
+    "Generar · Aún no disponible"
+  ],
+  [
+    "等待你的歌曲想法。",
+    "Ready for your song idea.",
+    "Décrivez votre chanson.",
+    "Esperando tu idea."
+  ],
+  [
+    "查看创作草稿",
+    "View creation draft",
+    "Voir le brouillon",
+    "Ver borrador"
+  ],
+  [
+    "保存创作草稿",
+    "Save creation draft",
+    "Enregistrer le brouillon",
+    "Guardar borrador"
+  ],
+  [
+    "导出创作草稿",
+    "Export creation draft",
+    "Exporter le brouillon",
+    "Exportar borrador"
+  ],
+  [
+    "使用 V2 对唱示例",
+    "Use V2 duet example",
+    "Utiliser le duo V2",
+    "Usar el ejemplo de dúo V2"
+  ],
+  [
+    "描述歌曲",
+    "Describe your song",
+    "Décrire la chanson",
+    "Describir la canción"
+  ],
+  [
+    "检查并保存草稿",
+    "Check and save draft",
+    "Vérifier et enregistrer",
+    "Revisar y guardar"
+  ],
+  [
+    "生成歌曲（待接入）",
+    "Generate song (integration pending)",
+    "Générer (intégration en attente)",
+    "Generar (integración pendiente)"
+  ],
+  [
+    "试听、下载与归档（等待成品）",
+    "Listen, download and archive (awaiting audio)",
+    "Écouter et archiver (en attente audio)",
+    "Escuchar y archivar (esperando audio)"
+  ],
+  [
+    "人声、调性和时长属于创作目标，无法保证模型精确遵循。未填歌词时，后续生成需支持从想法创作歌词。",
+    "Voices, key and duration are goals, not guarantees. Without lyrics, generation needs support for writing them from your idea.",
+    "Voix, tonalité et durée sont des objectifs sans garantie. Sans paroles, il faudra pouvoir les créer à partir de votre idée.",
+    "Las voces, tonalidad y duración son objetivos sin garantía. Sin letra, se necesitará crearla a partir de tu idea."
+  ],
+  [
+    "真实生成暂未开放：任务队列、生成服务和自动归档仍待接入及费用确认。本页不会扣费，也不会把草稿当作成品歌曲。",
+    "Real generation is not enabled. Job processing, generation and automatic archiving need integration and cost approval. No charges or finished songs are created here.",
+    "La génération réelle est désactivée. Les tâches, la génération et l’archivage attendent leur intégration et l’accord sur les coûts. Aucun débit ni chanson créée ici.",
+    "La generación real está desactivada. Faltan las tareas, generación y archivo, además de aprobar los costes. Aquí no se cobra ni se crean canciones terminadas."
+  ],
+  [
+    "草稿仅在点击保存后存于当前浏览器，不自动上传。共享设备上的其他人可读取；清理网站数据会删除草稿，请导出备份。",
+    "Drafts stay in this browser after you save them; no automatic upload. Others sharing the device can read them. Export a backup before clearing site data.",
+    "Les brouillons restent dans ce navigateur après enregistrement, sans envoi automatique. Les autres utilisateurs peuvent les lire. Exportez une copie avant d’effacer les données.",
+    "Los borradores quedan en este navegador al guardar, sin subidas automáticas. Otros usuarios pueden leerlos. Exporta una copia antes de borrar los datos."
+  ],
+  [
+    "例如：一首关于重逢的深情男女对唱，电吉他、温暖和声，副歌让人难忘。",
+    "For example: an emotional reunion duet, electric guitar, warm harmonies and a memorable chorus.",
+    "Par exemple : un duo sur les retrouvailles, guitare électrique, harmonies chaleureuses et refrain mémorable.",
+    "Por ejemplo: un dúo sobre un reencuentro, guitarra eléctrica, armonías cálidas y un estribillo memorable."
+  ],
+  [
+    "草稿已更改，请重新检查。",
+    "Draft changed. Please check again.",
+    "Brouillon modifié. Vérifiez à nouveau.",
+    "Borrador modificado. Revísalo de nuevo."
+  ],
+  [
+    "创作内容检查完成。尚未提交生成任务，也没有生成音频。",
+    "Draft checked. No generation job submitted and no audio generated.",
+    "Brouillon vérifié. Aucune tâche soumise ni audio généré.",
+    "Borrador revisado. No se envió tarea ni se generó audio."
+  ],
+  [
+    "创作草稿已保存在此浏览器。",
+    "Creation draft saved in this browser.",
+    "Brouillon enregistré dans ce navigateur.",
+    "Borrador guardado en este navegador."
+  ],
+  [
+    "已导出创作草稿，没有提交生成任务。",
+    "Draft exported. No generation job submitted.",
+    "Brouillon exporté. Aucune tâche soumise.",
+    "Borrador exportado. No se envió ninguna tarea."
+  ],
+  [
+    "草稿保存失败，请导出备份。",
+    "Draft could not be saved. Export a backup.",
+    "Enregistrement impossible. Exportez une copie.",
+    "No se pudo guardar. Exporta una copia."
+  ],
+  [
+    "已填入 V2 示例，可修改后检查；尚未生成歌曲。",
+    "V2 example loaded. Edit and check; no song generated.",
+    "Exemple V2 chargé. Modifiez et vérifiez ; aucune chanson générée.",
+    "Ejemplo V2 cargado. Edítalo y revísalo; no se generó canción."
+  ],
+  [
+    "已恢复此浏览器中的创作草稿。",
+    "Restored the creation draft from this browser.",
+    "Brouillon de ce navigateur restauré.",
+    "Borrador de este navegador restaurado."
+  ],
+  [
+    "旧草稿无法读取，请重新填写或使用导出的备份。",
+    "Saved draft could not be read. Start again or use your exported backup.",
+    "Brouillon illisible. Recommencez ou utilisez votre copie.",
+    "No se pudo leer el borrador. Empieza de nuevo o usa tu copia."
+  ],
+  [
+    "请先描述你想创作的歌曲。",
+    "Describe the song you want to create first.",
+    "Décrivez d’abord la chanson souhaitée.",
+    "Primero describe la canción que quieres crear."
+  ],
+  [
+    "创作内容超出长度限制。",
+    "Draft exceeds the length limit.",
+    "Le brouillon dépasse la longueur autorisée.",
+    "El borrador supera el límite de longitud."
+  ],
+  [
+    "创作内容无效，请重新填写。",
+    "Invalid draft. Please fill it in again.",
+    "Brouillon invalide. Remplissez-le à nouveau.",
+    "Borrador no válido. Vuelve a completarlo."
+  ],
+  [
+    "请选择有效的风格、人声和歌曲语言。",
+    "Choose a valid style, voice and song language.",
+    "Choisissez un style, une voix et une langue valides.",
+    "Elige un estilo, voz e idioma válidos."
   ]
 ];
  const dictionary=new Map();for(const row of rows)for(const text of row)dictionary.set(text,row);
