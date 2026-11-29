@@ -170,9 +170,14 @@ for (const file of pages) {
     }
     continue;
   }
-  // Frontiers V06 uses the owner-accepted accessible tab interface.
+  // Frontiers V01 uses the owner-accepted accessible tab interface.
   // Validate its actual controls and panels instead of the unrelated global selector.
   if (rel === 'frontiers-season-05-06.html') {
+    const destination = 'https://runlu.ca/frontiers-season-05-01.html';
+    if (!html.includes('rel="canonical" href="' + destination + '"') || !html.includes('content="0; url=' + destination + '"') || !html.includes('href="' + destination + '"') || !html.includes('location.replace(')) failures.push(rel + ': invalid legacy essay redirect');
+    continue;
+  }
+  if (rel === 'frontiers-season-05-01.html') {
     for (const lang of ['en', 'zh', 'fr', 'es']) {
       const tab = [...html.matchAll(/<button\b[^>]*>/gi)].map(m => m[0]).filter(t => t.includes('id="tab-' + lang + '"'));
       const panel = [...html.matchAll(/<article\b[^>]*>/gi)].map(m => m[0]).filter(t => t.includes('id="article-' + lang + '"'));
