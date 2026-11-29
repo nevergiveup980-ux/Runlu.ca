@@ -685,6 +685,18 @@
     "Select and copy the highlighted prompt",
     "Sélectionnez et copiez la consigne surlignée",
     "Selecciona y copia la indicación resaltada"
+  ],
+  [
+    "可一次选择多首 MP3；单首使用上方歌曲名称，多首使用各自文件名。每首独立保存，失败文件不会影响其他歌曲。",
+    "Select several MP3s at once. A single file uses the title above; multiple files use their filenames. Each saves separately; a failed file does not stop the others.",
+    "Sélectionnez plusieurs MP3. Un seul fichier utilise le titre ci-dessus ; plusieurs utilisent leurs noms de fichier. Chaque morceau est enregistré séparément ; un échec ne bloque pas les autres.",
+    "Selecciona varios MP3. Un archivo usa el título de arriba; varios usan sus nombres de archivo. Se guardan por separado; un fallo no bloquea los demás."
+  ],
+  [
+    "导入处理完成，请查看每首歌曲的结果。",
+    "Import processing finished. Check the result for each song.",
+    "Import terminé. Consultez le résultat de chaque morceau.",
+    "Importación finalizada. Revisa el resultado de cada canción."
   ]
 ];
  const dictionary=new Map();for(const row of rows)for(const text of row)dictionary.set(text,row);

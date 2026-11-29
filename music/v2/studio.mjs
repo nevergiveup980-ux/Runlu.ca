@@ -35,16 +35,30 @@ async function render(selected){
  }
 }
 $('import').onsubmit=async event=>{
- event.preventDefault();$('save').disabled=true;
+ event.preventDefault();
+ const files=Array.from($('file').files),title=$('title').value.trim(),version=$('version').value;
+ const controls=[$('save'),$('file'),$('title'),$('version')];
+ controls.forEach(control=>control.disabled=true);$('import-results').replaceChildren();
+ let selected=null;
  try {
   if(!db)throw Error('歌曲库不可用，请检查浏览器存储设置。');
-  const title=$('title').value.trim();if(!title)throw Error('请输入歌曲名称。');
-  status('正在验证并保存 MP3…');const file=$('file').files[0],duration=await validateAudio(file),id=crypto.randomUUID();
-  // ArrayBuffer also works in Safari private/ephemeral IndexedDB.
-  const audioBytes=await file.arrayBuffer();
-  await transact(db,'readwrite',s=>s.add({id,title,version:$('version').value,createdAt:new Date().toISOString(),generationStatus:'imported',audioReference:`indexeddb:${id}`,audio:audioBytes,duration,downloadStatus:'not_requested'}));
-  await render(id);status('已保存到本机。可直接试听、下载，刷新后重播。');
- }catch(error){status(error.message);}finally{$('save').disabled=false;}
+  if(!files.length)throw Error('请选择有效 MP3（最大 50 MB）。');
+  if(files.length===1&&!title)throw Error('请输入歌曲名称。');
+  status('正在验证并保存 MP3…');
+  for(const file of files){
+   const item=document.createElement('li'),name=document.createElement('strong'),result=document.createElement('span');
+   name.textContent=file.name;name.setAttribute('data-music-authored','');item.append(name,document.createTextNode(' · '),result);$('import-results').append(item);
+   try {
+    const duration=await validateAudio(file),id=crypto.randomUUID();
+    const songTitle=files.length===1?title:(file.name.replace(/\.mp3$/i,'').trim()||'Untitled').slice(0,120);
+    const audioBytes=await file.arrayBuffer();
+    await transact(db,'readwrite',store=>store.add({id,title:songTitle,version,createdAt:new Date().toISOString(),generationStatus:'imported',audioReference:`indexeddb:${id}`,audio:audioBytes,duration,downloadStatus:'not_requested'}));
+    selected=id;result.textContent='已保存到本机。可直接试听、下载，刷新后重播。';
+   }catch(error){result.textContent=error.message;}
+  }
+  if(selected)await render(selected);
+  status('导入处理完成，请查看每首歌曲的结果。');
+ }catch(error){status(error.message);}finally{controls.forEach(control=>control.disabled=false);}
 };
 try{db=await openLibrary();await render();status('本机歌曲库已就绪 · 免费测试模式');}catch(error){status(error.message);$('save').disabled=true;}
 

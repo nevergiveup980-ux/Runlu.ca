@@ -34,9 +34,9 @@ def main():
             page.locator('[data-runlu-language-select]').select_option('en')
             page.locator('#file').set_input_files({'name':'bad.mp3','mimeType':'audio/mpeg','buffer':b'not mp3'*100})
             page.locator('#save').click()
-            page.wait_for_function("() => document.querySelector('#status').textContent.includes('not MP3')")
+            page.wait_for_function("() => document.querySelector('#import-results').textContent.includes('not MP3')")
             page.locator('[data-runlu-language-select]').select_option('fr')
-            page.wait_for_function("() => document.querySelector('#status').textContent.includes('n’est pas un MP3')")
+            page.wait_for_function("() => document.querySelector('#import-results').textContent.includes('n’est pas un MP3')")
             assert page.locator('article').count()==0
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.goto(f'http://127.0.0.1:{server.server_port}/music-studio-duet-workshop.html')

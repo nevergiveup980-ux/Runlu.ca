@@ -71,7 +71,7 @@ def main():
             assert 'V1' in page.locator('#songs').inner_text() and 'V2' in page.locator('#songs').inner_text()
             page.locator('#file').set_input_files({'name':'fake.mp3','mimeType':'audio/mpeg','buffer':b'not audio'*100})
             page.locator('#save').click()
-            page.wait_for_function("() => document.querySelector('#status').textContent.includes('不是 MP3')")
+            page.wait_for_function("() => document.querySelector('#import-results').textContent.includes('不是 MP3')")
             assert page.locator('article').count() == 2
             page.set_viewport_size({'width':390,'height':844})
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
