@@ -39,7 +39,7 @@ download.addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([preview.value], { type: 'text/plain;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'family-100-er-002.txt';
+  link.download = 'runlu-family-memory-card-er-002.txt';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 });

@@ -43,7 +43,7 @@ La cuota en la nube corresponde al precio canadiense de iCloud+ utilizado durant
 
 Este marco propuesto combina prácticas establecidas con la documentación y transmisión familiar; no constituye una nueva tecnología de almacenamiento.
 
-## 06 | La propuesta FAMILY 100
+## 06 | Empezar con cien fotografías
 Organizar las fotografías de toda una vida puede resultar abrumador. Comience por cien imágenes significativas, no necesariamente las más bonitas. Una cocina cotidiana puede contar más sobre la infancia que una fotografía de vacaciones perfecta. Considere padres y abuelos, infancia, relaciones, grandes cambios y días corrientes. Son categorías orientativas. Para cada imagen, anote las personas, fecha o época, lugar, ocasión, historia y un mensaje para las generaciones futuras. Conserve los originales junto con descripciones legibles, por ejemplo en archivos de texto ordinarios. Esta selección complementa el archivo general, no lo sustituye.
 
 ## 07 | El día en que alguien más deba hacerse cargo
@@ -56,7 +56,7 @@ Empiece identificando las colecciones importantes y creando copias independiente
 Dentro de treinta años, los teléfonos, discos y aplicaciones actuales quizá parezcan anticuados. Pero los primeros pasos de un niño, un hogar conocido o una tarde cualquiera junto a alguien querido no perderán su significado. Una fotografía demuestra que alguien estuvo aquí y que un momento ocurrió. No podemos conservar cada instante, pero podemos ayudar a que los más importantes sigan siendo accesibles y comprensibles. El mayor logro de un archivo familiar no es el número de archivos, sino las historias que las generaciones futuras todavía podrán contar.
 
 ## Notas de investigación
-Método: investigación documental, simulación financiera ilustrativa y propuesta de un marco de conservación familiar. No se trata de un experimento de treinta años concluido. Los precios de los discos y los intervalos de sustitución son supuestos; ninguna modalidad garantiza una conservación permanente. FAMILY 100 no ha sido validado mediante un estudio longitudinal. No se utilizaron fotografías ni registros familiares privados.
+Método: investigación documental, simulación financiera ilustrativa y propuesta de un marco de conservación familiar. No se trata de un experimento de treinta años concluido. Los precios de los discos y los intervalos de sustitución son supuestos; ninguna modalidad garantiza una conservación permanente. La propuesta de empezar con cien fotografías no se ha validado mediante un estudio longitudinal. No se utilizaron fotografías ni registros familiares privados.
 
 Referencias (comprobar enlaces y precios antes de publicar):
 - https://blogs.loc.gov/thesignal/2011/10/four-easy-tips-for-preserving-your-digital-photographs/

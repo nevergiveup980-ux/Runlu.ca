@@ -43,7 +43,7 @@ Le tarif en ligne est le prix canadien d’iCloud+ retenu lors de la préparatio
 
 Ce cadre proposé associe des pratiques établies à la documentation familiale et à la transmission ; il ne constitue pas une nouvelle technologie de stockage.
 
-## 06 | La proposition FAMILY 100
+## 06 | Commencer par cent photographies
 Classer les photographies de toute une vie peut sembler décourageant. Commencez par cent images importantes, pas nécessairement les plus belles. Une cuisine ordinaire peut raconter davantage sur l’enfance qu’une photographie de vacances parfaite. Pensez aux parents et grands-parents, à l’enfance, aux relations, aux grandes transitions et aux journées ordinaires. Ces catégories sont facultatives. Pour chaque image, notez les personnes, la date ou période, le lieu, l’occasion, le récit et un message pour les générations futures. Conservez les originaux et des descriptions lisibles, par exemple dans des fichiers texte ordinaires. Cette sélection complète l’archive générale sans la remplacer.
 
 ## 07 | Le jour où quelqu’un d’autre devra prendre le relais
@@ -56,7 +56,7 @@ Identifiez d’abord les collections importantes et créez des copies indépenda
 Dans trente ans, nos téléphones, disques et applications sembleront peut-être démodés. Mais les premiers pas d’un enfant, un foyer familier ou un après-midi ordinaire passé avec un être cher ne perdront pas leur sens. Une photographie témoigne d’une présence et d’un instant vécu. Nous ne pouvons pas conserver chaque moment, mais nous pouvons aider les plus précieux à rester accessibles et compréhensibles. La réussite d’une archive ne se mesure pas au nombre de fichiers, mais aux histoires que les générations futures pourront encore raconter.
 
 ## Notes de recherche
-Méthode : recherche documentaire, simulation financière illustrative et proposition de cadre familial. Il ne s’agit pas d’une expérience de trente ans achevée. Les prix des disques et les cycles de remplacement sont hypothétiques ; aucune solution ne garantit une conservation permanente. FAMILY 100 n’a pas été validé par une étude longitudinale. Aucune photographie ni donnée familiale privée n’a été utilisée.
+Méthode : recherche documentaire, simulation financière illustrative et proposition de cadre familial. Il ne s’agit pas d’une expérience de trente ans achevée. Les prix des disques et les cycles de remplacement sont hypothétiques ; aucune solution ne garantit une conservation permanente. Cette démarche fondée sur cent photographies n’a pas été validée par une étude longitudinale. Aucune photographie ni donnée familiale privée n’a été utilisée.
 
 Références (vérifier les liens et tarifs avant publication) :
 - https://blogs.loc.gov/thesignal/2011/10/four-easy-tips-for-preserving-your-digital-photographs/

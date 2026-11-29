@@ -43,7 +43,7 @@ The cloud fee is the Canadian iCloud+ benchmark used during preparation; verify 
 
 This proposed framework combines established preservation practices with family documentation and succession planning; it is not a new storage technology.
 
-## 06 | The FAMILY 100 proposal
+## 06 | Start with one hundred photographs
 Organizing a lifetime of photographs can be overwhelming. Begin with one hundred meaningful images, not necessarily the most beautiful ones. An ordinary kitchen may reveal more about childhood than a perfect holiday photograph. Consider parents and grandparents, childhood, relationships, important transitions and ordinary days. These categories are suggestions. For each image, record the people, date or approximate period, location, occasion, story and a message for future generations. Keep original files alongside readable descriptions, such as ordinary text files. This selection complements rather than replaces the larger archive.
 
 ## 07 | The day someone else must take over
@@ -56,7 +56,7 @@ Begin by identifying important collections and making independent copies. Each m
 Thirty years from now, today's phones, drives and applications may look remarkably old-fashioned. A child's first steps, a familiar home or an ordinary afternoon with someone we loved will not become less meaningful. A photograph is evidence that someone was here, that a moment happened. We cannot preserve every moment, but we can help meaningful ones remain accessible and understandable. The greatest achievement of an archive is not its file count, but the stories future generations can still tell.
 
 ## Research notes
-Method: public-source research, illustrative financial modelling and a proposed household preservation framework. This is not a completed thirty-year experiment. Hardware prices and replacement intervals are assumptions; no arrangement guarantees permanent preservation. FAMILY 100 has not undergone longitudinal validation. No private family photographs or records were used.
+Method: public-source research, illustrative financial modelling and a proposed household preservation framework. This is not a completed thirty-year experiment. Hardware prices and replacement intervals are assumptions; no arrangement guarantees permanent preservation. The proposed hundred-photo approach has not undergone longitudinal validation. No private family photographs or records were used.
 
 References (verify links and current pricing before publication):
 - https://blogs.loc.gov/thesignal/2011/10/four-easy-tips-for-preserving-your-digital-photographs/
