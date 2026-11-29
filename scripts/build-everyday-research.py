@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import subprocess
 
+import everyday_research_archive as archive
+
 ROOT = Path(__file__).resolve().parents[1] / "everyday-research"
 ORIGIN = "https://runlu.ca/everyday-research/"
 LANGUAGES = {"en": "English", "zh": "中文", "fr": "Français", "es": "Español"}
@@ -15,8 +17,8 @@ MOTTO = "Ordinary Life. Extraordinary Insights."
 
 def filename(language, study):
     if language == "en":
-        return "er-001.html" if study else ""
-    return f"{'er-001' if study else 'index'}-{language}.html"
+        return f"{study}.html" if study else ""
+    return f"{study or 'index'}-{language}.html"
 
 
 def calculator(labels):
@@ -55,11 +57,19 @@ def calculator(labels):
 </section>'''
 
 
-def render(language, study, title, subtitle, manuscript):
+def entry(language, model, title, subtitle):
+    return f'''<a class="research-entry" href="./{filename(language, model["id"].lower())}">
+<span class="section-kicker">{model["id"]} · V{model["version"]}</span>
+<h2>{title}</h2>
+<p>{subtitle}</p>
+</a>'''
+
+
+def render(language, study, title, subtitle, manuscript, entries=""):
     labels = {key: html.escape(value) for key, value in COPY[language].items()}
     locale = "zh-CN" if language == "zh" else language
     page_title = f"{title} | {labels['section']}" if study else labels["section"]
-    description = subtitle if study else html.escape(f"{COPY[language]['section']}. {MOTTO} {MODEL['id']} · {html.unescape(title)}")
+    description = subtitle if study else html.escape(f"{COPY[language]['section']}. {MOTTO} {archive.MODEL['id']} · {html.unescape(title)}")
     canonical = ORIGIN + filename(language, study)
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{lang}" href="{ORIGIN}{filename(lang, study)}">'
@@ -73,6 +83,12 @@ def render(language, study, title, subtitle, manuscript):
     )
     back = (f'<a href="./{filename(language, False)}">← {labels["section"]}</a>' if study
             else f'<a href="../">← {labels["home"]}</a>')
+    assets = {
+        "er-001": '<script type="module" src="calculator.mjs"></script>',
+        "er-002": ('<link rel="stylesheet" href="archive/archive.css">\n'
+                   '<script type="module" src="archive/planner.mjs"></script>\n'
+                   '<script type="module" src="archive/card.mjs"></script>'),
+    }
     if study:
         content = f'''<article class="research-manuscript">
 {manuscript}
@@ -83,11 +99,7 @@ def render(language, study, title, subtitle, manuscript):
 <h1>{labels["section"]}</h1>
 <p lang="en">{MOTTO}</p>
 </header>
-<a class="research-entry" href="./{filename(language, True)}">
-<span class="section-kicker">{MODEL["id"]} · V{MODEL["version"]}</span>
-<h2>{title}</h2>
-<p>{subtitle}</p>
-</a>'''
+{entries}'''
     return f'''<!doctype html>
 <html lang="{locale}">
 <head>
@@ -105,7 +117,7 @@ def render(language, study, title, subtitle, manuscript):
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="research.css">
 <script type="module" src="language.mjs"></script>
-{'<script type="module" src="calculator.mjs"></script>' if study else ''}
+{assets.get(study, '')}
 </head>
 <body class="research-page">
 <header class="research-header">
@@ -126,21 +138,27 @@ def render(language, study, title, subtitle, manuscript):
 
 
 for language in LANGUAGES:
-    source = ROOT / "manuscripts" / f"ER-001-{language.upper()}.md"
-    lines = source.read_text(encoding="utf-8").splitlines()
-    title = html.escape(lines[0].removeprefix("# "))
-    subtitle = html.escape(lines[2].strip("*"))
-    # The manuscripts use level three for their eight major sections.
-    manuscript = subprocess.run(
-        ["pandoc", "--from=gfm", "--to=html5", "--wrap=none", str(source)],
-        check=True, capture_output=True, encoding="utf-8",
-    ).stdout.replace("<h3", "<h2").replace("</h3>", "</h2>")
-    manuscript = manuscript.replace("<table>", '<div class="research-table"><table>').replace("</table>", "</table></div>")
-    # Put the interactive model beside the manuscript's results and break-even discussion.
-    fifth_section = list(re.finditer(r"<h2\b", manuscript))[4].start()
-    manuscript = (
-        manuscript[:fifth_section] + calculator(COPY[language]) + "\n" + manuscript[fifth_section:]
-    )
-    for study in (False, True):
-        page = ROOT / (filename(language, study) or "index.html")
+    entries = []
+    for model in (MODEL, archive.MODEL):
+        study = model["id"].lower()
+        source = ROOT / "manuscripts" / f'{model["id"]}-{language.upper()}.md'
+        lines = [line for line in source.read_text(encoding="utf-8").splitlines() if line.strip()]
+        title = html.escape(lines[0].removeprefix("# "))
+        subtitle = html.escape(lines[1].strip("*"))
+        manuscript = subprocess.run(
+            ["pandoc", "--from=gfm", "--to=html5", "--wrap=none", str(source)],
+            check=True, capture_output=True, encoding="utf-8",
+        ).stdout.replace("<h3", "<h2").replace("</h3>", "</h2>")
+        manuscript = manuscript.replace("<table>", '<div class="research-table"><table>').replace("</table>", "</table></div>")
+        if study == "er-001":
+            fifth_section = list(re.finditer(r"<h2\b", manuscript))[4].start()
+            manuscript = manuscript[:fifth_section] + calculator(COPY[language]) + "\n" + manuscript[fifth_section:]
+        else:
+            manuscript = archive.insert_tools(manuscript, language)
+        page = ROOT / filename(language, study)
         page.write_text(render(language, study, title, subtitle, manuscript), encoding="utf-8")
+        entries.append(entry(language, model, title, subtitle))
+    landing = ROOT / (filename(language, None) or "index.html")
+    landing.write_text(
+        render(language, None, title, subtitle, "", "\n".join(entries)), encoding="utf-8",
+    )

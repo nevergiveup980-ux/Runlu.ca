@@ -1,0 +1,82 @@
+.archive-fields, .archive-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.archive-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.archive-fields input, .archive-fields textarea, #memory-preview {
+  box-sizing: border-box;
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, 1rem);
+}
+
+.archive-fields textarea, #memory-preview {
+  resize: vertical;
+}
+
+.archive-fields [aria-invalid="true"], .archive-alert {
+  border-color: #a53531;
+}
+
+.archive-alert {
+  padding: 10px 12px;
+  border-inline-start: 3px solid #a53531;
+  background: #fff3eb;
+  color: #752321;
+}
+
+.archive-incomplete {
+  display: block;
+  color: #752321;
+  font-size: .92rem;
+}
+
+.archive-results > div {
+  background: var(--warm);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.archive-results dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.archive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.archive-actions button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.archive-wide {
+  grid-column: 1 / -1;
+}
+
+#memory-preview {
+  display: block;
+}
+
+@media (max-width: 540px) {
+  .archive-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
