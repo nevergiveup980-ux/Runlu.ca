@@ -1345,6 +1345,48 @@
     "My account",
     "Mon compte",
     "Mi cuenta"
+  ],
+  [
+    "请输入密码。",
+    "Enter your password.",
+    "Saisissez votre mot de passe.",
+    "Introduce tu contraseña."
+  ],
+  [
+    "注册密码至少需要 8 个字符。",
+    "Use at least 8 characters for your new password.",
+    "Utilisez au moins 8 caractères pour le nouveau mot de passe.",
+    "Usa al menos 8 caracteres para la nueva contraseña."
+  ],
+  [
+    "账号功能正在加载，请稍候…",
+    "Loading account controls. Please wait…",
+    "Chargement du compte. Veuillez patienter…",
+    "Cargando controles de cuenta. Espera…"
+  ],
+  [
+    "查看错误代码（便于反馈）",
+    "Show error code for support",
+    "Voir le code pour assistance",
+    "Ver código para soporte"
+  ],
+  [
+    "正在发送申请…",
+    "Sending your request…",
+    "Envoi de la demande…",
+    "Enviando solicitud…"
+  ],
+  [
+    "页面已切换，请求结果尚未确认。请先检查邮箱，再手动登录；不会自动重发。",
+    "Page changed before the result was confirmed. Check your email, then sign in manually. Nothing is resent automatically.",
+    "Page quittée avant confirmation. Vérifiez vos e-mails, puis connectez-vous. Aucun renvoi automatique.",
+    "La página cambió antes de confirmar el resultado. Revisa tu correo y accede manualmente. No se reenvía automáticamente."
+  ],
+  [
+    "账号请求超时，结果尚未确认。请检查邮箱后再手动登录，勿连续重复注册。",
+    "Account request timed out; the result is unconfirmed. Check your email, then sign in manually. Avoid repeated registration requests.",
+    "Demande expirée, résultat non confirmé. Vérifiez vos e-mails puis connectez-vous manuellement. Évitez les inscriptions répétées.",
+    "La solicitud agotó el tiempo; el resultado no está confirmado. Revisa tu correo y accede manualmente. Evita registros repetidos."
   ]
 ];
  const dictionary=new Map();for(const row of rows)for(const text of row)dictionary.set(text,row);

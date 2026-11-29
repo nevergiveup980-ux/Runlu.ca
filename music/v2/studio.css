@@ -13,3 +13,5 @@ select{-webkit-appearance:none;appearance:none;min-height:48px}select:focus-visi
 .free-job{border-top:1px solid #47576a;margin-top:24px;padding-top:12px}.free-job button{background:#293b50;color:#f7efe5}#create-job-id{overflow-wrap:anywhere}
 
 .auth-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.auth-modes button{background:#293b50;color:#f7efe5}.auth-modes [aria-pressed="true"]{background:#edc18a;color:#172031}#cloud-help button{background:#293b50;color:#f7efe5}
+
+#cloud-status{border:1px solid #7890a9;border-radius:10px;padding:14px;min-height:1.5em;scroll-margin:80px 0;background:#213349;color:#fff}#cloud-status[data-tone="error"]{border-color:#ffb2a6;background:#482831}#cloud-status:focus{outline:2px solid #edc18a;outline-offset:3px}#cloud-auth-code{overflow-wrap:anywhere}

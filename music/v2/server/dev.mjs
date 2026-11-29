@@ -21,7 +21,7 @@ createServer(async(req,res)=>{
   }
   // Explicit static allow-list: server source, .git, env files and media never served.
   const path=url.pathname==='/'?'/music-studio-v2.html':url.pathname;
-  if(!/^\/(?:music-studio-v2\.html|runlu-language\.js|music\/ui-language\.js|music\/v2\/(?:studio\.(?:mjs|css)|cloud\.(?:mjs|css)|(?:library|media|transport|create|creation-contract)\.mjs)|music-studio-tools\/when-the-lights-go-down-v2\.json)$/.test(path)){res.writeHead(404);res.end();return;}
+  if(!/^\/(?:music-studio-v2\.html|runlu-language\.js|music\/ui-language\.js|music\/v2\/(?:studio\.(?:mjs|css)|cloud\.(?:mjs|css)|(?:library|media|transport|create|creation-contract|auth-request)\.mjs)|music-studio-tools\/when-the-lights-go-down-v2\.json)$/.test(path)){res.writeHead(404);res.end();return;}
   const target=await realpath(resolve(root,'.'+path));
   if(!target.startsWith(root+sep))throw Error('PATH');
   const bytes=await readFile(target);res.writeHead(200,{'Content-Type':types[extname(target)]||'text/plain','Cache-Control':'no-store'});res.end(bytes);

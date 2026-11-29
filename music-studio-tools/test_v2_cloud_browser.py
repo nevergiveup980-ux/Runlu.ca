@@ -128,7 +128,7 @@ def main():
             state['auth_network']=True
             page.locator('#cloud-password').fill('fake-test-password')
             page.locator('#cloud-submit').click()
-            page.wait_for_function("() => document.querySelector('#cloud-status').textContent.includes('无法连接 RUNLU 账号服务')")
+            page.wait_for_function("() => document.querySelector('#cloud-status').textContent.includes('无法连接账号服务')")
             assert page.locator('#cloud-submit').is_enabled()
             assert not errors,errors
             browser.close()
