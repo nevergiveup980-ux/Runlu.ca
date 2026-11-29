@@ -51,6 +51,7 @@ jobs:
         run: |
           python music-studio-tools/test_browser.py
           python music-studio-tools/test_offline_acceptance.py
+          python music-studio-tools/test_music_i18n.py
       - name: Assert no provider key is needed
         run: |
           env -u GEMINI_API_KEY python music-studio-tools/generate_preview.py --project music-studio-tools/sample-project.json

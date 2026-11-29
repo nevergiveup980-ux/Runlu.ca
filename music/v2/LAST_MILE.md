@@ -73,3 +73,6 @@
 验证：69 项 Node 测试通过；Chromium 和 WebKit 模拟浏览器验证了错误密码提示、成功账号显示及表单隐藏、401 恢复登录表单、网络失败提示与按钮恢复。未将这些模拟结果当作用户本次真实登录已成功，也未部署生产。
 
 后续用户已明确确认重新登录成功、可以试听并下载保存；不能继续将锁屏或登录失败作为当前状态。
+
+
+Latest UI/test update: [2026-11-28](I18N_2026-11-28.md). Current WebKit playback failure and iPhone limitations are recorded there.

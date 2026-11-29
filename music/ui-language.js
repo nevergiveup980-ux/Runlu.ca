@@ -1,0 +1,716 @@
+// Music UI translation only. Never translate authored fields or stored song data.
+(()=>{
+ const languages=['zh','en','fr','es'];
+ const rows=[
+  [
+    "男女声区分、和声、吉他音色、副歌、发音…",
+    "Male/female separation, harmony, guitar tone, hook, pronunciation…",
+    "Séparation des voix, harmonies, timbre de guitare, refrain, prononciation…",
+    "Separación de voces, armonía, tono de guitarra, estribillo, pronunciación…"
+  ],
+  [
+    "让旋律留下来。",
+    "Let the melody stay.",
+    "Que la mélodie reste.",
+    "Que la melodía permanezca."
+  ],
+  [
+    "Emotional Duet · 试听、下载、保存与重播",
+    "Emotional Duet · Listen, download, save and replay",
+    "Duo émouvant · Écouter, télécharger, enregistrer et réécouter",
+    "Dúo emotivo · Escuchar, descargar, guardar y volver a escuchar"
+  ],
+  [
+    "导入已有歌曲 · 免费验收",
+    "Import an existing song · Free review",
+    "Importer un morceau existant · Essai gratuit",
+    "Importar una canción existente · Prueba gratuita"
+  ],
+  [
+    "选择现有 V1 MP3，不会上传或触发收费生成。本页只保存到当前设备浏览器；共享此浏览器的人也可访问。清理网站数据可能删除歌曲，请保留下载备份。",
+    "Select an existing V1 MP3. No upload or paid generation. Songs stay in this browser and are accessible to others sharing it. Clearing site data may delete songs; keep a downloaded backup.",
+    "Sélectionnez un MP3 V1 existant. Aucun envoi ni génération payante. Les morceaux restent dans ce navigateur, accessibles à ses autres utilisateurs. Effacer les données peut les supprimer ; conservez une copie.",
+    "Selecciona un MP3 V1 existente. Sin subidas ni generación de pago. Las canciones quedan en este navegador y otros usuarios del mismo pueden acceder a ellas. Borrar sus datos puede eliminarlas; conserva una copia."
+  ],
+  [
+    "歌曲名称",
+    "Song title",
+    "Titre du morceau",
+    "Título de la canción"
+  ],
+  [
+    "版本（每次导入独立保存）",
+    "Version (each import is saved separately)",
+    "Version (chaque import est enregistré séparément)",
+    "Versión (cada importación se guarda por separado)"
+  ],
+  [
+    "MP3 文件 · 最大 50 MB",
+    "MP3 file · Up to 50 MB",
+    "Fichier MP3 · 50 Mo maximum",
+    "Archivo MP3 · Hasta 50 MB"
+  ],
+  [
+    "Save MP3 · 保存并试听",
+    "Save MP3 · Save and listen",
+    "Enregistrer le MP3 et écouter",
+    "Guardar MP3 y escuchar"
+  ],
+  [
+    "正在打开本机歌曲库…",
+    "Opening the local library…",
+    "Ouverture de la bibliothèque locale…",
+    "Abriendo la biblioteca local…"
+  ],
+  [
+    "我的歌曲",
+    "My songs",
+    "Mes morceaux",
+    "Mis canciones"
+  ],
+  [
+    "iPhone Safari 可能显示下载、音频预览或分享菜单。可通过分享 → 存储到“文件”保存；请在“文件”中确认，不代表点击后一定自动保存。",
+    "iPhone Safari may show a download, audio preview or share menu. Use Share → Save to Files when available and confirm the file is saved. A click does not guarantee automatic saving.",
+    "Safari sur iPhone peut afficher un téléchargement, un aperçu audio ou le partage. Utilisez Partager → Enregistrer dans Fichiers si disponible, puis vérifiez le fichier. Un clic ne garantit pas l’enregistrement automatique.",
+    "Safari en iPhone puede mostrar una descarga, una vista previa o el menú Compartir. Usa Compartir → Guardar en Archivos cuando esté disponible y confirma que se guardó. Un clic no garantiza el guardado automático."
+  ],
+  [
+    "账号私人歌曲库 · 接入验收",
+    "Private account library · Integration review",
+    "Bibliothèque privée du compte · Vérification",
+    "Biblioteca privada de la cuenta · Verificación"
+  ],
+  [
+    "仅在本机验收服务器启用 API；主站尚未发布。账号歌曲存储在私人云端；本机导入内容不会自动上传。刷新后重新登录即可读取已保存歌曲。",
+    "The API runs on the local review server; this page is not published. Account songs use private cloud storage. Local imports are not uploaded automatically. Sign in again after refreshing to read saved songs.",
+    "L’API fonctionne sur le serveur local d’essai ; cette page n’est pas publiée. Les morceaux du compte sont stockés dans le cloud privé. Les imports locaux ne sont pas envoyés automatiquement. Reconnectez-vous après actualisation.",
+    "La API funciona en el servidor local de pruebas; esta página no está publicada. Las canciones de la cuenta se guardan en la nube privada. Las importaciones locales no se suben automáticamente. Inicia sesión otra vez tras actualizar."
+  ],
+  [
+    "尚未登录，请使用你为 RUNLU 设置的账号密码。",
+    "Not signed in. Use the password you set for your RUNLU account.",
+    "Non connecté. Utilisez le mot de passe de votre compte RUNLU.",
+    "Sin iniciar sesión. Usa la contraseña que configuraste para tu cuenta RUNLU."
+  ],
+  [
+    "RUNLU 账号邮箱",
+    "RUNLU account email",
+    "Adresse e-mail du compte RUNLU",
+    "Correo de la cuenta RUNLU"
+  ],
+  [
+    "密码",
+    "Password",
+    "Mot de passe",
+    "Contraseña"
+  ],
+  [
+    "登录并读取私人歌曲库",
+    "Sign in and open private library",
+    "Se connecter et ouvrir la bibliothèque privée",
+    "Iniciar sesión y abrir la biblioteca privada"
+  ],
+  [
+    "忘记 RUNLU 密码？前往账号页找回",
+    "Forgot your RUNLU password? Open the account page",
+    "Mot de passe RUNLU oublié ? Ouvrir la page du compte",
+    "¿Olvidaste tu contraseña RUNLU? Abrir la página de cuenta"
+  ],
+  [
+    "刷新账号歌曲",
+    "Refresh account songs",
+    "Actualiser les morceaux du compte",
+    "Actualizar canciones de la cuenta"
+  ],
+  [
+    "退出本页账号",
+    "Sign out of this page",
+    "Se déconnecter de cette page",
+    "Cerrar sesión en esta página"
+  ],
+  [
+    "加载更多",
+    "Load more",
+    "Charger plus",
+    "Cargar más"
+  ],
+  [
+    "When the Lights Go Down · V2 创作配置",
+    "When the Lights Go Down · V2 creative recipe",
+    "When the Lights Go Down · Configuration créative V2",
+    "When the Lights Go Down · Configuración creativa V2"
+  ],
+  [
+    "72 BPM · E minor · 约 3–3.5 分钟。深情电吉他、男中低音与女中音对唱、自然交流与分层和声。",
+    "72 BPM · E minor · About 3–3.5 minutes. Expressive electric guitar, baritone/alto duet, natural exchanges and layered harmonies.",
+    "72 BPM · Mi mineur · Environ 3 à 3,5 minutes. Guitare électrique expressive, duo baryton/alto, échanges naturels et harmonies superposées.",
+    "72 BPM · Mi menor · Unos 3–3,5 minutos. Guitarra eléctrica expresiva, dúo barítono/contralto, diálogo natural y armonías en capas."
+  ],
+  [
+    "这些是提示词目标，尚未生成或试听验收，不保证模型精确控制声部、调性或时长。",
+    "These are prompt goals. No V2 audio has been generated or reviewed; exact voices, key and duration are not guaranteed.",
+    "Ce sont des objectifs de consigne. Aucun audio V2 n’a été généré ou évalué ; les voix, la tonalité et la durée exactes ne sont pas garanties.",
+    "Son objetivos de la indicación. No se ha generado ni evaluado audio V2; no se garantizan voces, tonalidad ni duración exactas."
+  ],
+  [
+    "查看 V2 歌词与制作配置（不生成）",
+    "View V2 lyrics and production recipe (no generation)",
+    "Voir les paroles et la configuration V2 (sans génération)",
+    "Ver letra y configuración V2 (sin generar)"
+  ],
+  [
+    "独立 V2 配置尚未载入；没有 V2 成品音频。",
+    "The V2 recipe is not loaded. No finished V2 audio exists.",
+    "La configuration V2 n’est pas chargée. Aucun audio V2 finalisé n’existe.",
+    "La configuración V2 no está cargada. No existe audio V2 terminado."
+  ],
+  [
+    "V2 配置 · 只读",
+    "V2 recipe · Read only",
+    "Configuration V2 · Lecture seule",
+    "Configuración V2 · Solo lectura"
+  ],
+  [
+    "歌词与声部安排",
+    "Lyrics and vocal roles",
+    "Paroles et répartition des voix",
+    "Letra y reparto de voces"
+  ],
+  [
+    "制作提示",
+    "Production direction",
+    "Consignes de production",
+    "Indicaciones de producción"
+  ],
+  [
+    "下载独立 V2 配置",
+    "Download the separate V2 recipe",
+    "Télécharger la configuration V2 indépendante",
+    "Descargar la configuración V2 independiente"
+  ],
+  [
+    "收费生成保持关闭。账号私人库已配置，当前通过本机验收入口访问。",
+    "Paid generation stays disabled. The private account library is configured and accessible through local review.",
+    "La génération payante reste désactivée. La bibliothèque privée est configurée et accessible par l’interface locale d’essai.",
+    "La generación de pago sigue desactivada. La biblioteca privada está configurada y disponible desde la prueba local."
+  ],
+  [
+    "未开始下载？点此打开或保存 MP3",
+    "Download did not start? Open or save the MP3 here",
+    "Le téléchargement n’a pas commencé ? Ouvrir ou enregistrer le MP3 ici",
+    "¿No comenzó la descarga? Abrir o guardar el MP3 aquí"
+  ],
+  [
+    "试听 / 刷新播放链接",
+    "Listen / Refresh playback link",
+    "Écouter / Actualiser le lien audio",
+    "Escuchar / Actualizar enlace de audio"
+  ],
+  [
+    "Download MP3",
+    "Download MP3",
+    "Télécharger le MP3",
+    "Descargar MP3"
+  ],
+  [
+    "尚无歌曲。导入现有 MP3 即可开始免费测试。",
+    "No songs yet. Import an existing MP3 for a free test.",
+    "Aucun morceau. Importez un MP3 existant pour un essai gratuit.",
+    "Aún no hay canciones. Importa un MP3 existente para una prueba gratuita."
+  ],
+  [
+    "音频不可用或文件损坏，请重新导入原始 MP3。",
+    "Audio unavailable or damaged. Import the original MP3 again.",
+    "Audio indisponible ou endommagé. Réimportez le MP3 original.",
+    "Audio no disponible o dañado. Vuelve a importar el MP3 original."
+  ],
+  [
+    "歌曲文件不可用，请重新导入。",
+    "Song file unavailable. Import it again.",
+    "Fichier audio indisponible. Réimportez-le.",
+    "Archivo de canción no disponible. Impórtalo de nuevo."
+  ],
+  [
+    "已发起下载。Safari 如显示预览，可分享并存储到“文件”。请确认文件已保存。",
+    "Download requested. If Safari opens a preview, use Share to save to Files. Confirm that the file was saved.",
+    "Téléchargement demandé. Si Safari ouvre un aperçu, utilisez Partager pour enregistrer dans Fichiers. Vérifiez l’enregistrement.",
+    "Descarga solicitada. Si Safari abre una vista previa, usa Compartir para guardar en Archivos. Confirma que se guardó."
+  ],
+  [
+    "已发起下载。Safari 如显示预览，可分享并存储到“文件”；请确认已保存。",
+    "Download requested. If Safari opens a preview, share it to Files and confirm it is saved.",
+    "Téléchargement demandé. Si Safari ouvre un aperçu, partagez-le vers Fichiers et vérifiez l’enregistrement.",
+    "Descarga solicitada. Si Safari abre una vista previa, compártela en Archivos y confirma que se guardó."
+  ],
+  [
+    "此前已发起下载（实际保存需自行确认）。",
+    "Download previously requested (confirm the saved file yourself).",
+    "Téléchargement déjà demandé (vérifiez vous-même le fichier enregistré).",
+    "Descarga solicitada anteriormente (confirma que el archivo se guardó)."
+  ],
+  [
+    "尚未下载",
+    "Not downloaded yet",
+    "Pas encore téléchargé",
+    "Aún sin descargar"
+  ],
+  [
+    "歌曲库不可用，请检查浏览器存储设置。",
+    "Library unavailable. Check browser storage settings.",
+    "Bibliothèque indisponible. Vérifiez le stockage du navigateur.",
+    "Biblioteca no disponible. Revisa el almacenamiento del navegador."
+  ],
+  [
+    "请输入歌曲名称。",
+    "Enter a song title.",
+    "Saisissez un titre.",
+    "Introduce un título."
+  ],
+  [
+    "正在验证并保存 MP3…",
+    "Checking and saving MP3…",
+    "Vérification et enregistrement du MP3…",
+    "Verificando y guardando MP3…"
+  ],
+  [
+    "已保存到本机。可直接试听、下载，刷新后重播。",
+    "Saved locally. Listen, download and replay after refreshing.",
+    "Enregistré localement. Écoutez, téléchargez et réécoutez après actualisation.",
+    "Guardado localmente. Escucha, descarga y vuelve a reproducir tras actualizar."
+  ],
+  [
+    "本机歌曲库已就绪 · 免费测试模式",
+    "Local library ready · Free test mode",
+    "Bibliothèque locale prête · Mode d’essai gratuit",
+    "Biblioteca local lista · Modo de prueba gratuito"
+  ],
+  [
+    "无法打开本机歌曲库，请检查浏览器存储设置。",
+    "Cannot open the local library. Check browser storage settings.",
+    "Impossible d’ouvrir la bibliothèque locale. Vérifiez le stockage du navigateur.",
+    "No se puede abrir la biblioteca local. Revisa el almacenamiento del navegador."
+  ],
+  [
+    "请关闭其他工作室页面后重试。",
+    "Close other Studio tabs and try again.",
+    "Fermez les autres onglets Studio et réessayez.",
+    "Cierra las otras pestañas del estudio e inténtalo de nuevo."
+  ],
+  [
+    "保存失败：存储空间不足或浏览器存储不可用。请保留原始 MP3。",
+    "Save failed: browser storage is full or unavailable. Keep the original MP3.",
+    "Échec de l’enregistrement : stockage plein ou indisponible. Conservez le MP3 original.",
+    "Error al guardar: almacenamiento lleno o no disponible. Conserva el MP3 original."
+  ],
+  [
+    "请选择有效 MP3（最大 50 MB）。",
+    "Choose a valid MP3 (up to 50 MB).",
+    "Choisissez un MP3 valide (50 Mo maximum).",
+    "Elige un MP3 válido (hasta 50 MB)."
+  ],
+  [
+    "文件内容不是 MP3，未保存。",
+    "This file is not MP3. Nothing was saved.",
+    "Ce fichier n’est pas un MP3. Rien n’a été enregistré.",
+    "El archivo no es MP3. No se guardó nada."
+  ],
+  [
+    "音频读取超时，未保存。",
+    "Audio loading timed out. Nothing was saved.",
+    "Chargement audio expiré. Rien n’a été enregistré.",
+    "Se agotó el tiempo de carga. No se guardó nada."
+  ],
+  [
+    "音频时长无效，未保存。",
+    "Invalid audio duration. Nothing was saved.",
+    "Durée audio invalide. Rien n’a été enregistré.",
+    "Duración de audio no válida. No se guardó nada."
+  ],
+  [
+    "浏览器无法播放此 MP3，未保存。",
+    "The browser cannot play this MP3. Nothing was saved.",
+    "Le navigateur ne peut pas lire ce MP3. Rien n’a été enregistré.",
+    "El navegador no puede reproducir este MP3. No se guardó nada."
+  ],
+  [
+    "正在载入 V2 配置…",
+    "Loading the V2 recipe…",
+    "Chargement de la configuration V2…",
+    "Cargando la configuración V2…"
+  ],
+  [
+    "配置文件暂不可用，请稍后重试。",
+    "Recipe unavailable. Try again later.",
+    "Configuration indisponible. Réessayez plus tard.",
+    "Configuración no disponible. Inténtalo más tarde."
+  ],
+  [
+    "V2 配置不完整，未载入。",
+    "Incomplete V2 recipe. Not loaded.",
+    "Configuration V2 incomplète. Non chargée.",
+    "Configuración V2 incompleta. No se cargó."
+  ],
+  [
+    "V2 配置已载入，仅供查看；未生成音频，不会覆盖 V1。",
+    "V2 recipe loaded for review only. No audio generated; V1 is preserved.",
+    "Configuration V2 chargée en lecture seule. Aucun audio généré ; V1 est préservée.",
+    "Configuración V2 cargada solo para consultar. No se generó audio; V1 se conserva."
+  ],
+  [
+    "会话已过期，请重新登录。",
+    "Session expired. Sign in again.",
+    "Session expirée. Reconnectez-vous.",
+    "La sesión caducó. Inicia sesión de nuevo."
+  ],
+  [
+    "已登录，但无法连接本机歌曲服务。请确认验收服务器正在运行后点击刷新。",
+    "Signed in, but the local song service is unreachable. Check that the review server is running, then refresh.",
+    "Connecté, mais le service audio local est inaccessible. Vérifiez le serveur d’essai, puis actualisez.",
+    "Sesión iniciada, pero el servicio local no responde. Comprueba el servidor de pruebas y actualiza."
+  ],
+  [
+    "登录已失效，请重新登录。",
+    "Sign-in expired. Sign in again.",
+    "Connexion expirée. Reconnectez-vous.",
+    "El acceso caducó. Inicia sesión de nuevo."
+  ],
+  [
+    "歌曲不存在或无权访问。",
+    "Song not found or access denied.",
+    "Morceau introuvable ou accès refusé.",
+    "Canción no encontrada o acceso denegado."
+  ],
+  [
+    "歌曲尚未保存为可播放音频。",
+    "The song has no saved playable audio yet.",
+    "Le morceau n’a pas encore d’audio enregistré lisible.",
+    "La canción aún no tiene audio reproducible guardado."
+  ],
+  [
+    "歌曲服务暂不可用，请在本机验收服务器打开本页。",
+    "Song service unavailable. Open this page on the local review server.",
+    "Service audio indisponible. Ouvrez cette page sur le serveur local d’essai.",
+    "Servicio de canciones no disponible. Abre esta página en el servidor local de pruebas."
+  ],
+  [
+    "请求失败，请重试。",
+    "Request failed. Try again.",
+    "Échec de la demande. Réessayez.",
+    "La solicitud falló. Inténtalo de nuevo."
+  ],
+  [
+    "等待音频",
+    "Waiting for audio",
+    "En attente d’audio",
+    "Esperando audio"
+  ],
+  [
+    "播放链接可能已过期，点击“刷新播放链接”重新获取，无需重新生成。",
+    "The audio link may have expired. Refresh the playback link; do not generate again.",
+    "Le lien audio a peut-être expiré. Actualisez-le sans générer de nouveau.",
+    "El enlace de audio puede haber caducado. Actualízalo sin volver a generar."
+  ],
+  [
+    "链接已更新，请点击播放器播放。",
+    "Link refreshed. Press play in the player.",
+    "Lien actualisé. Lancez la lecture dans le lecteur.",
+    "Enlace actualizado. Pulsa reproducir en el reproductor."
+  ],
+  [
+    "下载地址无效。",
+    "Invalid download address.",
+    "Adresse de téléchargement invalide.",
+    "Dirección de descarga no válida."
+  ],
+  [
+    "下载失败或链接已过期，请重试。",
+    "Download failed or link expired. Try again.",
+    "Téléchargement échoué ou lien expiré. Réessayez.",
+    "La descarga falló o el enlace caducó. Inténtalo de nuevo."
+  ],
+  [
+    "未返回有效 MP3。",
+    "No valid MP3 was returned.",
+    "Aucun MP3 valide n’a été reçu.",
+    "No se recibió un MP3 válido."
+  ],
+  [
+    "已读取账号私人歌曲库。",
+    "Private account library loaded.",
+    "Bibliothèque privée du compte chargée.",
+    "Biblioteca privada de la cuenta cargada."
+  ],
+  [
+    "账号歌曲库暂无已保存歌曲。本机歌曲不会自动上传。",
+    "No saved account songs yet. Local songs are not uploaded automatically.",
+    "Aucun morceau enregistré dans le compte. Les morceaux locaux ne sont pas envoyés automatiquement.",
+    "La cuenta aún no tiene canciones guardadas. Las canciones locales no se suben automáticamente."
+  ],
+  [
+    "正在登录…",
+    "Signing in…",
+    "Connexion…",
+    "Iniciando sesión…"
+  ],
+  [
+    "账号服务响应异常，请稍后重试。",
+    "Unexpected account service response. Try again later.",
+    "Réponse inattendue du service de compte. Réessayez plus tard.",
+    "Respuesta inesperada del servicio de cuenta. Inténtalo más tarde."
+  ],
+  [
+    "邮箱或 RUNLU 密码不正确。忘记密码可通过下方账号页找回。",
+    "Incorrect email or RUNLU password. Use the account link below to recover your password.",
+    "Adresse e-mail ou mot de passe RUNLU incorrect. Utilisez le lien du compte pour récupérer le mot de passe.",
+    "Correo o contraseña RUNLU incorrectos. Usa el enlace de cuenta para recuperar la contraseña."
+  ],
+  [
+    "请先在邮箱中确认 RUNLU 注册邮件，再登录。",
+    "Confirm your RUNLU registration email before signing in.",
+    "Confirmez votre inscription RUNLU par e-mail avant de vous connecter.",
+    "Confirma el correo de registro RUNLU antes de iniciar sesión."
+  ],
+  [
+    "此账号暂时不可用，请联系 RUNLU 支持。",
+    "This account is unavailable. Contact RUNLU support.",
+    "Ce compte est indisponible. Contactez l’assistance RUNLU.",
+    "Esta cuenta no está disponible. Contacta con soporte de RUNLU."
+  ],
+  [
+    "登录尝试过于频繁，请稍后再试。",
+    "Too many sign-in attempts. Try again later.",
+    "Trop de tentatives de connexion. Réessayez plus tard.",
+    "Demasiados intentos de acceso. Inténtalo más tarde."
+  ],
+  [
+    "登录未成功，请通过下方 RUNLU 账号页检查账号状态。",
+    "Sign-in unsuccessful. Check your account using the RUNLU account link below.",
+    "Connexion non aboutie. Vérifiez votre compte via le lien RUNLU ci-dessous.",
+    "No se pudo iniciar sesión. Revisa tu cuenta mediante el enlace RUNLU inferior."
+  ],
+  [
+    "请使用已注册的 RUNLU 账号登录。",
+    "Sign in with a registered RUNLU account.",
+    "Connectez-vous avec un compte RUNLU enregistré.",
+    "Inicia sesión con una cuenta RUNLU registrada."
+  ],
+  [
+    "此账号需要多因素验证，请使用现有账号页面完成验证后再接入。",
+    "This account requires multi-factor verification. Complete it through the existing account flow before connecting.",
+    "Ce compte nécessite une vérification multifacteur. Effectuez-la via la page du compte avant la connexion.",
+    "Esta cuenta requiere verificación multifactor. Complétala mediante la página de cuenta antes de conectar."
+  ],
+  [
+    "已登录，正在读取私人歌曲库…",
+    "Signed in. Loading the private library…",
+    "Connecté. Chargement de la bibliothèque privée…",
+    "Sesión iniciada. Cargando la biblioteca privada…"
+  ],
+  [
+    "无法连接 RUNLU 账号服务，请检查网络后再试。",
+    "Cannot reach the RUNLU account service. Check your network and try again.",
+    "Service de compte RUNLU inaccessible. Vérifiez votre réseau et réessayez.",
+    "No se puede conectar al servicio de cuenta RUNLU. Revisa la red e inténtalo de nuevo."
+  ],
+  [
+    "已清除本页会话与私人播放链接。",
+    "This page's session and private playback links were cleared.",
+    "La session de cette page et les liens audio privés ont été effacés.",
+    "Se borraron la sesión de esta página y los enlaces privados de reproducción."
+  ],
+  [
+    "本页已退出；远端退出请求未确认。",
+    "Signed out locally; remote sign-out was not confirmed.",
+    "Déconnexion locale effectuée ; déconnexion distante non confirmée.",
+    "Sesión local cerrada; no se confirmó el cierre remoto."
+  ],
+  [
+    "Golden Echoes · 原创对唱工作室 · 离线预览",
+    "Golden Echoes · Original Duet Workshop · Offline Preview",
+    "Golden Echoes · Atelier de duo original · Aperçu hors ligne",
+    "Golden Echoes · Taller de dúo original · Vista previa sin conexión"
+  ],
+  [
+    "写作、排练及比较本机样音。本页不会生成人声或上传文件。",
+    "Write, rehearse and compare local demo recordings. This page does not generate AI vocals or upload your files.",
+    "Écrivez, répétez et comparez des démos locales. Cette page ne génère pas de voix et n’envoie pas vos fichiers.",
+    "Escribe, ensaya y compara grabaciones locales. Esta página no genera voces ni sube archivos."
+  ],
+  [
+    "01 · 歌曲蓝图",
+    "01 · Song blueprint",
+    "01 · Plan du morceau",
+    "01 · Plan de la canción"
+  ],
+  [
+    "BPM",
+    "BPM",
+    "BPM",
+    "BPM"
+  ],
+  [
+    "调性",
+    "Key",
+    "Tonalité",
+    "Tonalidad"
+  ],
+  [
+    "对唱歌词 / 声部提示",
+    "Duet lyrics / singer cues",
+    "Paroles du duo / indications vocales",
+    "Letra del dúo / indicaciones vocales"
+  ],
+  [
+    "制作提示词",
+    "Production prompt",
+    "Consigne de production",
+    "Indicación de producción"
+  ],
+  [
+    "保存在此 iPhone",
+    "Save on this iPhone",
+    "Enregistrer sur cet iPhone",
+    "Guardar en este iPhone"
+  ],
+  [
+    "导出制作方案 JSON",
+    "Export project JSON",
+    "Exporter le projet JSON",
+    "Exportar proyecto JSON"
+  ],
+  [
+    "复制制作提示词",
+    "Copy production prompt",
+    "Copier la consigne",
+    "Copiar indicación de producción"
+  ],
+  [
+    "就绪 · 仅本机",
+    "Ready · local only",
+    "Prêt · local uniquement",
+    "Listo · solo local"
+  ],
+  [
+    "02 · A/B 试听",
+    "02 · A/B listening",
+    "02 · Écoute A/B",
+    "02 · Escucha A/B"
+  ],
+  [
+    "导入自己的样音文件，仅在当前浏览器会话中保留。",
+    "Import your own demo audio files. They stay in this browser session.",
+    "Importez vos démos audio. Elles restent dans cette session du navigateur.",
+    "Importa tus archivos de demostración. Permanecen en esta sesión del navegador."
+  ],
+  [
+    "样音 A",
+    "Demo A",
+    "Démo A",
+    "Demo A"
+  ],
+  [
+    "样音 B",
+    "Demo B",
+    "Démo B",
+    "Demo B"
+  ],
+  [
+    "切换 A / B",
+    "Switch A / B",
+    "Basculer A / B",
+    "Cambiar A / B"
+  ],
+  [
+    "尚未载入样音",
+    "No demo loaded",
+    "Aucune démo chargée",
+    "Sin demo cargada"
+  ],
+  [
+    "03 · 试听笔记",
+    "03 · Review notes",
+    "03 · Notes d’écoute",
+    "03 · Notas de escucha"
+  ],
+  [
+    "改进之处",
+    "What to improve",
+    "Points à améliorer",
+    "Qué mejorar"
+  ],
+  [
+    "保存笔记",
+    "Save notes",
+    "Enregistrer les notes",
+    "Guardar notas"
+  ],
+  [
+    "LocalStorage 仅保存文字。刷新后需重新导入音频。清理 Safari 数据前请先导出 JSON 备份。",
+    "LocalStorage saves text only. Audio files must be re-imported after refreshing. Export a JSON backup before clearing Safari data.",
+    "Le stockage local ne conserve que le texte. Réimportez l’audio après actualisation. Exportez une sauvegarde JSON avant d’effacer les données Safari.",
+    "El almacenamiento local solo guarda texto. Vuelve a importar el audio tras actualizar. Exporta una copia JSON antes de borrar datos de Safari."
+  ],
+  [
+    "← 原 RUNLU MUSIC 离线播放器",
+    "← Original RUNLU MUSIC offline player",
+    "← Lecteur hors ligne RUNLU MUSIC d’origine",
+    "← Reproductor sin conexión RUNLU MUSIC original"
+  ],
+  [
+    "已保存在此设备",
+    "Saved locally on this device",
+    "Enregistré localement sur cet appareil",
+    "Guardado localmente en este dispositivo"
+  ],
+  [
+    "本机保存不可用，请导出 JSON",
+    "Local save unavailable; use Export JSON",
+    "Enregistrement local indisponible ; exportez le JSON",
+    "Guardado local no disponible; exporta JSON"
+  ],
+  [
+    "提示词已复制",
+    "Prompt copied",
+    "Consigne copiée",
+    "Indicación copiada"
+  ],
+  [
+    "请选择并复制高亮提示词",
+    "Select and copy the highlighted prompt",
+    "Sélectionnez et copiez la consigne surlignée",
+    "Selecciona y copia la indicación resaltada"
+  ]
+];
+ const dictionary=new Map();for(const row of rows)for(const text of row)dictionary.set(text,row);
+ const saved=new WeakMap(),placeholders=new WeakMap();
+ const language=()=>window.RUNLULanguage?.get()||'en';
+ const choose=row=>row[languages.indexOf(language())]||row[1];
+ function text(source){
+  if(dictionary.has(source))return choose(dictionary.get(source));
+  const prefixes=[['下载失败：',['下载失败：','Download failed: ','Échec du téléchargement : ','Error de descarga: ']],['载入失败：',['载入失败：','Loading failed: ','Échec du chargement : ','Error al cargar: ']],['已登录：',['已登录：','Signed in: ','Connecté : ','Sesión iniciada: ']]];
+  for(const [prefix,labels] of prefixes)if(source.startsWith(prefix))return choose(labels)+text(source.slice(prefix.length));
+  if(/^.+ · \d+ 秒 · [a-z_]+$/.test(source))return source.replace(/(\d+) 秒/,(_,n)=>n+choose([' 秒',' seconds',' secondes',' segundos']));
+  if(source.startsWith('Song ID: '))return source.replace('本机已保存',choose(['本机已保存','Saved locally','Enregistré localement','Guardado localmente']));
+  if(/^.+ · V2 · English · 男中低音 \/ 女中音对唱$/.test(source))return source.replace('男中低音 / 女中音对唱',choose(['男中低音 / 女中音对唱','Baritone / alto duet','Duo baryton / alto','Dúo barítono / contralto']));
+  if(/^Selected: Demo [AB]/.test(source))return source.replace('Selected: Demo ',choose(['已选：样音 ','Selected: Demo ','Sélection : Démo ','Selección: Demo ']));
+  if(/^Import Demo [AB] first$/.test(source))return choose(['请先导入样音 ','Import Demo ','Importez la démo ','Importa Demo '])+source.match(/[AB]/)[0]+choose(['',' first',' d’abord',' primero']);
+  if(/^Tap play on Demo [AB]$/.test(source))return choose(['请点击播放样音 ','Tap play on Demo ','Lancez la démo ','Pulsa reproducir en Demo '])+source.match(/[AB]/)[0];
+  return source;
+ }
+ function render(){
+  document.querySelectorAll('[placeholder]').forEach(element=>{if(!placeholders.has(element))placeholders.set(element,element.placeholder);element.placeholder=text(placeholders.get(element));});
+  const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  for(let node=walk.nextNode();node;node=walk.nextNode()){
+   if(node.parentElement?.closest('script,style,textarea,input,select,pre,audio,video,[data-music-authored]'))continue;
+   let record=saved.get(node);
+   if(!record||node.data!==record.output){record={source:node.data,output:node.data};saved.set(node,record);}
+   const match=record.source.match(/^(\s*)([\s\S]*?)(\s*)$/),output=match[1]+text(match[2])+match[3];
+   record.output=output;if(node.data!==output)node.data=output;
+  }
+ }
+ let queued=false;
+ const queue=()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;render();});};
+ window.addEventListener('runlu:languagechange',queue);
+ new MutationObserver(queue).observe(document.body,{subtree:true,childList:true,characterData:true});
+ render();
+})();

@@ -31,6 +31,7 @@ def main():
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.goto(f'http://127.0.0.1:{server.server_port}/music-studio-v2.html')
+            page.locator('[data-runlu-language-select]').select_option('zh')
             page.wait_for_function("() => document.querySelector('#status').textContent.includes('已就绪')")
             page.locator('#file').set_input_files(str(source))
             page.locator('#save').click()
@@ -79,6 +80,7 @@ def main():
             fresh = browser.new_context()
             other = fresh.new_page()
             other.goto(page.url)
+            other.locator('[data-runlu-language-select]').select_option('zh')
             other.wait_for_function("() => document.querySelector('#status').textContent.includes('已就绪')")
             assert other.locator('article').count() == 0
             page.locator('#recipe-load').click()

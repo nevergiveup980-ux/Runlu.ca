@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,6 +26,8 @@ def main():
             device=pw.devices['iPhone 13'] if engine=='webkit' else {}
             context=browser.new_context(accept_downloads=True,**device)
             page=context.new_page()
+            if os.environ.get('RUNLU_TEST_BASELINE_NO_I18N')=='1':
+                page.route('**/music/ui-language.js',lambda route:route.fulfill(body='',content_type='text/javascript'))
             calls=[]
             state={'expired':False,'unavailable':True,'download_failed':False,'auth_error':True,'auth_network':False}
             def auth(route):
@@ -38,7 +41,15 @@ def main():
                     route.fulfill(json={})
                 elif '/storage/v1/' in route.request.url:
                     if state['download_failed']: route.fulfill(status=403,json={'error':'expired'})
-                    else: route.fulfill(body=audio,content_type='audio/mpeg')
+                    else:
+                        # Match real Storage range behavior used by Safari media requests.
+                        byte_range=route.request.headers.get('range')
+                        match=re.fullmatch(r'bytes=(\d+)-(\d*)',byte_range or '')
+                        if match:
+                            start=int(match[1]);end=min(int(match[2]) if match[2] else len(audio)-1,len(audio)-1)
+                            if start>=len(audio): route.fulfill(status=416,headers={'Content-Range':f'bytes */{len(audio)}'})
+                            else: route.fulfill(status=206,body=audio[start:end+1],content_type='audio/mpeg',headers={'Content-Range':f'bytes {start}-{end}/{len(audio)}','Accept-Ranges':'bytes'})
+                        else: route.fulfill(body=audio,content_type='audio/mpeg',headers={'Accept-Ranges':'bytes'})
                 else:
                     raise AssertionError('Unexpected external request: '+route.request.url)
             page.route(PROJECT+'/**',auth)
@@ -58,6 +69,7 @@ def main():
             errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto(f'http://127.0.0.1:{server.server_port}/music-studio-v2.html')
+            page.locator('[data-runlu-language-select]').select_option('zh')
             assert not calls
             page.locator('#cloud-email').fill('fixture@example.test')
             page.locator('#cloud-password').fill('fake-test-password')
@@ -76,8 +88,12 @@ def main():
             state['unavailable']=False
             page.get_by_role('button',name='试听 / 刷新播放链接').click()
             page.wait_for_function("() => document.querySelector('#cloud-songs audio').readyState>=1")
-            page.locator('#cloud-songs audio').evaluate('(a)=>a.play()')
-            page.wait_for_function("() => document.querySelector('#cloud-songs audio').currentTime>0")
+            page.locator('#cloud-songs audio').evaluate('(a)=>{a.play().catch(e=>a.dataset.playError=e.name)}')
+            try:
+                page.wait_for_function("() => document.querySelector('#cloud-songs audio').currentTime>0",timeout=10000)
+            except Exception:
+                print('Media diagnostics:',page.locator('#cloud-songs audio').evaluate('(a)=>({paused:a.paused,ready:a.readyState,time:a.currentTime,error:a.error?.code,playError:a.dataset.playError})'),errors)
+                raise
             state['download_failed']=True
             page.locator('#cloud-songs button').last.click()
             page.wait_for_function("() => document.querySelector('#cloud-songs article p').textContent.includes('下载失败或链接已过期')")
@@ -92,7 +108,7 @@ def main():
             fallback=page.get_by_role('link',name='未开始下载？点此打开或保存 MP3')
             assert fallback.is_visible()
             assert fallback.get_attribute('download')=='When the Lights Go Down-V1.mp3'
-            assert page.evaluate('localStorage.length')==0
+            assert page.evaluate('Object.keys(localStorage)')==['runlu_site_language']
             state['expired']=True
             page.locator('#cloud-refresh').click()
             page.wait_for_function("() => document.querySelector('#cloud-status').textContent.includes('登录已失效')")
