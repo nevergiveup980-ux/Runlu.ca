@@ -10,6 +10,11 @@ export function createJobStore({url,publishableKey,serverKey,fetchImpl=fetch}){
   const data=await response.json();return Array.isArray(data)?data[0]:data;
  }
  return {
+  async health(){
+   if(!serverKey)return false;
+   const headers={apikey:serverKey};if(!serverKey.startsWith('sb_secret_'))headers.Authorization='Bearer '+serverKey;
+   try{const response=await fetchImpl(origin+'/rest/v1/runlu_music_jobs?select=id&limit=0',{headers,redirect:'error',signal:AbortSignal.timeout(5000)});if(!response.ok)return false;const rows=await response.json();return Array.isArray(rows)&&rows.length===0;}catch{return false;}
+  },
   submit:(owner,key,project)=>rpc('runlu_music_job_submit',{p_owner:owner,p_key:key,p_snapshot:project}),
   claim:(owner,id)=>rpc('runlu_music_job_claim',{p_owner:owner,p_id:id}),
   finish:(owner,id,status,error)=>rpc('runlu_music_job_finish',{p_owner:owner,p_id:id,p_status:status,p_error:error}),

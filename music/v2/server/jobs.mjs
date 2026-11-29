@@ -13,7 +13,7 @@ export function createJobHandler({backend,store,enabled=false,allowedOrigins=[]}
   try{
    if(request.headers.get('origin')&&!allowedOrigins.includes(request.headers.get('origin')))return json({error_code:'ORIGIN_BLOCKED'},403);
    const url=new URL(request.url),path=url.pathname.replace(/^\/api\/music\//,'');
-   if(path==='jobs/capabilities'&&request.method==='GET')return json({free_jobs_enabled:enabled,paid_generation_enabled:false,mode:'validation_only'});
+   if(path==='jobs/capabilities'&&request.method==='GET'){const ready=enabled&&(typeof store.health!=='function'||await store.health());return json({free_jobs_enabled:ready,backend_ready:ready,paid_generation_enabled:false,mode:'validation_only'});}
    if(!/^jobs(?:\/[0-9a-f-]+)?$/i.test(path))return json({error_code:'NOT_FOUND'},404);
    const auth=request.headers.get('authorization');if(!/^Bearer [^\s]+$/.test(auth||''))return json({error_code:'UNAUTHENTICATED'},401);
    const token=auth.slice(7),user=await backend.verify(token);if(!isUUID(user?.id)||user.is_anonymous)return json({error_code:'UNAUTHENTICATED'},401);
