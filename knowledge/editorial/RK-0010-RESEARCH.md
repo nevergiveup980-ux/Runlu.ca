@@ -1,0 +1,5 @@
+# RK-0010 — Research checkpoint
+2026-11-28
+Exact phrase searches for current Chinese (without final punctuation), French and Spanish titles yielded related marketing/relationship material but no exact title in the returned results. This is a limited indexed-web check, not exhaustive clearance. Earlier English search is recorded in the brief; independent trademark and copyright checks remain pending.
+Opened BDC https://www.bdc.ca/en/articles-tools/marketing-sales-export/sales/5-step-customer-profitability-analysis ; page title confirmed, article body not fully inspected in this pass. Do not treat as fully verified.
+Opened Xero Canada https://www.xero.com/ca/guides/how-to-increase-prices/ ; title and March 5 2026 date confirmed, visible key takeaways discuss reviewing margins and transparent communication of price changes. Suitable optional background reading, not evidence for fictional case. No copied quotations, statistics or graphics incorporated. Other brief references remain pending. Independent rights and native-language review remain pending. No production change.
