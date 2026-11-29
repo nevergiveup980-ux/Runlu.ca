@@ -2,6 +2,7 @@
 (()=>{
  const languages=['zh','en','fr','es'];
  const rows=[
+ ["请点击播放器继续播放。","Tap the player to resume playback.","Touchez le lecteur pour reprendre la lecture.","Toca el reproductor para continuar."],
   [
     "男女声区分、和声、吉他音色、副歌、发音…",
     "Male/female separation, harmony, guitar tone, hook, pronunciation…",

@@ -1,10 +1,11 @@
+import {connectMedia} from './media.mjs';
 // Explicit account-library login. Tokens stay in memory and never enter URLs/storage.
 const ROOT='https://ekrnknlawekeoszzkamd.supabase.co';
 const KEY='sb_publishable_Jr12gnQ7UrU6Wv9xz4L1aA_bcTZiGqn';
 const $=id=>document.getElementById(id);
-let session=null,epoch=0,nextCursor=null,listSequence=0;const urls=new Set();
+let session=null,epoch=0,nextCursor=null,listSequence=0;const urls=new Set(),mediaCleanups=new Set();
 function message(text){$('cloud-status').textContent=text;}
-function clear(){ $('cloud-login').hidden=false;$('cloud-help').hidden=false;$('cloud-account').hidden=true;$('cloud-account').textContent='';$('cloud-refresh').disabled=true;$('cloud-logout').disabled=true;epoch++;listSequence++;document.querySelectorAll('#cloud-songs audio').forEach(audio=>{audio.pause();audio.removeAttribute('src');audio.load();});session=null;nextCursor=null;for(const url of urls)URL.revokeObjectURL(url);urls.clear();$('cloud-songs').replaceChildren();$('cloud-more').hidden=true;}
+function clear(){ $('cloud-login').hidden=false;$('cloud-help').hidden=false;$('cloud-account').hidden=true;$('cloud-account').textContent='';$('cloud-refresh').disabled=true;$('cloud-logout').disabled=true;epoch++;listSequence++;document.querySelectorAll('#cloud-songs audio').forEach(audio=>{audio.pause();audio.removeAttribute('src');audio.load();});session=null;nextCursor=null;for(const cleanup of mediaCleanups)cleanup();mediaCleanups.clear();for(const url of urls)URL.revokeObjectURL(url);urls.clear();$('cloud-songs').replaceChildren();$('cloud-more').hidden=true;}
 async function api(path){
  if(!session||Date.now()>=session.expires_at){clear();message('会话已过期，请重新登录。');throw Error('会话已过期，请重新登录。');}
  let response;try{response=await fetch('/api/music/'+path,{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store',signal:AbortSignal.timeout(20000)});}catch{throw Error('已登录，但无法连接本机歌曲服务。请确认验收服务器正在运行后点击刷新。');}
@@ -20,12 +21,20 @@ function addSong(row){
  audio.controls=true;audio.preload='metadata';audio.setAttribute('aria-label',heading.textContent);
  saveLink.hidden=true;saveLink.textContent='未开始下载？点此打开或保存 MP3';saveLink.target='_blank';saveLink.rel='noopener';
  play.textContent='试听 / 刷新播放链接';download.textContent='Download MP3';play.disabled=download.disabled=!row.audio_available;note.setAttribute('role','status');
- audio.onplay=()=>document.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause();});
+ mediaCleanups.add(connectMedia(audio,row.title,row.version,()=>{note.textContent='请点击播放器继续播放。';}));
+ let playbackURL=null;
  audio.onerror=()=>{note.textContent='播放链接可能已过期，点击“刷新播放链接”重新获取，无需重新生成。';};
  play.onclick=async()=>{
   const ticket=epoch,time=audio.currentTime||0;play.disabled=true;
   try{const data=await api(`songs/${row.id}/access`);if(ticket!==epoch)return;
-   audio.src=data.url;audio.onloadedmetadata=()=>{if(ticket===epoch&&time<audio.duration)audio.currentTime=time;};audio.load();note.textContent='链接已更新，请点击播放器播放。';
+   const target=new URL(data.url);if(target.origin!==ROOT)throw Error('下载地址无效。');
+   const response=await fetch(target,{cache:'no-store',signal:AbortSignal.timeout(60000)});
+   if(!response.ok)throw Error('下载失败或链接已过期，请重试。');
+   const blob=await response.blob();if(ticket!==epoch)return;
+   if(!blob.size||blob.size>50*1024*1024||!/^audio\/mpeg/.test(blob.type))throw Error('未返回有效 MP3。');
+   const previous=playbackURL;playbackURL=URL.createObjectURL(blob);urls.add(playbackURL);
+   audio.src=playbackURL;if(previous){URL.revokeObjectURL(previous);urls.delete(previous);}
+   audio.onloadedmetadata=()=>{if(ticket===epoch&&time<audio.duration)audio.currentTime=time;};audio.load();note.textContent='链接已更新，请点击播放器播放。';
   }catch(error){note.textContent=error.message;}finally{play.disabled=false;}
  };
  download.onclick=async()=>{

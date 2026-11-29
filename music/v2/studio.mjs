@@ -1,7 +1,8 @@
+import {connectMedia} from './media.mjs';
 import {openLibrary,transact,validateAudio,filename,storedAudioBlob} from './library.mjs';
-const $=id=>document.getElementById(id),urls=new Set();let db;
+const $=id=>document.getElementById(id),urls=new Set(),mediaCleanups=new Set();let db;
 const status=message=>{$('status').textContent=message;};
-function clearURLs(){for(const url of urls)URL.revokeObjectURL(url);urls.clear();}
+function clearURLs(){for(const cleanup of mediaCleanups)cleanup();mediaCleanups.clear();for(const url of urls)URL.revokeObjectURL(url);urls.clear();}
 window.addEventListener('pagehide',clearURLs);
 async function render(selected){
  const rows=await transact(db,'readonly',s=>s.getAll());clearURLs();$('songs').replaceChildren();
@@ -11,7 +12,7 @@ async function render(selected){
   heading.textContent=`${row.title} · ${row.version}`;
   meta.textContent=`Song ID: ${row.id} · ${new Date(row.createdAt).toLocaleString()} · ${(row.duration/60|0)}:${String(Math.floor(row.duration%60)).padStart(2,'0')} · ${row.generationStatus} · 本机已保存`;
   const url=URL.createObjectURL(storedAudioBlob(row.audio));urls.add(url);audio.src=url;audio.controls=true;audio.preload='metadata';audio.setAttribute('aria-label',heading.textContent);
-  audio.onplay=()=>{document.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause();});};
+  mediaCleanups.add(connectMedia(audio,row.title,row.version,()=>{message.textContent='请点击播放器继续播放。';}));
   audio.onerror=()=>{message.textContent='音频不可用或文件损坏，请重新导入原始 MP3。';};
   saveLink.hidden=true;saveLink.textContent='未开始下载？点此打开或保存 MP3';saveLink.target='_blank';saveLink.rel='noopener';
   button.textContent='Download MP3';message.setAttribute('role','status');

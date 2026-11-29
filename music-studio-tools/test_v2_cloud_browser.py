@@ -29,6 +29,7 @@ def main():
             if os.environ.get('RUNLU_TEST_BASELINE_NO_I18N')=='1':
                 page.route('**/music/ui-language.js',lambda route:route.fulfill(body='',content_type='text/javascript'))
             calls=[]
+            storage_reads=[]
             state={'expired':False,'unavailable':True,'download_failed':False,'auth_error':True,'auth_network':False}
             def auth(route):
                 if '/auth/v1/token' in route.request.url:
@@ -40,6 +41,7 @@ def main():
                 elif '/auth/v1/logout' in route.request.url:
                     route.fulfill(json={})
                 elif '/storage/v1/' in route.request.url:
+                    storage_reads.append(route.request.url)
                     if state['download_failed']: route.fulfill(status=403,json={'error':'expired'})
                     else:
                         # Match real Storage range behavior used by Safari media requests.
@@ -94,7 +96,14 @@ def main():
             except Exception:
                 print('Media diagnostics:',page.locator('#cloud-songs audio').evaluate('(a)=>({paused:a.paused,ready:a.readyState,time:a.currentTime,error:a.error?.code,playError:a.dataset.playError})'),errors)
                 raise
+            assert page.locator('#cloud-songs audio').get_attribute('src').startswith('blob:')
+            assert page.evaluate('navigator.mediaSession.metadata.title')=='When the Lights Go Down'
+            reads=len(storage_reads)
             state['download_failed']=True
+            page.locator('#cloud-songs audio').evaluate('(a)=>{a.currentTime=90;}')
+            page.wait_for_function("() => document.querySelector('#cloud-songs audio').currentTime>=90")
+            assert len(storage_reads)==reads, 'Loaded playback must not request an expired Storage URL'
+
             page.locator('#cloud-songs button').last.click()
             page.wait_for_function("() => document.querySelector('#cloud-songs article p').textContent.includes('下载失败或链接已过期')")
             assert page.locator('#cloud-songs button').last.is_enabled()
@@ -113,6 +122,7 @@ def main():
             page.locator('#cloud-refresh').click()
             page.wait_for_function("() => document.querySelector('#cloud-status').textContent.includes('登录已失效')")
             assert page.locator('#cloud-songs article').count()==0
+            assert page.evaluate('navigator.mediaSession.metadata') is None
             assert page.locator('#cloud-login').is_visible()
             assert not page.locator('#cloud-account').is_visible()
             state['auth_network']=True
