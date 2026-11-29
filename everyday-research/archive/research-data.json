@@ -1,0 +1,109 @@
+{
+  "id": "ER-002",
+  "version": "1.0",
+  "currency": "CAD",
+  "units": "decimal GB/TB",
+  "defaults": {
+    "initial": 500,
+    "growth": 50,
+    "years": 30,
+    "monthly": 12.99,
+    "rate": 0,
+    "disk": 150,
+    "diskTB": 4,
+    "cloudTB": 2,
+    "cycle": 5
+  },
+  "formulas": {
+    "finalGB": "initial + growth * years",
+    "cloudCost": "sum(12 * monthly * (1 + rate/100)^i, i=0..years-1)",
+    "localCost": "sum(2 * disk * max(1, ceil((initial + growth * min(years,t+cycle))/(1000*diskTB))), t=0,cycle,... < years)",
+    "combinedCost": "cloudCost + localCost",
+    "cloudCapacityWarning": "finalGB > cloudTB * 1000"
+  },
+  "tests": [
+    {
+      "overrides": {},
+      "expected": {
+        "finalGB": 2000,
+        "cloudCost": 4676.4,
+        "localCost": 1800,
+        "combinedCost": 6476.4,
+        "cloudCapacityWarning": false
+      }
+    },
+    {
+      "overrides": {
+        "growth": 51
+      },
+      "expected": {
+        "finalGB": 2030,
+        "cloudCapacityWarning": true
+      }
+    },
+    {
+      "overrides": {
+        "years": 5
+      },
+      "expected": {
+        "finalGB": 750,
+        "localCost": 300,
+        "cloudCost": 779.4
+      }
+    },
+    {
+      "overrides": {
+        "years": 6
+      },
+      "expected": {
+        "localCost": 600
+      }
+    },
+    {
+      "overrides": {
+        "initial": 4500,
+        "growth": 0
+      },
+      "expected": {
+        "localCost": 3600,
+        "cloudCapacityWarning": true
+      }
+    },
+    {
+      "overrides": {
+        "monthly": 0,
+        "disk": 0
+      },
+      "expected": {
+        "cloudCost": 0,
+        "localCost": 0,
+        "combinedCost": 0
+      }
+    },
+    {
+      "overrides": {
+        "years": 2,
+        "rate": 5
+      },
+      "expected": {
+        "cloudCost": 319.55,
+        "localCost": 300
+      }
+    },
+    {
+      "overrides": {
+        "growth": 0,
+        "initial": 2000
+      },
+      "expected": {
+        "cloudCapacityWarning": false
+      }
+    }
+  ],
+  "limitations": [
+    "Hypothetical model; drive price assumed; cloud price benchmark must be rechecked.",
+    "No taxes, labour, electricity, unexpected failures or cloud upgrade fees.",
+    "Hardware replacement is planned, not guaranteed lifespan.",
+    "No arrangement guarantees permanent preservation."
+  ]
+}
