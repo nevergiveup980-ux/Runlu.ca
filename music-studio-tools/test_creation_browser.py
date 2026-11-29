@@ -3,7 +3,7 @@ import json,os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory,gettempdir
 from threading import Thread
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
@@ -26,6 +26,6 @@ def main():
    target=Path(temp)/'draft.json';pending.value.save_as(target);assert json.loads(target.read_text())['kind']=='runlu-music-creation-draft'
    page.locator('#create-check').click();page.locator('#create-prompt').fill('Changed');assert page.locator('#create-review').is_hidden()
    page.locator('#create-template').click();page.wait_for_function("()=>document.querySelector('#create-lyrics').value.includes('Love still glows')");assert 'Love still glows' in page.locator('#create-lyrics').input_value();assert page.locator('#create-generate').is_disabled();assert not posts and not errors,(posts,errors)
-   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path='/private/tmp/runlu-create-mobile.png',full_page=True);browser.close();print(engine+': PASS creation-first layout, prompt-only draft, four languages, unchanged authored text, explicit save/reload/export, invalidated review, V2 template, no jobs/audio/POST. Not paid or genuine iPhone generation.')
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(Path(gettempdir())/'runlu-create-mobile.png'),full_page=True);browser.close();print(engine+': PASS creation-first layout, prompt-only draft, four languages, unchanged authored text, explicit save/reload/export, invalidated review, V2 template, no jobs/audio/POST. Not paid or genuine iPhone generation.')
  finally:server.shutdown();server.server_close()
 if __name__=='__main__':main()

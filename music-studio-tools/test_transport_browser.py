@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from tempfile import gettempdir
 from playwright.sync_api import sync_playwright
 import os
 ROOT=Path(__file__).resolve().parents[1]
@@ -33,7 +34,7 @@ def main():
    for button in page.locator('.music-buttons button').all():assert button.bounding_box()['height']>=44
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
    page.emulate_media(reduced_motion='reduce');assert a.locator('.music-meter i').first.evaluate('(x)=>getComputedStyle(x).animationName')=='none'
-   page.screenshot(path='/private/tmp/runlu-transport-mobile.png',full_page=True)
+   page.screenshot(path=str(Path(gettempdir())/'runlu-transport-mobile.png'),full_page=True)
    page.evaluate('fixture.forEach(x=>x.cleanup())');browser.close();print(engine+': PASS simulated previous/next, seek bounds, repeat off/one/all, auto-next, animation playing/pause/waiting, 44px controls, mobile width, reduced motion. Not actual audio/iPhone.')
  finally:server.shutdown();server.server_close()
 if __name__=='__main__':main()
