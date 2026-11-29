@@ -2,7 +2,12 @@
 (()=>{
  const languages=['zh','en','fr','es'];
  const rows=[
- ["请点击播放器继续播放。","Tap the player to resume playback.","Touchez le lecteur pour reprendre la lecture.","Toca el reproductor para continuar."],
+  [
+    "请点击播放器继续播放。",
+    "Tap the player to resume playback.",
+    "Touchez le lecteur pour reprendre la lecture.",
+    "Toca el reproductor para continuar."
+  ],
   [
     "男女声区分、和声、吉他音色、副歌、发音…",
     "Male/female separation, harmony, guitar tone, hook, pronunciation…",
@@ -82,10 +87,10 @@
     "Biblioteca privada de la cuenta · Verificación"
   ],
   [
-    "仅在本机验收服务器启用 API；主站尚未发布。账号歌曲存储在私人云端；本机导入内容不会自动上传。刷新后重新登录即可读取已保存歌曲。",
-    "The API runs on the local review server; this page is not published. Account songs use private cloud storage. Local imports are not uploaded automatically. Sign in again after refreshing to read saved songs.",
-    "L’API fonctionne sur le serveur local d’essai ; cette page n’est pas publiée. Les morceaux du compte sont stockés dans le cloud privé. Les imports locaux ne sont pas envoyés automatiquement. Reconnectez-vous après actualisation.",
-    "La API funciona en el servidor local de pruebas; esta página no está publicada. Las canciones de la cuenta se guardan en la nube privada. Las importaciones locales no se suben automáticamente. Inicia sesión otra vez tras actualizar."
+    "本页为音乐工作室测试版。账号歌曲存储在私人云端；本机导入内容不会自动上传。刷新后重新登录即可读取已保存歌曲。",
+    "This is the music studio test build. Account songs stay in private cloud storage; local imports are not uploaded automatically. Sign in again after refreshing to read saved songs.",
+    "Version de test du studio musical. Les morceaux du compte restent privés dans le cloud ; les imports locaux ne sont pas envoyés automatiquement. Reconnectez-vous après actualisation.",
+    "Versión de prueba del estudio musical. Las canciones de la cuenta se guardan en la nube privada; las importaciones locales no se suben automáticamente. Inicia sesión de nuevo tras actualizar."
   ],
   [
     "尚未登录，请使用你为 RUNLU 设置的账号密码。",
@@ -190,10 +195,10 @@
     "Descargar la configuración V2 independiente"
   ],
   [
-    "收费生成保持关闭。账号私人库已配置，当前通过本机验收入口访问。",
-    "Paid generation stays disabled. The private account library is configured and accessible through local review.",
-    "La génération payante reste désactivée. La bibliothèque privée est configurée et accessible par l’interface locale d’essai.",
-    "La generación de pago sigue desactivada. La biblioteca privada está configurada y disponible desde la prueba local."
+    "收费生成保持关闭。账号私人库已配置；请使用自己的 RUNLU 账号登录。",
+    "Paid generation remains disabled. Sign in with your RUNLU account to open your private library.",
+    "La génération payante reste désactivée. Connectez-vous avec votre compte RUNLU pour ouvrir votre bibliothèque privée.",
+    "La generación de pago sigue desactivada. Inicia sesión con tu cuenta RUNLU para abrir tu biblioteca privada."
   ],
   [
     "未开始下载？点此打开或保存 MP3",
