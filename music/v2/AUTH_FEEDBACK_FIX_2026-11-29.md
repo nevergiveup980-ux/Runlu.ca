@@ -31,3 +31,11 @@ First try sign-in, not repeated registration. After tapping Submit, expect a bus
 Real iPhone keyboard/viewport behavior and mail delivery remain unverified. Account existence and confirmation were separately checked read-only, not inferred from simulated tests.
 
 READY deployment dpl_2cu46resYvtkTQMdUCvw8zs9ZefE, 22-file allowlist including the new client deadline module. HTTPS candidate feedback regression passed with mocked Auth. Fixed music alias updated. Prior tests checked text/flow but did not require the result to be inside the compact mobile viewport; the new test explicitly checks focus and bounds. Live alias WebKit empty-submit feedback was visible with zero POST requests; private task backend was ready and paid generation disabled. All three PR checks passed for implementation commit 8fd57957. Account existence, confirmation and prior sign-in are verified read-only; current device session and mail delivery remain unconfirmed.
+
+## User-supplied iPhone acceptance evidence
+
+The user supplied iPhone screenshots confirming receipt of the password-reset email, a successful password update on the account page, and a signed-in music preview showing the account's empty private library. This verifies that specific user-driven recovery/sign-in/empty-library flow. It does not establish general mail deliverability or test private-song playback, downloads, background playback, task submission or generation. No private account identifier or recovery link is included here.
+
+Next manual check on the same preview: enter a song idea (or load the V2 duet example), choose Submit free integration task, expect a task ID and validated/no audio/no charge, then refresh, sign in again and choose Refresh or recover task. The ID must remain the same. Repeating an unchanged submission must reuse that ID. Do not clear website data. Do not transfer the original account's private V1 to the new account without explicit authorization.
+
+Remaining creation work: prompt-to-lyrics support, provider/budget approval, single-call worker integration, verified MP3 publication into private storage, and automatic library/player handoff. The deployed task path still validates only; no finished V2 recording is claimed.

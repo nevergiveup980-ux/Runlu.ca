@@ -1,5 +1,7 @@
 # Creation-first studio and generation integration proposal — 2026-11-29
 
+Status update: the approved free-task table/RPC/API phase below has since been implemented; see FREE_JOBS_2026-11-29.md. Configuration is ready. User-provided iPhone evidence verifies password recovery, sign-in and empty-library reading; see AUTH_FEEDBACK_FIX_2026-11-29.md. Real provider generation remains unimplemented and disabled. The architecture findings below describe the original pre-implementation review.
+
 ## Completed in this change
 
 The first screen now starts with a song idea/prompt, optional title/lyrics, style, voice (including duet/instrumental), and song language. Free local validation, explicit browser draft save/recovery/export, V2 example loading and four UI languages are implemented. Editing invalidates the prior review. The result is labeled `runlu-music-creation-draft`, not a generated song. No job ID/audio/success is invented. Only a save click persists authored text locally; no generation or content POST occurs.
