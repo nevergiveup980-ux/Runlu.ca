@@ -1,6 +1,6 @@
 # Gemini API integration — development status
 
-2026-11-30. No live generation, schema changes, uploads, deployment or billing activation performed.
+Updated 2026-11-30 (America/Edmonton). Schema approved by user and applied; no live generation, audio uploads, app deployment or billing activation performed.
 
 ## Implemented in this change
 
@@ -65,3 +65,34 @@ https://supabase.com/docs/guides/storage/security/access-control
 ## Verification this change
 
 `node --test music/*.test.mjs music/v2/*.test.mjs music/v2/server/*.test.mjs music-studio-tools/job-contract.test.mjs`: 107 passed, 0 failed (14 new adapter/worker tests). No real provider requests, database mutations, real audio decode or iPhone device tests were performed in this change.
+
+## Approved infrastructure applied — 2026-11-30
+
+User approved the separate database/configuration proposal. Supabase migration
+20261201032011_runlu_music_generation_jobs_gated applied to the existing project.
+Its exact source is mirrored in supabase/migrations and music/v2/db/generation-jobs.sql.
+Timestamp is UTC, so it falls on December 1. No new project/service created.
+Live verification: enabled=false, daily_limit=1, allowlist empty, jobs empty.
+RLS enabled on all three new tables, owner-only non-anonymous job reads and
+service-only writes/RPC execution. Configuration tables intentionally have no
+client policies or client grants (deny by default).
+
+Real Supabase PostgreSQL transaction fixtures passed before and after migration:
+confirmation/new-composition gating, quote binding, idempotency/conflict, daily
+quota, disabled claim, owner binding, one claim, terminal no-retry, invalid version
+rejection, immutable snapshot and role ACL/RLS. Fixtures rolled back, including
+synthetic auth users and temporary changes to the kill switch/allowlist. These
+are sequential DB tests; independent-connection concurrency is still pending.
+Security advisors: the new configuration tables produce INFO for RLS without
+client policies, intentionally deny-all. No WARN in new generation objects;
+pre-existing warnings in other modules/auth are not changed by this work.
+
+Added generation-store.mjs mapping server-only admission/claim/finish RPCs and
+JWT/RLS reads, without mounting any new public route. Existing free jobs untouched.
+Still pending: real decode/publication worker, HTTP admission, cost confirmation UI,
+worker hosting/runtime verification and end-to-end/iPhone acceptance. Deployment,
+allowlist activation and paid generation remain disabled and are not authorized
+by this infrastructure approval. Earlier proposal sections describe planned work;
+this section supersedes their statement that no durable store/schema exists.
+
+Latest Node regression: 115 passed / 0 failed (8 new generation-store tests). Real database rollback fixtures also passed. No actual provider request or iPhone/device test in this change.
