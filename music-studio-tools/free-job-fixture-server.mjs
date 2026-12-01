@@ -1,0 +1,13 @@
+// Test-only loopback HTTP fixture. Not packaged/deployed. No provider credentials.
+import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {resolve} from 'node:path';import {randomUUID} from 'node:crypto';
+import {createJobHandler} from '../music/v2/server/jobs.mjs';
+const owner='00000000-0000-4000-8000-000000000a01',other='00000000-0000-4000-8000-000000000b02',rows=new Map();
+const backend={verify:async token=>{if(!['fixture-owner','fixture-other'].includes(token))throw Error('UNAUTHENTICATED');return {id:token==='fixture-owner'?owner:other};}};
+const store={submit:async(o,k,p)=>{const key=o+':'+k;if(rows.has(key)){const r=rows.get(key);if(JSON.stringify(r.request_snapshot)!==JSON.stringify(p))throw Error('IDEMPOTENCY_CONFLICT');return r;}const row={id:randomUUID(),owner_id:o,request_snapshot:p,status:'queued',mode:'validation_only',created_at:new Date().toISOString()};rows.set(key,row);return row;},claim:async(o,id)=>{const r=[...rows.values()].find(r=>r.id===id&&r.owner_id===o&&r.status==='queued');if(!r)return;r.status='running';return {...r};},finish:async(o,id,status,error_code)=>{const r=[...rows.values()].find(r=>r.id===id&&r.owner_id===o);r.status=status;r.error_code=error_code;},read:async(o,id)=>[...rows.values()].find(r=>r.id===id&&r.owner_id===o)};
+const server=createServer(async(req,res)=>{try{const url=new URL(req.url,`http://${req.headers.host}`);
+ if(url.pathname.startsWith('/api/music/jobs')){const chunks=[];for await(const b of req)chunks.push(b);const handle=createJobHandler({backend,store,enabled:true,allowedOrigins:[url.origin]});const response=await handle(new Request(url,{method:req.method,headers:req.headers,body:req.method==='POST'?Buffer.concat(chunks):undefined}));res.writeHead(response.status,Object.fromEntries(response.headers));res.end(await response.text());return;}
+ if(url.pathname==='/api/music/library'){await backend.verify(req.headers.authorization?.slice(7));res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({items:[],has_more:false}));return;}
+ const path=url.pathname;if(!/^\/(music-studio-v2\.html|runlu-language\.js|music\/ui-language\.js|music\/v2\/[a-z-]+\.(mjs|css)|music-studio-tools\/when-the-lights-go-down-v2\.json)$/.test(path)){res.writeHead(404);res.end();return;}
+ const data=await readFile(resolve('.'+path));res.writeHead(200,{'Content-Type':path.endsWith('css')?'text/css':path.endsWith('html')?'text/html':path.endsWith('json')?'application/json':'text/javascript'});res.end(data);
+ }catch{res.writeHead(503);res.end('{}');}});
+server.listen(0,'127.0.0.1',()=>console.log(JSON.stringify({port:server.address().port})));
