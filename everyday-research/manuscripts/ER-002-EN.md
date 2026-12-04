@@ -59,9 +59,10 @@ Thirty years from now, today's phones, drives and applications may look remarkab
 Method: public-source research, illustrative financial modelling and a proposed household preservation framework. This is not a completed thirty-year experiment. Hardware prices and replacement intervals are assumptions; no arrangement guarantees permanent preservation. The proposed hundred-photo approach has not undergone longitudinal validation. No private family photographs or records were used.
 
 References (verify links and current pricing before publication):
-- https://blogs.loc.gov/thesignal/2011/10/four-easy-tips-for-preserving-your-digital-photographs/
-- https://blogs.loc.gov/thesignal/2013/07/what-people-are-asking-about-personal-digital-archiving-part-2/
-- https://www.apple.com/ca/icloud/
-- https://support.apple.com/guide/icloud/delete-and-recover-photos-and-videos-mm08b49040b5/icloud
+- [Preserving digital photographs](https://blogs.loc.gov/thesignal/2011/10/four-easy-tips-for-preserving-your-digital-photographs/)
+- [Questions about personal digital storage](https://blogs.loc.gov/thesignal/2013/07/what-people-are-asking-about-personal-digital-archiving-part-2/)
+- [iCloud+ plans in Canada](https://www.apple.com/ca/icloud/)
+- [Deleting and recovering iCloud photos and videos](https://support.apple.com/guide/icloud/delete-and-recover-photos-and-videos-mm08b49040b5/icloud)
+- [Official iCloud+ price list (Canada)](https://support.apple.com/en-ca/108047)
 
 Ordinary Life. Extraordinary Insights.

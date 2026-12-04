@@ -63,9 +63,10 @@
 方法：公开资料研究、假设成本模拟及家庭保存框架提案。并非已完成的三十年实验。硬盘价格与更换周期属于假设；任何方案都不能保证永久保存。家庭百张记忆计划尚未经过长期验证。未使用私人家庭照片或记录。
 
 参考资料（发布前重新核验链接及价格）：
-- https://blogs.loc.gov/thesignal/2011/10/four-easy-tips-for-preserving-your-digital-photographs/
-- https://blogs.loc.gov/thesignal/2013/07/what-people-are-asking-about-personal-digital-archiving-part-2/
-- https://www.apple.com/ca/icloud/
-- https://support.apple.com/guide/icloud/delete-and-recover-photos-and-videos-mm08b49040b5/icloud
+- [如何保存数字照片](https://blogs.loc.gov/thesignal/2011/10/four-easy-tips-for-preserving-your-digital-photographs/)
+- [个人数字存储常见问题](https://blogs.loc.gov/thesignal/2013/07/what-people-are-asking-about-personal-digital-archiving-part-2/)
+- [加拿大 iCloud+ 方案](https://www.apple.com/ca/icloud/)
+- [删除和恢复 iCloud 照片与视频](https://support.apple.com/guide/icloud/delete-and-recover-photos-and-videos-mm08b49040b5/icloud)
+- [加拿大 iCloud+ 官方价目表](https://support.apple.com/en-ca/108047)
 
 平凡生活，不凡发现。

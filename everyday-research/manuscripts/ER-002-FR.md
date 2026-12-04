@@ -59,9 +59,10 @@ Dans trente ans, nos téléphones, disques et applications sembleront peut-être
 Méthode : recherche documentaire, simulation financière illustrative et proposition de cadre familial. Il ne s’agit pas d’une expérience de trente ans achevée. Les prix des disques et les cycles de remplacement sont hypothétiques ; aucune solution ne garantit une conservation permanente. Cette démarche fondée sur cent photographies n’a pas été validée par une étude longitudinale. Aucune photographie ni donnée familiale privée n’a été utilisée.
 
 Références (vérifier les liens et tarifs avant publication) :
-- https://blogs.loc.gov/thesignal/2011/10/four-easy-tips-for-preserving-your-digital-photographs/
-- https://blogs.loc.gov/thesignal/2013/07/what-people-are-asking-about-personal-digital-archiving-part-2/
-- https://www.apple.com/ca/icloud/
-- https://support.apple.com/guide/icloud/delete-and-recover-photos-and-videos-mm08b49040b5/icloud
+- [Préserver les photographies numériques](https://blogs.loc.gov/thesignal/2011/10/four-easy-tips-for-preserving-your-digital-photographs/)
+- [Questions sur le stockage numérique personnel](https://blogs.loc.gov/thesignal/2013/07/what-people-are-asking-about-personal-digital-archiving-part-2/)
+- [Forfaits iCloud+ au Canada](https://www.apple.com/ca/icloud/)
+- [Supprimer et récupérer des photos et vidéos iCloud](https://support.apple.com/guide/icloud/delete-and-recover-photos-and-videos-mm08b49040b5/icloud)
+- [Tarifs officiels d’iCloud+ au Canada](https://support.apple.com/en-ca/108047)
 
 Une vie ordinaire, des découvertes extraordinaires.
