@@ -90,7 +90,7 @@ function renderTrack(recording) {
     if (description) description.textContent = local(recording.description);
     if (summary) summary.textContent = label('lyrics');
     if (lyricText) {
-      lyricText.lang = recording.lyrics[language()] ? document.documentElement.lang : (recording.lyricsLanguage || 'en');
+      lyricText.lang = language() !== 'en' && recording.lyrics[language()] ? document.documentElement.lang : (recording.lyricsLanguage || 'en');
       lyricText.textContent = local(recording.lyrics);
     }
     if (download) download.textContent = label('download');

@@ -45,8 +45,10 @@ async function main() {
     await page.locator('.desktop-nav .nav-group-toggle').filter({ hasText: 'Explore' }).click();
     await page.locator('.desktop-nav a[href="music/"]').click();
     assert.equal(new URL(page.url()).pathname, '/music/');
-    await page.locator('#music-empty').waitFor();
-    assert.equal(await page.locator('audio, a[download]').count(), 0);
+    await page.locator('.music-track').first().waitFor();
+    assert.equal(await page.locator('.music-track').count(), 4);
+    assert.equal(await page.locator('a[download]').count(), 4);
+    assert.equal(await page.locator('#music-empty').isHidden(), true);
     await page.locator('.music-action').click();
     assert.equal(new URL(page.url()).hash, '#works');
     assert.equal(new URL(page.url()).pathname, '/music/');
@@ -90,6 +92,31 @@ async function main() {
     assert(!musicRequests.some((request) => request.resourceType() === 'media'));
     assert.deepEqual(errors, []);
 
+    const release = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await release.goto(base + '/music/');
+    const releasedTracks = release.locator('.music-track');
+    await releasedTracks.first().waitFor();
+    assert.equal(await releasedTracks.count(), 4);
+    assert.equal(await release.locator('.music-cover').count(), 4);
+    assert.equal(await release.locator('.music-lyrics[lang="zh-CN"]').count(), 2);
+    assert.equal(await release.locator('.music-lyrics[lang="en"]').count(), 1);
+    for (const track of await releasedTracks.all()) {
+      await track.getByRole('button', { name: 'Play', exact: true }).click();
+      await track.getByRole('button', { name: 'Pause', exact: true }).waitFor();
+      await track.locator('audio').evaluate((audio) => new Promise((resolve, reject) => {
+        if (audio.currentTime > 0) return resolve();
+        const timeout = setTimeout(() => reject(new Error('Playback did not advance')), 5000);
+        audio.addEventListener('timeupdate', () => { clearTimeout(timeout); resolve(); }, { once: true });
+      }));
+      await track.getByRole('button', { name: 'Pause', exact: true }).click();
+      const link = track.getByRole('link', { name: 'Download recording' });
+      const [download] = await Promise.all([release.waitForEvent('download'), link.click()]);
+      const filename = new URL(await link.getAttribute('href')).pathname.split('/').pop();
+      assert.equal(download.suggestedFilename(), filename);
+      assert.deepEqual(readFileSync(await download.path()), readFileSync('music/recordings/' + filename));
+    }
+    await release.close();
+
     // Synthetic silence exists only in this browser interception. No media files are written.
     const fixture = {
       title: { en: 'Browser test fixture' }, version: { en: 'Test version' },
@@ -106,7 +133,7 @@ async function main() {
     const source = readFileSync(require.resolve('../music/catalog.mjs'), 'utf8');
     await page.route('**/music/catalog.mjs', (route) => route.fulfill({
       contentType: 'text/javascript',
-      body: source.replace('recordings = []', 'recordings = ' + JSON.stringify(recordings)),
+      body: source.replace(/export const recordings = \[.*?\n\];/s, 'export const recordings = ' + JSON.stringify(recordings) + ';'),
     }));
     const wav = silentTestWav();
     await page.route('**/recordings/test.wav', (route) => {
