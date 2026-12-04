@@ -1,0 +1,182 @@
+.music-studio {
+  background: #0b1423;
+  color: #f6efe4;
+  --music-gold: #e4be80;
+  --music-muted: #c2cad8;
+  --music-border: #384456;
+}
+
+.music-studio .site-header,
+.music-studio .mobile-menu {
+  background: #f0f5ec;
+  color: #253b2d;
+}
+
+.music-width {
+  width: min(1100px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.music-hero {
+  display: grid;
+  align-items: center;
+  min-height: min(610px, 75svh);
+  padding-block: clamp(72px, 11vw, 155px);
+  background:
+    linear-gradient(90deg, #091322 5%, #091322e6 35%, #09132236 100%),
+    linear-gradient(0deg, #0b1423, transparent 45%),
+    url("../assets/runlu_twilight_2026-10-17.jpg") center 55% / cover;
+}
+
+.music-intro h1,
+.music-library h2 {
+  font-family: Georgia, "Noto Serif CJK SC", serif;
+  font-weight: 400;
+  line-height: 1.07;
+  color: #fff5e3;
+}
+
+.music-intro h1 {
+  max-width: 11em;
+  margin: 0;
+  font-size: clamp(2.55rem, 6.5vw, 5.5rem);
+  letter-spacing: -.035em;
+}
+
+:lang(zh-CN) .music-intro h1 {
+  font-size: clamp(2.1rem, 5.5vw, 4.8rem);
+  letter-spacing: 0;
+}
+
+.music-tagline {
+  color: var(--music-gold);
+  margin: 24px 0 30px;
+  font-size: clamp(1.08rem, 2.4vw, 1.55rem);
+}
+
+.music-action,
+.music-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--music-gold);
+  border-radius: 4px;
+  background: #111d2e;
+  color: var(--music-gold);
+  font: inherit;
+  cursor: pointer;
+}
+
+.music-action:hover,
+.music-controls button:not(:disabled):hover,
+.music-controls button[aria-pressed="true"] {
+  background: var(--music-gold);
+  color: #0b1423;
+}
+
+.music-studio :focus-visible {
+  outline: 2px solid #dcaa63;
+  outline-offset: 4px;
+}
+
+.music-library {
+  padding-block: 40px 72px;
+  scroll-margin-top: 100px;
+}
+
+.music-library h2 {
+  margin: 0 0 22px;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+}
+
+.music-empty,
+.music-track {
+  padding: clamp(18px, 4vw, 34px);
+  border: 1px solid var(--music-border);
+  border-radius: 8px;
+  background: #111d2e;
+}
+
+.music-empty,
+.music-description,
+.music-timing {
+  color: var(--music-muted);
+}
+
+.music-catalog {
+  display: grid;
+  gap: 16px;
+}
+
+.music-track {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.music-cover {
+  display: block;
+  float: inline-start;
+  width: min(112px, 32%);
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin: 0 16px 14px 0;
+  border-radius: 4px;
+}
+
+.music-player {
+  clear: both;
+}
+
+.music-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 14px;
+}
+
+.music-controls button:disabled {
+  cursor: default;
+  opacity: .55;
+}
+
+.music-progress {
+  width: 100%;
+  accent-color: var(--music-gold);
+  min-height: 28px;
+}
+
+.music-lyrics {
+  white-space: pre-wrap;
+}
+
+.music-track a,
+.music-track summary {
+  color: var(--music-gold);
+}
+
+.music-track summary {
+  cursor: pointer;
+}
+
+.music-studio .site-footer {
+  background: #f0f5ec;
+  color: #253b2d;
+}
+
+.js-enabled .music-studio .site-footer .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .music-width {
+    width: calc(100% - 32px);
+  }
+
+  .music-hero {
+    min-height: 460px;
+    background-position: center, center, 62% center;
+  }
+}

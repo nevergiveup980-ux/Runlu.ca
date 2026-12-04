@@ -47,6 +47,7 @@
 - [RUNLU Health](https://runlu.ca/health.html): Public health-oriented reading and research section.
 - [RUNLU Stories](https://runlu.ca/notes.html): Public writing about life, work, creation, and time.
 - [RUNLU Foresight](https://runlu.ca/guanshi.html): Experimental framework for observing patterns and supporting decisions; traditional material is not presented as scientific proof.
+- [RUNLU Music Studio](https://runlu.ca/music/) — Original music from RUNLU.
 - [RUNLU Chronicle](https://runlu.ca/chronicle.html): Public history and development notes about RUNLU.
 
 ## Machine-readable references
