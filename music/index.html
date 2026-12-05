@@ -10,7 +10,7 @@
   <title>RUNLU MUSIC STUDIO</title>
   <link rel="stylesheet" href="styles.css?v=20261012-mobile-reading">
   <link rel="stylesheet" href="runlu-sage.css?v=20261002">
-  <link rel="stylesheet" href="music/studio.css?v=visual-player">
+  <link rel="stylesheet" href="music/studio.css?v=works-1">
 </head>
 <body class="music-studio">
   <header class="site-header">
@@ -96,6 +96,11 @@
       </div>
     </section>
     <section class="music-width music-library" id="works" aria-labelledby="works-title">
+      <a id="music-return" href="music/#works" data-en="← All works" data-zh="← 全部作品" data-fr="← Toutes les œuvres" data-es="← Todas las obras" hidden>← All works</a>
+      <section id="music-featured" aria-labelledby="featured-title" hidden>
+        <h2 id="featured-title" data-en="Featured works" data-zh="精选作品" data-fr="Œuvres à découvrir" data-es="Obras destacadas">Featured works</h2>
+        <div class="music-featured-grid"></div>
+      </section>
       <h2 id="works-title" data-en="Original music" data-zh="原创音乐" data-fr="Musique originale" data-es="Música original">Original music</h2>
       <p id="music-empty" class="music-empty" data-en="The collection will open when the first recordings are cleared for release." data-zh="首批录音取得公开授权后，作品将在这里发布。" data-fr="La collection ouvrira dès que la diffusion des premiers enregistrements sera autorisée." data-es="La colección abrirá cuando se autorice la publicación de las primeras grabaciones.">The collection will open when the first recordings are cleared for release.</p>
       <section id="music-now" class="music-now" aria-labelledby="music-now-title" hidden>
@@ -135,6 +140,6 @@
   </footer>
   <script defer src="runlu-language.js?v=20261031-collaborate"></script>
   <script defer src="script.js?v=20260907-foresight-nav-2"></script>
-  <script type="module" src="music/studio.mjs?v=visual-player"></script>
+  <script type="module" src="music/studio.mjs?v=works-1"></script>
 </body>
 </html>

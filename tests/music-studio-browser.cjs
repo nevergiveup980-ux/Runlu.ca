@@ -100,7 +100,12 @@ async function main() {
     assert.equal(await release.locator('.music-cover').count(), 6);
     assert.equal(await release.locator('.music-lyrics[lang="zh-CN"]').count(), 3);
     assert.equal(await release.locator('.music-lyrics[lang="en"]').count(), 2);
+    assert.equal(await release.locator('.music-work').count(), 5);
+    assert.equal(await release.locator('.music-featured-link').count(), 2);
     for (const track of await releasedTracks.all()) {
+      if (await track.isHidden()) {
+        await release.getByLabel('Recording version').selectOption('beyond-city-lights-v3-c-en');
+      }
       await track.getByRole('button', { name: 'Play', exact: true }).click();
       await track.getByRole('button', { name: 'Pause', exact: true }).waitFor();
       await track.locator('audio').evaluate((audio) => new Promise((resolve, reject) => {
@@ -143,6 +148,36 @@ async function main() {
       await stage.evaluate((node) => node.scrollIntoView({ behavior: 'instant' }));
       await release.screenshot({ path: screenshots + '/player-desktop.jpg', type: 'jpeg' });
     }
+    await release.setViewportSize({ width: 390, height: 844 });
+    await release.locator('.music-featured-link').first().click();
+    await release.locator('#music-return').waitFor();
+    assert.equal(new URL(release.url()).searchParams.get('work'), 'follow-the-morning-light');
+    assert.equal(await release.locator('.music-work:visible').count(), 1);
+    assert.equal(await release.locator('#music-featured').isHidden(), true);
+    await release.locator('#music-return').click();
+    await release.locator('.music-featured-link').first().waitFor();
+    await release.getByRole('link', { name: 'Beyond the City Lights', exact: true }).click();
+    await release.locator('#music-return').waitFor();
+    assert.equal(await release.locator('.music-work:visible').count(), 1);
+    await release.getByLabel('Recording version').selectOption('beyond-city-lights-v3-c-en');
+    assert.equal(new URL(release.url()).searchParams.get('version'), 'beyond-city-lights-v3-c-en');
+    await release.reload();
+    await release.getByLabel('Recording version').waitFor();
+    assert.equal(await release.getByLabel('Recording version').inputValue(), 'beyond-city-lights-v3-c-en');
+    assert.match(await release.locator('.music-track:visible [download]').getAttribute('href'), /v3-c-en\.mp3$/);
+    await release.locator('#music-now [data-control="play"]').click();
+    await release.locator('#music-mini').waitFor();
+    await release.getByLabel('Recording version').selectOption('beyond-city-lights-v3-b');
+    await release.waitForFunction(() => {
+      const audio = document.querySelector('.music-work:not([hidden]) .music-track:not([hidden]) audio');
+      return audio?.src.endsWith('v3-b.mp3') && !audio.paused && audio.currentTime > 0;
+    });
+    await release.locator('#music-mini a').click();
+    assert.equal(new URL(release.url()).searchParams.get('version'), 'beyond-city-lights-v3-b');
+    assert.equal(new URL(release.url()).hash, '#music-now');
+    if (screenshots) {
+      await release.screenshot({ path: screenshots + '/work-detail-mobile.jpg', fullPage: true, type: 'jpeg' });
+    }
     await release.close();
 
     // Synthetic silence exists only in this browser interception. No media files are written.
@@ -159,7 +194,7 @@ async function main() {
       { ...fixture, title: { en: 'Broken audio fixture' }, audio: 'recordings/missing.wav' },
     ];
     const source = readFileSync(require.resolve('../music/catalog.mjs'), 'utf8');
-    await page.route('**/music/catalog.mjs', (route) => route.fulfill({
+    await page.route(/\/music\/catalog\.mjs(?:\?|$)/, (route) => route.fulfill({
       contentType: 'text/javascript',
       body: source.replace(/export const recordings = \[.*?\n\];/s, 'export const recordings = ' + JSON.stringify(recordings) + ';'),
     }));
