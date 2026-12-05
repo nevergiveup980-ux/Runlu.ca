@@ -10,7 +10,7 @@
   <title>RUNLU MUSIC STUDIO</title>
   <link rel="stylesheet" href="styles.css?v=20261012-mobile-reading">
   <link rel="stylesheet" href="runlu-sage.css?v=20261002">
-  <link rel="stylesheet" href="music/studio.css">
+  <link rel="stylesheet" href="music/studio.css?v=visual-player">
 </head>
 <body class="music-studio">
   <header class="site-header">
@@ -98,9 +98,34 @@
     <section class="music-width music-library" id="works" aria-labelledby="works-title">
       <h2 id="works-title" data-en="Original music" data-zh="原创音乐" data-fr="Musique originale" data-es="Música original">Original music</h2>
       <p id="music-empty" class="music-empty" data-en="The collection will open when the first recordings are cleared for release." data-zh="首批录音取得公开授权后，作品将在这里发布。" data-fr="La collection ouvrira dès que la diffusion des premiers enregistrements sera autorisée." data-es="La colección abrirá cuando se autorice la publicación de las primeras grabaciones.">The collection will open when the first recordings are cleared for release.</p>
+      <section id="music-now" class="music-now" aria-labelledby="music-now-title" hidden>
+        <div class="music-scene">
+          <img alt="" hidden>
+          <canvas width="512" height="110" aria-hidden="true"></canvas>
+        </div>
+        <div class="music-deck">
+          <p class="music-now-label" data-en="Now playing" data-zh="正在播放" data-fr="Lecture en cours" data-es="En reproducción">Now playing</p>
+          <h3 id="music-now-title"></h3>
+          <p class="music-version"></p>
+          <input class="music-progress" type="range" min="0" step="any" disabled>
+          <div class="music-timing" aria-hidden="true"></div>
+          <div class="music-controls">
+            <button type="button" data-control="previous"></button>
+            <button type="button" data-control="play"></button>
+            <button type="button" data-control="next"></button>
+            <button type="button" data-control="motion"></button>
+          </div>
+          <p class="music-status" role="status" hidden></p>
+        </div>
+      </section>
       <div id="music-catalog" class="music-catalog"></div>
     </section>
   </main>
+  <div id="music-mini" class="music-mini music-controls" hidden>
+    <a href="music/#music-now"></a>
+    <button type="button" data-control="play"></button>
+    <button type="button" data-control="next"></button>
+  </div>
   <footer class="site-footer">
     <div><a href="music/" aria-current="page" data-en="Music Studio" data-zh="润庐音乐工作室" data-fr="Studio musical" data-es="Estudio musical">Music Studio</a></div>
     <div><a href="collaborate.html" data-en="Collaborate" data-zh="合作联系" data-fr="Collaborer" data-es="Colaborar">Collaborate</a></div>
@@ -110,6 +135,6 @@
   </footer>
   <script defer src="runlu-language.js?v=20261031-collaborate"></script>
   <script defer src="script.js?v=20260907-foresight-nav-2"></script>
-  <script type="module" src="music/studio.mjs"></script>
+  <script type="module" src="music/studio.mjs?v=visual-player"></script>
 </body>
 </html>

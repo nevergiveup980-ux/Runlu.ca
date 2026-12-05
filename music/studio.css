@@ -180,3 +180,94 @@
     background-position: center, center, 62% center;
   }
 }
+
+.music-now {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  margin-bottom: 24px;
+  border: 1px solid var(--music-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #111d2e;
+  scroll-margin-top: 100px;
+}
+.music-now[hidden], .music-mini[hidden] { display: none; }
+
+.music-scene {
+  display: grid;
+  grid-template-areas: "art";
+  align-items: end;
+  min-height: 260px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #1d293c;
+}
+.music-scene::after {
+  content: "";
+  grid-area: art;
+  align-self: stretch;
+  background: linear-gradient(transparent 30%, #091221e8);
+}
+.music-now[data-scene="morning"] .music-scene::after {
+  background: linear-gradient(#ebbe6d22, #172339 99%);
+}
+.music-now[data-scene="brass"] .music-scene::after {
+  background: linear-gradient(#b655242a, #21121cf5);
+}
+.music-scene img {
+  grid-area: art;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.music-scene canvas {
+  grid-area: art;
+  z-index: 1;
+  width: calc(100% - 40px);
+  height: 60px;
+  margin: 0 20px 18px;
+  opacity: .85;
+}
+.music-deck { padding: clamp(18px, 4vw, 38px); min-width: 0; }
+.music-now-label { color: var(--music-gold); font-size: .85rem; margin-top: 0; }
+.music-deck h3 {
+  margin: 0;
+  font: 400 clamp(1.55rem, 3vw, 2.3rem)/1.15 Georgia, serif;
+}
+.music-deck .music-version { color: var(--music-muted); }
+.music-deck [data-control="play"] {
+  background: #e1ad66;
+  color: #111827;
+}
+.music-mini { display: none; }
+
+@media (max-width: 700px) {
+  .music-now { grid-template-columns: minmax(0, 1fr); }
+  .music-scene { min-height: 190px; }
+  .music-mini:not([hidden]) {
+    position: fixed;
+    z-index: 49;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--music-border);
+    background: #101b2a;
+  }
+  .music-mini a {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--music-gold);
+  }
+  .music-mini button { padding-inline: 8px; font-size: .82rem; }
+  .music-studio:has(.music-mini:not([hidden])) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+}
