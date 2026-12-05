@@ -1,0 +1,20 @@
+name: PICK & PINCH game checks
+on:
+  pull_request:
+    paths: ['play/pick-pinch/**', 'tests/pick-pinch/**', '.github/workflows/pick-pinch-check.yml']
+  push:
+    branches: [main, 'release/pick-pinch-*']
+    paths: ['play/pick-pinch/**', 'tests/pick-pinch/**', '.github/workflows/pick-pinch-check.yml']
+permissions:
+  contents: read
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/pick-pinch/test.cjs
+      - run: node tests/pick-pinch/opening-test.cjs
+      - run: node tests/pick-pinch/release-test.cjs

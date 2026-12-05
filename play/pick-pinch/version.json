@@ -1,0 +1,18 @@
+{
+  "version": "1.10.0-beta.1",
+  "baseline": "1.9",
+  "baselineLocalCommit": "4300f58",
+  "baselineDeployment": "dpl_HPD6ZrdCbq7xSDatUiU9FAvHmx3R",
+  "baselineSha256": "8d646717f303f1bc06197fdd6c4c7889f3431b8dced23c329a1668d4448d053f",
+  "gameSha256": "f06c49cf955be1210492049249fecfbacae3d5784a401444bdd1f218003b214c",
+  "rules": "turn-based-blocked-elimination-v1",
+  "ai": "local-one-reply-tactical-v1",
+  "apiCalls": false,
+  "paidServicesAdded": false,
+  "iphonePhysicalAcceptance": "pending",
+  "desktopSafariFullGames": [
+    "classic: 12 plies, blue win",
+    "staggered: 10 plies, blue win"
+  ],
+  "historyDeploymentsModified": false
+}
