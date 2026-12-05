@@ -26,4 +26,8 @@ Source for these results is the publisher’s release brief. The underlying EPUB
 - Trademark verification — incomplete.
 - Full-text comparison across volumes — incomplete.
 - Similarity detection — incomplete.
-- Cover — awaiting THE_RAIN_BETWEEN_TWO_VERDICTS_COVER_2000x3000.jpg. Retain the source JPG intact and derive a proportional 400 × 600 WebP for the website when it is available, following [PR #533](https://github.com/nevergiveup980-ux/Runlu.ca/pull/533). Web cover loading remains pending.
+
+## Cover assets
+
+- Source — `THE_RAIN_BETWEEN_TWO_VERDICTS_COVER_2000x3000.jpg`, 2000 × 3000 JPG, retained byte for byte in the publishing archive. SHA-256 `13113ba78943ccb34e186c89842b55af8b2b9b56f43302d7ff1272c5f93017af`.
+- Web — [400 × 600 WebP](../assets/books/the-rain-between-two-verdicts/cover-en.webp), 95,652 bytes. Resized proportionally from the original with the entire composition preserved, following [PR #533](https://github.com/nevergiveup980-ux/Runlu.ca/pull/533).
