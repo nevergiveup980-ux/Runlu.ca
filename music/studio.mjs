@@ -1,8 +1,9 @@
-import { recordings, canStream, canDownload } from './catalog.mjs';
+import { recordings, canStream, canDownload } from './catalog.mjs?v=works-1';
 
 import { createSpectrum } from './visual-player.mjs';
 
 const words = {
+  version: ['Recording version', '录音版本', 'Version de l’enregistrement', 'Versión de la grabación'],
   previous: ['Previous track', '上一首', 'Morceau précédent', 'Pista anterior'],
   next: ['Next track', '下一首', 'Morceau suivant', 'Pista siguiente'],
   motion: ['Motion', '动感画面', 'Animation', 'Animación'],
@@ -26,6 +27,30 @@ const catalog = document.querySelector('#music-catalog');
 let active;
 let hasPlayed = false;
 const tracks = [];
+const works = new Map();
+const params = new URLSearchParams(location.search);
+const featuredIds = ['follow-the-morning-light', 'pass-the-good-on'];
+let detail;
+
+function workUrl(work, track) {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set('work', work.id);
+  if (track && work.tracks.length > 1) url.searchParams.set('version', track.id);
+  return url;
+}
+
+function showVersion(track) {
+  const { work } = track;
+  if (work.current === track) return;
+  work.current = track;
+  for (const item of work.tracks) item.card.hidden = item !== track;
+  if (work.picker) work.picker.value = track.id;
+  if (detail === work) {
+    const url = workUrl(work, track);
+    url.hash = location.hash;
+    history.replaceState(null, '', url);
+  }
+}
 
 function element(tag, className, parent) {
   const node = document.createElement(tag);
@@ -62,6 +87,11 @@ function syncStage() {
   stageTitle.textContent = local(recording.title);
   stageVersion.textContent = local(recording.version);
   miniOpen.textContent = stageTitle.textContent;
+  if (detail) {
+    const url = workUrl(detail, active);
+    url.hash = '#music-now';
+    miniOpen.href = url;
+  }
   miniOpen.setAttribute('aria-label', label('open') + ' · ' + stageTitle.textContent);
   const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
   stageRange.max = String(duration);
@@ -78,6 +108,7 @@ function select(track) {
   if (active === track) return;
   active?.audio.pause();
   active = track;
+  showVersion(track);
   const mood = track.recording.audio.split('/').pop();
   stage.dataset.scene = mood === 'follow-the-morning-light.mp3' ? 'morning'
     : mood === 'pass-the-good-on.mp3' ? 'brass' : 'evening';
@@ -87,8 +118,10 @@ function select(track) {
 
 function move(offset) {
   if (!active) return;
-  const next = (tracks.indexOf(active) + offset + tracks.length) % tracks.length;
-  tracks[next].toggle();
+  const queue = detail?.tracks ?? tracks;
+  if (queue.length < 2) return;
+  const next = (queue.indexOf(active) + offset + queue.length) % queue.length;
+  queue[next].toggle();
 }
 
 function translateStage() {
@@ -108,8 +141,16 @@ mini.querySelector('[data-control="next"]').addEventListener('click', () => move
 stageRange.addEventListener('input', () => active?.seek(Number(stageRange.value)));
 window.addEventListener('runlu:languagechange', translateStage);
 
-function renderTrack(recording) {
-  const card = element('article', 'music-track', catalog);
+function renderTrack(recording, index) {
+  const id = recording.audio.split('/').pop().replace(/\.[^.]+$/, '');
+  const workId = recording.workId ?? ('recording-' + index);
+  if (!works.has(workId)) {
+    const section = element('section', 'music-work', catalog);
+    section.dataset.work = workId;
+    works.set(workId, { id: workId, section, tracks: [] });
+  }
+  const work = works.get(workId);
+  const card = element('article', 'music-track', work.section);
   const cover = /^covers\/[a-z0-9-]+\.(avif|jpg|png|webp)$/i.test(recording.cover ?? '')
     ? element('img', 'music-cover', card)
     : null;
@@ -117,7 +158,8 @@ function renderTrack(recording) {
     cover.src = asset(recording.cover);
     cover.loading = 'lazy';
   }
-  const title = element('h3', '', card);
+  const heading = element('h3', '', card);
+  const title = recording.workId ? element('a', 'music-work-link', heading) : heading;
   const version = recording.version ? element('p', 'music-version', card) : null;
   const description = recording.description ? element('p', 'music-description', card) : null;
   const player = element('div', 'music-player', card);
@@ -150,10 +192,11 @@ function renderTrack(recording) {
   }
 
   const track = {
-    audio, cover, recording, status, toggle, seek,
+    id, work, card, title, audio, cover, recording, status, toggle, seek,
     spectrum: asset(recording.audio.replace(/^recordings\//, 'visuals/').replace(/\.[^.]+$/, '.bin')),
   };
   tracks.push(track);
+  work.tracks.push(track);
 
   function sync() {
     const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
@@ -240,11 +283,91 @@ function renderTrack(recording) {
 }
 
 const published = recordings.filter(canStream);
-for (const recording of published) renderTrack(recording);
+published.forEach(renderTrack);
 document.querySelector('#music-empty').hidden = published.length > 0;
+
+detail = works.get(params.get('work'));
+for (const work of works.values()) {
+  for (const track of work.tracks) {
+    if (track.title instanceof HTMLAnchorElement) {
+      if (detail) track.title.removeAttribute('href');
+      else track.title.href = workUrl(work, track);
+    }
+  }
+  if (work.tracks.length > 1) {
+    const labelNode = element('label', 'music-version-picker', work.section);
+    const caption = element('span', '', labelNode);
+    work.picker = element('select', '', labelNode);
+    if (work === detail) {
+      stageVersion.after(labelNode);
+      stageVersion.hidden = true;
+    } else {
+      work.section.prepend(labelNode);
+    }
+    const options = work.tracks.map((track) => {
+      const option = element('option', '', work.picker);
+      option.value = track.id;
+      return option;
+    });
+    function translatePicker() {
+      caption.textContent = label('version');
+      options.forEach((option, index) => { option.textContent = local(work.tracks[index].recording.version); });
+    }
+    work.picker.addEventListener('change', () => {
+      const next = work.tracks.find((track) => track.id === work.picker.value);
+      if (!next) return;
+      if (!active?.audio.paused && active?.work === work) next.toggle();
+      else select(next);
+    });
+    window.addEventListener('runlu:languagechange', translatePicker);
+    translatePicker();
+  }
+  if (detail && work !== detail) work.section.hidden = true;
+  const selected = work === detail && work.tracks.find((track) => track.id === params.get('version'));
+  showVersion(selected || work.tracks[0]);
+}
+
+const featured = document.querySelector('#music-featured');
+if (!detail) {
+  for (const id of featuredIds) {
+    const work = works.get(id);
+    if (!work) continue;
+    const track = work.tracks[0];
+    const link = element('a', 'music-featured-link', featured.querySelector('.music-featured-grid'));
+    link.href = workUrl(work);
+    if (track.cover) {
+      const image = element('img', '', link);
+      image.src = track.cover.src;
+      image.alt = '';
+    }
+    const body = element('div', '', link);
+    const title = element('h3', '', body);
+    const summary = element('p', '', body);
+    function translateFeature() {
+      title.textContent = local(track.recording.title);
+      summary.textContent = local(track.recording.description);
+    }
+    window.addEventListener('runlu:languagechange', translateFeature);
+    translateFeature();
+    featured.hidden = false;
+  }
+} else {
+  document.body.classList.add('music-work-detail');
+  const workTitle = detail.tracks[0].recording.title;
+  const heading = document.querySelector('#works-title');
+  for (const locale of locales) heading.dataset[locale] = workTitle[locale] ?? workTitle.en;
+  heading.textContent = local(workTitle);
+  const translateDocumentTitle = () => { document.title = local(workTitle) + ' · RUNLU MUSIC STUDIO'; };
+  window.addEventListener('runlu:languagechange', translateDocumentTitle);
+  translateDocumentTitle();
+  document.querySelector('#music-return').hidden = false;
+  if (detail.tracks.length === 1) {
+    for (const button of document.querySelectorAll('[data-control="previous"], [data-control="next"]')) button.hidden = true;
+  }
+}
 
 if (tracks.length) {
   stage.hidden = false;
-  select(tracks[0]);
+  select(detail?.current ?? tracks[0]);
   translateStage();
 }
