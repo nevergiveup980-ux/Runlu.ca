@@ -1,6 +1,12 @@
 import { recordings, canStream, canDownload } from './catalog.mjs';
 
+import { createSpectrum } from './visual-player.mjs';
+
 const words = {
+  previous: ['Previous track', '上一首', 'Morceau précédent', 'Pista anterior'],
+  next: ['Next track', '下一首', 'Morceau suivant', 'Pista siguiente'],
+  motion: ['Motion', '动感画面', 'Animation', 'Animación'],
+  open: ['Open player', '打开播放器', 'Ouvrir le lecteur', 'Abrir reproductor'],
   play: ['Play', '播放', 'Écouter', 'Reproducir'],
   pause: ['Pause', '暂停', 'Pause', 'Pausar'],
   back: ['Back 10 seconds', '后退 10 秒', 'Reculer de 10 secondes', 'Retroceder 10 segundos'],
@@ -17,7 +23,9 @@ const label = (key) => words[key][locales.indexOf(language())] ?? words[key][0];
 const local = (value) => value?.[language()] ?? value?.en ?? '';
 const asset = (path) => new URL(path, import.meta.url).href;
 const catalog = document.querySelector('#music-catalog');
-let activeAudio;
+let active;
+let hasPlayed = false;
+const tracks = [];
 
 function element(tag, className, parent) {
   const node = document.createElement(tag);
@@ -30,6 +38,75 @@ function formatTime(seconds) {
   const whole = Math.floor(seconds);
   return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
 }
+
+const stage = document.querySelector('#music-now');
+const mini = document.querySelector('#music-mini');
+const stageCover = stage.querySelector('img');
+const stageTitle = stage.querySelector('h3');
+const stageVersion = stage.querySelector('.music-version');
+const stageRange = stage.querySelector('input');
+const stageTime = stage.querySelector('.music-timing');
+const stageStatus = stage.querySelector('.music-status');
+const stagePlay = stage.querySelector('[data-control="play"]');
+const miniPlay = mini.querySelector('[data-control="play"]');
+const miniOpen = mini.querySelector('a');
+const motion = stage.querySelector('[data-control="motion"]');
+const spectrum = createSpectrum(stage.querySelector('canvas'), motion);
+
+function syncStage() {
+  if (!active) return;
+  const { audio, recording, cover, status } = active;
+  if (cover && stageCover.src !== cover.src) stageCover.src = cover.src;
+  if (!cover) stageCover.removeAttribute('src');
+  stageCover.hidden = !cover;
+  stageTitle.textContent = local(recording.title);
+  stageVersion.textContent = local(recording.version);
+  miniOpen.textContent = stageTitle.textContent;
+  miniOpen.setAttribute('aria-label', label('open') + ' · ' + stageTitle.textContent);
+  const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+  stageRange.max = String(duration);
+  stageRange.value = String(audio.currentTime);
+  stageRange.disabled = duration <= 0 || Boolean(audio.error);
+  stageTime.textContent = formatTime(audio.currentTime) + ' / ' + (duration ? formatTime(duration) : '–:––');
+  stageRange.setAttribute('aria-valuetext', stageTime.textContent);
+  stagePlay.textContent = miniPlay.textContent = label(audio.paused ? 'play' : 'pause');
+  stageStatus.hidden = status.hidden;
+  mini.hidden = !hasPlayed;
+}
+
+function select(track) {
+  if (active === track) return;
+  active?.audio.pause();
+  active = track;
+  const mood = track.recording.audio.split('/').pop();
+  stage.dataset.scene = mood === 'follow-the-morning-light.mp3' ? 'morning'
+    : mood === 'pass-the-good-on.mp3' ? 'brass' : 'evening';
+  spectrum.select(track);
+  syncStage();
+}
+
+function move(offset) {
+  if (!active) return;
+  const next = (tracks.indexOf(active) + offset + tracks.length) % tracks.length;
+  tracks[next].toggle();
+}
+
+function translateStage() {
+  for (const button of document.querySelectorAll('#music-now button[data-control], #music-mini button[data-control]')) {
+    button.textContent = label(button.dataset.control);
+  }
+  stageRange.setAttribute('aria-label', label('progress'));
+  stageStatus.textContent = label('error');
+  syncStage();
+}
+
+stagePlay.addEventListener('click', () => active?.toggle());
+miniPlay.addEventListener('click', () => active?.toggle());
+stage.querySelector('[data-control="previous"]').addEventListener('click', () => move(-1));
+stage.querySelector('[data-control="next"]').addEventListener('click', () => move(1));
+mini.querySelector('[data-control="next"]').addEventListener('click', () => move(1));
+stageRange.addEventListener('input', () => active?.seek(Number(stageRange.value)));
+window.addEventListener('runlu:languagechange', translateStage);
 
 function renderTrack(recording) {
   const card = element('article', 'music-track', catalog);
@@ -72,6 +149,12 @@ function renderTrack(recording) {
     download.download = '';
   }
 
+  const track = {
+    audio, cover, recording, status, toggle, seek,
+    spectrum: asset(recording.audio.replace(/^recordings\//, 'visuals/').replace(/\.[^.]+$/, '.bin')),
+  };
+  tracks.push(track);
+
   function sync() {
     const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
     back.disabled = forward.disabled = range.disabled = duration <= 0 || Boolean(audio.error);
@@ -81,6 +164,7 @@ function renderTrack(recording) {
     range.setAttribute('aria-valuetext', timing.textContent);
     play.textContent = label(audio.paused ? 'play' : 'pause');
     loop.setAttribute('aria-pressed', String(audio.loop));
+    if (active === track) syncStage();
   }
 
   function translate() {
@@ -109,21 +193,34 @@ function renderTrack(recording) {
     }
   }
 
-  play.addEventListener('click', async () => {
+  async function toggle() {
     if (!audio.paused) {
       audio.pause();
       return;
     }
     status.hidden = true;
     if (audio.error) audio.load();
-    activeAudio?.pause();
-    activeAudio = audio;
+    select(track);
+    syncStage();
     try {
       await audio.play();
     } catch (error) {
       if (error.name !== 'AbortError') status.hidden = false;
+      sync();
     }
+  }
+  play.addEventListener('click', toggle);
+  audio.addEventListener('playing', () => {
+    if (active !== track) return;
+    hasPlayed = true;
+    syncStage();
+    spectrum.load();
   });
+  for (const event of ['pause', 'ended', 'seeked']) {
+    audio.addEventListener(event, () => {
+      if (active === track) spectrum.refresh();
+    });
+  }
   back.addEventListener('click', () => seek(audio.currentTime - 10));
   forward.addEventListener('click', () => seek(audio.currentTime + 10));
   loop.addEventListener('click', () => {
@@ -145,3 +242,9 @@ function renderTrack(recording) {
 const published = recordings.filter(canStream);
 for (const recording of published) renderTrack(recording);
 document.querySelector('#music-empty').hidden = published.length > 0;
+
+if (tracks.length) {
+  stage.hidden = false;
+  select(tracks[0]);
+  translateStage();
+}

@@ -115,6 +115,34 @@ async function main() {
       assert.equal(download.suggestedFilename(), filename);
       assert.deepEqual(readFileSync(await download.path()), readFileSync('music/recordings/' + filename));
     }
+    const stage = release.locator('#music-now');
+    const mini = release.locator('#music-mini');
+    const canvas = stage.locator('canvas');
+    await mini.getByRole('button', { name: 'Next track' }).click();
+    await stage.getByRole('heading', { name: 'Follow the Morning Light' }).waitFor();
+    await mini.getByRole('button', { name: 'Pause', exact: true }).waitFor();
+    await release.waitForFunction(() => {
+      const context = document.querySelector('#music-now canvas').getContext('2d');
+      return context.getImageData(10, 70, 480, 1).data.some((value) => value > 0);
+    });
+    const picture = await canvas.evaluate((node) => node.toDataURL());
+    await release.waitForFunction((old) => document.querySelector('#music-now canvas').toDataURL() !== old, picture);
+    await release.emulateMedia({ reducedMotion: 'reduce' });
+    await stage.locator('[data-control="motion"][aria-pressed="false"]').waitFor();
+    const still = await canvas.evaluate((node) => node.toDataURL());
+    await mini.getByRole('button', { name: 'Pause', exact: true }).click();
+    assert.equal(await canvas.evaluate((node) => node.toDataURL()), still);
+    await mini.getByRole('link', { name: 'Open player · Follow the Morning Light' }).click();
+    assert.equal(new URL(release.url()).hash, '#music-now');
+    if (screenshots) {
+      await release.emulateMedia({ reducedMotion: 'no-preference' });
+      await stage.locator('[data-control="motion"][aria-pressed="true"]').waitFor();
+      await stage.evaluate((node) => node.scrollIntoView({ behavior: 'instant' }));
+      await release.screenshot({ path: screenshots + '/player-mobile.jpg', type: 'jpeg' });
+      await release.setViewportSize({ width: 1440, height: 1050 });
+      await stage.evaluate((node) => node.scrollIntoView({ behavior: 'instant' }));
+      await release.screenshot({ path: screenshots + '/player-desktop.jpg', type: 'jpeg' });
+    }
     await release.close();
 
     // Synthetic silence exists only in this browser interception. No media files are written.
