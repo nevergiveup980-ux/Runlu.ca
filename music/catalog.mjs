@@ -2,6 +2,30 @@
 // and rights records outside the website. See docs/rms-web-001/README.md.
 export const recordings = [
   {
+    title: {"en":"Follow the Morning Light","zh":"跟着晨光走","fr":"Suivre la lumière du matin","es":"Sigue la luz de la mañana"},
+    version: {"en":"Mandarin duet","zh":"中文男女对唱","fr":"Duo en mandarin","es":"Dúo en mandarín"},
+    description: {"en":"An upbeat funk-pop duet about starting over and finding your rhythm together.","zh":"一首明快的流行放克对唱，唱的是重新出发，也唱两个人一起找到节奏。","fr":"Un duo funk-pop entraînant sur les nouveaux départs et le plaisir de trouver son rythme à deux.","es":"Un dúo de funk-pop animado sobre volver a empezar y encontrar juntos el ritmo."},
+    cover: "covers/voice.webp",
+    lyrics: {"en":"推开窗，晨风撞个满怀\n把昨夜的雨留在窗台\n鞋带系好，踩着鼓点出发\n街角的阳光正等我来\n\n你在路口拍了两下手\n我隔着红灯跟着点头\n昨天没跳好的那一步\n今天就从这里再开头\n\n润庐，跟着晨光走\n你拍两下，我就跟上节奏\n一步一步，转过熟悉的街口\n把好心情唱给擦肩的朋友\n\n面包店的香气飘过来\n骑单车的人哼着节拍\n就算今天又踩错一步\n转个圈，照样跳得自在\n\n鼓声先停，你来数拍\n一、二、三、四，一起再来！"},
+    lyricsLanguage: "zh-CN",
+    audio: "recordings/follow-the-morning-light.mp3",
+    streamingApproved: true,
+    download: "recordings/follow-the-morning-light.mp3",
+    downloadApproved: true,
+  },
+  {
+    title: {"en":"Pass the Good On","zh":"把好心情传下去","fr":"Passer le relais de la bonne humeur","es":"Comparte la alegría"},
+    version: {"en":"English duet","zh":"英文男女对唱","fr":"Duo en anglais","es":"Dúo en inglés"},
+    description: {"en":"A brass-driven pop-rock duet about passing a little kindness on.","zh":"一首带铜管的流行摇滚对唱，把路上收到的一点善意传给下一个人。","fr":"Un duo pop-rock porté par les cuivres, sur les petits gestes de bienveillance que l’on transmet.","es":"Un dúo pop rock con metales sobre compartir los pequeños gestos de bondad."},
+    cover: "covers/home.webp",
+    lyrics: {"en":"I spilled my coffee running for the train\nYou held the door and waved me in again\nI caught my breath, you said, “You’re right on time”\nThat little kindness got me through the morning ride\n\nI heard you singing halfway up the stairs\nYou missed a note and laughed like no one cared\nI took the next line, you gave me the beat\nBy the time we hit the sidewalk, we were dancing down the street\n\nRUNLU, RUNLU, pass the good on\nI’ll sing the first line, you carry it along\nClap twice, step right, give somebody room\nOne little spark can light the whole room\n\nI saved a space for you beside the band\nYou missed the beat, so I just clapped my hands\nThe kid beside us found a line to sing\nWe sang it back and let the whole block ring\n\nWho’s got the next line?\nYou do, you do!\nWho’s keeping time now?\nMe and you!\nRUNLU, RUNLU, pass the good on!"},
+    lyricsLanguage: "en",
+    audio: "recordings/pass-the-good-on.mp3",
+    streamingApproved: true,
+    download: "recordings/pass-the-good-on.mp3",
+    downloadApproved: true,
+  },
+  {
     title: {"en":"Where the Light Is Home","zh":"有光的地方，就是家","fr":"Là où la lumière est notre foyer","es":"Donde la luz es hogar"},
     version: {"en":"Mandarin duet","zh":"中文男女对唱","fr":"Duo en mandarin","es":"Dúo en mandarín"},
     description: {"en":"Two voices sing of a light left on and a home built together.","zh":"两把声音唱起一盏为彼此留着的灯，和一起慢慢筑成的家。","fr":"Deux voix chantent une lumière laissée allumée et un foyer construit ensemble.","es":"Dos voces cantan a una luz que queda encendida y a un hogar construido juntos."},

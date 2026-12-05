@@ -46,8 +46,8 @@ async function main() {
     await page.locator('.desktop-nav a[href="music/"]').click();
     assert.equal(new URL(page.url()).pathname, '/music/');
     await page.locator('.music-track').first().waitFor();
-    assert.equal(await page.locator('.music-track').count(), 4);
-    assert.equal(await page.locator('a[download]').count(), 4);
+    assert.equal(await page.locator('.music-track').count(), 6);
+    assert.equal(await page.locator('a[download]').count(), 6);
     assert.equal(await page.locator('#music-empty').isHidden(), true);
     await page.locator('.music-action').click();
     assert.equal(new URL(page.url()).hash, '#works');
@@ -96,10 +96,10 @@ async function main() {
     await release.goto(base + '/music/');
     const releasedTracks = release.locator('.music-track');
     await releasedTracks.first().waitFor();
-    assert.equal(await releasedTracks.count(), 4);
-    assert.equal(await release.locator('.music-cover').count(), 4);
-    assert.equal(await release.locator('.music-lyrics[lang="zh-CN"]').count(), 2);
-    assert.equal(await release.locator('.music-lyrics[lang="en"]').count(), 1);
+    assert.equal(await releasedTracks.count(), 6);
+    assert.equal(await release.locator('.music-cover').count(), 6);
+    assert.equal(await release.locator('.music-lyrics[lang="zh-CN"]').count(), 3);
+    assert.equal(await release.locator('.music-lyrics[lang="en"]').count(), 2);
     for (const track of await releasedTracks.all()) {
       await track.getByRole('button', { name: 'Play', exact: true }).click();
       await track.getByRole('button', { name: 'Pause', exact: true }).waitFor();
