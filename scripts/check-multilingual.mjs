@@ -8,7 +8,7 @@ const root = process.cwd();
 // public website's language switcher.
 const excludedPrefixes = ['flooring/','flooring-u2-lab/','flooring-u3-preview/','knowledge/preview/'];
 const excluded = new Set([
-  // Standalone Chinese board-game application; validated by PICK & PINCH game checks.
+  // Standalone four-language board game; validated by PICK & PINCH game and i18n checks.
   'play/pick-pinch/index.html',
   'health-view-006-humid-heat.html',
   'health-view-007-staree-statins.html',

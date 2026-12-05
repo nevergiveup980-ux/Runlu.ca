@@ -1,3 +1,5 @@
+> Current: v1.11 adds complete four-language rules and interface. See [GUIDE-I18N-1.11.md](GUIDE-I18N-1.11.md). The report below records the original v1.10 release.
+
 # RUNLU PICK & PINCH v1.10.0-beta.1 — 免费试玩发布候选
 
 基于完整v1.9增量开发。游戏目录 play/pick-pinch/；网页默认保留四人模式，官网入口使用 ?mode=ai 直接进入人机。?mode=duel 进入同屏双人；追加 &formation=staggered 为交错开局。没有账号、支付、广告、LLM API或新增付费服务。
