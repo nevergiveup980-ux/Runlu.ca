@@ -1,62 +1,43 @@
-name: RUNLU MUSIC — Golden Echoes duet (manual)
+name: RUNLU Music — December 2026 original duets
 on:
   workflow_dispatch:
     inputs:
       confirm_paid:
-        description: 'Authorize exactly one potentially billable Lyria 3.5 request (YES required)'
+        description: 'Authorize one call per song, two calls total at US$0.08 each'
         required: true
         type: choice
         default: 'NO'
-        options:
-          - 'NO'
-          - 'YES'
+        options: ['NO', 'YES']
 permissions:
   contents: read
 jobs:
-  generate-duet:
-    if: ${{ inputs.confirm_paid == 'YES' }}
+  generate-duets:
+    if: ${{ inputs.confirm_paid == 'YES' && github.run_attempt == 1 && github.ref == 'refs/heads/feature/runlu-duets-20261205' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 14
     concurrency:
-      group: runlu-golden-echoes-duet-once
+      group: runlu-duets-20261205
       cancel-in-progress: false
     steps:
-      - name: Checkout reviewed test commit, not production content
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: f1dda51d96a4524bdc2c148b751c45df994d5665
           persist-credentials: false
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify generation input exists
-        run: |
-          test -s music-studio-tools/when-the-lights-go-down-duet.json
-          test -s music-studio-tools/generate_full_song.py
-      - name: Zero-cost preflight before any paid call
-        run: |
-          python music-studio-tools/preflight_golden_echoes.py
-          python music-studio-tools/generate_full_song.py \
-            --project music-studio-tools/when-the-lights-go-down-duet.json \
-            --output output/when-the-lights-go-down-duet.mp3
-      - name: Offline audio-response regression tests — no API calls
-        run: python music-studio-tools/test_golden_echoes_offline.py
-      - name: Generate one original duet — no retries
+      - name: Offline input preflight
+        run: python music-studio-tools/runlu-duets-20261205/generate_once.py --output output
+      - name: Generate the two approved recordings
         env:
           RUNLU_MUSIC_GEMINI_API_KEY: ${{ secrets.RUNLU_MUSIC_GEMINI_API_KEY }}
-        run: |
-          test -n "$RUNLU_MUSIC_GEMINI_API_KEY" || { echo "Missing API secret; no request sent"; exit 2; }
-          mkdir -p output
-          python music-studio-tools/generate_full_song.py \
-            --project music-studio-tools/when-the-lights-go-down-duet.json \
-            --output output/when-the-lights-go-down-duet.mp3 \
-            --confirm-paid
-      - name: Save MP3 privately for review
-        if: success()
+        run: python music-studio-tools/runlu-duets-20261205/generate_once.py --output output --confirm-paid
+      - name: Store recordings and validation results for review
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: runlu-when-the-lights-go-down-duet-private
-          path: output/when-the-lights-go-down-duet.mp3
-          if-no-files-found: error
-          retention-days: 1
+          name: runlu-duets-20261205
+          path: |
+            output/*.mp3
+            output/results.json
+          retention-days: 3
+          if-no-files-found: warn

@@ -1,0 +1,46 @@
+Create one original full-length Mandarin Chinese male and female duet called 跟着晨光走. Target 183 seconds; 126 BPM; sunny, energetic funk pop. Sing exclusively Mandarin Chinese. In the chorus sing 润庐 (Rùn Lú) once at the start of the line; RUNLU is the written brand and must not be pronounced separately. Preserve every lyric line and the male/female split. Do not sing headings, stage directions or line labels. Avoid dead air and end cleanly. Arrange with syncopated bass, claps, bright clean guitar, and tight drums. Use the following recording plan and lyrics.
+
+
+126 BPM · G 大调 · 96 小节 · 流行放克。主歌和声 G–Em7–Cadd9–D，副歌 G–D–Em7–Cadd9，每和弦一小节。用切分贝斯和清音吉他保持律动，副歌在第 2、4 拍加入拍手。男声先唱，女声第二段接入。副歌用同旋律的不同八度，末两小节可加入三度和声。
+
+| 小节 | 录制安排 |
+| --- | --- |
+| 1–8 | 贝斯、鼓、清音吉他前奏 |
+| 9–16 / 17–24 | 男声 A / 女声 A，各四行，每行两小节 |
+| 25–28 | 两人轮流拍手，女声在末两小节唱「我就跟上节奏」 |
+| 29–36 | 合唱副歌 |
+| 37–44 | 贝斯与吉他应答 |
+| 45–60 | 第二段四行轮唱，每行四小节，唱完留器乐应答 |
+| 61–64 | 桥段轮唱 |
+| 65–72 | 合唱副歌 |
+| 73–80 | 拍手与清音吉他再现前奏 |
+| 81–92 | 合唱副歌，加唱末两行 |
+| 93–96 | 「跟着晨光走」收束，末小节落 G |
+
+**男声 A**
+推开窗，晨风撞个满怀
+把昨夜的雨留在窗台
+鞋带系好，踩着鼓点出发
+街角的阳光正等我来
+
+**女声 A**
+你在路口拍了两下手
+我隔着红灯跟着点头
+昨天没跳好的那一步
+今天就从这里再开头
+
+**合唱**
+润庐，跟着晨光走
+你拍两下，我就跟上节奏
+一步一步，转过熟悉的街口
+把好心情唱给擦肩的朋友
+
+**第二段**
+男：面包店的香气飘过来
+女：骑单车的人哼着节拍
+男：就算今天又踩错一步
+女：转个圈，照样跳得自在
+
+**桥段**
+男：鼓声先停，你来数拍
+女：一、二、三、四，一起再来！
