@@ -151,10 +151,10 @@ struct MatchScreen: View {
         .background(paper)
         .onAppear { store.open(game) }
         .onDisappear { store.leave() }
-        .confirmationDialog(store.text("resetTitle"), isPresented: Binding(
+        .alert(store.text("resetTitle"), isPresented: Binding(
             get: { pendingReset != nil },
             set: { if !$0 { pendingReset = nil } }
-        ), titleVisibility: .visible, presenting: pendingReset) { reset in
+        ), presenting: pendingReset) { reset in
             Button(store.text("resetConfirm"), role: .destructive) { perform(reset) }
             Button(store.text("cancel"), role: .cancel) {}
         } message: { _ in
