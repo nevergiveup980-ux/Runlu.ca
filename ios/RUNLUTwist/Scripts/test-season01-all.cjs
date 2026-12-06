@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8');
+const preview=read('season01-preview.html');
+for(const n of ['season01-engine.cjs','season01-session.cjs','season01-scenes.js'])assert.ok(preview.includes(read(n)),n+' differs from embedded source');
+assert.ok(preview.includes(JSON.stringify(JSON.parse(read('season01-levels.json')))),'embedded level data differs');
+require('./test-season01-engine.cjs');
+require('./test-season01-session.cjs');
+console.log('Season 01 source consistency and regression gate passed');
