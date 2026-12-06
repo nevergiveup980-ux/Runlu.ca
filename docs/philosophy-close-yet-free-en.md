@@ -32,7 +32,7 @@ Some people enjoy ten quiet minutes alone after work. Others keep unfinished tho
 
 Even beneath the same roof, two people retain inner worlds of their own.
 
-Trust is not the freedom to inspect someone's phone or demand an explanation for every silence. It allows a person to be unready to speak, while leaving room for honest conversation about what matters.
+Trust is not the freedom to inspect someone's phone or demand an explanation for every silence. It allows a person time before they are ready to speak, while leaving room for honest conversation about what matters.
 
 Privacy and deception are not the same. Taking time alone differs fundamentally from concealing information that affects a shared life.
 
@@ -42,7 +42,7 @@ If reassurance depends on repeated inspection, perhaps the anxiety itself deserv
 
 When a friend is struggling, one person may avoid reaching out for fear of intruding. Another may ask so many questions that the friend ends up comforting the person who came to help. Both can miss what is actually needed.
 
-Consideration is not a calculation of how often to call. It is an attentiveness to another person's circumstances and responses.
+Consideration is not a calculation of how often to call. It means paying attention to another person's circumstances and responses.
 
 “I'm here if you'd like to talk” conveys warmth while leaving a choice. When practical help is needed, we can offer something concrete: a meal, perhaps, or company on a walk.
 
