@@ -22,6 +22,9 @@ on:
       - 'scripts/check-stories-philosophy-04.mjs'
       - 'scripts/check-stories-philosophy-05.mjs'
       - 'scripts/check-stories-philosophy-06.mjs'
+      - 'notes/close-yet-free.html'
+      - 'docs/philosophy-close-yet-free-*.md'
+      - 'scripts/check-stories-philosophy-07.mjs'
       - 'sitemap.xml'
       - '.github/workflows/stories-philosophy-check.yml'
   workflow_dispatch:
@@ -48,3 +51,4 @@ jobs:
           node scripts/check-stories-philosophy-04.mjs
           node scripts/check-stories-philosophy-05.mjs
           node scripts/check-stories-philosophy-06.mjs
+          node scripts/check-stories-philosophy-07.mjs
