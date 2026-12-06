@@ -31,10 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/heritage-output"
-          xcodebuild -project ios/RUNLUHeritage/RUNLUHeritage.xcodeproj -scheme RUNLUHeritage  \
-            -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/heritage-build" CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tee "$RUNNER_TEMP/heritage-output/build.log"
+          xcodebuild -project ios/RUNLUHeritage/RUNLUHeritage.xcodeproj -scheme RUNLUHeritage             -configuration Debug -destination 'generic/platform=iOS Simulator'             -derivedDataPath "$RUNNER_TEMP/heritage-build" CODE_SIGNING_ALLOWED=NO             build 2>&1 | tee "$RUNNER_TEMP/heritage-output/build.log"
           app="$RUNNER_TEMP/heritage-build/Build/Products/Debug-iphonesimulator/RUNLUHeritage.app"
           test -x "$app/RUNLUHeritage"
           test -s "$app/engine.js"
@@ -44,29 +41,18 @@ jobs:
           ditto -c -k --keepParent "$app" "$RUNNER_TEMP/heritage-output/RUNLUHeritage-iphonesimulator.zip"
           cd "$RUNNER_TEMP/heritage-output"
           shasum -a 256 RUNLUHeritage-iphonesimulator.zip > SHA256SUMS
-      - name: Select iPhone simulator and compile native tests
-        id: native
-        timeout-minutes: 6
+      - name: Exercise native JavaScriptCore, persistence and SwiftUI on iPhone Simulator
         run: |
           set -euo pipefail
           device="$(xcrun simctl list -j devices available | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for key in sorted(d, reverse=True) if "iOS" in key for x in d[key] if x["name"].startswith("iPhone") and x["isAvailable"]))')"
-          echo "device=$device" >> "$GITHUB_OUTPUT"
+          echo "iPhone simulator: $device"
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
           xcodebuild -project ios/RUNLUHeritage/RUNLUHeritage.xcodeproj -scheme RUNLUHeritage \
             -configuration Debug -destination "platform=iOS Simulator,id=$device" \
-            -derivedDataPath "$RUNNER_TEMP/heritage-build" CODE_SIGNING_ALLOWED=NO \
-            build-for-testing 2>&1 | tee "$RUNNER_TEMP/heritage-output/build-for-testing.log"
-      - name: Exercise native JavaScriptCore, persistence and SwiftUI on iPhone Simulator
-        timeout-minutes: 12
-        env:
-          SIMULATOR_ID: ${{ steps.native.outputs.device }}
-        run: |
-          set -euo pipefail
-          xcodebuild -project ios/RUNLUHeritage/RUNLUHeritage.xcodeproj -scheme RUNLUHeritage \
-            -configuration Debug -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
             -derivedDataPath "$RUNNER_TEMP/heritage-build" -parallel-testing-enabled NO \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 90 \
             -resultBundlePath "$RUNNER_TEMP/heritage-output/HeritageTests.xcresult" \
-            CODE_SIGNING_ALLOWED=NO test-without-building 2>&1 | tee "$RUNNER_TEMP/heritage-output/test.log"
+            CODE_SIGNING_ALLOWED=NO test 2>&1 | tee "$RUNNER_TEMP/heritage-output/test.log"
       - name: Retain native test summary
         if: always()
         run: |
