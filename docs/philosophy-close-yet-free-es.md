@@ -2,7 +2,7 @@
 
 ## 1. Cuando la preocupación se convierte en una carga
 
-Durante la cena, una madre le pregunta a su hija cómo le va en el trabajo. La hija confiesa que está cansada. Su madre empieza enseguida a analizar el futuro de la empresa y a explicar por qué no debió aceptar aquel empleo. Poco a poco, la hija guarda silencio. La madre cree que no quiere escuchar consejos; la hija solo esperaba que alguien escuchara su cansancio.
+Durante la cena, una madre le pregunta a su hija cómo le va en el trabajo. La hija confiesa que está cansada. Su madre empieza enseguida a analizar el futuro de la empresa y a explicar por qué no debió aceptar aquel empleo. Poco a poco, la hija guarda silencio. La madre cree que no quiere escuchar consejos; la hija solo esperaba que alguien la escuchara hablar de su cansancio.
 
 Ninguna pretende hacer daño a la otra. Sin embargo, al terminar la cena, están un poco más distanciadas.
 
@@ -24,7 +24,7 @@ A veces, apoyar de verdad consiste en explicar las ventajas y los riesgos, y des
 
 La libertad de elegir no elimina las responsabilidades. Cuando están en juego los bienes comunes, el cuidado de los hijos o la seguridad de otras personas, la independencia no puede servir de excusa para negarse a dialogar.
 
-El amor no elimina todas las protecciones ni cierra el camino. Ofrece una mano cuando hace falta y afloja su abrazo cuando el otro puede avanzar por sí mismo.
+El amor no elimina todas las protecciones ni cierra el camino. Ofrece una mano cuando hace falta y deja de sujetarla con tanta fuerza cuando el otro puede avanzar por sí mismo.
 
 ## 3. La intimidad no exige revelarlo todo
 
@@ -48,7 +48,7 @@ El tacto no se mide por la frecuencia de las llamadas. Consiste en prestar atenc
 
 Respetar el espacio ajeno no significa eludir responsabilidades. No podemos llamar respeto al abandono de alguien que depende de nuestros cuidados. Tampoco se debe exigir a nadie que soporte amenazas o daños para conservar una relación cercana.
 
-El cariño que sabe guardar las distancias no irrumpe sin permiso ni desaparece cuando de verdad hace falta.
+El cariño que respeta el espacio del otro no irrumpe sin permiso ni desaparece cuando de verdad hace falta.
 
 ## 5. Las buenas intenciones también necesitan permiso
 
