@@ -32,6 +32,26 @@
 .comeback p{margin:8px 0;line-height:1.55}
 .comeback p:last-child{margin-bottom:0;font-weight:650}
 .game-card .comeback-message{font-weight:650;color:#78352d}
+
+.series-philosophy{margin-bottom:16px;padding:16px 20px;border-left:4px solid #397b50}
+.series-philosophy h2{margin:0 0 10px;font-size:clamp(1.2rem,4vw,1.6rem);line-height:1.3}
+.series-philosophy p{margin:6px 0;line-height:1.45}
+.series-philosophy p:last-child{margin-bottom:0}
+.philosophy-practice{font-weight:650;color:#295f3d}
+.comeback-links{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:5px}
+.comeback-links a{display:inline-flex;align-items:center;min-height:44px;color:#263e55;text-underline-offset:3px}
+.replay-milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.replay-milestones figure{margin:0;padding:10px;background:#fffdf7;border:1px solid #c8b99f;border-radius:12px}
+.replay-milestones figcaption{margin-top:8px;line-height:1.45;font-size:.9rem}
+.replay-details table{border-collapse:collapse;width:100%;font-size:.9rem}
+.replay-details :is(th,td){padding:6px;text-align:left;border-bottom:1px solid #c8b99f}
+@media(max-width:450px){
+  .series-philosophy,.comeback{padding:12px 14px}
+  .comeback h2{margin-bottom:6px}
+  .comeback p{margin:5px 0;font-size:.9375rem;line-height:1.4}
+  .replay-milestones{grid-template-columns:1fr}
+  .replay-milestones .thumbnail{max-height:190px}
+}
 </style>
 </head>
 <body data-game="herd">
@@ -50,6 +70,10 @@
 <p data-en="Nine pieces are no guarantee of victory. Even a single piece can turn the game around." data-zh="九子在手，未必胜券在握。一子尚存，仍有逆转乾坤之机。" data-fr="Neuf pions ne garantissent pas la victoire. Un seul pion peut encore renverser la partie." data-es="Tener nueve fichas no garantiza la victoria. Una sola ficha aún puede dar la vuelta a la partida.">Nine pieces are no guarantee of victory. Even a single piece can turn the game around.</p>
 <p data-en="One misstep can wipe out a commanding lead. One well-timed counterattack can change the whole game." data-zh="一步失算，可能让绝对优势化为乌有；一次正确的反击，也可能彻底改变棋局。" data-fr="Une erreur peut anéantir un avantage écrasant. Une riposte au bon moment peut changer toute la partie." data-es="Un error puede borrar una ventaja abrumadora. Un contraataque a tiempo puede cambiar toda la partida.">One misstep can wipe out a commanding lead. One well-timed counterattack can change the whole game.</p>
 <p data-en="Stay humble when ahead and keep fighting when behind. The result is undecided until the game is over." data-zh="强而不骄，弱而不弃。棋局未终，胜负未定。" data-fr="Gardez la tête froide quand vous menez et persévérez quand vous êtes en difficulté. Tant que la partie continue, tout reste possible." data-es="Mantén la humildad cuando vas por delante y no te rindas cuando vas por detrás. Hasta el final, la partida sigue abierta.">Stay humble when ahead and keep fighting when behind. The result is undecided until the game is over.</p>
+<nav class="comeback-links">
+  <a data-en="Go to the board" data-zh="直达棋盘" data-fr="Aller au plateau" data-es="Ir al tablero" href="#board">Go to the board</a>
+  <a data-en="The comeback in 99 moves" data-zh="99 手逆转教学棋谱" data-fr="Le retournement en 99 coups" data-es="La remontada en 99 jugadas" href="comeback.html">The comeback in 99 moves</a>
+</nav>
 </section>
 <section class="game-panel">
 <p data-en="The game has not started. Reload or open this page in Safari." data-zh="游戏尚未启动。请重新载入，或在 Safari 中打开本页。" data-fr="La partie n’a pas démarré. Rechargez ou ouvrez cette page dans Safari." data-es="La partida no ha comenzado. Recarga o abre esta página en Safari." id="boot" role="alert">The game has not started. Reload or open this page in Safari.</p>
@@ -462,10 +486,10 @@
     { length: 25 },
     (_, i) => [34 + i % 5 * 50, 60 + Math.floor(i / 5) * 50]
   ).concat([[284, 110], [284, 160], [284, 210], [334, 160]]);
-  function boardMarkup(state, herd, { selected = -1, targets = [], guide = -1, pointLabel } = {}) {
+  function boardMarkup(state, herd, { selected = -1, targets = [], guide = -1, pointLabel, penId = "pen" } = {}) {
     const points = herd ? herdPoints : blockPoints;
     const links = herd ? edges : blockEdges;
-    const pen = herd ? '<path id="pen" d="M234 160 L284 110 L334 160 L284 210 Z" fill="#c39d60" opacity=".4"/>' : "";
+    const pen = herd ? '<path id="'.concat(penId, '" d="M234 160 L284 110 L334 160 L284 210 Z" fill="#c39d60" opacity=".4"/>') : "";
     const lines = links.map(([a, b]) => {
       const [x1, y1] = points[a];
       const [x2, y2] = points[b];
@@ -531,6 +555,67 @@
       "Chaque joueur a deux pions. Les bleus commencent avec le pion en haut \xE0 gauche. D\xE9placez un pion le long d\u2019un trait, sans prise. Un joueur sans coup autoris\xE9 perd. La troisi\xE8me r\xE9p\xE9tition donne un match nul.",
       "Cada jugador tiene dos fichas. El azul empieza con la ficha superior izquierda. Mueve por una l\xEDnea, sin capturar. Quien se queda sin movimientos v\xE1lidos pierde. La triple repetici\xF3n produce un empate."
     ],
+    philosophy: [
+      "Find joy in play, wisdom in strategy, and insight in every game.",
+      "\u4E50\u5728\u5176\u4E2D \xB7 \u667A\u5728\u5176\u4E2D \xB7 \u609F\u5728\u5176\u4E2D",
+      "Le plaisir de jouer, la sagesse de r\xE9fl\xE9chir, la joie de comprendre.",
+      "El placer de jugar, la sabidur\xEDa de pensar y el gusto de descubrir."
+    ],
+    philosophyLasting: [
+      "The pleasure of a game may last a round. What it teaches us can last a lifetime.",
+      "\u6E38\u620F\u4E4B\u4E50\uFF0C\u6216\u6B62\u4E8E\u4E00\u5C40\u3002\u6E38\u620F\u4E4B\u609F\uFF0C\u5374\u53EF\u53D7\u76CA\u4E00\u751F\u3002",
+      "Le plaisir d\u2019une partie peut \xEAtre bref. Ce qu\u2019elle nous apprend peut nous servir toute la vie.",
+      "La diversi\xF3n puede durar una partida. Lo que aprendemos de ella puede acompa\xF1arnos toda la vida."
+    ],
+    philosophyPractice: [
+      "Learn through play. Think at the board. Put insight into practice.",
+      "\u5BD3\u6559\u4E8E\u4E50 \xB7 \u5BD3\u667A\u4E8E\u68CB \xB7 \u5BD3\u9053\u4E8E\u884C",
+      "Apprendre en jouant, r\xE9fl\xE9chir devant le plateau, mettre ses d\xE9couvertes en pratique.",
+      "Aprender jugando, pensar ante el tablero y llevar lo aprendido a la pr\xE1ctica."
+    ],
+    philosophyWelcome: [
+      "Come curious, leave happy, and carry a little wisdom into everyday life.",
+      "\u8BA9\u73A9\u5BB6\u5E26\u7740\u597D\u5947\u800C\u6765\uFF0C\u5E26\u7740\u5FEB\u4E50\u800C\u5F52\uFF0C\u5E26\u7740\u667A\u6167\u8D70\u5411\u751F\u6D3B\u3002",
+      "Venez par curiosit\xE9, repartez avec le sourire et emportez un peu de sagesse dans la vie quotidienne.",
+      "Ven con curiosidad, vete con alegr\xEDa y ll\xE9vate un poco de sabidur\xEDa para el d\xEDa a d\xEDa."
+    ],
+    toBoard: ["Go to the board", "\u76F4\u8FBE\u68CB\u76D8", "Aller au plateau", "Ir al tablero"],
+    replay: ["The comeback in 99 moves", "99 \u624B\u9006\u8F6C\u6559\u5B66\u68CB\u8C31", "Le retournement en 99 coups", "La remontada en 99 jugadas"],
+    backToHerd: ["Back to Herd the Bull", "\u8FD4\u56DE\u8D76\u725B\u86CB", "Retour \xE0 Canaliser le taureau", "Volver a Gu\xEDa al toro"],
+    replayNote: [
+      "This game starts from the standard opening and every move has been checked by the game engine. Blue has only one piece after move 50, then fights back to win.",
+      "\u672C\u5C40\u4ECE\u6807\u51C6\u5F00\u5C40\u5F00\u59CB\uFF0C\u6BCF\u4E00\u6B65\u5747\u7531\u89C4\u5219\u5F15\u64CE\u9A8C\u8BC1\u3002\u7B2C 50 \u624B\u540E\u84DD\u65B9\u53EA\u5269\u4E00\u5B50\uFF0C\u968F\u540E\u53CD\u51FB\u5E76\u83B7\u80DC\u3002",
+      "Cette partie suit la position de d\xE9part habituelle. Le moteur de jeu a v\xE9rifi\xE9 chaque coup. Apr\xE8s le 50e coup, les bleus n\u2019ont plus qu\u2019un pion, puis remontent jusqu\u2019\xE0 la victoire.",
+      "La partida empieza con la posici\xF3n inicial habitual. El motor del juego ha verificado cada jugada. Despu\xE9s de la jugada 50, el azul se queda con una sola ficha y remonta hasta ganar."
+    ],
+    replayCoordinates: [
+      "Columns A\u2013E run left to right and rows 1\u20135 top to bottom. F2, F3 and F4 are the upper, middle and lower points inside the pen. G3 is the far tip.",
+      "A\u2013E \u5217\u4ECE\u5DE6\u5230\u53F3\uFF0C1\u20135 \u884C\u4ECE\u4E0A\u5230\u4E0B\u3002F2\u3001F3\u3001F4 \u4E3A\u725B\u86CB\u5185\u7684\u4E0A\u3001\u4E2D\u3001\u4E0B\u4E09\u70B9\uFF0CG3 \u662F\u6700\u5916\u5C16\u89D2\u3002",
+      "Les colonnes A\u2013E vont de gauche \xE0 droite et les rang\xE9es 1\u20135 de haut en bas. F2, F3 et F4 sont les points haut, milieu et bas de l\u2019enclos. G3 est la pointe ext\xE9rieure.",
+      "Las columnas A\u2013E van de izquierda a derecha y las filas 1\u20135, de arriba abajo. F2, F3 y F4 son los puntos superior, central e inferior del corral. G3 es la punta exterior."
+    ],
+    replayCounter: [
+      "Move 51. Blue moves from B3 to B4, converts two pieces and restores the count to 3\u20137.",
+      "\u7B2C 51 \u624B\u3002\u84DD\u65B9 B3\u2192B4 \u6311\u56DE\u4E24\u5B50\uFF0C\u6062\u590D\u5230\u4E09\u6BD4\u4E03\u3002",
+      "51e coup. Les bleus vont de B3 \xE0 B4, convertissent deux pions et reviennent \xE0 3\u20137.",
+      "Jugada 51. El azul va de B3 a B4, convierte dos fichas y pasa a 3\u20137."
+    ],
+    replayReverse: [
+      "Move 67. Blue reaches nine pieces and takes over the chase.",
+      "\u7B2C 67 \u624B\u3002\u84DD\u65B9\u53D8\u4E3A\u4E5D\u5B50\u65B9\uFF0C\u63A5\u624B\u8D76\u725B\u3002",
+      "67e coup. Les bleus atteignent neuf pions et prennent la rel\xE8ve dans la poursuite.",
+      "Jugada 67. El azul llega a nueve fichas y pasa a dirigir la persecuci\xF3n."
+    ],
+    replayWin: [
+      "Move 99. Blue moves from E3 to F2 and closes the last exit. Red\u2019s lone piece at G3 is trapped.",
+      "\u7B2C 99 \u624B\u3002\u84DD\u65B9 E3\u2192F2 \u5C01\u4F4F\u6700\u540E\u51FA\u53E3\uFF0C\u7EA2\u65B9\u5355\u5B50\u88AB\u56F0\u5728 G3\u3002",
+      "99e coup. Les bleus vont de E3 \xE0 F2 et ferment la derni\xE8re issue. Le dernier pion rouge est bloqu\xE9 en G3.",
+      "Jugada 99. El azul va de E3 a F2 y cierra la \xFAltima salida. La \xFAltima ficha roja queda atrapada en G3."
+    ],
+    fullReplay: ["All 99 moves", "\u67E5\u770B\u5168\u90E8 99 \u624B", "Voir les 99 coups", "Ver las 99 jugadas"],
+    legalMove: ["Move", "\u8D70\u6CD5", "Coup", "Movimiento"],
+    side: ["Side", "\u884C\u68CB\u65B9", "Camp", "Bando"],
+    score: ["Blue : Red", "\u84DD\u65B9 : \u7EA2\u65B9", "Bleus : Rouges", "Azul : Rojo"],
     comebackLead: [
       "Never underestimate your opponent.",
       "\u4EFB\u4F55\u65F6\u5019\uFF0C\u90FD\u4E0D\u8981\u4F4E\u4F30\u4F60\u7684\u5BF9\u624B\u3002",

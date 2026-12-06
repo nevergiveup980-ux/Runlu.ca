@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { boardMarkup } from './board.mjs';
-import { blockStart, herdStart } from './rhg006.mjs';
+import { comeback } from './comeback-record.mjs';
+import { apply, blockStart, herdStart, herdTurn, outcome } from './rhg006.mjs';
 import { copy, locales } from './language.mjs';
 
 const css = readFileSync(new URL('style.css', import.meta.url), 'utf8');
@@ -76,6 +77,12 @@ const cards = games.map(({ id, state }) => `<section class="game-card" aria-labe
 
 const releaseHeading = `<h1 ${attrs(release)}>${release[0]}</h1>`;
 write('index.html', page(release, `${header('playHub', '../play/', releaseHeading)}
+<section class="series-philosophy" aria-labelledby="series-philosophy-title">
+${tag('h2', 'philosophy', 'id="series-philosophy-title"')}
+${tag('p', 'philosophyLasting')}
+${tag('p', 'philosophyPractice', 'class="philosophy-practice"')}
+${tag('p', 'philosophyWelcome')}
+</section>
 <div class="catalog" id="menu">
 ${cards}
 </div>
@@ -89,6 +96,10 @@ ${tag('h2', 'comebackLead', 'id="comeback-title"')}
 ${tag('p', 'comebackOdds')}
 ${tag('p', 'comebackTurn')}
 ${tag('p', 'comebackClose')}
+<nav class="comeback-links">
+  ${tag('a', 'toBoard', 'href="#board"')}
+  ${tag('a', 'replay', 'href="comeback.html"')}
+</nav>
 </section>
 ` : '';
   write(id + '.html', page(copy[id], `${header('back', 'index.html', releaseLabel + tag('h1', id, 'id="title"'))}
@@ -117,3 +128,37 @@ ${tag('p', 'experimental', 'id="note"')}
 ${id === 'herd' ? tag('p', 'reliefSource') : ''}
 </section>`, id));
 }
+
+
+const history = [herdStart()];
+const pointName = point => point < 25 ? 'ABCDE'[point % 5] + (Math.floor(point / 5) + 1)
+  : ['F2', 'F3', 'F4', 'G3'][point - 25];
+const rows = comeback.map((move, i) => {
+  if (outcome(history, true) !== null) throw new Error('Move after end of replay');
+  const current = history[history.length - 1];
+  const side = herdTurn(current).actor === 1 ? 'blue' : 'red';
+  const next = apply(current, move, true);
+  history.push(next);
+  const blue = next.b.filter(piece => piece === 1).length;
+  return `<tr><th scope="row">${i + 1}</th>${tag('td', side)}<td>${move.map(pointName).join('→')}</td><td>${blue} : ${10 - blue}</td></tr>`;
+}).join('\n');
+if (outcome(history, true) !== 1) throw new Error('Unexpected replay winner');
+
+const milestones = [[51, 'replayCounter'], [67, 'replayReverse'], [99, 'replayWin']]
+  .map(([ply, label]) => `<figure>
+  <svg class="thumbnail" viewBox="0 0 380 320" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${boardMarkup(history[ply], true, { penId: 'pen-' + ply })}</svg>
+  ${tag('figcaption', label)}
+</figure>`).join('\n');
+write('comeback.html', page(copy.replay, `${header('backToHerd', 'herd.html', tag('h1', 'replay'))}
+${tag('p', 'replayNote')}
+<div class="replay-milestones">${milestones}</div>
+<details class="replay-details">
+${tag('summary', 'fullReplay')}
+${tag('p', 'replayCoordinates')}
+<table>
+<thead><tr>${tag('th', 'moves', 'scope="col"')}${tag('th', 'side', 'scope="col"')}${tag('th', 'legalMove', 'scope="col"')}${tag('th', 'score', 'scope="col"')}</tr></thead>
+<tbody>
+${rows}
+</tbody>
+</table>
+</details>`));

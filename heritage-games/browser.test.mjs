@@ -36,6 +36,15 @@ try {
     await page.waitForURL(url('./'));
     assert.equal(await page.locator('#lang').inputValue(), 'fr');
     assert.equal(await page.locator('.thumbnail').count(), 2);
+    for (const lang of locales) {
+      await page.selectOption('#lang', lang);
+      const t = id => translate(lang, copy[id]);
+      assert.equal(await page.locator('#series-philosophy-title').textContent(), t('philosophy'));
+      assert.deepEqual(await page.locator('.series-philosophy p').allTextContents(),
+        ['philosophyLasting', 'philosophyPractice', 'philosophyWelcome'].map(t));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    await page.selectOption('#lang', 'fr');
     assert.equal(await page.locator('.comeback-message').textContent(), copy.comebackLead[2]);
     await page.locator('.back')[input]();
     await page.waitForURL(url('../play/'));
@@ -60,6 +69,31 @@ try {
       assert.deepEqual(await page.locator('#mode option').allTextContents(), ['Two players', 'Vs computer']);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (id === 'herd') {
+        await act('.comeback-links a[href="#board"]');
+        await page.waitForURL(url('herd.html#board'));
+        assert.equal(await page.locator('#board').isVisible(), true);
+        await act('.comeback-links a[href="comeback.html"]');
+        await page.waitForURL(url('comeback.html'));
+        assert.equal(await page.locator('.replay-milestones figure').count(), 3);
+        await act('.replay-details summary');
+        assert.equal(await page.locator('.replay-details tbody tr').count(), 99);
+        assert.deepEqual(await page.locator('.replay-details tbody tr').last().locator('td').allTextContents(),
+          ['Blue', 'E3→F2', '9 : 1']);
+        for (const lang of locales) {
+          await page.selectOption('#lang', lang);
+          const t = key => translate(lang, copy[key]);
+          assert.equal(await page.locator('h1').textContent(), t('replay'));
+          assert.equal(await page.locator('.replay-details tbody tr').last().locator('td').first().textContent(), t('blue'));
+          assert.deepEqual(await page.locator('figcaption').allTextContents(),
+            ['replayCounter', 'replayReverse', 'replayWin'].map(t));
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        }
+        await page.reload();
+        assert.equal(await page.locator('#lang').inputValue(), 'es');
+        await act('.back');
+        await page.waitForURL(url('herd.html'));
+        assert.equal(await page.locator('#lang').inputValue(), 'es');
+        await page.selectOption('#lang', 'en');
         const measure = await page.locator('#pen').evaluate(pen => {
           const point = index => pen.parentNode.querySelector('[data-i="' + index + '"] .hit');
           const y = index => Number(point(index).getAttribute('cy'));
