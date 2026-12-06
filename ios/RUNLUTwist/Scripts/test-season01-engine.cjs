@@ -26,4 +26,6 @@ assert.equal(e.timerState('failed','pause',1),'failed');
 assert.equal(e.timerState('won','red',1),'won');
 assert.equal(e.timerState('running','tick',100),'running');
 assert.equal(e.timerState('running','tick',NaN),'failed');
+assert.equal(e.proofWin([0,1,2,,]),false);
+assert.equal(e.evidenceWin([0,1,2],[0,2,3,,]),false);
 console.log('Season 01 engine assertions passed');
