@@ -55,7 +55,7 @@ Une pièce chaude, des appareils fiables et un éclairage suffisant ont une vale
 Méthode : recherche documentaire et modélisation financière illustrative. Aucune facture privée ni mesure d’appareil n’a été utilisée. Les prix et conditions sont supposés constants ; l’inflation, l’actualisation, le financement, les interactions saisonnières, le vieillissement et les impacts environnementaux ne sont pas entièrement modélisés. Aucune économie n’est garantie. Ne débranchez pas les équipements essentiels pour économiser ; les travaux électriques dangereux relèvent de professionnels qualifiés.
 
 ## Références
-- https://natural-resources.canada.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices
+- https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices
 - https://ucahelps.alberta.ca/residential/faq/
 - https://ucahelps.alberta.ca/cost-comparison-tool/
-- https://natural-resources.canada.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system
+- https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system

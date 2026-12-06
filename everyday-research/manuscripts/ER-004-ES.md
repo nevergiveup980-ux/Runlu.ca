@@ -55,7 +55,7 @@ Una habitación cálida, equipos fiables e iluminación suficiente tienen un val
 Método: investigación documental y modelización financiera ilustrativa. No se utilizaron facturas privadas ni mediciones de aparatos. Se suponen precios y condiciones constantes; no se modelan por completo la inflación, el descuento financiero, la financiación, las interacciones estacionales, el deterioro ni los efectos ambientales. No se garantiza ningún ahorro. Nunca desconecte equipos esenciales solo para ahorrar; los trabajos eléctricos peligrosos deben realizarse por profesionales cualificados.
 
 ## Referencias
-- https://natural-resources.canada.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices
+- https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices
 - https://ucahelps.alberta.ca/residential/faq/
 - https://ucahelps.alberta.ca/cost-comparison-tool/
-- https://natural-resources.canada.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system
+- https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system

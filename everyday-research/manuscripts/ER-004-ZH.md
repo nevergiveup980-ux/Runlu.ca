@@ -55,7 +55,7 @@
 研究方法：公开资料研究与假设财务模型。未使用私人能源账单或电器实测记录。假设价格与运行条件不变，未完整计入通胀、折现、融资、季节性交互、设备老化及环境影响。不保证节省结果。不得仅为节能而断开必要设备；危险电气作业应由合格专业人员执行。
 
 ## 参考资料
-- https://natural-resources.canada.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices
+- https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices
 - https://ucahelps.alberta.ca/residential/faq/
 - https://ucahelps.alberta.ca/cost-comparison-tool/
-- https://natural-resources.canada.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system
+- https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system

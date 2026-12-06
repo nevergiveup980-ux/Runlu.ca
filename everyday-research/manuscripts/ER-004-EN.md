@@ -55,7 +55,7 @@ A warm room, reliable equipment and adequate lighting are valuable parts of life
 Method: public-source research and illustrative financial modelling. No private utility bills or measured appliance records were used. Assumptions include constant prices and specified operating conditions; inflation, discounting, financing, seasonal interactions, equipment deterioration and environmental effects are not fully modelled. No savings are guaranteed. Never disconnect essential equipment for savings; hazardous electrical work requires qualified professionals.
 
 ## References
-- https://natural-resources.canada.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices
+- https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices
 - https://ucahelps.alberta.ca/residential/faq/
 - https://ucahelps.alberta.ca/cost-comparison-tool/
-- https://natural-resources.canada.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system
+- https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system
