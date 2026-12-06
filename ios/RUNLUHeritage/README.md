@@ -15,7 +15,7 @@ xcodebuild -project RUNLUHeritage.xcodeproj -scheme RUNLUHeritage \
   -derivedDataPath /tmp/runlu-heritage-build CODE_SIGNING_ALLOWED=NO build
 ```
 
-4. 真机开发安装由账户所有者在 Signing & Capabilities 选择已授权的 Team，并确认可用 Bundle ID 和设备。可在 Xcode 直接 Run。TestFlight 上传及外测审核是另行授权的操作，当前无签名构建、IPA、安装或上传结果。
+4. 真机开发安装由账户所有者在 Signing & Capabilities 选择已授权的 Team，并确认可用 Bundle ID 和设备。可在 Xcode 直接 Run。TestFlight 上传及外测审核是另行授权的操作，本轮产物为免签名 Simulator App。真机签名、IPA、安装及上传状态见本轮报告。
 
 ## 资产锁与复现
 
@@ -49,7 +49,7 @@ App Privacy 和隐私清单以最终签名版本及其依赖复核为准。App �
 
 - Node 运行生成后的 JavaScriptCore 桥接脚本，逐项对比 57 个憋死牛可达状态、真实 99 手赶牛蛋逆转、五子棋终局及高级 AI、所有 16 课合法解、两个民间棋原点位与五子棋 225 个点位。三套原规则没有移植。
 - 网站原生规则基线测试再次通过。憋死牛 57 状态、赶牛蛋 2,000 个回合和原十课、五子棋 1,506 项断言、新集成测试和原 99 手回放通过。
-- Swift 源码语法树、共享 scheme XML、隐私 plist、图标引用和冻结包再生成一致性通过。执行环境是 Linux，缺少 Xcode 和 Apple SDK。Swift 类型检查、SwiftUI 构建、JavaScriptCore 真正运行、iOS 界面和签名仍需在 Mac 验证。Node 的桥接通过不代表已获得可安装的 iOS 构建。
+- 使用 macOS Runner 上的 Xcode 26.6 和 iOS Simulator SDK 26.5 完成免签名原生构建。构建产物、XCTest 结果和 iPhone 安装步骤见 [RH-IOS-002 报告](../../docs/RH-IOS-002.md)。
 - 真机依次检查：① 飞行模式下三款棋的双人和三级 AI，含绕不过的尖角及让路规则；② 四语、VoiceOver、横竖屏触控及五子棋坐标；③ 收藏、99 手快照和本地统计；④ 16 课完成、强退重开恢复、悔棋和清除数据；⑤ 默认静音、可选合成音及触觉、关于页官网与支持链接。
 
 [第一阶段审核、竞品、商标和版权调查](AUDIT.md) · [资产指纹](Resources/source-lock.json)
