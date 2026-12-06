@@ -1,34 +1,135 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUNLU PLAY · Play &amp; Test</title><meta name="description" content="Try RUNLU games and apps, and share feedback to help improve them."><link rel="canonical" href="https://runlu.ca/play/"><link rel="stylesheet" href="../styles.css"><style>
-body{background:#f7f4ed;color:#20322d}.play-header,.play-main{width:min(960px,calc(100% - 36px));margin:auto}.play-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px 0;border-bottom:1px solid #ccd4c9}.play-main{padding:44px 0 64px}.play-main h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.15}.play-main p,.play-main li{line-height:1.8}.play-card{background:#fffdf7;border:1px solid #d4d9ce;border-radius:20px;padding:clamp(20px,4vw,36px);margin:28px 0}.play-actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}.play-actions a{display:inline-block;padding:12px 18px;border:1px solid #335f50;border-radius:10px;color:#254c3f;text-decoration:none}.play-actions a:first-child{background:#254c3f;color:white}a:focus-visible,select:focus-visible{outline:3px solid #bd8a28;outline-offset:4px}.play-meta{color:#536458;font-size:.95rem}.play-header .brand{color:inherit;text-decoration:none;font-weight:700}@media(max-width:420px){.play-header{flex-wrap:wrap}.play-header select{max-width:170px}}
-</style></head><body><header class="play-header"><a class="brand" href="../">RUNLU</a><select data-runlu-language-select class="language-select" aria-label="Choose site language"><option value="en">English</option><option value="zh">中文</option><option value="fr">Français</option><option value="es">Español</option></select></header><main class="play-main"><p class="section-kicker">RUNLU PLAY</p>
-<h1  data-en="Play &amp; Test" data-zh="试玩与测试" data-fr="Jouer et tester" data-es="Jugar y probar">Play &amp; Test</h1>
-<p  data-en="A place to try RUNLU games and apps. Test early versions in real use, then help shape the next update with your feedback." data-zh="润庐游戏与 App 的公开测试入口。先在真实使用中体验早期版本，再通过留言反馈，一起推动下一次改进。" data-fr="Un espace pour essayer les jeux et applications RUNLU. Testez les premières versions en situation réelle et contribuez aux prochaines améliorations." data-es="Un espacio para probar juegos y aplicaciones RUNLU. Prueba versiones iniciales en situaciones reales y ayuda a mejorarlas con tus comentarios.">A place to try RUNLU games and apps. Test early versions in real use, then help shape the next update with your feedback.</p>
-<section class="play-card" aria-labelledby="game-title"><p class="play-meta">FREE BETA · v1.11.2-beta.1</p><h2 id="game-title" data-en="PICK &amp; PINCH" data-zh="润庐挑挤棋" data-fr="PICK &amp; PINCH" data-es="PICK &amp; PINCH">PICK &amp; PINCH</h2><p class="muted">RUNLU PICK &amp; PINCH</p>
-<p  data-en="A tactical board game: play the basic computer opponent, or take turns with two or four people on one screen. Rules and instructions are available in four languages." data-zh="策略棋盘游戏：挑战基础电脑，或两人、四人同屏轮流对战。提供中、英、法、西四语界面、游戏规则与玩法说明。" data-fr="Un jeu de stratégie : affrontez un ordinateur de niveau débutant ou jouez à deux ou quatre sur un même écran. Interface, règles et instructions en quatre langues." data-es="Un juego de estrategia: juega contra el ordenador básico o por turnos con dos o cuatro personas en una pantalla. Interfaz, reglas e instrucciones en cuatro idiomas.">A tactical board game: play the basic computer opponent, or take turns with two or four people on one screen. Rules and instructions are available in four languages.</p>
-<div class="play-actions">
-<a href="pick-pinch/?mode=ai" data-en="Play the computer" data-zh="挑战电脑" data-fr="Jouer contre l’ordinateur" data-es="Jugar contra el ordenador">Play the computer</a>
-<a href="pick-pinch/?mode=duel" data-en="Play together on one screen" data-zh="同屏对战" data-fr="Jouer sur un même écran" data-es="Jugar en la misma pantalla">Play together on one screen</a>
-</div>
-<p class="play-meta" data-en="Free browser beta. No account or download. No online multiplayer; refreshing the page resets the game. Please report device or gameplay problems." data-zh="浏览器免费测试版，无需账号或下载。暂不支持网络联机；刷新页面会重置对局。欢迎反馈设备兼容和对局中遇到的问题。" data-fr="Bêta gratuite dans le navigateur, sans compte ni téléchargement. Pas de jeu en ligne ; actualiser réinitialise la partie. Signalez les problèmes rencontrés." data-es="Beta gratuita en el navegador, sin cuenta ni descarga. Sin multijugador en línea; recargar reinicia la partida. Cuéntanos los problemas que encuentres.">Free browser beta. No account or download. No online multiplayer; refreshing the page resets the game. Please report device or gameplay problems.</p>
+<!doctype html>
+<!-- Generated from play/catalog.mjs and play/build.mjs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU">RUNLU PLAY</title>
+<meta name="description" content="RUNLU’s game home for heritage board games, original games, logic puzzles and test builds.">
+<link rel="canonical" href="https://runlu.ca/play/">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="hub.css">
+</head>
+<body class="runlu-play">
+<header class="play-shell play-header">
+  <a class="brand" href="../"><img src="../assets/runlu-rising-drop.svg" alt="" width="32" height="32"> RUNLU</a>
+  <select data-runlu-language-select class="language-select" aria-label="Choose site language">
+    <option value="en" lang="en">English</option>
+    <option value="zh" lang="zh-CN">简体中文</option>
+    <option value="fr" lang="fr">Français</option>
+    <option value="es" lang="es">Español</option>
+  </select>
+</header>
+<main class="play-shell play-main">
+  <section class="play-intro" aria-labelledby="play-title">
+    <h1 data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU" id="play-title">RUNLU PLAY</h1>
+    <p data-en="Joy in play, wisdom in strategy, insight in every game." data-zh="乐在其中 · 智在其中 · 悟在其中" data-fr="Le plaisir de jouer, la sagesse de réfléchir, la joie de comprendre." data-es="El placer de jugar, la sabiduría de pensar y el gusto de descubrir." class="play-motto">Joy in play, wisdom in strategy, insight in every game.</p>
+    <p data-en="The pleasure may last a game. What it teaches can last a lifetime." data-zh="游戏之乐，或止于一局。游戏之悟，却可受益一生。" data-fr="Le plaisir peut durer le temps d’une partie. Ce qu’elle nous apprend peut nous servir toute la vie." data-es="La diversión puede durar una partida. Lo que aprendemos puede acompañarnos toda la vida.">The pleasure may last a game. What it teaches can last a lifetime.</p>
+    <p data-en="Make play meaningful, learn by doing, and take what you discover beyond the game." data-zh="让娱乐产生价值，让智慧源于体验，让感悟超越游戏。" data-fr="Donner du sens au jeu, apprendre par l’expérience et emporter ses découvertes au-delà de la partie." data-es="Dar valor al juego, aprender de la experiencia y llevar lo descubierto más allá de la partida.">Make play meaningful, learn by doing, and take what you discover beyond the game.</p>
+  </section>
+  <nav class="play-categories">
+    <h2 data-en="Game categories" data-zh="游戏分类" data-fr="Catégories de jeux" data-es="Categorías de juegos" class="play-visually-hidden">Game categories</h2>
+    <a data-en="Heritage Games" data-zh="传统民间棋" data-fr="Jeux du patrimoine" data-es="Juegos tradicionales" href="#heritage">Heritage Games</a>
+    <a data-en="Original Games" data-zh="原创游戏" data-fr="Jeux originaux" data-es="Juegos originales" href="#original">Original Games</a>
+    <a data-en="Brain &amp; Logic" data-zh="益智与思维" data-fr="Réflexion et logique" data-es="Ingenio y lógica" href="#brain">Brain &amp; Logic</a>
+    <a data-en="Card &amp; Board Games" data-zh="传统棋牌" data-fr="Jeux de cartes et de plateau" data-es="Juegos de cartas y de mesa" href="#cards">Card &amp; Board Games</a>
+    <a data-en="Game Lab" data-zh="游戏创意实验室" data-fr="Laboratoire de jeux" data-es="Laboratorio de juegos" href="#lab">Game Lab</a>
+  </nav>
+  <section class="game-group" id="heritage">
+  <h2 data-en="Heritage Games" data-zh="传统民间棋" data-fr="Jeux du patrimoine" data-es="Juegos tradicionales" id="heritage-title">Heritage Games</h2>
+  <a data-en="Visit the Heritage Games collection" data-zh="进入润庐民间棋系列" data-fr="Voir la collection des jeux du patrimoine" data-es="Ver la colección de juegos tradicionales" class="collection-link" href="../heritage-games/">Visit the Heritage Games collection</a>
+  <div class="game-grid">
+    <article class="game-card" id="block">
+  <img class="game-thumbnail" src="thumbnails/block.webp" width="640" height="360" alt="" loading="lazy">
+  <div class="game-info">
+    <p class="game-status"><span data-en="Free in the browser" data-zh="浏览器免费畅玩" data-fr="Gratuit dans le navigateur" data-es="Gratis en el navegador">Free in the browser</span></p>
+    <h3 data-en="Block the Bull" data-zh="憋死牛" data-fr="Bloquer le taureau" data-es="Bloquea al toro">Block the Bull</h3>
+    <p data-en="Block your opponent’s last exit on a five-point board." data-zh="在五个棋点之间走棋，封住对手最后一条出路。" data-fr="Bloquez la dernière issue de votre adversaire sur un plateau à cinq points." data-es="Bloquea la última salida de tu rival en un tablero de cinco puntos.">Block your opponent’s last exit on a five-point board.</p>
+    <div class="game-actions"><a data-en="Play free" data-zh="免费畅玩" data-fr="Jouer gratuitement" data-es="Jugar gratis" class="primary-action" href="../heritage-games/block.html">Play free</a></div>
+  </div>
+</article>
+    <article class="game-card" id="herd">
+  <img class="game-thumbnail" src="thumbnails/herd.webp" width="640" height="360" alt="" loading="lazy">
+  <div class="game-info">
+    <p class="game-status"><span data-en="Free experimental reconstruction" data-zh="免费实验复原版" data-fr="Reconstitution expérimentale gratuite" data-es="Reconstrucción experimental gratuita">Free experimental reconstruction</span></p>
+    <h3 data-en="Herd the Bull" data-zh="赶牛蛋" data-fr="Canaliser le taureau" data-es="Guía al toro">Herd the Bull</h3>
+    <p data-en="Convert opposing pieces and trap the last one at the tip of the pen." data-zh="通过夹挑转换棋子，把对方最后一子困在牛蛋尖角。" data-fr="Convertissez les pions adverses et bloquez le dernier à la pointe de l’enclos." data-es="Convierte las fichas rivales y atrapa la última en la punta del corral.">Convert opposing pieces and trap the last one at the tip of the pen.</p>
+    <div class="game-actions"><a data-en="Play free" data-zh="免费畅玩" data-fr="Jouer gratuitement" data-es="Jugar gratis" class="primary-action" href="../heritage-games/herd.html">Play free</a><a data-en="99-move comeback" data-zh="99 手逆转棋谱" data-fr="Le retournement en 99 coups" data-es="La remontada en 99 jugadas" class="secondary-action" href="../heritage-games/comeback.html">99-move comeback</a></div>
+  </div>
+</article>
+  </div>
 </section>
-<section class="play-card" aria-labelledby="heritage-title">
-<h2 id="heritage-title" data-en="Heritage Games" data-zh="润庐民间棋" data-fr="Jeux du patrimoine" data-es="Juegos tradicionales">Heritage Games</h2>
-<p data-en="Play two traditional board-game reconstructions, with local two-player mode, computer opponents and interactive lessons." data-zh="畅玩两款民间棋复原游戏，支持本地双人、人机对战和互动教学。" data-fr="Découvrez deux jeux de plateau reconstitués, en mode deux joueurs, contre l’ordinateur ou avec des leçons interactives." data-es="Juega a dos reconstrucciones de juegos de tablero, con modo local para dos personas, rivales controlados por el ordenador y lecciones interactivas.">Play two traditional board-game reconstructions, with local two-player mode, computer opponents and interactive lessons.</p>
-<div class="play-actions"><a href="../heritage-games/" data-en="Explore Heritage Games" data-zh="进入润庐民间棋" data-fr="Découvrir les jeux du patrimoine" data-es="Descubrir los juegos tradicionales">Explore Heritage Games</a></div>
+<section class="game-group" id="original">
+  <h2 data-en="Original Games" data-zh="原创游戏" data-fr="Jeux originaux" data-es="Juegos originales">Original Games</h2>
+  <div class="game-grid">
+    <article class="game-card" id="pick-pinch">
+  <img class="game-thumbnail" src="thumbnails/pick-pinch.webp" width="640" height="360" alt="" loading="lazy">
+  <div class="game-info">
+    <p class="game-status"><span data-en="Free browser beta" data-zh="免费网页版测试" data-fr="Bêta gratuite dans le navigateur" data-es="Beta gratuita en el navegador">Free browser beta</span> <span>· v1.11.2-beta.1</span></p>
+    <h3 data-en="PICK &amp; PINCH" data-zh="润庐挑挤棋" data-fr="PICK &amp; PINCH" data-es="PICK &amp; PINCH" id="game-title">PICK &amp; PINCH</h3>
+    <p data-en="A tactical board game for two or four on one screen, or against the computer." data-zh="策略棋盘游戏，支持两人或四人同屏，也可挑战电脑。" data-fr="Un jeu de stratégie à deux ou quatre sur le même écran, ou contre l’ordinateur." data-es="Un juego de estrategia para dos o cuatro en la misma pantalla, o contra el ordenador.">A tactical board game for two or four on one screen, or against the computer.</p>
+    <div class="game-actions"><a data-en="Play free" data-zh="免费畅玩" data-fr="Jouer gratuitement" data-es="Jugar gratis" class="primary-action" href="pick-pinch/?mode=ai">Play free</a><a data-en="Same-screen play" data-zh="同屏对战" data-fr="Jouer sur le même écran" data-es="Jugar en la misma pantalla" class="secondary-action" href="pick-pinch/?mode=duel">Same-screen play</a></div>
+  </div>
+</article>
+    <article class="game-card" id="shift">
+  <img class="game-thumbnail" src="thumbnails/shift.webp" width="640" height="360" alt="" loading="lazy">
+  <div class="game-info">
+    <p class="game-status"><span data-en="App Store · Paid app" data-zh="App Store · 付费下载" data-fr="App Store · App payante" data-es="App Store · App de pago">App Store · Paid app</span> <span>· V1.0</span></p>
+    <h3 >RUNLU SHIFT</h3>
+    <p data-en="Slide blocks through 40 puzzles across two worlds. Each move changes the possibilities ahead." data-zh="在两个世界的 40 道谜题中移动方块，每一步都会改变下一步的可能性。" data-fr="Faites glisser des blocs dans 40 casse-têtes répartis sur deux mondes. Chaque mouvement change la suite." data-es="Desliza bloques en 40 puzles repartidos en dos mundos. Cada movimiento cambia las posibilidades siguientes.">Slide blocks through 40 puzzles across two worlds. Each move changes the possibilities ahead.</p>
+    <div class="game-actions"><a data-en="App Store" data-zh="App Store" data-fr="App Store" data-es="App Store" class="primary-action" href="https://apps.apple.com/app/runlu-shift/id6821770917">App Store</a><a data-en="Game details" data-zh="游戏介绍" data-fr="Présentation du jeu" data-es="Información del juego" class="secondary-action" href="../runlu-shift.html">Game details</a><a data-en="Support" data-zh="游戏支持" data-fr="Assistance" data-es="Soporte" class="secondary-action" href="../support/shift/">Support</a><a data-en="Privacy" data-zh="隐私政策" data-fr="Confidentialité" data-es="Privacidad" class="secondary-action" href="../privacy/shift/">Privacy</a></div>
+  </div>
+</article>
+  </div>
 </section>
-<section class="play-card" aria-labelledby="feedback-title">
-<h2 id="feedback-title" data-en="Feedback mailbox" data-zh="留言信箱" data-fr="Boîte à commentaires" data-es="Buzón de comentarios">Feedback mailbox</h2>
-<p  data-en="Found a bug or have an idea? Use our existing private mailbox. These details help us reproduce problems and compare feedback:" data-zh="发现问题或有新想法？通过现有私密留言信箱告诉我们。建议附上以下信息，方便复现问题、整理测试反馈：" data-fr="Un problème ou une idée ? Utilisez notre boîte privée existante. Ces informations nous aident à reproduire les problèmes et à comparer les retours :" data-es="¿Encontraste un problema o tienes una idea? Usa nuestro buzón privado existente. Estos datos nos ayudan a reproducir problemas y comparar comentarios:">Found a bug or have an idea? Use our existing private mailbox. These details help us reproduce problems and compare feedback:</p>
-<ul>
-<li  data-en="Game or app name and version" data-zh="游戏或 App 名称及版本" data-fr="Nom du jeu ou de l’application et version" data-es="Nombre y versión del juego o aplicación">Game or app name and version</li>
-<li  data-en="Device, system and browser" data-zh="设备、系统与浏览器" data-fr="Appareil, système et navigateur" data-es="Dispositivo, sistema y navegador">Device, system and browser</li>
-<li  data-en="What you did, what you expected, and what happened" data-zh="操作步骤、预期结果与实际发生的情况" data-fr="Étapes suivies, résultat attendu et résultat obtenu" data-es="Pasos, resultado esperado y resultado obtenido">What you did, what you expected, and what happened</li>
-<li  data-en="For this game: mode, formation, move number and result" data-zh="本游戏可补充：对战模式、开局阵形、回合数及胜负" data-fr="Pour ce jeu : mode, formation, numéro du coup et résultat" data-es="Para este juego: modo, formación, número de jugada y resultado">For this game: mode, formation, move number and result</li>
-</ul><div class="play-actions">
-<a href="../leave-a-note.html" data-en="Leave feedback →" data-zh="打开留言信箱 →" data-fr="Laisser un commentaire →" data-es="Enviar comentarios →">Leave feedback →</a>
-</div>
-<p class="play-meta" data-en="Feedback is voluntary and private by default. Do not include passwords or sensitive information. This hub adds no automatic gameplay tracking. We use submitted reports to identify issues and guide improvements." data-zh="反馈自愿提交，默认私密。请勿填写密码或敏感资料。本栏目不新增自动对局追踪；我们根据主动提交的报告整理问题、改进体验。" data-fr="Les retours sont volontaires et privés par défaut. Ne communiquez ni mot de passe ni données sensibles. Cet espace n’ajoute aucun suivi automatique des parties. Les rapports envoyés orientent les améliorations." data-es="Los comentarios son voluntarios y privados por defecto. No incluyas contraseñas ni información sensible. Este espacio no añade seguimiento automático de partidas. Los informes enviados guían las mejoras.">Feedback is voluntary and private by default. Do not include passwords or sensitive information. This hub adds no automatic gameplay tracking. We use submitted reports to identify issues and guide improvements.</p>
+<section class="game-group" id="brain">
+  <h2 data-en="Brain &amp; Logic" data-zh="益智与思维" data-fr="Réflexion et logique" data-es="Ingenio y lógica">Brain &amp; Logic</h2>
+  <div class="game-grid">
+    <article class="game-card" id="just-fit">
+  <img class="game-thumbnail" src="thumbnails/just-fit.webp" width="640" height="360" alt="" loading="lazy">
+  <div class="game-info">
+    <p class="game-status"><span data-en="Available on the App Store" data-zh="已在 App Store 上架" data-fr="Disponible sur l’App Store" data-es="Disponible en el App Store">Available on the App Store</span></p>
+    <h3 >Just Fit</h3>
+    <p data-en="Move numbered pieces out in order. The first three levels are free, with further levels available to unlock." data-zh="按顺序移出编号方块。前三关免费，后续关卡可在 App 内解锁。" data-fr="Faites sortir les pièces numérotées dans l’ordre. Les trois premiers niveaux sont gratuits, les suivants peuvent être débloqués." data-es="Saca las piezas numeradas en orden. Los tres primeros niveles son gratuitos y los demás se pueden desbloquear.">Move numbered pieces out in order. The first three levels are free, with further levels available to unlock.</p>
+    <div class="game-actions"><a data-en="App Store" data-zh="App Store" data-fr="App Store" data-es="App Store" class="primary-action" href="https://apps.apple.com/app/id6813957942">App Store</a><a data-en="Game details" data-zh="游戏介绍" data-fr="Présentation du jeu" data-es="Información del juego" class="secondary-action" href="../just-fit.html">Game details</a><a data-en="Support" data-zh="游戏支持" data-fr="Assistance" data-es="Soporte" class="secondary-action" href="../just-fit-support.html">Support</a><a data-en="Privacy" data-zh="隐私政策" data-fr="Confidentialité" data-es="Privacidad" class="secondary-action" href="../just-fit-privacy.html">Privacy</a></div>
+  </div>
+</article>
+    <article class="game-card" id="twist">
+  <img class="game-thumbnail" src="thumbnails/twist.webp" width="640" height="360" alt="" loading="lazy">
+  <div class="game-info">
+    <p class="game-status"><span data-en="In development · iPhone testing pending" data-zh="开发测试中 · 待 iPhone 验收" data-fr="En développement · Essai sur iPhone en attente" data-es="En desarrollo · Pendiente de pruebas en iPhone">In development · iPhone testing pending</span></p>
+    <h3 data-en="RUNLU TWIST" data-zh="RUNLU TWIST · 脑筋急转弯" data-fr="RUNLU TWIST · Devinettes" data-es="RUNLU TWIST · Acertijos">RUNLU TWIST</h3>
+    <p data-en="Think first, then reveal the answer in this bilingual English–Chinese iPhone riddle game." data-zh="一款中英双语 iPhone 脑筋急转弯游戏，先动脑，再揭晓答案。" data-fr="Réfléchissez avant de révéler la réponse dans ce jeu de devinettes pour iPhone en anglais et en chinois." data-es="Piensa antes de descubrir la respuesta en este juego de acertijos para iPhone en inglés y chino.">Think first, then reveal the answer in this bilingual English–Chinese iPhone riddle game.</p>
+    <div class="game-actions"><a data-en="Privacy" data-zh="隐私政策" data-fr="Confidentialité" data-es="Privacidad" class="primary-action" href="../twist-privacy.html">Privacy</a></div>
+  </div>
+</article>
+  </div>
 </section>
-<p  data-en="New RUNLU games and apps will appear here when they are ready for public testing." data-zh="今后有适合公开测试的新游戏或 App，会继续在这里发布试玩入口。" data-fr="Les nouveaux jeux et applications RUNLU seront ajoutés ici lorsqu’ils seront prêts à être testés." data-es="Los nuevos juegos y aplicaciones RUNLU aparecerán aquí cuando estén listos para pruebas públicas.">New RUNLU games and apps will appear here when they are ready for public testing.</p>
-<a href="../" data-en="← Back to RUNLU" data-zh="← 返回润庐首页" data-fr="← Retour à RUNLU" data-es="← Volver a RUNLU">← Back to RUNLU</a>
-</main><script src="../runlu-language.js?v=2.2"></script></body></html>
+<section class="game-group" id="cards">
+  <h2 data-en="Card &amp; Board Games" data-zh="传统棋牌" data-fr="Jeux de cartes et de plateau" data-es="Juegos de cartas y de mesa">Card &amp; Board Games</h2>
+  <div class="game-grid">
+    <article class="game-card" id="gouji">
+  <img class="game-thumbnail" src="thumbnails/gouji.webp" width="640" height="360" alt="" loading="lazy">
+  <div class="game-info">
+    <p class="game-status"><span data-en="Browser beta · Access may be required" data-zh="网页版测试 · 可能需要登录" data-fr="Bêta dans le navigateur · Accès éventuellement requis" data-es="Beta en el navegador · Puede requerir acceso">Browser beta · Access may be required</span></p>
+    <h3 data-en="RUNLU GOUJI" data-zh="润庐够级" data-fr="RUNLU GOUJI" data-es="RUNLU GOUJI">RUNLU GOUJI</h3>
+    <p data-en="A six-seat browser adaptation of the traditional card game Gouji. The existing build is a mobile beta." data-zh="传统牌戏够级的六座网页版，现有版本用于手机测试。" data-fr="Une adaptation à six places du jeu de cartes traditionnel Gouji. La version actuelle est une bêta mobile." data-es="Una adaptación para navegador del juego tradicional de cartas Gouji para seis puestos. La versión actual es una beta móvil.">A six-seat browser adaptation of the traditional card game Gouji. The existing build is a mobile beta.</p>
+    <div class="game-actions"><a data-en="Open beta" data-zh="打开测试版" data-fr="Ouvrir la bêta" data-es="Abrir la beta" class="primary-action" href="https://runlu-gouji.vercel.app/">Open beta</a></div>
+  </div>
+</article>
+  </div>
+</section>
+  <section class="game-group play-lab" id="lab">
+    <h2 data-en="Game Lab" data-zh="游戏创意实验室" data-fr="Laboratoire de jeux" data-es="Laboratorio de juegos">Game Lab</h2>
+    <h3 data-en="Play &amp; Test" data-zh="试玩与测试" data-fr="Jouer et tester" data-es="Jugar y probar">Play &amp; Test</h3>
+    <p data-en="Explore early builds and other RUNLU prototypes, or tell us how a game played on your device." data-zh="体验早期版本及润庐其他原型，也可以反馈游戏在你设备上的表现。" data-fr="Explorez les premières versions et les autres prototypes RUNLU, ou racontez-nous comment un jeu fonctionne sur votre appareil." data-es="Explora versiones tempranas y otros prototipos RUNLU, o cuéntanos cómo funcionó un juego en tu dispositivo.">Explore early builds and other RUNLU prototypes, or tell us how a game played on your device.</p>
+    <a data-en="Other RUNLU prototypes" data-zh="其他润庐原型" data-fr="Autres prototypes RUNLU" data-es="Otros prototipos RUNLU" class="secondary-action" href="../lab.html">Other RUNLU prototypes</a>
+    <h3 data-en="Feedback mailbox" data-zh="留言信箱" data-fr="Boîte à commentaires" data-es="Buzón de comentarios" id="feedback-title">Feedback mailbox</h3>
+    <p data-en="Include the game and version, your device and browser, the steps you took, and the result. Feedback is voluntary and private by default." data-zh="请提供游戏和版本、设备和浏览器、操作步骤及实际结果。反馈自愿提交，默认私密。" data-fr="Indiquez le jeu et sa version, votre appareil et navigateur, les étapes suivies et le résultat. Les commentaires sont facultatifs et privés par défaut." data-es="Indica el juego y su versión, el dispositivo y navegador, los pasos y el resultado. Los comentarios son voluntarios y privados por defecto.">Include the game and version, your device and browser, the steps you took, and the result. Feedback is voluntary and private by default.</p>
+    <a data-en="Feedback mailbox" data-zh="留言信箱" data-fr="Boîte à commentaires" data-es="Buzón de comentarios" class="primary-action" href="../leave-a-note.html">Feedback mailbox</a>
+  </section>
+  <a data-en="Back to RUNLU" data-zh="返回润庐首页" data-fr="Retour à RUNLU" data-es="Volver a RUNLU" class="play-return" href="../">Back to RUNLU</a>
+</main>
+<script src="../runlu-language.js?v=2.2"></script>
+</body>
+</html>

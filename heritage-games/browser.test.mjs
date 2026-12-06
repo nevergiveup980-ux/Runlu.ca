@@ -29,10 +29,10 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(url('../'));
-    assert.equal(await page.locator('a[href="heritage-games/"][data-fr]').count(), 2);
+    assert.equal(await page.locator('a[href="play/"][data-fr="Jeux RUNLU"]').count(), 3);
     await page.goto(url('../play/'));
     await page.locator('[data-runlu-language-select]').selectOption('fr');
-    await page.locator('a[href="../heritage-games/"]')[input]();
+    await page.locator('.collection-link[href="../heritage-games/"]')[input]();
     await page.waitForURL(url('./'));
     assert.equal(await page.locator('#lang').inputValue(), 'fr');
     assert.equal(await page.locator('.thumbnail').count(), 2);
