@@ -1,0 +1,347 @@
+{
+  "id": "ER-004",
+  "version": "1.0",
+  "currency": "CAD",
+  "scenario": "hypothetical",
+  "days_per_year": 365,
+  "tests": [
+    {
+      "model": "bill",
+      "inputs": [
+        300,
+        100,
+        0.2,
+        800,
+        0,
+        10
+      ],
+      "expected": {
+        "monthly": 260,
+        "percent": 13.333333333333334,
+        "annual": 480,
+        "payback": 1.6666666666666667,
+        "net": 4000
+      }
+    },
+    {
+      "model": "bill",
+      "inputs": [
+        300,
+        300,
+        0.2,
+        800,
+        0,
+        10
+      ],
+      "expected": {
+        "monthly": 300,
+        "annual": 0,
+        "payback": null,
+        "net": -800
+      }
+    },
+    {
+      "model": "bill",
+      "inputs": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected": {
+        "monthly": 0,
+        "percent": null,
+        "annual": 0,
+        "payback": null,
+        "net": 0
+      }
+    },
+    {
+      "model": "bill",
+      "inputs": [
+        300,
+        100,
+        0.2,
+        800,
+        500,
+        10
+      ],
+      "expected": {
+        "annual": -20,
+        "payback": null,
+        "net": -1000
+      }
+    },
+    {
+      "model": "bill",
+      "inputs": [
+        100,
+        101,
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "invalid": true
+    },
+    {
+      "model": "bill",
+      "inputs": [
+        100,
+        0,
+        1.1,
+        0,
+        0,
+        1
+      ],
+      "invalid": true
+    },
+    {
+      "model": "bill",
+      "inputs": [
+        100,
+        0,
+        0.2,
+        0,
+        0,
+        0
+      ],
+      "invalid": true
+    },
+    {
+      "model": "standby",
+      "inputs": [
+        1,
+        24,
+        0.15,
+        10
+      ],
+      "expected": {
+        "kwh": 8.76,
+        "annual": 1.314,
+        "total": 13.14
+      }
+    },
+    {
+      "model": "standby",
+      "inputs": [
+        5,
+        24,
+        0.15,
+        10
+      ],
+      "expected": {
+        "kwh": 43.8,
+        "annual": 6.57,
+        "total": 65.7
+      }
+    },
+    {
+      "model": "standby",
+      "inputs": [
+        10,
+        24,
+        0.15,
+        10
+      ],
+      "expected": {
+        "kwh": 87.6,
+        "annual": 13.14,
+        "total": 131.4
+      }
+    },
+    {
+      "model": "standby",
+      "inputs": [
+        30,
+        24,
+        0.15,
+        10
+      ],
+      "expected": {
+        "kwh": 262.8,
+        "annual": 39.42,
+        "total": 394.20000000000005
+      }
+    },
+    {
+      "model": "standby",
+      "inputs": [
+        50,
+        24,
+        0.15,
+        10
+      ],
+      "expected": {
+        "kwh": 438,
+        "annual": 65.7,
+        "total": 657.0
+      }
+    },
+    {
+      "model": "standby",
+      "inputs": [
+        100,
+        24,
+        0.15,
+        10
+      ],
+      "expected": {
+        "kwh": 876,
+        "annual": 131.4,
+        "total": 1314.0
+      }
+    },
+    {
+      "model": "standby",
+      "inputs": [
+        30,
+        0,
+        0.15,
+        10
+      ],
+      "expected": {
+        "kwh": 0,
+        "annual": 0,
+        "total": 0
+      }
+    },
+    {
+      "model": "standby",
+      "inputs": [
+        30,
+        25,
+        0.15,
+        10
+      ],
+      "invalid": true
+    },
+    {
+      "model": "standby",
+      "inputs": [
+        -1,
+        24,
+        0.15,
+        10
+      ],
+      "invalid": true
+    },
+    {
+      "model": "payback",
+      "inputs": [
+        30,
+        24,
+        2,
+        0.15,
+        80,
+        0,
+        10
+      ],
+      "expected": {
+        "kwh": 245.28,
+        "annual": 36.792,
+        "payback": 2.1743857360295715,
+        "net": 287.92
+      }
+    },
+    {
+      "model": "payback",
+      "inputs": [
+        30,
+        24,
+        0,
+        0.15,
+        80,
+        0,
+        10
+      ],
+      "expected": {
+        "annual": 39.42,
+        "payback": 2.0294266869609334,
+        "net": 314.2
+      }
+    },
+    {
+      "model": "payback",
+      "inputs": [
+        0,
+        24,
+        2,
+        0.15,
+        80,
+        0,
+        10
+      ],
+      "expected": {
+        "kwh": -17.52,
+        "annual": -2.628,
+        "payback": null,
+        "net": -106.28
+      }
+    },
+    {
+      "model": "payback",
+      "inputs": [
+        30,
+        24,
+        2,
+        0.15,
+        80,
+        40,
+        10
+      ],
+      "expected": {
+        "annual": -3.208,
+        "payback": null,
+        "net": -112.08
+      }
+    },
+    {
+      "model": "payback",
+      "inputs": [
+        30,
+        24,
+        2,
+        0.15,
+        80,
+        0,
+        1
+      ],
+      "expected": {
+        "net": -43.208,
+        "payback": 2.1743857360295715
+      }
+    },
+    {
+      "model": "payback",
+      "inputs": [
+        30,
+        24,
+        2,
+        0.15,
+        0,
+        0,
+        10
+      ],
+      "expected": {
+        "payback": 0,
+        "net": 367.92
+      }
+    },
+    {
+      "model": "payback",
+      "inputs": [
+        30,
+        24,
+        -2,
+        0.15,
+        80,
+        0,
+        10
+      ],
+      "invalid": true
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import subprocess
 
 import everyday_research_archive as archive
 import everyday_research_expenses as expenses
+import everyday_research_energy as energy
 
 ROOT = Path(__file__).resolve().parents[1] / "everyday-research"
 ORIGIN = "https://runlu.ca/everyday-research/"
@@ -70,7 +71,7 @@ def render(language, study, title, subtitle, manuscript, entries=""):
     labels = {key: html.escape(value) for key, value in COPY[language].items()}
     locale = "zh-CN" if language == "zh" else language
     page_title = f"{title} | {labels['section']}" if study else labels["section"]
-    description = subtitle if study else html.escape(f"{COPY[language]['section']}. {MOTTO} {expenses.MODEL['id']} · {html.unescape(title)}")
+    description = subtitle if study else html.escape(f"{COPY[language]['section']}. {MOTTO} {energy.MODEL['id']} · {html.unescape(title)}")
     canonical = ORIGIN + filename(language, study)
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{lang}" href="{ORIGIN}{filename(lang, study)}">'
@@ -91,6 +92,7 @@ def render(language, study, title, subtitle, manuscript, entries=""):
                    '<script type="module" src="archive/card.mjs"></script>'),
     }
     assets["er-003"] = expenses.ASSETS
+    assets["er-004"] = energy.ASSETS
     if study:
         content = f'''<article class="research-manuscript">
 {manuscript}
@@ -141,7 +143,7 @@ def render(language, study, title, subtitle, manuscript, entries=""):
 
 for language in LANGUAGES:
     entries = []
-    for model in (MODEL, archive.MODEL, expenses.MODEL):
+    for model in (MODEL, archive.MODEL, expenses.MODEL, energy.MODEL):
         study = model["id"].lower()
         source = ROOT / "manuscripts" / f'{model["id"]}-{language.upper()}.md'
         lines = [line for line in source.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -157,8 +159,10 @@ for language in LANGUAGES:
             manuscript = manuscript[:fifth_section] + calculator(COPY[language]) + "\n" + manuscript[fifth_section:]
         elif study == "er-002":
             manuscript = archive.insert_tools(manuscript, language)
-        else:
+        elif study == "er-003":
             manuscript = expenses.insert_tools(manuscript, language)
+        else:
+            manuscript = energy.insert_tools(manuscript, language)
         page = ROOT / filename(language, study)
         page.write_text(render(language, study, title, subtitle, manuscript), encoding="utf-8")
         entries.append(entry(language, model, title, subtitle))

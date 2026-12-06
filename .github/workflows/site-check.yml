@@ -62,6 +62,8 @@ jobs:
         run: node scripts/check-everyday-research-archive.mjs
       - name: Check ER-003 projection and annual audit scenarios
         run: node scripts/check-everyday-research-expenses.mjs
+      - name: Check ER-004 household energy scenarios
+        run: node scripts/check-everyday-research-energy.mjs
       - name: Enforce complete four-language pages
         run: node scripts/check-multilingual.mjs
       - name: Check RUNLU Account public contract

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Energy We Never See | RUNLU EVERYDAY RESEARCH</title>
+<meta name="description" content="A Practical Investigation into Hidden Household Energy Costs">
+<link rel="canonical" href="https://runlu.ca/everyday-research/er-004.html">
+<link rel="alternate" hreflang="en" href="https://runlu.ca/everyday-research/er-004.html">
+<link rel="alternate" hreflang="zh" href="https://runlu.ca/everyday-research/er-004-zh.html">
+<link rel="alternate" hreflang="fr" href="https://runlu.ca/everyday-research/er-004-fr.html">
+<link rel="alternate" hreflang="es" href="https://runlu.ca/everyday-research/er-004-es.html">
+<link rel="alternate" hreflang="x-default" href="https://runlu.ca/everyday-research/er-004.html">
+<meta property="og:title" content="The Energy We Never See | RUNLU EVERYDAY RESEARCH">
+<meta property="og:description" content="A Practical Investigation into Hidden Household Energy Costs">
+<meta property="og:url" content="https://runlu.ca/everyday-research/er-004.html">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="research.css">
+<script type="module" src="language.mjs"></script>
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src 'none'; form-action 'none'">
+<link rel="stylesheet" href="archive/archive.css">
+<link rel="stylesheet" href="energy/energy.css">
+<script type="module" src="energy/tools.mjs"></script>
+</head>
+<body class="research-page">
+<header class="research-header">
+<a href="./">← RUNLU EVERYDAY RESEARCH</a>
+<nav class="research-languages" aria-label="Page language">
+<a lang="en" hreflang="en" href="./er-004.html" aria-current="page">English</a>
+<a lang="zh" hreflang="zh" href="./er-004-zh.html">中文</a>
+<a lang="fr" hreflang="fr" href="./er-004-fr.html">Français</a>
+<a lang="es" hreflang="es" href="./er-004-es.html">Español</a>
+</nav>
+</header>
+<main class="research-shell">
+<article class="research-manuscript">
+<div id="energy-config" data-copy="{&quot;invalid&quot;: &quot;Check the amounts and ranges. Enter a whole number from 1 to 30 for years.&quot;, &quot;fixedError&quot;: &quot;Fixed charges must be no greater than the total bill.&quot;, &quot;notApplicable&quot;: &quot;Not applicable with a zero bill&quot;, &quot;noPayback&quot;: &quot;No payback with zero or negative annual net savings&quot;, &quot;noInvestment&quot;: &quot;No upfront investment needed&quot;, &quot;overLife&quot;: &quot;Exceeds the selected life or period&quot;, &quot;currency&quot;: &quot;CAD&quot;, &quot;days&quot;: 365}" hidden></div>
+<h1 id="the-energy-we-never-see">The Energy We Never See</h1>
+<p><em>A Practical Investigation into Hidden Household Energy Costs</em></p>
+<p>RUNLU EVERYDAY RESEARCH | ER-004 | V1.0</p>
+<p>By JOHN ZHANG / RUNLU</p>
+<h2 id="01--a-house-that-never-really-sleeps">01 | A house that never really sleeps</h2>
+<p>At night the lights go out, but electricity continues to flow. Devices maintain clocks, network connections and remote-control functions; heat escapes through the building envelope and heating equipment operates as needed. Some of this consumption is essential, some provides convenience, and some is avoidable. A quiet house is not necessarily an inactive house. The challenge is distinguishing useful energy from unnecessary consumption.</p>
+<h2 id="02--energy-and-the-energy-bill">02 | Energy and the energy bill</h2>
+<p>A reduction in consumption does not necessarily produce an equal percentage reduction in the bill. Utilities may charge both fixed and usage-related amounts. Consider this illustrative monthly scenario, in Canadian dollars (CAD):</p>
+<div class="research-table"><table>
+<thead>
+<tr class="header">
+<th>Charge</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">After</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fixed</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td>Usage-related</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">160</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">260</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 20% reduction in usage-related charges saves CAD 40 per month, or 13.33% of the original bill. This is not an average Alberta bill. It assumes constant tariffs and proportional variable charges.</p>
+<section class="research-tool energy-tool" id="energy-bill" data-energy-model="bill" aria-labelledby="bill-title" hidden>
+<h2 id="bill-title">Household Energy Analyzer</h2>
+<p>Only usage-related charges fall. The calculation keeps fixed charges unchanged.</p>
+<p>Hypothetical scenarios hold prices and operating conditions constant and exclude financing, discounting and seasonal interactions. Savings vary with actual use and are not guaranteed.</p>
+<p>Calculations run on this page. The site does not send or save your inputs. Enter amounts only.</p>
+<p id="bill-limits">Use ungrouped numbers. Limits are CAD 1,000,000 per amount, 100,000 W, and CAD 100/kWh.</p>
+<div class="archive-fields"><label>Monthly bill (CAD)<input type="text" inputmode="decimal" data-field="total" data-default="300" required autocomplete="off" spellcheck="false" aria-describedby="bill-limits bill-error"></label>
+<label>Fixed monthly charges (CAD)<input type="text" inputmode="decimal" data-field="fixed" data-default="100" required autocomplete="off" spellcheck="false" aria-describedby="bill-limits bill-error"></label>
+<label>Reduction in usage charges (0–100%)<input type="text" inputmode="decimal" data-field="reduction" data-default="20" required autocomplete="off" spellcheck="false" aria-describedby="bill-limits bill-error"></label>
+<label>Upfront investment (CAD)<input type="text" inputmode="decimal" data-field="investment" data-default="800" required autocomplete="off" spellcheck="false" aria-describedby="bill-limits bill-error"></label>
+<label>Additional annual maintenance (CAD)<input type="text" inputmode="decimal" data-field="maintenance" data-default="0" required autocomplete="off" spellcheck="false" aria-describedby="bill-limits bill-error"></label>
+<label>Period (1–30 years)<input type="text" inputmode="numeric" data-field="years" data-default="10" required autocomplete="off" spellcheck="false" aria-describedby="bill-limits bill-error"></label></div>
+<button type="button" data-reset>Reset to example</button>
+<p id="bill-error" class="archive-alert" role="status" hidden></p>
+<dl class="archive-results" aria-live="polite"><div><dt>Monthly savings</dt><dd data-result="saving"></dd></div>
+<div><dt>Revised monthly bill</dt><dd data-result="monthly"></dd></div>
+<div><dt>Reduction in total bill</dt><dd data-result="percent"></dd></div>
+<div><dt>Annual net savings</dt><dd data-result="annual"></dd></div>
+<div><dt>Simple payback</dt><dd data-result="payback"></dd></div>
+<div><dt>Net savings over the period</dt><dd data-result="net"></dd></div></dl>
+</section>
+<h2 id="03--the-arithmetic-of-invisible-electricity">03 | The arithmetic of invisible electricity</h2>
+<p>Annual electricity use in kWh equals watts × operating hours per day × 365 / 1000. At an assumed avoidable electricity rate of CAD 0.15/kWh, continuous operation gives:</p>
+<div class="research-table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">W</th>
+<th style="text-align: right;">kWh/year</th>
+<th style="text-align: right;">CAD/year</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8.76</td>
+<td style="text-align: right;">1.31</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">43.80</td>
+<td style="text-align: right;">6.57</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">87.60</td>
+<td style="text-align: right;">13.14</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">262.80</td>
+<td style="text-align: right;">39.42</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">438.00</td>
+<td style="text-align: right;">65.70</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">876.00</td>
+<td style="text-align: right;">131.40</td>
+</tr>
+</tbody>
+</table></div>
+<p>Eliminating an unnecessary continuous 30 W load would avoid CAD 394.20 over ten years at unchanged prices. These are calculations, not measurements of specific appliances. Use the marginal avoidable rate, not necessarily the total bill divided by consumption.</p>
+<section class="research-tool energy-tool" id="energy-standby" data-energy-model="standby" aria-labelledby="standby-title" hidden>
+<h2 id="standby-title">Standby Power Calculator</h2>
+<p>Use the marginal rate for each kWh you can avoid. Your total bill divided by usage may include fixed charges.</p>
+<p>Hypothetical scenarios hold prices and operating conditions constant and exclude financing, discounting and seasonal interactions. Savings vary with actual use and are not guaranteed.</p>
+<p>Keep essential equipment connected. Use qualified professionals for hazardous electrical work.</p>
+<p id="standby-limits">Use ungrouped numbers. Limits are CAD 1,000,000 per amount, 100,000 W, and CAD 100/kWh.</p>
+<div class="archive-fields"><label>Standby power (W)<input type="text" inputmode="decimal" data-field="watts" data-default="30" required autocomplete="off" spellcheck="false" aria-describedby="standby-limits standby-error"></label>
+<label>Daily hours (0–24)<input type="text" inputmode="decimal" data-field="hours" data-default="24" required autocomplete="off" spellcheck="false" aria-describedby="standby-limits standby-error"></label>
+<label>Marginal avoidable rate (CAD/kWh)<input type="text" inputmode="decimal" data-field="rate" data-default="0.15" required autocomplete="off" spellcheck="false" aria-describedby="standby-limits standby-error"></label>
+<label>Period (1–30 years)<input type="text" inputmode="numeric" data-field="years" data-default="10" required autocomplete="off" spellcheck="false" aria-describedby="standby-limits standby-error"></label></div>
+<button type="button" data-reset>Reset to example</button>
+<p id="standby-error" class="archive-alert" role="status" hidden></p>
+<dl class="archive-results" aria-live="polite"><div><dt>Annual consumption (kWh)</dt><dd data-result="kwh"></dd></div>
+<div><dt>Annual cost</dt><dd data-result="annual"></dd></div>
+<div><dt>Cumulative cost</dt><dd data-result="total"></dd></div></dl>
+</section>
+<h2 id="04--not-every-continuous-load-is-waste">04 | Not every continuous load is waste</h2>
+<p>Refrigeration, security systems, medical equipment and network infrastructure may perform valuable functions continuously. Before reducing a load, identify its purpose and the consequences of interruption. Never compromise health, essential heating, food safety or household protection to save electricity. Efficiency means preserving useful services while reducing avoidable consumption.</p>
+<h2 id="05--the-price-of-becoming-more-efficient">05 | The price of becoming more efficient</h2>
+<p>An illustrative CAD 80 device that eliminates a continuous 30 W load without consuming power itself would save CAD 39.42 per year, with a simple payback of 2.03 years. If it consumes 2 W continuously, the net reduction is 28 W, or 245.28 kWh/year. Annual savings become CAD 36.792, payback approximately 2.17 years and ten-year net savings CAD 287.92. An energy-saving product must be evaluated by its net effect, not its marketing promise. A negative saving must remain visible.</p>
+<section class="research-tool energy-tool" id="energy-payback" data-energy-model="payback" aria-labelledby="payback-title" hidden>
+<h2 id="payback-title">Energy Payback Analyzer</h2>
+<p>Use the marginal avoidable rate. The controller consumes power 24 hours a day. Simple payback uses annual net savings after maintenance.</p>
+<p>Hypothetical scenarios hold prices and operating conditions constant and exclude financing, discounting and seasonal interactions. Savings vary with actual use and are not guaranteed.</p>
+<p>Keep essential equipment connected. Use qualified professionals for hazardous electrical work.</p>
+<p id="payback-limits">Use ungrouped numbers. Limits are CAD 1,000,000 per amount, 100,000 W, and CAD 100/kWh.</p>
+<div class="archive-fields"><label>Power removed (W)<input type="text" inputmode="decimal" data-field="watts" data-default="30" required autocomplete="off" spellcheck="false" aria-describedby="payback-limits payback-error"></label>
+<label>Daily hours (0–24)<input type="text" inputmode="decimal" data-field="hours" data-default="24" required autocomplete="off" spellcheck="false" aria-describedby="payback-limits payback-error"></label>
+<label>Continuous controller power (W)<input type="text" inputmode="decimal" data-field="controller" data-default="2" required autocomplete="off" spellcheck="false" aria-describedby="payback-limits payback-error"></label>
+<label>Marginal avoidable rate (CAD/kWh)<input type="text" inputmode="decimal" data-field="rate" data-default="0.15" required autocomplete="off" spellcheck="false" aria-describedby="payback-limits payback-error"></label>
+<label>Upfront investment (CAD)<input type="text" inputmode="decimal" data-field="investment" data-default="80" required autocomplete="off" spellcheck="false" aria-describedby="payback-limits payback-error"></label>
+<label>Additional annual maintenance (CAD)<input type="text" inputmode="decimal" data-field="maintenance" data-default="0" required autocomplete="off" spellcheck="false" aria-describedby="payback-limits payback-error"></label>
+<label>Service life (1–30 years)<input type="text" inputmode="numeric" data-field="years" data-default="10" required autocomplete="off" spellcheck="false" aria-describedby="payback-limits payback-error"></label></div>
+<button type="button" data-reset>Reset to example</button>
+<p id="payback-error" class="archive-alert" role="status" hidden></p>
+<dl class="archive-results" aria-live="polite"><div><dt>Annual net energy savings (kWh)</dt><dd data-result="kwh"></dd></div>
+<div><dt>Annual net savings</dt><dd data-result="annual"></dd></div>
+<div><dt>Simple payback</dt><dd data-result="payback"></dd></div>
+<div><dt>Lifetime net savings</dt><dd data-result="net"></dd></div></dl>
+</section>
+<h2 id="06--the-winter-dimension">06 | The winter dimension</h2>
+<p>Indoor electrical equipment often produces heat. During heating periods, reducing electricity consumption may increase the heat required from the primary heating system; during cooling periods it may reduce cooling demand. The outcome depends on climate, equipment, fuel prices and device location. A simple electricity calculation does not capture this entire interaction. For substantial heating or insulation improvements, consider a professional energy assessment. Maintain heating and cooling equipment appropriately.</p>
+<h2 id="07--finding-the-financial-turning-point">07 | Finding the financial turning point</h2>
+<p>Assume an improvement costs CAD 800, the monthly energy bill is CAD 300 including CAD 100 fixed charges, and usage-related charges fall 20%. With no additional maintenance, annual savings are CAD 480. Simple payback is 800/480 ≈ 1.67 years. Ten-year undiscounted net savings are CAD 4,000. If the improvement lasts only one year, it does not recover its cost. An economically successful improvement depends on net savings, investment and service life, not merely reduced energy consumption.</p>
+<h2 id="08--the-runlu-household-energy-review">08 | The RUNLU household energy review</h2>
+<p><strong>Observe:</strong> identify continuous loads and review bills. <strong>Measure:</strong> use appropriately rated plug-in monitors where suitable; seek professional assistance otherwise. <strong>Separate:</strong> distinguish essential and avoidable consumption, and fixed and variable charges. <strong>Evaluate:</strong> consider net savings, device consumption, purchase costs, maintenance and service life. <strong>Verify:</strong> compare consumption before and after under comparable weather, occupancy and billing periods. A lower bill alone does not establish effectiveness.</p>
+<h2 id="09--efficiency-without-deprivation">09 | Efficiency without deprivation</h2>
+<p>A warm room, reliable equipment and adequate lighting are valuable parts of life. Sometimes an improvement requires investment; sometimes changing a habit suffices; sometimes keeping existing equipment is preferable to buying an efficient replacement. The answer depends on evidence. Energy supports comfort, security and productivity. The objective is not to use the least possible energy, but to receive meaningful value from what we use.</p>
+<h2 id="research-notes">Research notes</h2>
+<p>Method: public-source research and illustrative financial modelling. No private utility bills or measured appliance records were used. Assumptions include constant prices and specified operating conditions; inflation, discounting, financing, seasonal interactions, equipment deterioration and environmental effects are not fully modelled. No savings are guaranteed. Never disconnect essential equipment for savings; hazardous electrical work requires qualified professionals.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices">https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/energy-efficiency/product-energy-ratings/standby-power-smart-devices</a></li>
+<li><a href="https://ucahelps.alberta.ca/residential/faq/">https://ucahelps.alberta.ca/residential/faq/</a></li>
+<li><a href="https://ucahelps.alberta.ca/cost-comparison-tool/">https://ucahelps.alberta.ca/cost-comparison-tool/</a></li>
+<li><a href="https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system">https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/stories/spotlight-energy-efficiency/guide-maintaining-your-home-heating-cooling-system</a></li>
+</ul>
+
+</article>
+</main>
+<footer class="research-footer">
+<a href="./">← RUNLU EVERYDAY RESEARCH</a>
+</footer>
+</body>
+</html>

@@ -56,7 +56,7 @@ for (const file of pages) {
   const rel = path.relative(root, file);
   if (excluded.has(rel) || excludedPrefixes.some(prefix => rel.startsWith(prefix))) continue;
   // Research serves complete, independently indexable language editions.
-  const research = rel.match(/^everyday-research\/(index|er-00[123])(?:-(zh|fr|es))?\.html$/);
+  const research = rel.match(/^everyday-research\/(index|er-00[1234])(?:-(zh|fr|es))?\.html$/);
   if (research) {
     const [, page, locale = 'en'] = research;
     const edition = fs.readFileSync(file, 'utf8');

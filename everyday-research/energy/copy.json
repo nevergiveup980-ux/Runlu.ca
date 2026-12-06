@@ -1,0 +1,126 @@
+{
+  "en": {
+    "bill": "Household Energy Analyzer",
+    "standby": "Standby Power Calculator",
+    "payback": "Energy Payback Analyzer",
+    "assumptions": "Hypothetical scenarios hold prices and operating conditions constant and exclude financing, discounting and seasonal interactions. Savings vary with actual use and are not guaranteed.",
+    "privacy": "Calculations run on this page. The site does not send or save your inputs. Enter amounts only.",
+    "billNote": "Only usage-related charges fall. The calculation keeps fixed charges unchanged.",
+    "standbyNote": "Use the marginal rate for each kWh you can avoid. Your total bill divided by usage may include fixed charges.",
+    "paybackNote": "Use the marginal avoidable rate. The controller consumes power 24 hours a day. Simple payback uses annual net savings after maintenance.",
+    "safety": "Keep essential equipment connected. Use qualified professionals for hazardous electrical work.",
+    "limits": "Use ungrouped numbers. Limits are CAD 1,000,000 per amount, 100,000 W, and CAD 100/kWh.",
+    "invalid": "Check the amounts and ranges. Enter a whole number from 1 to 30 for years.",
+    "fixedError": "Fixed charges must be no greater than the total bill.",
+    "reset": "Reset to example",
+    "fields": {
+      "total": "Monthly bill (CAD)", "fixed": "Fixed monthly charges (CAD)",
+      "reduction": "Reduction in usage charges (0–100%)", "investment": "Upfront investment (CAD)",
+      "maintenance": "Additional annual maintenance (CAD)", "watts": "Standby power (W)",
+      "removed": "Power removed (W)", "hours": "Daily hours (0–24)", "controller": "Continuous controller power (W)",
+      "rate": "Marginal avoidable rate (CAD/kWh)", "years": "Period (1–30 years)", "life": "Service life (1–30 years)"
+    },
+    "results": {
+      "saving": "Monthly savings", "monthly": "Revised monthly bill", "percent": "Reduction in total bill",
+      "annual": "Annual net savings", "payback": "Simple payback", "net": "Net savings over the period",
+      "usage": "Annual consumption (kWh)", "kwh": "Annual net energy savings (kWh)",
+      "annualCost": "Annual cost", "total": "Cumulative cost", "lifetime": "Lifetime net savings"
+    },
+    "notApplicable": "Not applicable with a zero bill",
+    "noPayback": "No payback with zero or negative annual net savings",
+    "noInvestment": "No upfront investment needed",
+    "overLife": "Exceeds the selected life or period"
+  },
+  "zh": {
+    "bill": "家庭能源支出透视器",
+    "standby": "待机能耗计算器",
+    "payback": "节能投资回收分析器",
+    "assumptions": "这是一个假设情景，按价格和运行条件不变计算，未计入融资、折现和季节性交互。实际节省取决于用量，结果不受保证。",
+    "privacy": "计算在当前页面完成。网站不会发送或保存输入，请只填数值。",
+    "billNote": "只有用量相关费用下降，固定费用保持不变。",
+    "standbyNote": "请填写每少用一千瓦时所能避免的边际电价。总账单除以用量可能包含固定费用。",
+    "paybackNote": "请填写可避免的边际电价。控制器每天耗电 24 小时，简单回收期按扣除维护费后的年净节省计算。",
+    "safety": "请保持必要设备通电。危险电气作业应由合格专业人员执行。",
+    "limits": "数字请勿加千位分隔符。每项金额上限为 1,000,000 加元，功率上限为 100,000 W，电价上限为 100 加元/kWh。",
+    "invalid": "请检查必填数值及范围。年数请输入 1 至 30 的整数。",
+    "fixedError": "固定费用不能超过账单总额。",
+    "reset": "恢复示例",
+    "fields": {
+      "total": "月账单总额（CAD）", "fixed": "每月固定费用（CAD）", "reduction": "用量相关费用降幅（0–100%）",
+      "investment": "初始投入（CAD）", "maintenance": "额外年度维护费（CAD）", "watts": "待机功率（W）",
+      "removed": "消除的负载功率（W）", "hours": "每天运行小时数（0–24）", "controller": "控制器持续功率（W）",
+      "rate": "可避免的边际电价（CAD/kWh）", "years": "计算年限（1–30 年）", "life": "使用寿命（1–30 年）"
+    },
+    "results": {
+      "saving": "每月节省", "monthly": "调整后月账单", "percent": "总账单降幅",
+      "annual": "年净节省", "payback": "简单回收期", "net": "计算期净节省",
+      "usage": "年耗电量（kWh）", "kwh": "年净节电量（kWh）", "annualCost": "年费用", "total": "累计费用", "lifetime": "寿命期净节省"
+    },
+    "notApplicable": "账单为零，不适用",
+    "noPayback": "年净节省为零或负数，无法回收投入",
+    "noInvestment": "无需初始投入",
+    "overLife": "超过所选使用寿命或计算期"
+  },
+  "fr": {
+    "bill": "Analyse des dépenses énergétiques du foyer",
+    "standby": "Calculateur de consommation en veille",
+    "payback": "Analyse du délai de récupération",
+    "assumptions": "Ces scénarios hypothétiques supposent des prix et des conditions d’utilisation constants. Ils excluent le financement, l’actualisation et les interactions saisonnières. Les économies réelles varient selon l’usage et ne sont pas garanties.",
+    "privacy": "Les calculs restent sur cette page. Le site ne transmet et ne conserve aucune saisie. Entrez uniquement des montants.",
+    "billNote": "Seuls les frais liés à la consommation diminuent. Les frais fixes restent inchangés.",
+    "standbyNote": "Utilisez le tarif marginal de chaque kWh évitable. La facture totale divisée par la consommation peut inclure des frais fixes.",
+    "paybackNote": "Utilisez le tarif marginal évitable. Le dispositif de commande consomme 24 heures sur 24. Le délai de récupération simple tient compte des frais annuels d’entretien.",
+    "safety": "Laissez les appareils essentiels branchés. Confiez les travaux électriques dangereux à des professionnels qualifiés.",
+    "limits": "Saisissez des nombres sans séparateur de milliers. Plafonds : 1 000 000 CAD par montant, 100 000 W et 100 CAD/kWh.",
+    "invalid": "Vérifiez les montants et les limites. Saisissez un nombre entier de 1 à 30 pour les années.",
+    "fixedError": "Les frais fixes ne peuvent pas dépasser la facture totale.",
+    "reset": "Rétablir l’exemple",
+    "fields": {
+      "total": "Facture mensuelle (CAD)", "fixed": "Frais fixes mensuels (CAD)", "reduction": "Réduction des frais variables (0 à 100 %)",
+      "investment": "Investissement initial (CAD)", "maintenance": "Entretien annuel supplémentaire (CAD)", "watts": "Puissance en veille (W)",
+      "removed": "Puissance supprimée (W)", "hours": "Heures par jour (0 à 24)", "controller": "Puissance continue du dispositif (W)",
+      "rate": "Tarif marginal évitable (CAD/kWh)", "years": "Période (1 à 30 ans)", "life": "Durée de service (1 à 30 ans)"
+    },
+    "results": {
+      "saving": "Économies mensuelles", "monthly": "Facture mensuelle révisée", "percent": "Réduction de la facture totale",
+      "annual": "Économies annuelles nettes", "payback": "Délai de récupération simple", "net": "Économies nettes sur la période",
+      "usage": "Consommation annuelle (kWh)", "kwh": "Économies nettes annuelles d’énergie (kWh)", "annualCost": "Coût annuel",
+      "total": "Coût cumulé", "lifetime": "Économies nettes sur la durée de service"
+    },
+    "notApplicable": "Sans objet si la facture est nulle",
+    "noPayback": "Investissement irrécupérable si les économies annuelles nettes sont nulles ou négatives",
+    "noInvestment": "Aucun investissement initial nécessaire",
+    "overLife": "Dépasse la durée de service ou la période choisie"
+  },
+  "es": {
+    "bill": "Análisis del gasto energético del hogar",
+    "standby": "Calculadora del consumo en espera",
+    "payback": "Análisis de recuperación de la inversión",
+    "assumptions": "Los escenarios hipotéticos mantienen constantes los precios y las condiciones de uso, y excluyen la financiación, el descuento financiero y las interacciones estacionales. El ahorro real depende del uso y no está garantizado.",
+    "privacy": "Los cálculos se hacen en esta página. El sitio no envía ni guarda los datos introducidos. Indique solo importes y valores.",
+    "billNote": "Solo disminuyen los cargos vinculados al consumo. Los cargos fijos permanecen iguales.",
+    "standbyNote": "Use la tarifa marginal de cada kWh que pueda evitar. Dividir la factura total por el consumo puede incluir los cargos fijos.",
+    "paybackNote": "Use la tarifa marginal evitable. El controlador consume durante 24 horas al día. El plazo simple descuenta el mantenimiento del ahorro anual.",
+    "safety": "Mantenga conectados los equipos esenciales. Recurra a profesionales cualificados para trabajos eléctricos peligrosos.",
+    "limits": "Introduzca números sin separador de miles. Límites: 1.000.000 CAD por importe, 100.000 W y 100 CAD/kWh.",
+    "invalid": "Revise los importes y límites. Introduzca un número entero entre 1 y 30 para los años.",
+    "fixedError": "Los cargos fijos no pueden superar la factura total.",
+    "reset": "Restablecer ejemplo",
+    "fields": {
+      "total": "Factura mensual (CAD)", "fixed": "Cargos mensuales fijos (CAD)", "reduction": "Reducción de cargos por consumo (0–100 %)",
+      "investment": "Inversión inicial (CAD)", "maintenance": "Mantenimiento anual adicional (CAD)", "watts": "Potencia en espera (W)",
+      "removed": "Potencia eliminada (W)", "hours": "Horas al día (0–24)", "controller": "Potencia continua del controlador (W)",
+      "rate": "Tarifa marginal evitable (CAD/kWh)", "years": "Periodo (1–30 años)", "life": "Vida útil (1–30 años)"
+    },
+    "results": {
+      "saving": "Ahorro mensual", "monthly": "Factura mensual revisada", "percent": "Reducción de la factura total",
+      "annual": "Ahorro anual neto", "payback": "Plazo de recuperación simple", "net": "Ahorro neto durante el periodo",
+      "usage": "Consumo anual (kWh)", "kwh": "Ahorro energético neto anual (kWh)", "annualCost": "Coste anual",
+      "total": "Coste acumulado", "lifetime": "Ahorro neto durante la vida útil"
+    },
+    "notApplicable": "No corresponde si la factura es cero",
+    "noPayback": "La inversión no se recupera con ahorro anual neto nulo o negativo",
+    "noInvestment": "No se necesita inversión inicial",
+    "overLife": "Supera la vida útil o el periodo elegido"
+  }
+}
