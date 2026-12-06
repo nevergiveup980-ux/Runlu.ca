@@ -11,7 +11,7 @@ const evidence = [[0,1,2,4],[1,2,3,4],[0,1,3],[0,1,2,3],[0,1,2,3,4]];
 const costs = [2,2,3,1,2];
 const cards = [[true,'CC'],[false,'TT'],[true,'CT'],[true,'C'],[false,'TTT'],[false,'CC']];
 const rules = [(g,s)=>/^C+$/.test(s),(g,s)=>g,(g,s)=>s.length===2,(g,s)=>s.length===2&&s[0]===s[1]];
-function validIds(ids,n,max=n){return Array.isArray(ids)&&ids.length<=max&&new Set(ids).size===ids.length&&ids.every(i=>Number.isInteger(i)&&i>=0&&i<n);}
+function validIds(ids,n,max=n){return Array.isArray(ids)&&ids.length<=max&&new Set(ids).size===ids.length&&Array.from(ids).every(i=>Number.isInteger(i)&&i>=0&&i<n);}
 function shadowWin(lamp){return Number.isFinite(lamp)&&lamp>=20&&lamp<=280&&140+(140-lamp)*.8-12>=25&&140+(140-lamp)*.8+12<=85;}
 function thiefTruth(i){if(!validIds([i],4))throw new RangeError('suspect');const statements=[i===1,i===3,i!==2,i!==1&&i!==3];return statements[i];}
 function proofWin(ids){return validIds(ids,4)&&ids.length===4&&ids.every(i=>!thiefTruth(i));}
