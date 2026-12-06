@@ -245,15 +245,28 @@ async function main() {
     await seekedTo(22);
     await first.getByRole('button', { name: 'Back 10 seconds' }).click();
     await seekedTo(12);
-    await first.getByRole('button', { name: 'Loop' }).click();
-    assert.equal(await first.locator('audio').evaluate((node) => node.loop), true);
-    await progress.fill('29.8');
-    await seekedTo(29.8);
-    await first.getByRole('button', { name: 'Play', exact: true }).click();
-    await page.waitForFunction(() => {
+    const loop = first.getByRole('button', { name: 'Loop' });
+    const playFromEnd = async () => {
+      await progress.fill('29.8');
+      await seekedTo(29.8);
+      await first.getByRole('button', { name: 'Play', exact: true }).click();
+    };
+    const restarted = () => page.waitForFunction(() => {
       const audio = document.querySelector('audio');
       return !audio.paused && audio.currentTime < 3;
     });
+    await loop.click();
+    assert.equal(await loop.getAttribute('aria-pressed'), 'true');
+    await playFromEnd();
+    await restarted();
+
+    await first.getByRole('button', { name: 'Pause', exact: true }).click();
+    await loop.click();
+    assert.equal(await loop.getAttribute('aria-pressed'), 'false');
+    await playFromEnd();
+    await page.waitForFunction(() => document.querySelector('audio').ended);
+    await loop.click();
+    await restarted();
     await language.selectOption('fr');
     await first.getByRole('button', { name: 'Pause', exact: true }).waitFor();
     const second = tracks.nth(1);

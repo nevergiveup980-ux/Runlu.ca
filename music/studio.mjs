@@ -191,6 +191,7 @@ function renderTrack(recording, index) {
     download.download = '';
   }
 
+  let repeat = false;
   const track = {
     id, work, card, title, audio, cover, recording, status, toggle, seek,
     spectrum: asset(recording.audio.replace(/^recordings\//, 'visuals/').replace(/\.[^.]+$/, '.bin')),
@@ -206,7 +207,7 @@ function renderTrack(recording, index) {
     timing.textContent = formatTime(audio.currentTime) + ' / ' + (duration ? formatTime(duration) : '–:––');
     range.setAttribute('aria-valuetext', timing.textContent);
     play.textContent = label(audio.paused ? 'play' : 'pause');
-    loop.setAttribute('aria-pressed', String(audio.loop));
+    loop.setAttribute('aria-pressed', String(repeat));
     if (active === track) syncStage();
   }
 
@@ -236,14 +237,11 @@ function renderTrack(recording, index) {
     }
   }
 
-  async function toggle() {
-    if (!audio.paused) {
-      audio.pause();
-      return;
-    }
+  async function start() {
     status.hidden = true;
     if (audio.error) audio.load();
     select(track);
+    if (audio.ended) seek(0);
     syncStage();
     try {
       await audio.play();
@@ -252,7 +250,16 @@ function renderTrack(recording, index) {
       sync();
     }
   }
+  function toggle() {
+    if (audio.paused) return start();
+    audio.pause();
+  }
+
   play.addEventListener('click', toggle);
+  // Handle the end explicitly instead of relying on the browser's native loop.
+  audio.addEventListener('ended', () => {
+    if (active === track && repeat && audio.ended) start();
+  });
   audio.addEventListener('playing', () => {
     if (active !== track) return;
     hasPlayed = true;
@@ -267,8 +274,9 @@ function renderTrack(recording, index) {
   back.addEventListener('click', () => seek(audio.currentTime - 10));
   forward.addEventListener('click', () => seek(audio.currentTime + 10));
   loop.addEventListener('click', () => {
-    audio.loop = !audio.loop;
+    repeat = !repeat;
     sync();
+    if (repeat && active === track && audio.ended) start();
   });
   range.addEventListener('input', () => seek(Number(range.value)));
   for (const event of ['play', 'pause', 'ended', 'loadedmetadata', 'durationchange', 'timeupdate', 'emptied']) {
