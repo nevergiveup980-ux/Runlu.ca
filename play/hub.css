@@ -1,0 +1,30 @@
+.runlu-play{background:#f7f4ed;color:#20322d}
+.play-shell{width:min(1100px,calc(100% - 36px));margin-inline:auto}
+.play-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.play-header .brand{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.play-header .language-select{min-height:44px;max-width:55%}
+.play-main{padding-bottom:56px}
+.play-intro{padding:clamp(24px,6vw,70px);border-radius:26px;background:#203b32;color:#fffdf6}
+.play-intro h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1.05;letter-spacing:-.035em;margin:0 0 18px;overflow-wrap:anywhere}
+.play-intro p{max-width:54ch;margin:7px 0;line-height:1.55;color:#edf0e0}
+.play-intro .play-motto{font-size:clamp(1.15rem,2.8vw,1.55rem);font-weight:700;color:#fffdf6}
+.play-categories{display:flex;flex-wrap:wrap;gap:6px 14px;padding:15px 0;border-bottom:1px solid #ccd4c9}
+.play-categories a,.play-return,.collection-link{display:inline-flex;align-items:center;min-height:44px;color:#214a3c;text-underline-offset:4px}
+.play-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.game-group{margin-top:36px;scroll-margin-top:16px}
+.game-group h2{font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 12px}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.game-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid #d4d9ce;border-radius:18px;background:#fffdf7}
+.game-thumbnail{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#e9e1cf}
+.game-info{display:flex;flex-direction:column;flex:1;padding:18px}
+.game-info h3{font-size:1.25rem;margin:3px 0 6px}
+.game-info p,.play-lab p{line-height:1.55;margin:0 0 12px}
+.game-info .game-status{font-size:.875rem;color:#3f6253;font-weight:650;margin:0}
+.game-actions{margin-top:auto;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.primary-action,.secondary-action{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.primary-action{background:#25493d;color:#fffdf7;padding:8px 13px;border-radius:8px;text-decoration:none}
+.secondary-action{color:#214a3c}
+.play-lab{border-top:1px solid #ccd4c9;padding-top:22px}
+.play-lab h3{margin:16px 0 4px}
+.play-return{margin-top:20px}
+@media(max-width:570px){.game-grid{grid-template-columns:1fr}.play-shell{width:calc(100% - 24px)}.game-group{margin-top:26px}}
