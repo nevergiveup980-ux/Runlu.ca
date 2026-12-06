@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import {lessons} from './tutorial.mjs';import {moves,apply,terminal,choose,solveBlock} from './rhg006.mjs';
+for(const [kind,ls] of Object.entries(lessons))for(const {s,m} of ls){const h=kind==='herd';assert(moves(s,h).some(x=>String(x)===String(m)));const n=apply(s,m,h);assert.equal(n.b.filter(Boolean).length,h?10:4);}
+assert.equal(apply(lessons.herd[1].s,lessons.herd[1].m,true).b[11],1);const split=apply(lessons.herd[2].s,lessons.herd[2].m,true);assert.equal(split.b[11],1);assert.equal(split.b[13],1);assert.equal(terminal(apply(lessons.herd[3].s,lessons.herd[3].m,true),true),1);
+let diff=0;for(const s of solveBlock().states.values()){const a=choose(s,{level:'master'}),b=choose(s,{level:'normal',random:()=>0});if(String(a)!==String(b))diff++;}assert(diff>0);console.log('PASS: 6 tutorial moves; pinch, split, pen win; distinct normal/master choices in '+diff+' states');
