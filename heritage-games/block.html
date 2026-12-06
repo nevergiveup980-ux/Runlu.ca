@@ -26,6 +26,32 @@
 .catalog-note{color:#665b4b}
 #guidance{margin:8px 0;color:#295f3d}
 @media(max-width:450px){.catalog{grid-template-columns:1fr}.thumbnail{max-height:230px}}
+
+.comeback{margin:0 0 16px;padding:20px;border-left:4px solid #a44335}
+.comeback h2{margin:0 0 12px;font-size:clamp(1.25rem,4vw,1.65rem);line-height:1.25}
+.comeback p{margin:8px 0;line-height:1.55}
+.comeback p:last-child{margin-bottom:0;font-weight:650}
+.game-card .comeback-message{font-weight:650;color:#78352d}
+
+.series-philosophy{margin-bottom:16px;padding:16px 20px;border-left:4px solid #397b50}
+.series-philosophy h2{margin:0 0 10px;font-size:clamp(1.2rem,4vw,1.6rem);line-height:1.3}
+.series-philosophy p{margin:6px 0;line-height:1.45}
+.series-philosophy p:last-child{margin-bottom:0}
+.philosophy-practice{font-weight:650;color:#295f3d}
+.comeback-links{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:5px}
+.comeback-links a{display:inline-flex;align-items:center;min-height:44px;color:#263e55;text-underline-offset:3px}
+.replay-milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.replay-milestones figure{margin:0;padding:10px;background:#fffdf7;border:1px solid #c8b99f;border-radius:12px}
+.replay-milestones figcaption{margin-top:8px;line-height:1.45;font-size:.9rem}
+.replay-details table{border-collapse:collapse;width:100%;font-size:.9rem}
+.replay-details :is(th,td){padding:6px;text-align:left;border-bottom:1px solid #c8b99f}
+@media(max-width:450px){
+  .series-philosophy,.comeback{padding:12px 14px}
+  .comeback h2{margin-bottom:6px}
+  .comeback p{margin:5px 0;font-size:.9375rem;line-height:1.4}
+  .replay-milestones{grid-template-columns:1fr}
+  .replay-milestones .thumbnail{max-height:190px}
+}
 </style>
 </head>
 <body data-game="block">
@@ -53,6 +79,7 @@
 </div>
 <p id="lesson" aria-live="polite" hidden></p>
 <div id="status" role="status">Blue to move · 2 : 2 · Moves 0</div>
+
 <svg id="board" viewBox="0 0 380 320" aria-label="Game board" xmlns="http://www.w3.org/2000/svg"><line x1="100" y1="70" x2="280" y2="70" stroke="#675039" stroke-width="2.5"/><line x1="100" y1="70" x2="190" y2="160" stroke="#675039" stroke-width="2.5"/><line x1="100" y1="70" x2="100" y2="250" stroke="#675039" stroke-width="2.5"/><line x1="280" y1="70" x2="190" y2="160" stroke="#675039" stroke-width="2.5"/><line x1="190" y1="160" x2="100" y2="250" stroke="#675039" stroke-width="2.5"/><line x1="190" y1="160" x2="280" y2="250" stroke="#675039" stroke-width="2.5"/><line x1="100" y1="250" x2="280" y2="250" stroke="#675039" stroke-width="2.5"/><g data-i="0" data-piece="1" data-legal="false" >
       <circle class="hit" cx="100" cy="70" r="24" fill="transparent"/>
       <circle cx="100" cy="70" r="23" fill="#263e55"/>
@@ -75,6 +102,7 @@
 </div>
 <details><summary data-en="Rules" data-zh="游戏规则" data-fr="Règles" data-es="Reglas" id="ruleTitle">Rules</summary><p data-en="Two pieces each. Blue starts with the upper-left piece. Move along an edge without captures. A player with no legal move loses. Threefold repetition is a draw." data-zh="双方各两子，由蓝方左上棋子先走。沿线移动，不吃子。无合法走法判负，三次重复判和。" data-fr="Chaque joueur a deux pions. Les bleus commencent avec le pion en haut à gauche. Déplacez un pion le long d’un trait, sans prise. Un joueur sans coup autorisé perd. La troisième répétition donne un match nul." data-es="Cada jugador tiene dos fichas. El azul empieza con la ficha superior izquierda. Mueve por una línea, sin capturar. Quien se queda sin movimientos válidos pierde. La triple repetición produce un empate." id="rules">Two pieces each. Blue starts with the upper-left piece. Move along an edge without captures. A player with no legal move loses. Threefold repetition is a draw.</p></details>
 <p data-en="Experimental reconstruction. The historical rules are still being researched." data-zh="实验复原版本，历史规则仍待考证。" data-fr="Reconstitution expérimentale. Les règles historiques font encore l’objet de recherches." data-es="Reconstrucción experimental. Las reglas históricas aún se están investigando." id="note">Experimental reconstruction. The historical rules are still being researched.</p>
+
 </section>
 </main>
 <script src="../runlu-language.js?v=2.2"></script>
@@ -97,12 +125,22 @@
   var count = (b, t) => b.filter((x) => x === t).length;
   var blockStart = () => ({ b: [1, 1, 0, 2, 2], t: 1, first: true });
   var herdStart = () => ({ b: pts.map((_, i) => i < 5 ? 1 : i >= 20 && i < 25 ? 2 : 0), t: 1 });
-  function moves(s, herd = false) {
-    const a = herd ? ha : ba, o = 3 - s.t, out = [];
-    for (let i = 0; i < a.length; i++) if (s.b[i] === s.t && (!s.first || i === 0)) {
-      for (const j of a[i]) if (!s.b[j] && (!herd || j < 25 || i >= 25 || count(s.b, s.t) === 1 || count(s.b, o) === 1)) out.push([i, j]);
+  function herdChaser(s) {
+    if (count(s.b, 1) === 1) return 2;
+    if (count(s.b, 2) === 1) return 1;
+    return 0;
+  }
+  function ordinaryMoves(s, herd = false) {
+    const adjacency = herd ? ha : ba;
+    const penOpen = herd && herdChaser(s) !== 0;
+    const options = [];
+    for (let from = 0; from < adjacency.length; from++) {
+      if (s.b[from] !== s.t || s.first && from !== 0) continue;
+      for (const to of adjacency[from]) {
+        if (!s.b[to] && (!herd || to < 25 || from >= 25 || penOpen)) options.push([from, to]);
+      }
     }
-    return out;
+    return options;
   }
   function captures(b, i, t) {
     const out = /* @__PURE__ */ new Set(), o = 3 - t;
@@ -117,21 +155,63 @@
     }
     return [...out].sort((a, b2) => a - b2);
   }
-  function apply(s, m, herd = false) {
-    if (!moves(s, herd).some((x) => x[0] === m[0] && x[1] === m[1])) throw Error("illegal move");
+  function relief(s, lone) {
+    const distance = Array(ha.length).fill(Infinity);
+    const queue2 = ha[lone].slice();
+    for (const point of queue2) distance[point] = 0;
+    for (let i = 0; i < queue2.length; i++) {
+      const point = queue2[i];
+      for (const next of ha[point]) {
+        if (next === lone || distance[next] !== Infinity) continue;
+        distance[next] = distance[point] + 1;
+        queue2.push(next);
+      }
+    }
+    const remaining = Math.min(...distance.filter((_, point) => !s.b[point]));
+    const options = ordinaryMoves({ ...s, t: 3 - s.t }, true).filter(([from, to]) => remaining !== Infinity && distance[to] === remaining && distance[from] === remaining - 1);
+    return { kind: options.length ? "relief" : "unresolved", actor: 3 - s.t, options, remaining };
+  }
+  function herdTurn(s) {
+    const options = ordinaryMoves(s, true);
+    const lone = count(s.b, s.t) === 1 ? s.b.indexOf(s.t) : -1;
+    if (!options.length && lone >= 0 && lone !== 28) return relief(s, lone);
+    return { kind: "normal", actor: s.t, options };
+  }
+  function actor(s, herd = false) {
+    return herd ? herdTurn(s).actor : s.t;
+  }
+  function moves(s, herd = false) {
+    return herd ? herdTurn(s).options : ordinaryMoves(s);
+  }
+  function advance(s, m, player, herd) {
     const b = s.b.slice();
     b[m[0]] = 0;
-    b[m[1]] = s.t;
+    b[m[1]] = player;
     if (herd) {
-      const c = captures(b, m[1], s.t);
-      if (c.length === count(b, 3 - s.t)) c.shift();
-      for (const i of c) b[i] = s.t;
+      const opponent = 3 - player;
+      const converted = captures(b, m[1], player);
+      if (converted.length === count(b, opponent)) converted.shift();
+      for (const point of converted) b[point] = player;
     }
-    return { b, t: 3 - s.t, first: false };
+    return { b, t: 3 - player, first: false };
+  }
+  function apply(s, m, herd = false) {
+    const turn = herd ? herdTurn(s) : { options: ordinaryMoves(s), actor: s.t };
+    if (!turn.options.some(([from, to]) => from === m[0] && to === m[1])) throw Error("illegal move");
+    return advance(s, m, turn.actor, herd);
   }
   function terminal(s, herd = false) {
-    if (moves(s, herd).length) return null;
-    return !herd || count(s.b, s.t) === 1 && s.b[28] === s.t ? 3 - s.t : 0;
+    if (!herd) return ordinaryMoves(s).length ? null : 3 - s.t;
+    const turn = herdTurn(s);
+    if (turn.kind !== "normal" || turn.options.length) return null;
+    return count(s.b, s.t) === 1 && s.b[28] === s.t ? 3 - s.t : 0;
+  }
+  function outcome(history, herd = false) {
+    const state = history[history.length - 1];
+    const winner = terminal(state, herd);
+    if (winner !== null) return winner;
+    const repeated = key(state);
+    return history.filter((past) => key(past) === repeated).length >= 3 ? 0 : null;
   }
   function solveBlock() {
     const states = /* @__PURE__ */ new Map(), links = /* @__PURE__ */ new Map(), q = [blockStart()];
@@ -169,44 +249,62 @@
     dist[j] = dist[queue[i]] + 1;
     queue.push(j);
   }
-  function score(s, t) {
-    const o = 3 - t, n = count(s.b, t), m = count(s.b, o);
-    if (m === 1 || n === 1) {
-      const weak = m === 1 ? o : t, p = s.b.indexOf(weak), strong = 3 - weak;
-      const exits = ha[p].filter((j) => !s.b[j]).length;
-      const occupied = ha[28].filter((j) => s.b[j] === strong).length;
-      const v = 1e3 - 25 * dist[p] - 12 * exits + 18 * occupied;
-      return weak === o ? v : -v;
-    }
-    return 100 * (n - m) + 2 * (moves({ ...s, t }, true).length - moves({ ...s, t: o }, true).length);
+  function conversionThreat(s, side) {
+    const turn = herdTurn({ ...s, t: side });
+    if (turn.actor !== side) return 0;
+    const current = count(s.b, side);
+    return Math.max(0, ...turn.options.map((move) => count(advance(s, move, side, true).b, side) - current));
   }
-  function search(s, depth, a, b, t) {
-    const w = terminal(s, true);
-    if (w !== null) return w === 0 ? 0 : w === t ? 1e5 + depth : -1e5 - depth;
-    if (!depth) return score(s, t);
-    const max = s.t === t;
-    let v = max ? -Infinity : Infinity;
-    for (const m of moves(s, true)) {
-      const x = search(apply(s, m, true), depth - 1, a, b, t);
-      v = max ? Math.max(v, x) : Math.min(v, x);
-      if (max) a = Math.max(a, v);
-      else b = Math.min(b, v);
-      if (a >= b) break;
+  function score(s, side, turn) {
+    const opponent = 3 - side;
+    const material = count(s.b, side) - count(s.b, opponent);
+    const chaser = herdChaser(s);
+    const weak = chaser ? 3 - chaser : 0;
+    let position = 0;
+    if (weak) {
+      const point = s.b.indexOf(weak);
+      const strong = 3 - weak;
+      const exits = ha[point].filter((next) => !s.b[next]).length;
+      const tipBlockers = ha[28].filter((next) => s.b[next] === strong).length;
+      const advantage = 120 - 18 * dist[point] - 10 * exits + 12 * tipBlockers;
+      position = weak === side ? -advantage : advantage;
     }
-    return v;
+    const pressure = conversionThreat(s, side) - conversionThreat(s, opponent);
+    const reliefRisk = turn.kind === "relief" ? turn.actor === side ? -26 : 26 : 0;
+    return 85 * material + position + 40 * pressure + reliefRisk;
+  }
+  function search(s, depth, alpha, beta, side) {
+    const turn = herdTurn(s);
+    if (turn.kind === "unresolved") return 0;
+    if (!turn.options.length) {
+      const winner = count(s.b, s.t) === 1 && s.b[28] === s.t ? 3 - s.t : 0;
+      return winner === 0 ? 0 : winner === side ? 1e5 + depth : -1e5 - depth;
+    }
+    if (depth === 0) return score(s, side, turn);
+    const maximize = turn.actor === side;
+    let best = maximize ? -Infinity : Infinity;
+    for (const move of turn.options) {
+      const value = search(advance(s, move, turn.actor, true), depth - 1, alpha, beta, side);
+      best = maximize ? Math.max(best, value) : Math.min(best, value);
+      if (maximize) alpha = Math.max(alpha, best);
+      else beta = Math.min(beta, best);
+      if (alpha >= beta) break;
+    }
+    return best;
   }
   function choose(s, { herd = false, level = "normal", random = Math.random } = {}) {
-    const ms = moves(s, herd);
-    if (!ms.length) return null;
-    if (level === "easy") return ms[Math.floor(random() * ms.length)];
-    const ranked = ms.map((m) => {
+    const turn = herd ? herdTurn(s) : { options: ordinaryMoves(s), actor: s.t };
+    if (!turn.options.length) return null;
+    if (level === "easy") return turn.options[Math.floor(random() * turn.options.length)];
+    const ranked = turn.options.map((move) => {
       var _a;
-      const next = apply(s, m, herd);
-      return { m, v: herd ? search(next, level === "master" ? 2 : 1, -Infinity, Infinity, s.t) : -((_a = block.values.get(key(next))) != null ? _a : 0) };
+      const next = advance(s, move, turn.actor, herd);
+      const value = herd ? search(next, level === "master" ? 2 : 1, -Infinity, Infinity, turn.actor) : -((_a = block.values.get(key(next))) != null ? _a : 0);
+      return { move, value };
     });
-    ranked.sort((a, b) => b.v - a.v);
-    if (!herd && level === "normal" && ranked.length > 1 && random() < 0.3) return ranked[1].m;
-    return ranked[0].m;
+    ranked.sort((a, b) => b.value - a.value);
+    if (!herd && level === "normal" && ranked.length > 1 && random() < 0.3) return ranked[1].move;
+    return ranked[0].move;
   }
 
   // tutorial.mjs
@@ -230,6 +328,74 @@
       step.text = [step.en, step.zh, ...additionalCopy[game][i]];
     });
   }
+  var trapped = pos([0], [1, 5, 6, 7, 8, 12, 20, 23, 27]);
+  var opening = [6, 2];
+  var opened = apply(trapped, opening, true);
+  lessons.herd.push(
+    {
+      s: trapped,
+      m: opening,
+      title: ["Leave a Way Out", "\u5835\u4E2D\u6709\u653E", "Laisser une issue", "Deja una salida"],
+      text: [
+        "Red must let the lone blue piece move. Move the highlighted red piece to open a path.",
+        "\u84DD\u65B9\u5355\u5B50\u5728\u5C16\u89D2\u4EE5\u5916\u88AB\u5835\u3002\u79FB\u52A8\u9AD8\u4EAE\u7684\u7EA2\u5B50\uFF0C\u4E3A\u84DD\u65B9\u8BA9\u8DEF\u3002",
+        "Les rouges doivent lib\xE9rer le pion bleu isol\xE9. D\xE9placez le pion rouge surlign\xE9 pour d\xE9gager le passage.",
+        "El rojo debe dejar salir a la ficha azul. Mueve la ficha roja resaltada para abrir paso."
+      ],
+      feedback: ["Blue can now move and counterattack.", "\u84DD\u65B9\u5DF2\u6062\u590D\u8D70\u68CB\u548C\u53CD\u51FB\u3002", "Les bleus peuvent maintenant jouer et riposter.", "El azul ya puede mover y contraatacar."]
+    },
+    {
+      s: pos([1, 6, 9, 10, 11, 13, 18, 19, 24], [17]),
+      m: [18, 14],
+      title: ["The Trap in a Lead", "\u4F18\u52BF\u4E2D\u7684\u9677\u9631", "Le pi\xE8ge de l\u2019avantage", "La trampa de la ventaja"],
+      text: [
+        "Play the highlighted blue move and see what it leaves open for Red.",
+        "\u6309\u63D0\u793A\u8D70\u51FA\u8FD9\u6B65\u84DD\u68CB\uFF0C\u89C2\u5BDF\u5B83\u7ED9\u7EA2\u65B9\u7559\u4E0B\u4E86\u4EC0\u4E48\u673A\u4F1A\u3002",
+        "Jouez le coup bleu surlign\xE9 et observez l\u2019occasion laiss\xE9e aux rouges.",
+        "Haz la jugada azul indicada y observa qu\xE9 oportunidad deja al rojo."
+      ],
+      feedback: [
+        "Red can now move to the center and convert the two blue pieces on either side.",
+        "\u7EA2\u65B9\u73B0\u5728\u53EF\u4EE5\u8D70\u5230\u4E2D\u592E\uFF0C\u6311\u56DE\u5DE6\u53F3\u4E24\u679A\u84DD\u5B50\u3002",
+        "Les rouges peuvent maintenant aller au centre et convertir les deux pions bleus de part et d\u2019autre.",
+        "El rojo ya puede ir al centro y convertir las dos fichas azules a ambos lados."
+      ]
+    },
+    {
+      s: opened,
+      m: [0, 6],
+      title: ["Counterattack on the Brink", "\u7EDD\u5730\u53CD\u51FB", "Riposter au bord de la d\xE9faite", "Contraataque al l\xEDmite"],
+      text: [
+        "Use the opening to move the lone blue piece between two reds and convert them.",
+        "\u8BA9\u8DEF\u540E\uFF0C\u5C06\u84DD\u65B9\u6700\u540E\u4E00\u5B50\u79FB\u5230\u4E24\u679A\u7EA2\u5B50\u4E4B\u95F4\uFF0C\u4E00\u6B65\u6311\u56DE\u4E24\u5B50\u3002",
+        "Profitez du passage pour placer le pion bleu isol\xE9 entre deux rouges et les convertir.",
+        "Aprovecha el paso abierto. Coloca la ficha azul entre dos rojas y convi\xE9rtelas."
+      ],
+      feedback: [
+        "Blue now has three pieces. The chase phase ends.",
+        "\u84DD\u65B9\u6062\u590D\u5230\u4E09\u5B50\uFF0C\u8D76\u725B\u9636\u6BB5\u7ED3\u675F\u3002",
+        "Les bleus ont d\xE9sormais trois pions. La poursuite prend fin.",
+        "El azul tiene ahora tres fichas. Termina la persecuci\xF3n."
+      ]
+    },
+    {
+      s: pos([8, 9, 19, 25, 27], [0, 2, 6, 10, 18], 2),
+      m: [18, 14],
+      title: ["The Roles Reverse", "\u653B\u5B88\u6613\u4F4D", "Les r\xF4les s\u2019inversent", "Se invierten los papeles"],
+      text: [
+        "Move the highlighted red piece to the edge. Watch which side is left with a single piece.",
+        "\u5C06\u9AD8\u4EAE\u7EA2\u5B50\u79FB\u5230\u8FB9\u7EBF\uFF0C\u770B\u770B\u54EA\u4E00\u65B9\u53EA\u5269\u6700\u540E\u4E00\u5B50\u3002",
+        "D\xE9placez le pion rouge surlign\xE9 vers le bord et observez quel camp se retrouve avec un seul pion.",
+        "Mueve la ficha roja resaltada al borde y observa qu\xE9 bando se queda con una sola ficha."
+      ],
+      feedback: [
+        "Red now has nine pieces and Blue has one. Red takes over the chase.",
+        "\u7EA2\u65B9\u53D8\u4E3A\u4E5D\u5B50\uFF0C\u84DD\u65B9\u53EA\u5269\u4E00\u5B50\u3002\u73B0\u5728\u7531\u7EA2\u65B9\u8D76\u725B\u3002",
+        "Les rouges ont neuf pions et les bleus un seul. Les rouges prennent la rel\xE8ve dans la poursuite.",
+        "El rojo tiene nueve fichas y el azul solo una. Ahora el rojo dirige la persecuci\xF3n."
+      ]
+    }
+  );
 
   // board.mjs
   var blockPoints = [[100, 70], [280, 70], [190, 160], [100, 250], [280, 250]];
@@ -238,10 +404,10 @@
     { length: 25 },
     (_, i) => [34 + i % 5 * 50, 60 + Math.floor(i / 5) * 50]
   ).concat([[284, 110], [284, 160], [284, 210], [334, 160]]);
-  function boardMarkup(state, herd, { selected = -1, targets = [], guide = -1, pointLabel } = {}) {
+  function boardMarkup(state, herd, { selected = -1, targets = [], guide = -1, pointLabel, penId = "pen" } = {}) {
     const points = herd ? herdPoints : blockPoints;
     const links = herd ? edges : blockEdges;
-    const pen = herd ? '<path id="pen" d="M234 160 L284 110 L334 160 L284 210 Z" fill="#c39d60" opacity=".4"/>' : "";
+    const pen = herd ? '<path id="'.concat(penId, '" d="M234 160 L284 110 L334 160 L284 210 Z" fill="#c39d60" opacity=".4"/>') : "";
     const lines = links.map(([a, b]) => {
       const [x1, y1] = points[a];
       const [x2, y2] = points[b];
@@ -307,11 +473,107 @@
       "Chaque joueur a deux pions. Les bleus commencent avec le pion en haut \xE0 gauche. D\xE9placez un pion le long d\u2019un trait, sans prise. Un joueur sans coup autoris\xE9 perd. La troisi\xE8me r\xE9p\xE9tition donne un match nul.",
       "Cada jugador tiene dos fichas. El azul empieza con la ficha superior izquierda. Mueve por una l\xEDnea, sin capturar. Quien se queda sin movimientos v\xE1lidos pierde. La triple repetici\xF3n produce un empate."
     ],
+    philosophy: [
+      "Find joy in play, wisdom in strategy, and insight in every game.",
+      "\u4E50\u5728\u5176\u4E2D \xB7 \u667A\u5728\u5176\u4E2D \xB7 \u609F\u5728\u5176\u4E2D",
+      "Le plaisir de jouer, la sagesse de r\xE9fl\xE9chir, la joie de comprendre.",
+      "El placer de jugar, la sabidur\xEDa de pensar y el gusto de descubrir."
+    ],
+    philosophyLasting: [
+      "The pleasure of a game may last a round. What it teaches us can last a lifetime.",
+      "\u6E38\u620F\u4E4B\u4E50\uFF0C\u6216\u6B62\u4E8E\u4E00\u5C40\u3002\u6E38\u620F\u4E4B\u609F\uFF0C\u5374\u53EF\u53D7\u76CA\u4E00\u751F\u3002",
+      "Le plaisir d\u2019une partie peut \xEAtre bref. Ce qu\u2019elle nous apprend peut nous servir toute la vie.",
+      "La diversi\xF3n puede durar una partida. Lo que aprendemos de ella puede acompa\xF1arnos toda la vida."
+    ],
+    philosophyPractice: [
+      "Learn through play. Think at the board. Put insight into practice.",
+      "\u5BD3\u6559\u4E8E\u4E50 \xB7 \u5BD3\u667A\u4E8E\u68CB \xB7 \u5BD3\u9053\u4E8E\u884C",
+      "Apprendre en jouant, r\xE9fl\xE9chir devant le plateau, mettre ses d\xE9couvertes en pratique.",
+      "Aprender jugando, pensar ante el tablero y llevar lo aprendido a la pr\xE1ctica."
+    ],
+    philosophyWelcome: [
+      "Come curious, leave happy, and carry a little wisdom into everyday life.",
+      "\u8BA9\u73A9\u5BB6\u5E26\u7740\u597D\u5947\u800C\u6765\uFF0C\u5E26\u7740\u5FEB\u4E50\u800C\u5F52\uFF0C\u5E26\u7740\u667A\u6167\u8D70\u5411\u751F\u6D3B\u3002",
+      "Venez par curiosit\xE9, repartez avec le sourire et emportez un peu de sagesse dans la vie quotidienne.",
+      "Ven con curiosidad, vete con alegr\xEDa y ll\xE9vate un poco de sabidur\xEDa para el d\xEDa a d\xEDa."
+    ],
+    toBoard: ["Go to the board", "\u76F4\u8FBE\u68CB\u76D8", "Aller au plateau", "Ir al tablero"],
+    replay: ["The comeback in 99 moves", "99 \u624B\u9006\u8F6C\u6559\u5B66\u68CB\u8C31", "Le retournement en 99 coups", "La remontada en 99 jugadas"],
+    backToHerd: ["Back to Herd the Bull", "\u8FD4\u56DE\u8D76\u725B\u86CB", "Retour \xE0 Canaliser le taureau", "Volver a Gu\xEDa al toro"],
+    replayNote: [
+      "This game starts from the standard opening and every move has been checked by the game engine. Blue has only one piece after move 50, then fights back to win.",
+      "\u672C\u5C40\u4ECE\u6807\u51C6\u5F00\u5C40\u5F00\u59CB\uFF0C\u6BCF\u4E00\u6B65\u5747\u7531\u89C4\u5219\u5F15\u64CE\u9A8C\u8BC1\u3002\u7B2C 50 \u624B\u540E\u84DD\u65B9\u53EA\u5269\u4E00\u5B50\uFF0C\u968F\u540E\u53CD\u51FB\u5E76\u83B7\u80DC\u3002",
+      "Cette partie suit la position de d\xE9part habituelle. Le moteur de jeu a v\xE9rifi\xE9 chaque coup. Apr\xE8s le 50e coup, les bleus n\u2019ont plus qu\u2019un pion, puis remontent jusqu\u2019\xE0 la victoire.",
+      "La partida empieza con la posici\xF3n inicial habitual. El motor del juego ha verificado cada jugada. Despu\xE9s de la jugada 50, el azul se queda con una sola ficha y remonta hasta ganar."
+    ],
+    replayCoordinates: [
+      "Columns A\u2013E run left to right and rows 1\u20135 top to bottom. F2, F3 and F4 are the upper, middle and lower points inside the pen. G3 is the far tip.",
+      "A\u2013E \u5217\u4ECE\u5DE6\u5230\u53F3\uFF0C1\u20135 \u884C\u4ECE\u4E0A\u5230\u4E0B\u3002F2\u3001F3\u3001F4 \u4E3A\u725B\u86CB\u5185\u7684\u4E0A\u3001\u4E2D\u3001\u4E0B\u4E09\u70B9\uFF0CG3 \u662F\u6700\u5916\u5C16\u89D2\u3002",
+      "Les colonnes A\u2013E vont de gauche \xE0 droite et les rang\xE9es 1\u20135 de haut en bas. F2, F3 et F4 sont les points haut, milieu et bas de l\u2019enclos. G3 est la pointe ext\xE9rieure.",
+      "Las columnas A\u2013E van de izquierda a derecha y las filas 1\u20135, de arriba abajo. F2, F3 y F4 son los puntos superior, central e inferior del corral. G3 es la punta exterior."
+    ],
+    replayCounter: [
+      "Move 51. Blue moves from B3 to B4, converts two pieces and restores the count to 3\u20137.",
+      "\u7B2C 51 \u624B\u3002\u84DD\u65B9 B3\u2192B4 \u6311\u56DE\u4E24\u5B50\uFF0C\u6062\u590D\u5230\u4E09\u6BD4\u4E03\u3002",
+      "51e coup. Les bleus vont de B3 \xE0 B4, convertissent deux pions et reviennent \xE0 3\u20137.",
+      "Jugada 51. El azul va de B3 a B4, convierte dos fichas y pasa a 3\u20137."
+    ],
+    replayReverse: [
+      "Move 67. Blue reaches nine pieces and takes over the chase.",
+      "\u7B2C 67 \u624B\u3002\u84DD\u65B9\u53D8\u4E3A\u4E5D\u5B50\u65B9\uFF0C\u63A5\u624B\u8D76\u725B\u3002",
+      "67e coup. Les bleus atteignent neuf pions et prennent la rel\xE8ve dans la poursuite.",
+      "Jugada 67. El azul llega a nueve fichas y pasa a dirigir la persecuci\xF3n."
+    ],
+    replayWin: [
+      "Move 99. Blue moves from E3 to F2 and closes the last exit. Red\u2019s lone piece at G3 is trapped.",
+      "\u7B2C 99 \u624B\u3002\u84DD\u65B9 E3\u2192F2 \u5C01\u4F4F\u6700\u540E\u51FA\u53E3\uFF0C\u7EA2\u65B9\u5355\u5B50\u88AB\u56F0\u5728 G3\u3002",
+      "99e coup. Les bleus vont de E3 \xE0 F2 et ferment la derni\xE8re issue. Le dernier pion rouge est bloqu\xE9 en G3.",
+      "Jugada 99. El azul va de E3 a F2 y cierra la \xFAltima salida. La \xFAltima ficha roja queda atrapada en G3."
+    ],
+    fullReplay: ["All 99 moves", "\u67E5\u770B\u5168\u90E8 99 \u624B", "Voir les 99 coups", "Ver las 99 jugadas"],
+    legalMove: ["Move", "\u8D70\u6CD5", "Coup", "Movimiento"],
+    side: ["Side", "\u884C\u68CB\u65B9", "Camp", "Bando"],
+    score: ["Blue : Red", "\u84DD\u65B9 : \u7EA2\u65B9", "Bleus : Rouges", "Azul : Rojo"],
+    comebackLead: [
+      "Never underestimate your opponent.",
+      "\u4EFB\u4F55\u65F6\u5019\uFF0C\u90FD\u4E0D\u8981\u4F4E\u4F30\u4F60\u7684\u5BF9\u624B\u3002",
+      "Ne sous-estimez jamais votre adversaire.",
+      "Nunca subestimes a tu rival."
+    ],
+    comebackOdds: [
+      "Nine pieces are no guarantee of victory. Even a single piece can turn the game around.",
+      "\u4E5D\u5B50\u5728\u624B\uFF0C\u672A\u5FC5\u80DC\u5238\u5728\u63E1\u3002\u4E00\u5B50\u5C1A\u5B58\uFF0C\u4ECD\u6709\u9006\u8F6C\u4E7E\u5764\u4E4B\u673A\u3002",
+      "Neuf pions ne garantissent pas la victoire. Un seul pion peut encore renverser la partie.",
+      "Tener nueve fichas no garantiza la victoria. Una sola ficha a\xFAn puede dar la vuelta a la partida."
+    ],
+    comebackTurn: [
+      "One misstep can wipe out a commanding lead. One well-timed counterattack can change the whole game.",
+      "\u4E00\u6B65\u5931\u7B97\uFF0C\u53EF\u80FD\u8BA9\u7EDD\u5BF9\u4F18\u52BF\u5316\u4E3A\u4E4C\u6709\uFF1B\u4E00\u6B21\u6B63\u786E\u7684\u53CD\u51FB\uFF0C\u4E5F\u53EF\u80FD\u5F7B\u5E95\u6539\u53D8\u68CB\u5C40\u3002",
+      "Une erreur peut an\xE9antir un avantage \xE9crasant. Une riposte au bon moment peut changer toute la partie.",
+      "Un error puede borrar una ventaja abrumadora. Un contraataque a tiempo puede cambiar toda la partida."
+    ],
+    comebackClose: [
+      "Stay humble when ahead and keep fighting when behind. The result is undecided until the game is over.",
+      "\u5F3A\u800C\u4E0D\u9A84\uFF0C\u5F31\u800C\u4E0D\u5F03\u3002\u68CB\u5C40\u672A\u7EC8\uFF0C\u80DC\u8D1F\u672A\u5B9A\u3002",
+      "Gardez la t\xEAte froide quand vous menez et pers\xE9v\xE9rez quand vous \xEAtes en difficult\xE9. Tant que la partie continue, tout reste possible.",
+      "Mant\xE9n la humildad cuando vas por delante y no te rindas cuando vas por detr\xE1s. Hasta el final, la partida sigue abierta."
+    ],
+    blueChase: ["Blue is chasing", "\u84DD\u65B9\u8D76\u725B", "Les bleus m\xE8nent la poursuite", "El azul dirige la persecuci\xF3n"],
+    redChase: ["Red is chasing", "\u7EA2\u65B9\u8D76\u725B", "Les rouges m\xE8nent la poursuite", "El rojo dirige la persecuci\xF3n"],
+    blueRelief: ["Make way \xB7 Blue moves", "\u8BA9\u8DEF \xB7 \u84DD\u65B9\u79FB\u5B50", "Passage \xE0 d\xE9gager \xB7 Les bleus jouent", "Abrir paso \xB7 Mueve el azul"],
+    redRelief: ["Make way \xB7 Red moves", "\u8BA9\u8DEF \xB7 \u7EA2\u65B9\u79FB\u5B50", "Passage \xE0 d\xE9gager \xB7 Les rouges jouent", "Abrir paso \xB7 Mueve el rojo"],
+    reliefUnresolved: ["No opening found. Position under review.", "\u672A\u627E\u5230\u8BA9\u8DEF\u8DEF\u5F84\uFF0C\u5C40\u9762\u5F85\u590D\u6838\u3002", "Aucun passage trouv\xE9. Position \xE0 v\xE9rifier.", "No se ha encontrado un paso. Posici\xF3n pendiente de revisi\xF3n."],
+    reliefSource: [
+      "The make-way rule draws on childhood memories and related folk games. The shortest-path extension is an experimental proposal.",
+      "\u8BA9\u8DEF\u673A\u5236\u4F9D\u636E\u7AE5\u5E74\u8BB0\u5FC6\u53CA\u76F8\u4F3C\u6C11\u95F4\u68CB\u8D44\u6599\u5B9E\u9A8C\u590D\u539F\u3002\u6700\u77ED\u8DEF\u5F84\u8865\u5145\u89C4\u5219\u4E3A\u8BD5\u9A8C\u63D0\u6848\u3002",
+      "La r\xE8gle du passage s\u2019inspire de souvenirs d\u2019enfance et de jeux populaires apparent\xE9s. La variante du chemin le plus court est une proposition exp\xE9rimentale.",
+      "La regla de abrir paso se inspira en recuerdos de infancia y juegos populares afines. La variante del camino m\xE1s corto es una propuesta experimental."
+    ],
     herdRules: [
-      "Move along a line to an adjacent empty point. Pinch one opposing piece between two of yours or move between two opposing pieces to convert them. The last opposing piece is protected. The pen opens when either side has only one piece. Trap the last opposing piece at the far tip of the pen to win. Other stalemates and threefold repetition are draws.",
-      "\u6CBF\u7EBF\u8D70\u5230\u76F8\u90BB\u7A7A\u70B9\u3002\u628A\u4E00\u679A\u5BF9\u65B9\u68CB\u5B50\u5939\u5728\u4E24\u679A\u5DF1\u65B9\u68CB\u5B50\u4E4B\u95F4\uFF0C\u6216\u8D70\u5230\u4E24\u679A\u5BF9\u65B9\u68CB\u5B50\u4E4B\u95F4\uFF0C\u53EF\u5C06\u5176\u8F6C\u6362\u4E3A\u5DF1\u65B9\u68CB\u5B50\u3002\u5BF9\u65B9\u6700\u540E\u4E00\u5B50\u53D7\u4FDD\u62A4\u3002\u4EFB\u4E00\u65B9\u53EA\u5269\u4E00\u5B50\u65F6\u5F00\u653E\u725B\u86CB\u3002\u5C06\u5BF9\u65B9\u6700\u540E\u4E00\u5B50\u56F0\u5728\u725B\u86CB\u6700\u5916\u5C16\u89D2\u5373\u53EF\u83B7\u80DC\u3002\u5176\u4ED6\u50F5\u5C40\u6216\u4E09\u6B21\u91CD\u590D\u5224\u548C\u3002",
-      "Suivez un trait jusqu\u2019\xE0 une intersection libre adjacente. Convertissez un pion adverse en le prenant entre deux des v\xF4tres, ou deux pions adverses en vous pla\xE7ant entre eux. Le dernier pion adverse est prot\xE9g\xE9. L\u2019enclos s\u2019ouvre d\xE8s qu\u2019un camp n\u2019a plus qu\u2019un pion. Pour gagner, coincez le dernier pion adverse \xE0 la pointe ext\xE9rieure de l\u2019enclos. Les autres blocages et la troisi\xE8me r\xE9p\xE9tition donnent un match nul.",
-      "Sigue una l\xEDnea hasta un punto libre adyacente. Convierte una ficha rival al aprisionarla entre dos tuyas, o dos fichas rivales al situarte entre ellas. La \xFAltima ficha rival est\xE1 protegida. El corral se abre cuando un bando se queda con una sola ficha. Para ganar, atrapa la \xFAltima ficha rival en la punta exterior del corral. Los dem\xE1s bloqueos y la triple repetici\xF3n producen un empate."
+      "Move along a line to an adjacent empty point. Pinch one opposing piece between two of yours or move between two opposing pieces to convert them. The last opposing piece is protected. The pen opens when either side has only one piece. Trap the last opposing piece at the far tip of the pen to win. If the last piece is blocked away from the tip, the stronger side must move along a line to free it in one move when possible. The experimental extension uses the shortest sequence of opening moves. The lone piece then plays normally and can counterattack. The chase ends when both sides again have several pieces. Other stalemates and threefold repetition are draws.",
+      "\u6CBF\u7EBF\u8D70\u5230\u76F8\u90BB\u7A7A\u70B9\u3002\u628A\u4E00\u679A\u5BF9\u65B9\u68CB\u5B50\u5939\u5728\u4E24\u679A\u5DF1\u65B9\u68CB\u5B50\u4E4B\u95F4\uFF0C\u6216\u8D70\u5230\u4E24\u679A\u5BF9\u65B9\u68CB\u5B50\u4E4B\u95F4\uFF0C\u53EF\u5C06\u5176\u8F6C\u6362\u4E3A\u5DF1\u65B9\u68CB\u5B50\u3002\u5BF9\u65B9\u6700\u540E\u4E00\u5B50\u53D7\u4FDD\u62A4\u3002\u4EFB\u4E00\u65B9\u53EA\u5269\u4E00\u5B50\u65F6\u5F00\u653E\u725B\u86CB\u3002\u5C06\u5BF9\u65B9\u6700\u540E\u4E00\u5B50\u56F0\u5728\u725B\u86CB\u6700\u5916\u5C16\u89D2\u5373\u53EF\u83B7\u80DC\u3002\u6700\u540E\u4E00\u5B50\u82E5\u5728\u5C16\u89D2\u4EE5\u5916\u88AB\u5835\uFF0C\u7531\u4F18\u52BF\u65B9\u6CBF\u8FDE\u7EBF\u8BA9\u8DEF\uFF0C\u4F18\u5148\u4E00\u6B65\u6253\u5F00\u3002\u65E0\u6CD5\u4E00\u6B65\u6253\u5F00\u65F6\uFF0C\u9884\u89C8\u91C7\u7528\u6240\u9700\u6B65\u6570\u6700\u5C11\u7684\u8FDE\u7EED\u8BA9\u8DEF\uFF0C\u4F5C\u4E3A\u5B9E\u9A8C\u63D0\u6848\u3002\u6253\u5F00\u540E\u7531\u5355\u5B50\u65B9\u6B63\u5E38\u8D70\u68CB\uFF0C\u4ECD\u53EF\u5939\u6311\u53CD\u51FB\u3002\u53CC\u65B9\u6062\u590D\u591A\u5B50\u65F6\u9000\u51FA\u8D76\u725B\u9636\u6BB5\u3002\u5176\u4ED6\u50F5\u5C40\u6216\u4E09\u6B21\u91CD\u590D\u5224\u548C\u3002",
+      "Suivez un trait jusqu\u2019\xE0 une intersection libre adjacente. Convertissez un pion adverse en le prenant entre deux des v\xF4tres, ou deux pions adverses en vous pla\xE7ant entre eux. Le dernier pion adverse est prot\xE9g\xE9. L\u2019enclos s\u2019ouvre d\xE8s qu\u2019un camp n\u2019a plus qu\u2019un pion. Pour gagner, coincez le dernier pion adverse \xE0 la pointe ext\xE9rieure de l\u2019enclos. Si le dernier pion est bloqu\xE9 ailleurs, le camp majoritaire doit lui ouvrir un passage en suivant un trait, en un coup si possible. La variante exp\xE9rimentale impose la s\xE9quence de d\xE9gagement la plus courte. Le dernier pion reprend alors son tour et peut riposter. La poursuite cesse d\xE8s que les deux camps disposent de plusieurs pions. Les autres blocages et la troisi\xE8me r\xE9p\xE9tition donnent un match nul.",
+      "Sigue una l\xEDnea hasta un punto libre adyacente. Convierte una ficha rival al aprisionarla entre dos tuyas, o dos fichas rivales al situarte entre ellas. La \xFAltima ficha rival est\xE1 protegida. El corral se abre cuando un bando se queda con una sola ficha. Para ganar, atrapa la \xFAltima ficha rival en la punta exterior del corral. Si la \xFAltima ficha queda bloqueada fuera de la punta, el bando con m\xE1s fichas debe abrirle paso por una l\xEDnea, en una jugada si es posible. La variante experimental usa la secuencia de apertura m\xE1s corta. Despu\xE9s, la ficha solitaria vuelve a jugar y puede contraatacar. La persecuci\xF3n termina cuando ambos bandos vuelven a tener varias fichas. Los dem\xE1s bloqueos y la triple repetici\xF3n producen un empate."
     ]
   };
   function translate(language2, entry) {
@@ -360,14 +622,8 @@
     let wrongPoint = false;
     let saved;
     const current = () => history[history.length - 1];
-    const ai = () => lesson < 0 && el("mode").value === "ai" && current().t === 2;
-    function result() {
-      const state = current();
-      const winner = terminal(state, herd);
-      if (winner !== null) return winner;
-      const stateKey = key(state);
-      return history.filter((past) => key(past) === stateKey).length >= 3 ? 0 : null;
-    }
+    const ai = () => lesson < 0 && el("mode").value === "ai" && actor(current(), herd) === 2;
+    const result = () => outcome(history, herd);
     function loadLesson(index) {
       clearTimeout(timer);
       lesson = index;
@@ -415,7 +671,7 @@
       }
       if (result() !== null || ai()) return;
       const state = current();
-      if (state.b[point] === state.t) {
+      if (state.b[point] === actor(state, herd)) {
         selected = selected === point ? -1 : point;
         render();
         return;
@@ -476,12 +732,24 @@
       el("nextLesson").textContent = text(lesson === course.length - 1 ? "finish" : "next");
       el("lesson").hidden = lesson < 0;
       if (lesson >= 0) {
-        const instruction = translate(language, course[lesson].text);
-        const message = complete ? text("correct") : wrongPoint ? text("guide") : instruction;
-        el("lesson").textContent = lesson + 1 + " / " + course.length + " \xB7 " + message;
+        const step = course[lesson];
+        const title = step.title ? translate(language, step.title) + " \xB7 " : "";
+        const instruction = translate(language, step.text);
+        const feedback = step.feedback;
+        const message = complete ? feedback ? translate(language, feedback) : text("correct") : wrongPoint ? text("guide") : instruction;
+        el("lesson").textContent = lesson + 1 + " / " + course.length + " \xB7 " + title + message;
       }
-      const status = winner === null ? state.t === 1 ? "blueTurn" : "redTurn" : ["draw", "blueWins", "redWins"][winner];
+      const turn = herd ? herdTurn(state) : null;
+      let status = state.t === 1 ? "blueTurn" : "redTurn";
+      if (winner !== null) status = ["draw", "blueWins", "redWins"][winner];
+      else if ((turn == null ? void 0 : turn.kind) === "relief") status = turn.actor === 1 ? "blueRelief" : "redRelief";
+      else if ((turn == null ? void 0 : turn.kind) === "unresolved") status = "reliefUnresolved";
       el("status").textContent = text(status) + " \xB7 " + state.b.filter((x) => x === 1).length + " : " + state.b.filter((x) => x === 2).length + " \xB7 " + text("moves") + " " + (history.length - 1);
+      if (herd) {
+        const chaser = herdChaser(state);
+        el("chase").hidden = !chaser || winner !== null;
+        if (chaser) el("chase").textContent = text(chaser === 1 ? "blueChase" : "redChase");
+      }
       el("undo").disabled = lesson >= 0 || history.length === 1;
       el("guidance").hidden = targets.length === 0;
       board.setAttribute("aria-label", text("board"));
@@ -531,7 +799,7 @@
     el("undo").onclick = () => {
       clearTimeout(timer);
       if (history.length > 1) history.pop();
-      if (el("mode").value === "ai" && current().t === 2 && history.length > 1) history.pop();
+      while (el("mode").value === "ai" && actor(current(), herd) === 2 && history.length > 1) history.pop();
       selected = -1;
       render();
       schedule();

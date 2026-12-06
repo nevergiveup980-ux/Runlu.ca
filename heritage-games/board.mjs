@@ -6,10 +6,10 @@ const herdPoints = Array.from({ length: 25 }, (_, i) =>
   [34 + (i % 5) * 50, 60 + Math.floor(i / 5) * 50]
 ).concat([[284,110],[284,160],[284,210],[334,160]]);
 
-export function boardMarkup(state, herd, { selected = -1, targets = [], guide = -1, pointLabel } = {}) {
+export function boardMarkup(state, herd, { selected = -1, targets = [], guide = -1, pointLabel, penId = 'pen' } = {}) {
   const points = herd ? herdPoints : blockPoints;
   const links = herd ? edges : blockEdges;
-  const pen = herd ? '<path id="pen" d="M234 160 L284 110 L334 160 L284 210 Z" fill="#c39d60" opacity=".4"/>' : '';
+  const pen = herd ? `<path id="${penId}" d="M234 160 L284 110 L334 160 L284 210 Z" fill="#c39d60" opacity=".4"/>` : '';
   const lines = links.map(([a, b]) => {
     const [x1, y1] = points[a];
     const [x2, y2] = points[b];

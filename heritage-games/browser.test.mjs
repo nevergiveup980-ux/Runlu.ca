@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { lessons } from './tutorial.mjs';
 import { copy, locales, translate } from './language.mjs';
 
-for (const entry of [...Object.values(copy), ...Object.values(lessons).flat().map(step => step.text)]) {
+for (const entry of [...Object.values(copy), ...Object.values(lessons).flat().flatMap(step => [step.text, step.title, step.feedback].filter(Boolean))]) {
   assert.equal(entry.length, locales.length);
   assert(entry.every(value => typeof value === 'string' && value.trim()));
 }
@@ -36,6 +36,16 @@ try {
     await page.waitForURL(url('./'));
     assert.equal(await page.locator('#lang').inputValue(), 'fr');
     assert.equal(await page.locator('.thumbnail').count(), 2);
+    for (const lang of locales) {
+      await page.selectOption('#lang', lang);
+      const t = id => translate(lang, copy[id]);
+      assert.equal(await page.locator('#series-philosophy-title').textContent(), t('philosophy'));
+      assert.deepEqual(await page.locator('.series-philosophy p').allTextContents(),
+        ['philosophyLasting', 'philosophyPractice', 'philosophyWelcome'].map(t));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    }
+    await page.selectOption('#lang', 'fr');
+    assert.equal(await page.locator('.comeback-message').textContent(), copy.comebackLead[2]);
     await page.locator('.back')[input]();
     await page.waitForURL(url('../play/'));
     assert.equal(await page.locator('[data-runlu-language-select]').inputValue(), 'fr');
@@ -59,6 +69,31 @@ try {
       assert.deepEqual(await page.locator('#mode option').allTextContents(), ['Two players', 'Vs computer']);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (id === 'herd') {
+        await act('.comeback-links a[href="#board"]');
+        await page.waitForURL(url('herd.html#board'));
+        assert.equal(await page.locator('#board').isVisible(), true);
+        await act('.comeback-links a[href="comeback.html"]');
+        await page.waitForURL(url('comeback.html'));
+        assert.equal(await page.locator('.replay-milestones figure').count(), 3);
+        await act('.replay-details summary');
+        assert.equal(await page.locator('.replay-details tbody tr').count(), 99);
+        assert.deepEqual(await page.locator('.replay-details tbody tr').last().locator('td').allTextContents(),
+          ['Blue', 'E3→F2', '9 : 1']);
+        for (const lang of locales) {
+          await page.selectOption('#lang', lang);
+          const t = key => translate(lang, copy[key]);
+          assert.equal(await page.locator('h1').textContent(), t('replay'));
+          assert.equal(await page.locator('.replay-details tbody tr').last().locator('td').first().textContent(), t('blue'));
+          assert.deepEqual(await page.locator('figcaption').allTextContents(),
+            ['replayCounter', 'replayReverse', 'replayWin'].map(t));
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        }
+        await page.reload();
+        assert.equal(await page.locator('#lang').inputValue(), 'es');
+        await act('.back');
+        await page.waitForURL(url('herd.html'));
+        assert.equal(await page.locator('#lang').inputValue(), 'es');
+        await page.selectOption('#lang', 'en');
         const measure = await page.locator('#pen').evaluate(pen => {
           const point = index => pen.parentNode.querySelector('[data-i="' + index + '"] .hit');
           const y = index => Number(point(index).getAttribute('cy'));
@@ -79,6 +114,11 @@ try {
         assert.equal(await page.locator('#level option[value="master"]').textContent(), t('master'));
         assert.equal(await page.locator('#rules').textContent(), t(id + 'Rules'));
         assert.equal(await page.locator('#note').textContent(), t('experimental'));
+        if (id === 'herd') {
+          assert.equal(await page.locator('#comeback-title').textContent(), t('comebackLead'));
+          assert.deepEqual(await page.locator('.comeback p').allTextContents(),
+            ['comebackOdds', 'comebackTurn', 'comebackClose'].map(t));
+        }
         assert.equal(await page.locator('#undo').textContent(), t('undo'));
         assert.equal(await page.locator('#status').textContent(), t('redTurn') + ' · ' +
           (id === 'block' ? '2 : 2' : '5 : 5') + ' · ' + t('moves') + ' 1');
@@ -93,17 +133,33 @@ try {
         assert.match(await page.locator('#lesson').textContent(), new RegExp('^' + (i + 1) + ' / ' + lessons[id].length));
         for (const lang of locales) {
           await page.selectOption('#lang', lang);
+          const title = lesson.title ? translate(lang, lesson.title) + ' · ' : '';
           assert.equal(await page.locator('#lesson').textContent(),
-            (i + 1) + ' / ' + lessons[id].length + ' · ' + translate(lang, lesson.text));
+            (i + 1) + ' / ' + lessons[id].length + ' · ' + title + translate(lang, lesson.text));
         }
         await page.selectOption('#lang', 'en');
         await point(lesson.m[1])[input]();
         assert.match(await page.locator('#lesson').textContent(), /highlighted points/);
+        if (id === 'herd' && i === 4) {
+          for (const lang of locales) {
+            await page.selectOption('#lang', lang);
+            assert.ok((await page.locator('#status').textContent()).startsWith(translate(lang, copy.redRelief)));
+          }
+          await page.selectOption('#lang', 'en');
+        }
         await play(lesson.m);
+        if (id === 'herd' && i === 6) {
+          assert.match(await page.locator('#status').textContent(), /3 : 7/);
+          assert.equal(await page.locator('#chase').isVisible(), false);
+        }
+        if (id === 'herd' && i === 7) {
+          assert.match(await page.locator('#status').textContent(), /1 : 9/);
+          assert.equal(await page.locator('#chase').textContent(), copy.redChase[0]);
+        }
         for (const lang of locales) {
           await page.selectOption('#lang', lang);
           assert.equal(await page.locator('#nextLesson').isVisible(), true);
-          assert.ok((await page.locator('#lesson').textContent()).endsWith(translate(lang, copy.correct)));
+          assert.ok((await page.locator('#lesson').textContent()).endsWith(translate(lang, lesson.feedback || copy.correct)));
           if (id === 'herd' && i === 3) {
             assert.ok((await page.locator('#status').textContent()).startsWith(translate(lang, copy.blueWins)));
           }

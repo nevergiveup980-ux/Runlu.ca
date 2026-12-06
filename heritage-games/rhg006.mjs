@@ -9,15 +9,156 @@ const key=s=>s.b.join('')+':'+s.t+':'+!!s.first;
 const count=(b,t)=>b.filter(x=>x===t).length;
 export const blockStart=()=>({b:[1,1,0,2,2],t:1,first:true});
 export const herdStart=()=>({b:pts.map((_,i)=>i<5?1:i>=20&&i<25?2:0),t:1});
-export function moves(s,herd=false){const a=herd?ha:ba,o=3-s.t, out=[];for(let i=0;i<a.length;i++)if(s.b[i]===s.t&&(!s.first||i===0))for(const j of a[i])if(!s.b[j]&&(!herd||j<25||i>=25||count(s.b,s.t)===1||count(s.b,o)===1))out.push([i,j]);return out;}
+export function herdChaser(s) {
+  if (count(s.b, 1) === 1) return 2;
+  if (count(s.b, 2) === 1) return 1;
+  return 0;
+}
+
+function ordinaryMoves(s, herd = false) {
+  const adjacency = herd ? ha : ba;
+  const penOpen = herd && herdChaser(s) !== 0;
+  const options = [];
+  for (let from = 0; from < adjacency.length; from++) {
+    if (s.b[from] !== s.t || (s.first && from !== 0)) continue;
+    for (const to of adjacency[from]) {
+      if (!s.b[to] && (!herd || to < 25 || from >= 25 || penOpen)) options.push([from, to]);
+    }
+  }
+  return options;
+}
 function captures(b,i,t){const out=new Set(),o=3-t;for(const a of ha[i]){const dx=pts[a][0]-pts[i][0],dy=pts[a][1]-pts[i][1];if(b[a]!==o)continue;for(const c of ha[i])if(b[c]===o&&pts[c][0]===pts[i][0]-dx&&pts[c][1]===pts[i][1]-dy){out.add(a);out.add(c);}for(const c of ha[a])if(b[c]===t&&pts[c][0]===pts[a][0]+dx&&pts[c][1]===pts[a][1]+dy)out.add(a);}return [...out].sort((a,b)=>a-b);}
-export function apply(s,m,herd=false){if(!moves(s,herd).some(x=>x[0]===m[0]&&x[1]===m[1]))throw Error('illegal move');const b=s.b.slice();b[m[0]]=0;b[m[1]]=s.t;if(herd){const c=captures(b,m[1],s.t); // deterministic survivor: lowest indexed threatened piece; experimental
-if(c.length===count(b,3-s.t))c.shift();for(const i of c)b[i]=s.t;}return {b,t:3-s.t,first:false};}
-export function terminal(s,herd=false){if(moves(s,herd).length)return null;return !herd||count(s.b,s.t)===1&&s.b[28]===s.t?3-s.t:0;}
+// A vacancy slides towards a neighbor of the blocked piece on the unchanged graph.
+function relief(s, lone) {
+  const distance = Array(ha.length).fill(Infinity);
+  const queue = ha[lone].slice();
+  for (const point of queue) distance[point] = 0;
+  for (let i = 0; i < queue.length; i++) {
+    const point = queue[i];
+    for (const next of ha[point]) {
+      if (next === lone || distance[next] !== Infinity) continue;
+      distance[next] = distance[point] + 1;
+      queue.push(next);
+    }
+  }
+  const remaining = Math.min(...distance.filter((_, point) => !s.b[point]));
+  const options = ordinaryMoves({ ...s, t: 3 - s.t }, true).filter(([from, to]) =>
+    remaining !== Infinity && distance[to] === remaining && distance[from] === remaining - 1);
+  return { kind: options.length ? 'relief' : 'unresolved', actor: 3 - s.t, options, remaining };
+}
+
+export function herdTurn(s) {
+  const options = ordinaryMoves(s, true);
+  const lone = count(s.b, s.t) === 1 ? s.b.indexOf(s.t) : -1;
+  if (!options.length && lone >= 0 && lone !== 28) return relief(s, lone);
+  return { kind: 'normal', actor: s.t, options };
+}
+
+export function actor(s, herd = false) {
+  return herd ? herdTurn(s).actor : s.t;
+}
+
+export function moves(s, herd = false) {
+  return herd ? herdTurn(s).options : ordinaryMoves(s);
+}
+
+function advance(s, m, player, herd) {
+  const b = s.b.slice();
+  b[m[0]] = 0;
+  b[m[1]] = player;
+  if (herd) {
+    const opponent = 3 - player;
+    const converted = captures(b, m[1], player);
+    // The lowest indexed threatened piece survives an otherwise complete conversion.
+    if (converted.length === count(b, opponent)) converted.shift();
+    for (const point of converted) b[point] = player;
+  }
+  return { b, t: 3 - player, first: false };
+}
+
+export function apply(s, m, herd = false) {
+  const turn = herd ? herdTurn(s) : { options: ordinaryMoves(s), actor: s.t };
+  if (!turn.options.some(([from, to]) => from === m[0] && to === m[1])) throw Error('illegal move');
+  return advance(s, m, turn.actor, herd);
+}
+
+export function terminal(s, herd = false) {
+  if (!herd) return ordinaryMoves(s).length ? null : 3 - s.t;
+  const turn = herdTurn(s);
+  if (turn.kind !== 'normal' || turn.options.length) return null;
+  return count(s.b, s.t) === 1 && s.b[28] === s.t ? 3 - s.t : 0;
+}
+export function outcome(history, herd = false) {
+  const state = history[history.length - 1];
+  const winner = terminal(state, herd);
+  if (winner !== null) return winner;
+  const repeated = key(state);
+  return history.filter(past => key(past) === repeated).length >= 3 ? 0 : null;
+}
+
 export function solveBlock(){const states=new Map(),links=new Map(),q=[blockStart()];for(let i=0;i<q.length;i++){const s=q[i],k=key(s);if(states.has(k))continue;states.set(k,s);const next=moves(s).map(m=>apply(s,m));links.set(k,next.map(key));q.push(...next.filter(n=>!states.has(key(n))));}const val=new Map();for(const [k,a] of links)if(!a.length)val.set(k,-1);let changed=true;while(changed){changed=false;for(const [k,a] of links){if(val.has(k))continue;if(a.some(x=>val.get(x)===-1)){val.set(k,1);changed=true;}else if(a.every(x=>val.get(x)===1)){val.set(k,-1);changed=true;}}}return {states,values:new Map([...states.keys()].map(k=>[k,val.get(k)||0]))};}
 const block=solveBlock();
 const dist=Array(29).fill(Infinity);dist[28]=0;const queue=[28];for(let i=0;i<queue.length;i++)for(const j of ha[queue[i]])if(!Number.isFinite(dist[j])){dist[j]=dist[queue[i]]+1;queue.push(j);}
-function score(s,t){const o=3-t,n=count(s.b,t),m=count(s.b,o);if(m===1||n===1){const weak=m===1?o:t, p=s.b.indexOf(weak),strong=3-weak;const exits=ha[p].filter(j=>!s.b[j]).length;const occupied=ha[28].filter(j=>s.b[j]===strong).length;const v=1000-25*dist[p]-12*exits+18*occupied;return weak===o?v:-v;}return 100*(n-m)+2*(moves({...s,t},true).length-moves({...s,t:o},true).length);}
-function search(s,depth,a,b,t){const w=terminal(s,true);if(w!==null)return w===0?0:w===t?100000+depth:-100000-depth;if(!depth)return score(s,t);const max=s.t===t;let v=max?-Infinity:Infinity;for(const m of moves(s,true)){const x=search(apply(s,m,true),depth-1,a,b,t);v=max?Math.max(v,x):Math.min(v,x);if(max)a=Math.max(a,v);else b=Math.min(b,v);if(a>=b)break;}return v;}
-export function choose(s,{herd=false,level='normal',random=Math.random}={}){const ms=moves(s,herd);if(!ms.length)return null;if(level==='easy')return ms[Math.floor(random()*ms.length)];const ranked=ms.map(m=>{const next=apply(s,m,herd);return {m,v:herd?search(next,level==='master'?2:1,-Infinity,Infinity,s.t):-(block.values.get(key(next))??0)};});ranked.sort((a,b)=>b.v-a.v);if(!herd&&level==='normal'&&ranked.length>1&&random()<0.30)return ranked[1].m;return ranked[0].m;}
+function conversionThreat(s, side) {
+  const turn = herdTurn({ ...s, t: side });
+  if (turn.actor !== side) return 0;
+  const current = count(s.b, side);
+  return Math.max(0, ...turn.options.map(move =>
+    count(advance(s, move, side, true).b, side) - current));
+}
+
+function score(s, side, turn) {
+  const opponent = 3 - side;
+  const material = count(s.b, side) - count(s.b, opponent);
+  const chaser = herdChaser(s);
+  const weak = chaser ? 3 - chaser : 0;
+  let position = 0;
+  if (weak) {
+    const point = s.b.indexOf(weak);
+    const strong = 3 - weak;
+    const exits = ha[point].filter(next => !s.b[next]).length;
+    const tipBlockers = ha[28].filter(next => s.b[next] === strong).length;
+    const advantage = 120 - 18 * dist[point] - 10 * exits + 12 * tipBlockers;
+    position = weak === side ? -advantage : advantage;
+  }
+  const pressure = conversionThreat(s, side) - conversionThreat(s, opponent);
+  const reliefRisk = turn.kind === 'relief' ? (turn.actor === side ? -26 : 26) : 0;
+  return 85 * material + position + 40 * pressure + reliefRisk;
+}
+
+function search(s, depth, alpha, beta, side) {
+  const turn = herdTurn(s);
+  if (turn.kind === 'unresolved') return 0;
+  if (!turn.options.length) {
+    const winner = count(s.b, s.t) === 1 && s.b[28] === s.t ? 3 - s.t : 0;
+    return winner === 0 ? 0 : winner === side ? 100000 + depth : -100000 - depth;
+  }
+  if (depth === 0) return score(s, side, turn);
+  const maximize = turn.actor === side;
+  let best = maximize ? -Infinity : Infinity;
+  for (const move of turn.options) {
+    const value = search(advance(s, move, turn.actor, true), depth - 1, alpha, beta, side);
+    best = maximize ? Math.max(best, value) : Math.min(best, value);
+    if (maximize) alpha = Math.max(alpha, best);
+    else beta = Math.min(beta, best);
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+
+export function choose(s, { herd = false, level = 'normal', random = Math.random } = {}) {
+  const turn = herd ? herdTurn(s) : { options: ordinaryMoves(s), actor: s.t };
+  if (!turn.options.length) return null;
+  if (level === 'easy') return turn.options[Math.floor(random() * turn.options.length)];
+  const ranked = turn.options.map(move => {
+    const next = advance(s, move, turn.actor, herd);
+    const value = herd
+      ? search(next, level === 'master' ? 2 : 1, -Infinity, Infinity, turn.actor)
+      : -(block.values.get(key(next)) ?? 0);
+    return { move, value };
+  });
+  ranked.sort((a, b) => b.value - a.value);
+  if (!herd && level === 'normal' && ranked.length > 1 && random() < 0.30) return ranked[1].move;
+  return ranked[0].move;
+}
 export {edges,ha,key};

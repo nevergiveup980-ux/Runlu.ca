@@ -1,5 +1,5 @@
 import { lessons } from './tutorial.mjs';
-import { blockStart, herdStart, moves, apply, choose, terminal, key } from './rhg006.mjs';
+import { blockStart, herdStart, moves, apply, choose, outcome, actor, herdTurn, herdChaser } from './rhg006.mjs';
 import { boardMarkup } from './board.mjs';
 import { copy, locales, translate } from './language.mjs';
 
@@ -47,15 +47,8 @@ function init() {
   let saved;
 
   const current = () => history[history.length - 1];
-  const ai = () => lesson < 0 && el('mode').value === 'ai' && current().t === 2;
-
-  function result() {
-    const state = current();
-    const winner = terminal(state, herd);
-    if (winner !== null) return winner;
-    const stateKey = key(state);
-    return history.filter(past => key(past) === stateKey).length >= 3 ? 0 : null;
-  }
+  const ai = () => lesson < 0 && el('mode').value === 'ai' && actor(current(), herd) === 2;
+  const result = () => outcome(history, herd);
 
   function loadLesson(index) {
     clearTimeout(timer);
@@ -109,7 +102,7 @@ function init() {
 
     if (result() !== null || ai()) return;
     const state = current();
-    if (state.b[point] === state.t) {
+    if (state.b[point] === actor(state, herd)) {
       selected = selected === point ? -1 : point;
       render();
       return;
@@ -173,14 +166,26 @@ function init() {
     el('nextLesson').textContent = text(lesson === course.length - 1 ? 'finish' : 'next');
     el('lesson').hidden = lesson < 0;
     if (lesson >= 0) {
-      const instruction = translate(language, course[lesson].text);
-      const message = complete ? text('correct') : wrongPoint ? text('guide') : instruction;
-      el('lesson').textContent = (lesson + 1) + ' / ' + course.length + ' · ' + message;
+      const step = course[lesson];
+      const title = step.title ? translate(language, step.title) + ' · ' : '';
+      const instruction = translate(language, step.text);
+      const feedback = step.feedback;
+      const message = complete ? (feedback ? translate(language, feedback) : text('correct'))
+        : wrongPoint ? text('guide') : instruction;
+      el('lesson').textContent = (lesson + 1) + ' / ' + course.length + ' · ' + title + message;
     }
-    const status = winner === null ? (state.t === 1 ? 'blueTurn' : 'redTurn')
-      : ['draw', 'blueWins', 'redWins'][winner];
+    const turn = herd ? herdTurn(state) : null;
+    let status = state.t === 1 ? 'blueTurn' : 'redTurn';
+    if (winner !== null) status = ['draw', 'blueWins', 'redWins'][winner];
+    else if (turn?.kind === 'relief') status = turn.actor === 1 ? 'blueRelief' : 'redRelief';
+    else if (turn?.kind === 'unresolved') status = 'reliefUnresolved';
     el('status').textContent = text(status) + ' · ' + state.b.filter(x => x === 1).length + ' : ' +
       state.b.filter(x => x === 2).length + ' · ' + text('moves') + ' ' + (history.length - 1);
+    if (herd) {
+      const chaser = herdChaser(state);
+      el('chase').hidden = !chaser || winner !== null;
+      if (chaser) el('chase').textContent = text(chaser === 1 ? 'blueChase' : 'redChase');
+    }
     el('undo').disabled = lesson >= 0 || history.length === 1;
     el('guidance').hidden = targets.length === 0;
     board.setAttribute('aria-label', text('board'));
@@ -229,7 +234,7 @@ function init() {
   el('undo').onclick = () => {
     clearTimeout(timer);
     if (history.length > 1) history.pop();
-    if (el('mode').value === 'ai' && current().t === 2 && history.length > 1) history.pop();
+    while (el('mode').value === 'ai' && actor(current(), herd) === 2 && history.length > 1) history.pop();
     selected = -1;
     render();
     schedule();

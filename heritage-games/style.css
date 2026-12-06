@@ -19,3 +19,29 @@
 .catalog-note{color:#665b4b}
 #guidance{margin:8px 0;color:#295f3d}
 @media(max-width:450px){.catalog{grid-template-columns:1fr}.thumbnail{max-height:230px}}
+
+.comeback{margin:0 0 16px;padding:20px;border-left:4px solid #a44335}
+.comeback h2{margin:0 0 12px;font-size:clamp(1.25rem,4vw,1.65rem);line-height:1.25}
+.comeback p{margin:8px 0;line-height:1.55}
+.comeback p:last-child{margin-bottom:0;font-weight:650}
+.game-card .comeback-message{font-weight:650;color:#78352d}
+
+.series-philosophy{margin-bottom:16px;padding:16px 20px;border-left:4px solid #397b50}
+.series-philosophy h2{margin:0 0 10px;font-size:clamp(1.2rem,4vw,1.6rem);line-height:1.3}
+.series-philosophy p{margin:6px 0;line-height:1.45}
+.series-philosophy p:last-child{margin-bottom:0}
+.philosophy-practice{font-weight:650;color:#295f3d}
+.comeback-links{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:5px}
+.comeback-links a{display:inline-flex;align-items:center;min-height:44px;color:#263e55;text-underline-offset:3px}
+.replay-milestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.replay-milestones figure{margin:0;padding:10px;background:#fffdf7;border:1px solid #c8b99f;border-radius:12px}
+.replay-milestones figcaption{margin-top:8px;line-height:1.45;font-size:.9rem}
+.replay-details table{border-collapse:collapse;width:100%;font-size:.9rem}
+.replay-details :is(th,td){padding:6px;text-align:left;border-bottom:1px solid #c8b99f}
+@media(max-width:450px){
+  .series-philosophy,.comeback{padding:12px 14px}
+  .comeback h2{margin-bottom:6px}
+  .comeback p{margin:5px 0;font-size:.9375rem;line-height:1.4}
+  .replay-milestones{grid-template-columns:1fr}
+  .replay-milestones .thumbnail{max-height:190px}
+}
