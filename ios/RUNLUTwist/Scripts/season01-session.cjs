@@ -29,6 +29,6 @@ function createSession(index=0,actual=0){
  last=now;
  timer=e.timerState(timer,action,now-started);won=timer==='won';return timer;
  }
- return {levelId:level.id,submit,timerEvent,get completed(){return won;},get nextEnabled(){return won&&index+1<data.levels.length;},text(lang){const l=lang==='zh'?'zh':'en';return Object.fromEntries(['title','story','hint','explanation'].map(k=>[k,level[k][l]]));}};
+ return {levelId:level.id,submit,timerEvent,testCard(id){if(level.engine!=='experiment'||!Number.isInteger(id)||!level.config.cards[id])throw new RangeError('card');const [g,v]=level.config.cards[id];return [/^C+$/.test(v),g,v.length===2,v.length===2&&v[0]===v[1]][actual];},get completed(){return won;},get nextEnabled(){return won&&index+1<data.levels.length;},text(lang){const l=lang==='zh'?'zh':'en';return Object.fromEntries(['title','story','hint','explanation'].map(k=>[k,level[k][l]]));}};
 }
 module.exports={createSession};
