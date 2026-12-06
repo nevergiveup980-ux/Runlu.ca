@@ -1,0 +1,51 @@
+name: RUNLU Heritage unsigned iOS
+
+on:
+  push:
+    branches: [feature/rh-ios-001-heritage]
+    paths:
+      - 'ios/RUNLUHeritage/**'
+      - '.github/workflows/runlu-heritage-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify Xcode and simulator SDK
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -showsdks
+          xcodebuild -version | grep -E '^Xcode (2[6-9]|[3-9][0-9])\.'
+          xcrun --sdk iphonesimulator --show-sdk-version
+          xcrun simctl list devices available
+      - name: Build unsigned iPhone Simulator app
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/heritage-output"
+          xcodebuild -project ios/RUNLUHeritage/RUNLUHeritage.xcodeproj -scheme RUNLUHeritage             -configuration Debug -destination 'generic/platform=iOS Simulator'             -derivedDataPath "$RUNNER_TEMP/heritage-build" CODE_SIGNING_ALLOWED=NO             build 2>&1 | tee "$RUNNER_TEMP/heritage-output/build.log"
+          app="$RUNNER_TEMP/heritage-build/Build/Products/Debug-iphonesimulator/RUNLUHeritage.app"
+          test -x "$app/RUNLUHeritage"
+          test -s "$app/engine.js"
+          test -s "$app/PrivacyInfo.xcprivacy"
+          plutil -lint "$app/Info.plist" "$app/PrivacyInfo.xcprivacy"
+          lipo -archs "$app/RUNLUHeritage"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/heritage-output/RUNLUHeritage-iphonesimulator.zip"
+          cd "$RUNNER_TEMP/heritage-output"
+          shasum -a 256 RUNLUHeritage-iphonesimulator.zip > SHA256SUMS
+      - name: Upload simulator build and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runlu-heritage-unsigned-simulator
+          path: ${{ runner.temp }}/heritage-output/
+          if-no-files-found: ignore
+          retention-days: 7
