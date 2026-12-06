@@ -32,6 +32,29 @@ function mountScene(root,level,session,lang,onWin){
  for(const r of c.records){const b=button(r[lang]+' · '+r.cost,()=>{if(ids.has(r.id)||spent+r.cost>c.budget)return;ids.add(r.id);spent+=r.cost;b.disabled=true;el('p',r[lang]+': '+r.people.map(i=>c.suspects[i]).join(', '),scene);update();},scene);}
  for(const [i,name] of c.suspects.entries()){const label=el('label','',scene),box=el('input','',label);box.type='checkbox';label.append(document.createTextNode((zh?'排除 ':'Exclude ')+name));box.addEventListener('change',()=>box.checked?excluded.add(i):excluded.delete(i));}
  button(zh?'提交证据':'Submit evidence',()=>submit({ids:[...ids],excluded:[...excluded]}),scene);break;}
+ case 'experiment':{
+ const ids=[];let guess=-1;const remaining=el('p','',scene);const buttons=[],choices=[];const update=()=>{remaining.textContent=(zh?'剩余实验：':'Tests left: ')+(c.budget-ids.length);if(ids.length>=c.budget)buttons.forEach(b=>b.disabled=true);};
+ for(const [i,[gold,shapes]] of c.cards.entries()){const b=button((gold?'🟨 ':'⬜ ')+shapes.replace(/C/g,'●').replace(/T/g,'▲'),()=>{if(ids.includes(i)||ids.length>=c.budget)return;ids.push(i);b.disabled=true;b.textContent+=' · '+(session.testCard(i)?(zh?'接收':'Accepted'):(zh?'拒绝':'Rejected'));update();},scene);buttons.push(b);}
+ update();for(const [i,name] of (zh?c.rulesZh:c.rulesEn).entries()){const b=button(name,()=>{guess=i;for(const x of choices)x.setAttribute('aria-pressed',String(x===b));},scene);choices.push(b);b.setAttribute('aria-pressed','false');} 
+ button(zh?'提交结论':'Submit conclusion',()=>submit({ids,guess}),scene);break;}
+ case 'ticket':{
+ const actions=[],tickets=new Set(c.initialTickets),doors=new Set();let active=null;const panel=el('div','',scene);
+ const colors=zh?['红','蓝','金','万能']:['Red','Blue','Gold','Universal'];
+ function draw(){panel.replaceChildren();for(const t of tickets){const b=button(colors[t]+' 🎫',()=>{active=t;draw();},panel);b.setAttribute('aria-pressed',String(active===t));}
+ for(const d of c.doors){const b=button(colors[d]+(doors.has(d)?' 🔓':' 🔒'),()=>{if(active===null||!tickets.has(active)||(active!==d&&active!==3))return;actions.push({type:'unlock',door:d,ticket:active});tickets.delete(active);doors.add(d);active=null;draw();if(doors.size===3)submit({actions});},panel);b.disabled=doors.has(d);}
+ el('p',(zh?'剩余通行证：':'Tickets left: ')+tickets.size,panel);}
+ const letter=button(zh?'城堡欢迎信 ✉':'Castle welcome letter ✉',()=>{letter.disabled=true;actions.push({type:'letter'});tickets.add(c.letterTicket);draw();if(doors.size===3)submit({actions});},scene);draw();break;}
+ case 'robot':{
+ const tokens=zh?c.tokensZh:c.tokensEn;let deleted=null;const lamp=el('p','💡',scene);lamp.setAttribute('aria-label',zh?'灯亮':'Light on');const words=el('div','',scene);
+ const bs=tokens.map((word,i)=>button(word,()=>{if(deleted!==null)return;deleted=i;bs[i].hidden=true;bs.forEach(b=>b.disabled=true);execute.disabled=false;},words));
+ const execute=button(zh?'执行指令':'Execute command',()=>{execute.disabled=true;if(submit({deletions:[deleted]})){lamp.textContent='⚫';lamp.setAttribute('aria-label',zh?'灯灭':'Light off');}},scene);execute.disabled=true;break;}
+ case 'timer':{
+ const toolbar=el('div','',scene),display=el('p','00:30',scene);display.setAttribute('role','timer');
+ const start=performance.now();session.timerEvent('start',start);let interval=null,finished=false;
+ const controls=[];function finish(action){if(finished)return;const now=performance.now(),state=session.timerEvent(action,now);display.textContent='00:'+String(Math.max(0,Math.ceil((c.durationMs-(now-start))/1000))).padStart(2,'0');if(state==='running')return;finished=true;clearInterval(interval);controls.forEach(b=>b.disabled=true);feedback.textContent=state==='won'?(zh?'挑战完成！':'Challenge complete!'):(zh?'挑战失败。':'Challenge failed.');if(state==='won')onWin();}
+ const pause=button('Ⅱ',()=>finish('pause'),toolbar);pause.setAttribute('aria-label',zh?'暂停':'Pause');controls.push(pause);
+ for(const name of ['STOP','HOLD','FREEZE']){const b=button(name,()=>finish('red'),scene);b.style.background='#a33';b.style.color='white';controls.push(b);}
+ interval=setInterval(()=>{if(!root.contains(display)){clearInterval(interval);return;}finish('tick');},100);return ()=>{finished=true;clearInterval(interval);};}
  default:el('p',zh?'场景尚未接入。':'Scene not integrated yet.',scene);
  }
 }
