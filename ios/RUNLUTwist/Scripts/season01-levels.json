@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "seasonId": "season01",
+  "storageKey": "runlu-twist-season01-v1",
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "levels": [
+    {
+      "id": "TW-01",
+      "title": {
+        "zh": "谁打开了保险箱",
+        "en": "THE SAFE THAT NEVER OPENED"
+      },
+      "story": {
+        "zh": "今天上午九点，钻石经保险箱门被取出。日志只记录箱门从关闭变为打开的事件，今天没有任何记录。日志没有故障或删除。如何解释？",
+        "en": "At 9 a.m. today, a diamond was removed through the safe door. The log records only closed-to-open transitions. No such event was logged today, and no records were lost or deleted. How is this possible?"
+      },
+      "hint": {
+        "zh": "注意日志记录的是状态变化。",
+        "en": "The log records a change of state."
+      },
+      "explanation": {
+        "zh": "箱门在今天开始前已经打开，并一直保持打开，直到钻石被取出。",
+        "en": "The door was already open before today and remained open until the diamond was removed."
+      },
+      "engine": "choice",
+      "config": {
+        "answerId": "already-open"
+      },
+      "releaseStatus": "experimental",
+      "originalityReview": "pending"
+    },
+    {
+      "id": "TW-02",
+      "title": {
+        "zh": "不听话的影子",
+        "en": "THE REBELLIOUS SHADOW"
+      },
+      "story": {
+        "zh": "人物不能移动。移动光源，让整个椭圆形影子进入金色区域。",
+        "en": "The figure cannot move. Move the light until the entire oval shadow fits inside the gold zone."
+      },
+      "hint": {
+        "zh": "试着向相反方向移动光源。",
+        "en": "Try moving the light in the opposite direction."
+      },
+      "explanation": {
+        "zh": "在本关的简化投影模型中，移动光源会使影子向相反方向移动。",
+        "en": "In this simplified projection model, moving the light shifts the shadow in the opposite direction."
+      },
+      "engine": "shadow",
+      "config": {
+        "lampMin": 20,
+        "lampMax": 280,
+        "initialLamp": 140,
+        "zone": [
+          25,
+          176,
+          85,
+          206
+        ],
+        "shadowRadius": [
+          12,
+          7
+        ],
+        "shadowY": 190
+      },
+      "releaseStatus": "experimental",
+      "originalityReview": "pending"
+    },
+    {
+      "id": "TW-03",
+      "title": {
+        "zh": "没有撒谎的窃贼",
+        "en": "THE HONEST THIEF"
+      },
+      "story": {
+        "zh": "只有一名窃贼。警方声称窃贼本人说了真话。A说B偷的；B说D偷的；C说不是我；D说A和B都在撒谎。检验警方的说法。",
+        "en": "Exactly one person is the thief. Police claim the thief told the truth. A says B stole it; B says D stole it; C says it wasn't me; D says both A and B are lying. Test the police claim."
+      },
+      "hint": {
+        "zh": "逐一假设每个人是窃贼。",
+        "en": "Assume each person is the thief in turn."
+      },
+      "explanation": {
+        "zh": "无论谁是窃贼，其本人的陈述都为假，因此警方的说法不成立。",
+        "en": "Every possible thief would have made a false statement, so the police claim is inconsistent."
+      },
+      "engine": "proof",
+      "config": {
+        "suspects": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "releaseStatus": "experimental",
+      "originalityReview": "pending"
+    },
+    {
+      "id": "TW-04",
+      "title": {
+        "zh": "真相的代价",
+        "en": "THE PRICE OF TRUTH"
+      },
+      "story": {
+        "zh": "五名嫌疑人，五份付费档案。真正的作案者出现在每份档案中。预算7点，购买档案并排除四名无辜者。",
+        "en": "Five suspects and five records available for purchase. The culprit appears in every record. Spend at most seven credits to identify the culprit and eliminate the four innocent suspects."
+      },
+      "hint": {
+        "zh": "找出排除不同嫌疑人所必需的档案。",
+        "en": "Find the records necessary to eliminate different suspects."
+      },
+      "explanation": {
+        "zh": "门禁、权限和录像三份档案的交集只有Brian，总成本7点。",
+        "en": "The door log, permissions and video intersect only at Brian, at a total cost of seven credits."
+      },
+      "engine": "evidence",
+      "config": {
+        "budget": 7,
+        "suspects": [
+          "Adam",
+          "Brian",
+          "Clara",
+          "David",
+          "Emma"
+        ],
+        "records": [
+          {
+            "id": 0,
+            "zh": "门禁",
+            "en": "Door log",
+            "cost": 2,
+            "people": [
+              0,
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": 1,
+            "zh": "权限",
+            "en": "Permissions",
+            "cost": 2,
+            "people": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": 2,
+            "zh": "录像",
+            "en": "Video",
+            "cost": 3,
+            "people": [
+              0,
+              1,
+              3
+            ]
+          },
+          {
+            "id": 3,
+            "zh": "终端",
+            "en": "Terminal",
+            "cost": 1,
+            "people": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": 4,
+            "zh": "指纹",
+            "en": "Fingerprints",
+            "cost": 2,
+            "people": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      "releaseStatus": "experimental",
+      "originalityReview": "pending"
+    },
+    {
+      "id": "TW-05",
+      "title": {
+        "zh": "会骗人的机器",
+        "en": "THE DECEPTIVE MACHINE"
+      },
+      "story": {
+        "zh": "机器遵循四条候选规则之一。最多实验两次，找出真实规则，并排除其他三条。",
+        "en": "The machine follows one of four possible rules. Use at most two tests to identify its rule and eliminate the other three."
+      },
+      "hint": {
+        "zh": "选择能把候选规则分成不同组的卡片。",
+        "en": "Choose cards that divide the possible rules into different groups."
+      },
+      "explanation": {
+        "zh": "金色混合双图形卡与灰色双三角形卡的结果组合可以区分四条规则。",
+        "en": "The gold mixed pair and gray triangle pair distinguish all four rules."
+      },
+      "engine": "experiment",
+      "config": {
+        "budget": 2,
+        "ruleIds": [
+          "circles",
+          "gold",
+          "two",
+          "identical-pair"
+        ],
+        "rulesZh": [
+          "只有圆形",
+          "金色底卡",
+          "恰好两个图形",
+          "恰好两个相同图形"
+        ],
+        "rulesEn": [
+          "Circles only",
+          "Gold background",
+          "Exactly two shapes",
+          "Exactly two identical shapes"
+        ],
+        "cards": [
+          [
+            true,
+            "CC"
+          ],
+          [
+            false,
+            "TT"
+          ],
+          [
+            true,
+            "CT"
+          ],
+          [
+            true,
+            "C"
+          ],
+          [
+            false,
+            "TTT"
+          ],
+          [
+            false,
+            "CC"
+          ]
+        ]
+      },
+      "releaseStatus": "experimental",
+      "originalityReview": "pending"
+    },
+    {
+      "id": "TW-06",
+      "title": {
+        "zh": "最后一张通行证",
+        "en": "THE LAST TICKET"
+      },
+      "story": {
+        "zh": "打开三道门，每道门消耗一张有效的对应颜色通行证。完成后至少保留一张未使用的有效通行证。",
+        "en": "Unlock all three doors. Each consumes one valid matching ticket. Finish with at least one valid unused ticket."
+      },
+      "hint": {
+        "zh": "检查场景中尚未打开的物品。",
+        "en": "Inspect unopened objects in the scene."
+      },
+      "explanation": {
+        "zh": "欢迎信中有一张有效万能通行证，可以打开任意一道门，也可以保留不用。",
+        "en": "The welcome letter contains a valid universal ticket. Use it on any door or keep it unused."
+      },
+      "engine": "ticket",
+      "config": {
+        "doors": [
+          0,
+          1,
+          2
+        ],
+        "initialTickets": [
+          0,
+          1,
+          2
+        ],
+        "letterTicket": 3
+      },
+      "releaseStatus": "experimental",
+      "originalityReview": "pending"
+    },
+    {
+      "id": "TW-07",
+      "title": {
+        "zh": "最固执的机器人",
+        "en": "THE STUBBORN ROBOT"
+      },
+      "story": {
+        "zh": "不能触碰灯具。只删除指令卡上的一个词，再执行指令，让灯熄灭。",
+        "en": "Do not touch the lamp. Delete exactly one word from the instruction card, then execute it to turn off the light."
+      },
+      "hint": {
+        "zh": "改变指令而不是机器。",
+        "en": "Change the instruction rather than the machine."
+      },
+      "explanation": {
+        "zh": "删除否定词，剩余指令要求关闭灯光。",
+        "en": "Remove the negative word; the remaining command tells the robot to turn off the light."
+      },
+      "engine": "robot",
+      "config": {
+        "tokensZh": [
+          "不要",
+          "关闭",
+          "灯光"
+        ],
+        "tokensEn": [
+          "Never",
+          "turn",
+          "off",
+          "the",
+          "light"
+        ],
+        "maxDeletes": 1
+      },
+      "releaseStatus": "experimental",
+      "originalityReview": "pending"
+    },
+    {
+      "id": "TW-08",
+      "title": {
+        "zh": "谁才是游戏的主人",
+        "en": "WHO CONTROLS THE GAME?"
+      },
+      "story": {
+        "zh": "在倒计时结束前暂停挑战计时器，不得触碰任何红色按钮。",
+        "en": "Pause the challenge timer before it expires without touching any red button."
+      },
+      "hint": {
+        "zh": "观察挑战区域之外的界面。",
+        "en": "Look beyond the challenge area."
+      },
+      "explanation": {
+        "zh": "使用工具栏的非红色暂停按钮。",
+        "en": "Use the non-red pause control in the toolbar."
+      },
+      "engine": "timer",
+      "config": {
+        "durationMs": 30000,
+        "forbiddenAction": "red",
+        "pauseAction": "pause"
+      },
+      "releaseStatus": "experimental",
+      "originalityReview": "pending"
+    }
+  ]
+}
