@@ -76,7 +76,7 @@ try {
     await page.waitForURL(url(''));
     assert.deepEqual(errors, []);
     await context.close();
-    console.log('PASS', engine, profile, 'four languages, seven thumbnails, game links, legacy anchors and return routes');
+    console.log('PASS', engine, profile, games.length, 'localized game cards, thumbnails, links, legacy anchors and return routes');
   }
 } finally {
   await browser.close();

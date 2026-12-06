@@ -1,3 +1,4 @@
+import { copy as gomoku } from './gomoku/language.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { boardMarkup } from './board.mjs';
 import { comeback } from './comeback-record.mjs';
@@ -75,6 +76,12 @@ const cards = games.map(({ id, state }) => `<section class="game-card" aria-labe
   ${tag('a', 'free', `class="tile" href="${id}.html" aria-describedby="${id}-title"`)}
 </section>`).join('\n');
 
+const gomokuCard = `<section class="game-card" aria-labelledby="gomoku-title">
+  <img class="thumbnail" src="gomoku/thumbnail.svg" width="640" height="360" alt="">
+  <h2 id="gomoku-title" ${attrs(gomoku.title)}>${gomoku.title[0]}</h2>
+  <p ${attrs(gomoku.catalogSummary)}>${gomoku.catalogSummary[0]}</p>
+  ${tag('a', 'free', 'class="tile" href="gomoku/" aria-describedby="gomoku-title"')}
+</section>`;
 const releaseHeading = `<h1 ${attrs(release)}>${release[0]}</h1>`;
 write('index.html', page(release, `${header('playHub', '../play/', releaseHeading)}
 <section class="series-philosophy" aria-labelledby="series-philosophy-title">
@@ -85,6 +92,7 @@ ${tag('p', 'philosophyWelcome')}
 </section>
 <div class="catalog" id="menu">
 ${cards}
+${gomokuCard}
 </div>
 ${tag('p', 'experimental', 'class="catalog-note"')}`));
 

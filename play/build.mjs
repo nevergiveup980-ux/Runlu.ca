@@ -15,7 +15,7 @@ function local(tag, text, extra = '') {
 
 const categories = ['heritage', 'original', 'brain', 'cards', 'lab'];
 const card = game => `<article class="game-card" id="${game.id}">
-  <img class="game-thumbnail" src="thumbnails/${game.id}.webp" width="640" height="360" alt="" loading="lazy">
+  <img class="game-thumbnail" src="${game.thumbnail || 'thumbnails/' + game.id + '.webp'}" width="640" height="360" alt="" loading="lazy">
   <div class="game-info">
     <p class="game-status">${local('span', words[game.status])}${game.version ? ' <span>· ' + game.version + '</span>' : ''}</p>
     ${local('h3', game.title, game.id === 'pick-pinch' ? 'id="game-title"' : '')}
