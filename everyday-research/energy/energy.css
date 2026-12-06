@@ -1,0 +1,13 @@
+.energy-tool button {
+  min-height: 44px;
+}
+
+.energy-tool [hidden] {
+  display: none;
+}
+
+@media (max-width: 540px) {
+  .energy-tool .archive-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
