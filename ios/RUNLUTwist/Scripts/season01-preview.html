@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUNLU TWIST — Experimental Season 01</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101e2c;color:#e8edf2;font:16px system-ui}main{max-width:720px;margin:auto;padding:20px}header,nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}header strong{flex:1;letter-spacing:.1em}article{background:#203448;padding:20px;border-radius:18px;margin:18px 0}button{font:inherit;color:inherit;background:#354e62;border:1px solid #71899b;border-radius:10px;padding:12px;margin:4px;min-height:44px}button:disabled{opacity:.45}button[aria-pressed=true]{outline:3px solid #dbc392}button:focus-visible,input:focus-visible{outline:3px solid #dbc392}label{display:block;padding:8px}p{line-height:1.6}h2{color:#dbc392}input[type=range]{width:100%}#next{background:#367d69}small{color:#b9c8d3}
+</style><main><header><strong>RUNLU TWIST</strong><button id="language">中文</button></header><small>EXPERIMENTAL · SEASON 01</small><nav id="levels" aria-label="Levels"></nav><article id="scene"></article><nav><button id="reset"></button><button id="hint"></button><button id="next" disabled></button></nav><p id="note" role="status"></p></main><script>
+const modules={};
+function define(id,fn){const module={exports:{}};fn(module,module.exports,k=>{if(!Object.hasOwn(modules,k))throw Error(k);return modules[k]});modules[id]=module.exports;}
+define('./season01-levels.json',function(module){module.exports={"schemaVersion":1,"seasonId":"season01","storageKey":"runlu-twist-season01-v1","languages":["zh","en"],"levels":[{"id":"TW-01","title":{"zh":"谁打开了保险箱","en":"THE SAFE THAT NEVER OPENED"},"story":{"zh":"今天上午九点，钻石经保险箱门被取出。日志只记录箱门从关闭变为打开的事件，今天没有任何记录。日志没有故障或删除。如何解释？","en":"At 9 a.m. today, a diamond was removed through the safe door. The log records only closed-to-open transitions. No such event was logged today, and no records were lost or deleted. How is this possible?"},"hint":{"zh":"注意日志记录的是状态变化。","en":"The log records a change of state."},"explanation":{"zh":"箱门在今天开始前已经打开，并一直保持打开，直到钻石被取出。","en":"The door was already open before today and remained open until the diamond was removed."},"engine":"choice","config":{"answerId":"already-open"},"releaseStatus":"experimental","originalityReview":"pending"},{"id":"TW-02","title":{"zh":"不听话的影子","en":"THE REBELLIOUS SHADOW"},"story":{"zh":"人物不能移动。移动光源，让整个椭圆形影子进入金色区域。","en":"The figure cannot move. Move the light until the entire oval shadow fits inside the gold zone."},"hint":{"zh":"试着向相反方向移动光源。","en":"Try moving the light in the opposite direction."},"explanation":{"zh":"在本关的简化投影模型中，移动光源会使影子向相反方向移动。","en":"In this simplified projection model, moving the light shifts the shadow in the opposite direction."},"engine":"shadow","config":{"lampMin":20,"lampMax":280,"initialLamp":140,"zone":[25,176,85,206],"shadowRadius":[12,7],"shadowY":190},"releaseStatus":"experimental","originalityReview":"pending"},{"id":"TW-03","title":{"zh":"没有撒谎的窃贼","en":"THE HONEST THIEF"},"story":{"zh":"只有一名窃贼。警方声称窃贼本人说了真话。A说B偷的；B说D偷的；C说不是我；D说A和B都在撒谎。检验警方的说法。","en":"Exactly one person is the thief. Police claim the thief told the truth. A says B stole it; B says D stole it; C says it wasn't me; D says both A and B are lying. Test the police claim."},"hint":{"zh":"逐一假设每个人是窃贼。","en":"Assume each person is the thief in turn."},"explanation":{"zh":"无论谁是窃贼，其本人的陈述都为假，因此警方的说法不成立。","en":"Every possible thief would have made a false statement, so the police claim is inconsistent."},"engine":"proof","config":{"suspects":["A","B","C","D"]},"releaseStatus":"experimental","originalityReview":"pending"},{"id":"TW-04","title":{"zh":"真相的代价","en":"THE PRICE OF TRUTH"},"story":{"zh":"五名嫌疑人，五份付费档案。真正的作案者出现在每份档案中。预算7点，购买档案并排除四名无辜者。","en":"Five suspects and five records available for purchase. The culprit appears in every record. Spend at most seven credits to identify the culprit and eliminate the four innocent suspects."},"hint":{"zh":"找出排除不同嫌疑人所必需的档案。","en":"Find the records necessary to eliminate different suspects."},"explanation":{"zh":"门禁、权限和录像三份档案的交集只有Brian，总成本7点。","en":"The door log, permissions and video intersect only at Brian, at a total cost of seven credits."},"engine":"evidence","config":{"budget":7,"suspects":["Adam","Brian","Clara","David","Emma"],"records":[{"id":0,"zh":"门禁","en":"Door log","cost":2,"people":[0,1,2,4]},{"id":1,"zh":"权限","en":"Permissions","cost":2,"people":[1,2,3,4]},{"id":2,"zh":"录像","en":"Video","cost":3,"people":[0,1,3]},{"id":3,"zh":"终端","en":"Terminal","cost":1,"people":[0,1,2,3]},{"id":4,"zh":"指纹","en":"Fingerprints","cost":2,"people":[0,1,2,3,4]}]},"releaseStatus":"experimental","originalityReview":"pending"},{"id":"TW-05","title":{"zh":"会骗人的机器","en":"THE DECEPTIVE MACHINE"},"story":{"zh":"机器遵循四条候选规则之一。最多实验两次，找出真实规则，并排除其他三条。","en":"The machine follows one of four possible rules. Use at most two tests to identify its rule and eliminate the other three."},"hint":{"zh":"选择能把候选规则分成不同组的卡片。","en":"Choose cards that divide the possible rules into different groups."},"explanation":{"zh":"金色混合双图形卡与灰色双三角形卡的结果组合可以区分四条规则。","en":"The gold mixed pair and gray triangle pair distinguish all four rules."},"engine":"experiment","config":{"budget":2,"ruleIds":["circles","gold","two","identical-pair"],"rulesZh":["只有圆形","金色底卡","恰好两个图形","恰好两个相同图形"],"rulesEn":["Circles only","Gold background","Exactly two shapes","Exactly two identical shapes"],"cards":[[true,"CC"],[false,"TT"],[true,"CT"],[true,"C"],[false,"TTT"],[false,"CC"]]},"releaseStatus":"experimental","originalityReview":"pending"},{"id":"TW-06","title":{"zh":"最后一张通行证","en":"THE LAST TICKET"},"story":{"zh":"打开三道门，每道门消耗一张有效的对应颜色通行证。完成后至少保留一张未使用的有效通行证。","en":"Unlock all three doors. Each consumes one valid matching ticket. Finish with at least one valid unused ticket."},"hint":{"zh":"检查场景中尚未打开的物品。","en":"Inspect unopened objects in the scene."},"explanation":{"zh":"欢迎信中有一张有效万能通行证，可以打开任意一道门，也可以保留不用。","en":"The welcome letter contains a valid universal ticket. Use it on any door or keep it unused."},"engine":"ticket","config":{"doors":[0,1,2],"initialTickets":[0,1,2],"letterTicket":3},"releaseStatus":"experimental","originalityReview":"pending"},{"id":"TW-07","title":{"zh":"最固执的机器人","en":"THE STUBBORN ROBOT"},"story":{"zh":"不能触碰灯具。只删除指令卡上的一个词，再执行指令，让灯熄灭。","en":"Do not touch the lamp. Delete exactly one word from the instruction card, then execute it to turn off the light."},"hint":{"zh":"改变指令而不是机器。","en":"Change the instruction rather than the machine."},"explanation":{"zh":"删除否定词，剩余指令要求关闭灯光。","en":"Remove the negative word; the remaining command tells the robot to turn off the light."},"engine":"robot","config":{"tokensZh":["不要","关闭","灯光"],"tokensEn":["Never","turn","off","the","light"],"maxDeletes":1},"releaseStatus":"experimental","originalityReview":"pending"},{"id":"TW-08","title":{"zh":"谁才是游戏的主人","en":"WHO CONTROLS THE GAME?"},"story":{"zh":"在倒计时结束前暂停挑战计时器，不得触碰任何红色按钮。","en":"Pause the challenge timer before it expires without touching any red button."},"hint":{"zh":"观察挑战区域之外的界面。","en":"Look beyond the challenge area."},"explanation":{"zh":"使用工具栏的非红色暂停按钮。","en":"Use the non-red pause control in the toolbar."},"engine":"timer","config":{"durationMs":30000,"forbiddenAction":"red","pauseAction":"pause"},"releaseStatus":"experimental","originalityReview":"pending"}]};});
+define('./season01-engine.cjs',function(module,exports,require){
+'use strict';
+// Experimental season 01 logic only. No storage or UI side effects.
+const evidence = [[0,1,2,4],[1,2,3,4],[0,1,3],[0,1,2,3],[0,1,2,3,4]];
+const costs = [2,2,3,1,2];
+const cards = [[true,'CC'],[false,'TT'],[true,'CT'],[true,'C'],[false,'TTT'],[false,'CC']];
+const rules = [(g,s)=>/^C+$/.test(s),(g,s)=>g,(g,s)=>s.length===2,(g,s)=>s.length===2&&s[0]===s[1]];
+function validIds(ids,n,max=n){return Array.isArray(ids)&&ids.length<=max&&new Set(ids).size===ids.length&&ids.every(i=>Number.isInteger(i)&&i>=0&&i<n);}
+function shadowWin(lamp){return Number.isFinite(lamp)&&lamp>=20&&lamp<=280&&140+(140-lamp)*.8-12>=25&&140+(140-lamp)*.8+12<=85;}
+function thiefTruth(i){if(!validIds([i],4))throw new RangeError('suspect');const statements=[i===1,i===3,i!==2,i!==1&&i!==3];return statements[i];}
+function proofWin(ids){return validIds(ids,4)&&ids.length===4&&ids.every(i=>!thiefTruth(i));}
+function evidenceWin(ids,excluded){return validIds(ids,5)&&validIds(excluded,5)&&ids.reduce((s,i)=>s+costs[i],0)<=7&&excluded.length===4&&!excluded.includes(1)&&[0,1,2,3,4].filter(i=>ids.every(j=>evidence[j].includes(i))).join(',')==='1';}
+function experimentWin(ids,guess,actual=3){if(!validIds(ids,6,2)||!validIds([guess],4)||!validIds([actual],4))return false;const possible=rules.map((_,i)=>i).filter(i=>ids.every(j=>rules[i](...cards[j])===rules[actual](...cards[j])));return possible.length===1&&possible[0]===guess;}
+function ticketWin(actions){if(!Array.isArray(actions))return false;const tickets=new Set([0,1,2]),doors=new Set();let letter=false;for(const a of actions){if(!a)return false;if(a.type==='letter'){if(letter)return false;letter=true;tickets.add(3);}else if(a.type==='unlock'){if(!validIds([a.door],3)||doors.has(a.door)||!tickets.has(a.ticket)||(a.ticket!==3&&a.ticket!==a.door))return false;tickets.delete(a.ticket);doors.add(a.door);}else return false;}return doors.size===3&&tickets.size>0;}
+function robotWin(deletions){return Array.isArray(deletions)&&deletions.length===1&&deletions[0]===0;}
+function timerState(state,action,elapsed){if(state!=='running')return state;if(!Number.isFinite(elapsed)||elapsed<0)return 'failed';if(elapsed>=30000||action==='red')return 'failed';if(action==='pause')return 'won';return 'running';}
+module.exports={shadowWin,thiefTruth,proofWin,evidenceWin,experimentWin,ticketWin,robotWin,timerState};
+
+});
+define('./season01-session.cjs',function(module,exports,require){
+'use strict';
+// Pure session controller; browser adapter and persistence are separate.
+const data=require('./season01-levels.json');
+const e=require('./season01-engine.cjs');
+function createSession(index=0,actual=0){
+ if(!Number.isInteger(index)||!data.levels[index])throw new RangeError('level');
+ if(!Number.isInteger(actual)||actual<0||actual>3)throw new RangeError('rule');
+ const level=data.levels[index];let won=false;
+ function submit(input={}){
+ if(won)return true;
+ switch(level.engine){
+ case 'choice':won=input.answerId===level.config.answerId;break;
+ case 'shadow':won=e.shadowWin(input.lamp);break;
+ case 'proof':won=e.proofWin(input.ids);break;
+ case 'evidence':won=e.evidenceWin(input.ids,input.excluded);break;
+ case 'experiment':won=e.experimentWin(input.ids,input.guess,actual);break;
+ case 'ticket':won=e.ticketWin(input.actions);break;
+ case 'robot':won=e.robotWin(input.deletions);break;
+ // Timer must use a separate event-driven controller, not a submitted snapshot.
+ default:return false;
+ }return won;
+ }
+ let timer='running',started=null,last=null;
+ function timerEvent(action,now){
+ if(level.engine!=='timer')throw new Error('not timer level');
+ if(timer!=='running')return timer;
+ if(!Number.isFinite(now)||(last!==null&&now<last)){timer='failed';return timer;}
+ if(started===null){if(action!=='start')return 'idle';started=now;last=now;return timer;}
+ last=now;
+ timer=e.timerState(timer,action,now-started);won=timer==='won';return timer;
+ }
+ return {levelId:level.id,submit,timerEvent,testCard(id){if(level.engine!=='experiment'||!Number.isInteger(id)||!level.config.cards[id])throw new RangeError('card');const [g,v]=level.config.cards[id];return [/^C+$/.test(v),g,v.length===2,v.length===2&&v[0]===v[1]][actual];},get completed(){return won;},get nextEnabled(){return won&&index+1<data.levels.length;},text(lang){const l=lang==='zh'?'zh':'en';return Object.fromEntries(['title','story','hint','explanation'].map(k=>[k,level[k][l]]));}};
+}
+module.exports={createSession};
+
+});
+define('./season01-scenes.js',function(module,exports,require){
+'use strict';
+// Browser scene adapter. Requires a session and its matching level data.
+function mountScene(root,level,session,lang,onWin){
+ const zh=lang==='zh',c=level.config;
+ const el=(tag,text,parent=root)=>{const n=document.createElement(tag);if(text)n.textContent=text;parent.append(n);return n;};
+ const button=(label,fn,parent=root)=>{const b=el('button',label,parent);b.type='button';b.addEventListener('click',fn);return b;};
+ root.replaceChildren();el('h2',level.title[lang]);el('p',level.story[lang]);
+ const scene=el('section','');const feedback=el('p','');feedback.setAttribute('role','status');
+ function submit(input){const ok=session.submit(input);feedback.textContent=ok?(zh?'挑战完成！':'Challenge complete!'):(zh?'继续探索。':'Keep exploring.');if(ok)onWin();return ok;}
+ switch(level.engine){
+ case 'choice':{
+ const choices=[['closed','箱门一直关闭','The door remained closed'],['already-open','箱门在今天开始前已打开','The door was already open before today'],['deleted','日志被删除','The log was deleted']];
+ for(const [id,z,en] of choices)button(zh?z:en,()=>submit({answerId:id}),scene);break;}
+ case 'shadow':{
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 300 220');svg.style.width='100%';svg.style.touchAction='none';scene.append(svg);
+ function shape(tag,attrs){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);svg.append(n);return n;}
+ shape('rect',{x:25,y:176,width:60,height:30,fill:'#d8b65e'});shape('circle',{cx:140,cy:130,r:14,fill:'#64748b'});
+ shape('rect',{x:132,y:144,width:16,height:36,rx:5,fill:'#64748b'});
+ const shadow=shape('ellipse',{cx:140,cy:190,rx:12,ry:7,fill:'#263746'});
+ const lamp=shape('circle',{cx:140,cy:35,r:15,fill:'#e9bd42'});
+ const slider=el('input','',scene);slider.type='range';slider.min=20;slider.max=280;slider.value=140;slider.setAttribute('aria-label',zh?'光源位置':'Light position');
+ function move(x){x=Math.max(20,Math.min(280,x));lamp.setAttribute('cx',x);shadow.setAttribute('cx',140+(140-x)*.8);slider.value=x;submit({lamp:x});}
+ slider.addEventListener('input',()=>move(Number(slider.value)));
+ let pointer=null;lamp.addEventListener('pointerdown',e=>{pointer=e.pointerId;lamp.setPointerCapture(pointer);});
+ lamp.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();if(m)move(p.matrixTransform(m.inverse()).x);});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])lamp.addEventListener(event,()=>{pointer=null;});break;}
+ case 'proof':{
+ const ids=new Set();for(const [i,s] of c.suspects.entries()){const label=el('label','',scene),box=el('input','',label);box.type='checkbox';label.append(document.createTextNode(zh?s+' 是窃贼时本人说谎':s+' would lie if guilty'));box.addEventListener('change',()=>box.checked?ids.add(i):ids.delete(i));}
+ button(zh?'提交矛盾证明':'Submit contradiction',()=>submit({ids:[...ids]}),scene);break;}
+ case 'evidence':{
+ const ids=new Set(),excluded=new Set();let spent=0;const balance=el('p','',scene);const update=()=>balance.textContent=(zh?'剩余预算：':'Credits left: ')+(c.budget-spent);update();
+ for(const r of c.records){const b=button(r[lang]+' · '+r.cost,()=>{if(ids.has(r.id)||spent+r.cost>c.budget)return;ids.add(r.id);spent+=r.cost;b.disabled=true;el('p',r[lang]+': '+r.people.map(i=>c.suspects[i]).join(', '),scene);update();},scene);}
+ for(const [i,name] of c.suspects.entries()){const label=el('label','',scene),box=el('input','',label);box.type='checkbox';label.append(document.createTextNode((zh?'排除 ':'Exclude ')+name));box.addEventListener('change',()=>box.checked?excluded.add(i):excluded.delete(i));}
+ button(zh?'提交证据':'Submit evidence',()=>submit({ids:[...ids],excluded:[...excluded]}),scene);break;}
+ case 'experiment':{
+ const ids=[];let guess=-1;const remaining=el('p','',scene);const buttons=[],choices=[];const update=()=>{remaining.textContent=(zh?'剩余实验：':'Tests left: ')+(c.budget-ids.length);if(ids.length>=c.budget)buttons.forEach(b=>b.disabled=true);};
+ for(const [i,[gold,shapes]] of c.cards.entries()){const b=button((gold?'🟨 ':'⬜ ')+shapes.replace(/C/g,'●').replace(/T/g,'▲'),()=>{if(ids.includes(i)||ids.length>=c.budget)return;ids.push(i);b.disabled=true;b.textContent+=' · '+(session.testCard(i)?(zh?'接收':'Accepted'):(zh?'拒绝':'Rejected'));update();},scene);buttons.push(b);}
+ update();for(const [i,name] of (zh?c.rulesZh:c.rulesEn).entries()){const b=button(name,()=>{guess=i;for(const x of choices)x.setAttribute('aria-pressed',String(x===b));},scene);choices.push(b);b.setAttribute('aria-pressed','false');} 
+ button(zh?'提交结论':'Submit conclusion',()=>submit({ids,guess}),scene);break;}
+ case 'ticket':{
+ const actions=[],tickets=new Set(c.initialTickets),doors=new Set();let active=null;const panel=el('div','',scene);
+ const colors=zh?['红','蓝','金','万能']:['Red','Blue','Gold','Universal'];
+ function draw(){panel.replaceChildren();for(const t of tickets){const b=button(colors[t]+' 🎫',()=>{active=t;draw();},panel);b.setAttribute('aria-pressed',String(active===t));}
+ for(const d of c.doors){const b=button(colors[d]+(doors.has(d)?' 🔓':' 🔒'),()=>{if(active===null||!tickets.has(active)||(active!==d&&active!==3))return;actions.push({type:'unlock',door:d,ticket:active});tickets.delete(active);doors.add(d);active=null;draw();if(doors.size===3)submit({actions});},panel);b.disabled=doors.has(d);}
+ el('p',(zh?'剩余通行证：':'Tickets left: ')+tickets.size,panel);}
+ const letter=button(zh?'城堡欢迎信 ✉':'Castle welcome letter ✉',()=>{letter.disabled=true;actions.push({type:'letter'});tickets.add(c.letterTicket);draw();if(doors.size===3)submit({actions});},scene);draw();break;}
+ case 'robot':{
+ const tokens=zh?c.tokensZh:c.tokensEn;let deleted=null;const lamp=el('p','💡',scene);lamp.setAttribute('aria-label',zh?'灯亮':'Light on');const words=el('div','',scene);
+ const bs=tokens.map((word,i)=>button(word,()=>{if(deleted!==null)return;deleted=i;bs[i].hidden=true;bs.forEach(b=>b.disabled=true);execute.disabled=false;},words));
+ const execute=button(zh?'执行指令':'Execute command',()=>{execute.disabled=true;if(submit({deletions:[deleted]})){lamp.textContent='⚫';lamp.setAttribute('aria-label',zh?'灯灭':'Light off');}},scene);execute.disabled=true;break;}
+ case 'timer':{
+ const toolbar=el('div','',scene),display=el('p','00:30',scene);display.setAttribute('role','timer');
+ const start=performance.now();session.timerEvent('start',start);let interval=null,finished=false;
+ const controls=[];function finish(action){if(finished)return;const now=performance.now(),state=session.timerEvent(action,now);display.textContent='00:'+String(Math.max(0,Math.ceil((c.durationMs-(now-start))/1000))).padStart(2,'0');if(state==='running')return;finished=true;clearInterval(interval);controls.forEach(b=>b.disabled=true);feedback.textContent=state==='won'?(zh?'挑战完成！':'Challenge complete!'):(zh?'挑战失败。':'Challenge failed.');if(state==='won')onWin();}
+ const pause=button('Ⅱ',()=>finish('pause'),toolbar);pause.setAttribute('aria-label',zh?'暂停':'Pause');controls.push(pause);
+ for(const name of ['STOP','HOLD','FREEZE']){const b=button(name,()=>finish('red'),scene);b.style.background='#a33';b.style.color='white';controls.push(b);}
+ interval=setInterval(()=>{if(!root.contains(display)){clearInterval(interval);return;}finish('tick');},100);return ()=>{finished=true;clearInterval(interval);};}
+ default:el('p',zh?'场景尚未接入。':'Scene not integrated yet.',scene);
+ }
+}
+if(typeof module!=='undefined')module.exports={mountScene};
+
+});
+const data=modules['./season01-levels.json'],{createSession}=modules['./season01-session.cjs'],{mountScene}=modules['./season01-scenes.js'];
+const $=id=>document.getElementById(id);let lang='en',index=0,session,cleanup,completed=new Set(),actual=0;
+try{const saved=JSON.parse(localStorage.getItem(data.storageKey)||'[]');if(Array.isArray(saved)){for(let i=0;i<data.levels.length&&saved.includes(data.levels[i].id);i++)completed.add(data.levels[i].id);}}catch{}
+function save(){try{localStorage.setItem(data.storageKey,JSON.stringify([...completed]));}catch{}}
+function nav(){ $('levels').replaceChildren();data.levels.forEach((l,i)=>{const b=document.createElement('button');b.textContent=(completed.has(l.id)?'✓ ':'')+(i+1);b.disabled=i>0&&!completed.has(data.levels[i-1].id);b.setAttribute('aria-current',i===index?'step':'false');b.onclick=()=>open(i);$('levels').append(b);});}
+function open(i){if(i<0||i>=data.levels.length||(i>0&&!completed.has(data.levels[i-1].id)))return;if(typeof cleanup==='function')cleanup();index=i;actual=Math.floor(Math.random()*4);session=createSession(i,actual);document.documentElement.lang=lang;$('language').textContent=lang==='zh'?'English':'中文';$('reset').textContent=lang==='zh'?'重新挑战':'Restart';$('hint').textContent=lang==='zh'?'提示':'Hint';$('next').textContent=lang==='zh'?'下一关':'Next';$('next').disabled=true;$('note').textContent='';nav();cleanup=mountScene($('scene'),data.levels[i],session,lang,()=>{completed.add(data.levels[i].id);save();$('next').disabled=!session.nextEnabled;$('note').textContent=session.text(lang).explanation;nav();});}
+$('reset').onclick=()=>open(index);$('hint').onclick=()=>{$('note').textContent=session.text(lang).hint;};$('next').onclick=()=>{if(session.nextEnabled)open(index+1);};$('language').onclick=()=>{if(!confirm(lang==='zh'?'切换语言会重新开始本关，已通关记录保留。继续？':'Switching language restarts this attempt but keeps completed levels. Continue?'))return;lang=lang==='zh'?'en':'zh';open(index);};open(0);
+</script></html>
