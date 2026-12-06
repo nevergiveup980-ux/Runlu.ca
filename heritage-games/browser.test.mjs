@@ -35,7 +35,7 @@ try {
     await page.locator('.collection-link[href="../heritage-games/"]')[input]();
     await page.waitForURL(url('./'));
     assert.equal(await page.locator('#lang').inputValue(), 'fr');
-    assert.equal(await page.locator('.thumbnail').count(), 2);
+    assert.equal(await page.locator('.thumbnail').count(), 3);
     for (const lang of locales) {
       await page.selectOption('#lang', lang);
       const t = id => translate(lang, copy[id]);
@@ -52,7 +52,7 @@ try {
     const response = await page.goto(url('index.html'));
     await page.selectOption('#lang', 'en');
     assert.equal(response.status(), 200);
-    assert.equal(await page.locator('#menu .tile').count(), 2);
+    assert.equal(await page.locator('#menu .tile').count(), 3);
     for (const [id, count, firstMove] of [['block', 5, [0,2]], ['herd', 29, [0,5]]]) {
       const point = i => page.locator('[data-i="' + i + '"] .hit');
       const act = (selector) => page.locator(selector)[input]();

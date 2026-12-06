@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f7f4ed;color:#283d45;font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:12px 16px 36px}
+.top,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.top a,button,select,.settings label,summary{min-height:44px}
+.top a,.settings label,summary{display:inline-flex;align-items:center;gap:5px}
+.top a{color:#283d45;text-underline-offset:3px}
+.top select{margin-inline-start:auto}
+.edition{margin:12px 0 0;color:#655439;font-weight:650;font-size:.875rem}
+h1{margin:1px 0 8px;font-size:clamp(1.65rem,5vw,2.4rem);line-height:1.15}
+h2{font-size:1.2rem;margin:0 0 4px}
+.philosophy,.teaching{background:#fffdf7;border:1px solid #d9cdae;border-radius:12px;padding:12px}
+.philosophy{border-inline-start:4px solid #397b50;margin-bottom:10px}
+.philosophy p,.teaching p{margin:4px 0}
+.controls{margin:6px 0}
+button,select{font:inherit;padding:6px 9px;border:1px solid #a99b83;border-radius:8px;background:#fffdf7;color:#283d45;max-width:100%}
+button:disabled{opacity:.5}
+button:focus-visible,select:focus-visible,a:focus-visible,#board:focus-visible{outline:3px solid #397b50;outline-offset:2px}
+#board{width:100%;height:auto;display:block;border-radius:10px;touch-action:manipulation}
+#coordinates{font-size:7px;font-weight:650;text-anchor:middle;fill:#503d27}
+#marks{pointer-events:none}
+.stone{stroke:#796044;stroke-width:.8}
+.black{fill:#252c32}
+.white{fill:#fffdf4}
+.won{stroke:#267445;stroke-width:2.7}
+.last{fill:#f6a937;stroke:#452b18;stroke-width:.8}
+.hint,.selection,.cursor{fill:none;stroke:#266747;stroke-width:2}
+.selection{fill:#5c96625c}
+.cursor{stroke-dasharray:2 1}
+#status{margin:4px 0;font-weight:650}
+#status:empty{display:none}
+#guide{font-size:.875rem;margin:0 0 12px}
+#boot{color:#853d37}
+[hidden]{display:none!important}
+@media(max-width:420px){main{padding-inline:9px}.philosophy{font-size:.9rem}.controls{gap:5px 8px}}
+@media(orientation:landscape) and (max-height:500px){#board{width:min(100%,76vh);margin-inline:auto}}

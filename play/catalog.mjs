@@ -1,3 +1,5 @@
+import { copy as gomoku } from '../heritage-games/gomoku/language.mjs';
+
 export const languages = ['en', 'zh', 'fr', 'es'];
 export const words = {
   name: ['RUNLU PLAY', '润庐游戏天地', 'Jeux RUNLU', 'Juegos RUNLU'],
@@ -46,6 +48,13 @@ export const games = [
     title: ['Herd the Bull', '赶牛蛋', 'Canaliser le taureau', 'Guía al toro'],
     summary: ['Convert opposing pieces and trap the last one at the tip of the pen.', '通过夹挑转换棋子，把对方最后一子困在牛蛋尖角。', 'Convertissez les pions adverses et bloquez le dernier à la pointe de l’enclos.', 'Convierte las fichas rivales y atrapa la última en la punta del corral.'],
     links: [['free', '../heritage-games/herd.html'], ['replay', '../heritage-games/comeback.html']],
+  },
+  {
+    id: 'gomoku', category: 'heritage', status: 'online',
+    title: gomoku.title,
+    summary: gomoku.catalogSummary,
+    thumbnail: '../heritage-games/gomoku/thumbnail.svg',
+    links: [['free', '../heritage-games/gomoku/']],
   },
   {
     id: 'pick-pinch', category: 'original', status: 'beta', version: 'v1.11.2-beta.1',
