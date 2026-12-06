@@ -1,3 +1,21 @@
 *{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:#263747;font:16px system-ui,sans-serif}main{max-width:620px;margin:auto;padding:18px}header{text-align:center;padding:12px}h1{font-size:clamp(23px,6vw,36px);letter-spacing:.04em}section{border:1px solid #c8b99f;border-radius:16px;padding:14px;background:#fffdf7}a{color:inherit}.tile{display:block;padding:22px;margin:14px 0;background:#e9dcc4;border-radius:12px;text-decoration:none;font-weight:650}button,select{font:inherit;min-height:44px;padding:8px 12px;border:1px solid #a99c86;background:#fffdf7;border-radius:8px;color:inherit}button:disabled{opacity:.4}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}#status{text-align:center;font-weight:650;min-height:48px;padding:10px 0}#board{display:block;width:100%;background:#e6d4b4;border-radius:12px;touch-action:manipulation}svg g{cursor:pointer}svg g:focus-visible{outline:none}svg g:focus-visible .hit{stroke:#397b50;stroke-width:2}#note{font-size:13px;color:#665b4b}details{line-height:1.65;margin-top:12px}
 [hidden]{display:none!important}#lesson{background:#f1e7d3;border-left:4px solid #b18529;padding:12px;line-height:1.55;border-radius:6px}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #397b50;outline-offset:3px}@media(max-width:420px){main{padding:8px}section{padding:8px}header{padding:6px}.controls{gap:6px}button,select{padding:8px;min-height:44px}#board{margin:auto}}
 #boot{padding:12px;border:1px solid #a44335;border-radius:8px;color:#7e3128;background:#fff3ed;line-height:1.45}
+
+.page-header{padding:16px 0 18px}
+.topline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;text-align:left}
+.back{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+#lang{max-width:100%}
+.edition{margin:20px 0 0;font-weight:650;font-size:.875rem;color:#665b4b}
+.edition+h1{margin:6px 0 0}
+.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.game-card{display:flex;flex-direction:column;align-items:start;padding:14px}
+.game-card h2{margin:14px 0 4px;font-size:1.25rem}
+.game-card p{margin:0 0 14px;line-height:1.5}
+.game-card .tile{margin:auto 0 0;padding:12px 16px;background:#263e55;color:#fffdf7}
+.thumbnail{display:block;width:100%;background:#e6d4b4;border-radius:10px}
+.thumbnail g{cursor:inherit}
+.catalog-note,#guidance{font-size:.875rem;line-height:1.5}
+.catalog-note{color:#665b4b}
+#guidance{margin:8px 0;color:#295f3d}
+@media(max-width:450px){.catalog{grid-template-columns:1fr}.thumbnail{max-height:230px}}
