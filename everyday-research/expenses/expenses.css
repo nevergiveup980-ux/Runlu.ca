@@ -1,0 +1,58 @@
+.expense-tool fieldset {
+  min-inline-size: 0;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+}
+
+.expense-tool legend {
+  font-weight: 700;
+}
+
+.expense-tool .archive-fields select,
+#audit-preview {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, 1rem);
+}
+
+#audit-preview {
+  display: block;
+  resize: vertical;
+}
+
+.expense-tool input[type="date"] {
+  min-width: 0;
+  appearance: none;
+}
+
+.expense-tool [data-one-time] {
+  margin-top: 4px;
+}
+
+.expense-tool .archive-actions {
+  margin-bottom: 12px;
+}
+
+.expense-tool button {
+  min-height: 44px;
+  white-space: normal;
+}
+
+@media (max-width: 540px) {
+  .expense-tool .archive-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.expense-tool [hidden] {
+  display: none;
+}

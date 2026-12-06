@@ -1,0 +1,217 @@
+{
+  "id": "ER-003",
+  "currency": "CAD",
+  "hypothetical": true,
+  "defaults": {
+    "monthly": [
+      25,
+      12,
+      13,
+      20,
+      30,
+      10,
+      35,
+      15
+    ],
+    "annual_extra": 0,
+    "years": 10,
+    "annual_growth_fraction": 0,
+    "reduction_fraction": 0.25
+  },
+  "projection_tests": [
+    {
+      "annual_base": 1920,
+      "growth_fraction": 0,
+      "years": 10,
+      "reduction_fraction": 0.25,
+      "expected_total_optimized_saving": [
+        19200,
+        14400,
+        4800
+      ]
+    },
+    {
+      "annual_base": 1920,
+      "growth_fraction": 0.03,
+      "years": 30,
+      "reduction_fraction": 0,
+      "expected_total_optimized_saving": [
+        91344.8,
+        91344.8,
+        0
+      ]
+    },
+    {
+      "annual_base": 1920,
+      "growth_fraction": 0.03,
+      "years": 5,
+      "reduction_fraction": 0,
+      "expected_total_optimized_saving": [
+        10193.54,
+        10193.54,
+        0
+      ]
+    },
+    {
+      "annual_base": 0,
+      "growth_fraction": 0,
+      "years": 10,
+      "reduction_fraction": 0.25,
+      "expected_total_optimized_saving": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "annual_base": 1920,
+      "growth_fraction": 0,
+      "years": 1,
+      "reduction_fraction": 1,
+      "expected_total_optimized_saving": [
+        1920,
+        0,
+        1920
+      ]
+    },
+    {
+      "annual_base": 2040,
+      "growth_fraction": 0,
+      "years": 1,
+      "reduction_fraction": 0,
+      "expected_total_optimized_saving": [
+        2040,
+        2040,
+        0
+      ]
+    },
+    {
+      "annual_base": 1920,
+      "growth_fraction": 0.03,
+      "years": 20,
+      "reduction_fraction": 0,
+      "expected_total_optimized_saving": [
+        51591.12,
+        51591.12,
+        0
+      ]
+    },
+    {
+      "annual_base": 1920,
+      "growth_fraction": 0.03,
+      "years": 10,
+      "reduction_fraction": 0,
+      "expected_total_optimized_saving": [
+        22010.65,
+        22010.65,
+        0
+      ]
+    }
+  ],
+  "audit_row_schema": [
+    "amount_per_charge",
+    "payments_per_year",
+    "decision",
+    "revised_annual_cost"
+  ],
+  "audit_expected_schema": [
+    "original_annual",
+    "revised_annual",
+    "annual_difference",
+    "first_year_net"
+  ],
+  "audit_tests": [
+    {
+      "rows": [
+        [
+          25,
+          12,
+          "keep",
+          0
+        ],
+        [
+          12,
+          12,
+          "keep",
+          0
+        ],
+        [
+          20,
+          12,
+          "downgrade",
+          120
+        ],
+        [
+          15,
+          12,
+          "cancel",
+          0
+        ]
+      ],
+      "one_time": 0,
+      "expected": [
+        864,
+        564,
+        300,
+        300
+      ]
+    },
+    {
+      "rows": [
+        [
+          100,
+          1,
+          "keep",
+          0
+        ],
+        [
+          20,
+          4,
+          "rotate",
+          40
+        ]
+      ],
+      "one_time": 10,
+      "expected": [
+        180,
+        140,
+        40,
+        30
+      ]
+    },
+    {
+      "rows": [
+        [
+          10,
+          12,
+          "downgrade",
+          150
+        ]
+      ],
+      "one_time": 0,
+      "expected": [
+        120,
+        150,
+        -30,
+        -30
+      ]
+    },
+    {
+      "rows": [
+        [
+          10,
+          12,
+          "cancel",
+          0
+        ]
+      ],
+      "one_time": 150,
+      "expected": [
+        120,
+        0,
+        120,
+        -30
+      ]
+    }
+  ]
+}
