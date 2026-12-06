@@ -2,7 +2,7 @@
 
 ## 1. Quand la sollicitude devient un poids
 
-À table, une mère demande à sa fille comment se passe son travail. Celle-ci avoue sa fatigue. Sa mère se met aussitôt à analyser l’avenir de l’entreprise et à expliquer pourquoi elle aurait dû refuser ce poste. Peu à peu, la fille se tait. Sa mère croit qu’elle refuse les conseils ; elle espérait simplement que quelqu’un écouterait sa fatigue.
+À table, une mère demande à sa fille comment se passe son travail. Celle-ci avoue sa fatigue. Sa mère se met aussitôt à analyser l’avenir de l’entreprise et à expliquer pourquoi elle aurait dû refuser ce poste. Peu à peu, la fille se tait. Sa mère croit qu’elle refuse les conseils ; la fille espérait simplement pouvoir confier sa fatigue à quelqu’un.
 
 Ni l’une ni l’autre ne cherche à faire du mal. Pourtant, à la fin du repas, elles se sentent un peu plus éloignées.
 
@@ -50,7 +50,7 @@ Respecter l’espace de quelqu’un ne signifie pas se dérober à ses responsab
 
 Une affection pleine de tact ne fait pas irruption sans invitation et ne disparaît pas lorsque sa présence est réellement nécessaire.
 
-## 5. La bienveillance n’exclut pas le consentement
+## 5. Même les bonnes intentions demandent parfois la permission
 
 Un ami évoque les contrariétés liées à la rénovation de sa maison. Nous voilà prêts à lui recommander des matériaux, des artisans et des solutions budgétaires. Peut-être voulait-il seulement parler de ces interminables retards.
 
@@ -86,7 +86,7 @@ Bien entendu, personne ne trouve toujours le juste équilibre. Il nous arrive de
 
 Des excuses précises, une écoute patiente et un véritable changement de comportement valent davantage que des déclarations répétées de bonnes intentions.
 
-Une relation mûre n’est pas une relation où personne ne dépasse jamais les limites. C’est une relation où chacun accepte de reconnaître ses écarts, de s’arrêter et de rectifier ses pas.
+Une relation mûre n’est pas une relation où personne ne dépasse jamais les limites. C’est une relation où chacun accepte de reconnaître ses écarts, de s’arrêter et de corriger sa manière d’agir.
 
 ## 8. La plus belle présence nous laisse être nous-mêmes
 
