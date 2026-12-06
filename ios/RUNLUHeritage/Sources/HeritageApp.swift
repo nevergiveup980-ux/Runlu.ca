@@ -59,6 +59,7 @@ struct Home: View {
                                     .padding(16).background(.white, in: RoundedRectangle(cornerRadius: 12))
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityIdentifier("game-\(game.rawValue)")
                             }
                         }
                         NavigationLink(store.text("comeback"), value: Route.comeback)

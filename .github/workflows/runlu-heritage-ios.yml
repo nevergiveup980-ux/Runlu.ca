@@ -41,6 +41,26 @@ jobs:
           ditto -c -k --keepParent "$app" "$RUNNER_TEMP/heritage-output/RUNLUHeritage-iphonesimulator.zip"
           cd "$RUNNER_TEMP/heritage-output"
           shasum -a 256 RUNLUHeritage-iphonesimulator.zip > SHA256SUMS
+      - name: Exercise native JavaScriptCore, persistence and SwiftUI on iPhone Simulator
+        run: |
+          set -euo pipefail
+          device="$(xcrun simctl list -j devices available | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for key in sorted(d, reverse=True) if "iOS" in key for x in d[key] if x["name"].startswith("iPhone") and x["isAvailable"]))')"
+          echo "iPhone simulator: $device"
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
+          xcodebuild -project ios/RUNLUHeritage/RUNLUHeritage.xcodeproj -scheme RUNLUHeritage \
+            -configuration Debug -destination "platform=iOS Simulator,id=$device" \
+            -derivedDataPath "$RUNNER_TEMP/heritage-build" -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/heritage-output/HeritageTests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO test 2>&1 | tee "$RUNNER_TEMP/heritage-output/test.log"
+      - name: Retain native test summary
+        if: always()
+        run: |
+          result="$RUNNER_TEMP/heritage-output/HeritageTests.xcresult"
+          if [ -d "$result" ]; then
+            xcrun xcresulttool get test-results summary --path "$result" > "$RUNNER_TEMP/heritage-output/test-summary.json"
+            cat "$RUNNER_TEMP/heritage-output/test-summary.json"
+          fi
       - name: Upload simulator build and logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

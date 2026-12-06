@@ -97,6 +97,7 @@ struct GameBoard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text("board"))
+        .accessibilityIdentifier("game-board")
         .accessibilityValue(accessibilityValue)
         .accessibilityAdjustableAction { direction in
             switch direction {

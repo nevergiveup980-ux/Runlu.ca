@@ -65,8 +65,8 @@ final class Store: ObservableObject {
     private let storage: URL?
     private var storageBlocked = false
 
-    init() {
-        storage = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
+    init(storageURL: URL? = nil) {
+        storage = storageURL ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
             .first?.appendingPathComponent("RUNLUHeritage", isDirectory: true)
             .appendingPathComponent("archive.json")
         if let storage, FileManager.default.fileExists(atPath: storage.path) {
