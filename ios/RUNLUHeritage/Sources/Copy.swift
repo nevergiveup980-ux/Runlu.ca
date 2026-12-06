@@ -22,7 +22,6 @@ let nativeCopy: [String: [String]] = [
     "resetConfirm": ["Restart game", "确认重新开局", "Recommencer", "Reiniciar partida"],
     "resetMessage": ["The current game will restart. Saved games are kept.", "当前棋局将重新开始，已收藏棋谱会保留。", "La partie en cours va recommencer. Les parties enregistrées seront conservées.", "La partida actual se reiniciará. Se conservarán las partidas guardadas."],
     "new": ["New game", "重新开局", "Nouvelle partie", "Nueva partida"],
-    "begin": ["Start game", "开始对局", "Démarrer", "Empezar partida"],
     "cancel": ["Cancel", "取消", "Annuler", "Cancelar"],
     "undo": ["Undo", "悔棋", "Annuler le coup", "Deshacer"],
     "rules": ["Rules", "规则", "Règles", "Reglas"],

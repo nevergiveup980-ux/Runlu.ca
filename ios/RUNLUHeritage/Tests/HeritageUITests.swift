@@ -14,7 +14,6 @@ final class HeritageUITests: XCTestCase {
             let board = app.descendants(matching: .any)["game-board"].firstMatch
             XCTAssertTrue(board.waitForExistence(timeout: 10))
             XCTAssertTrue(app.staticTexts[turn].exists)
-            if id != "block" { app.swipeUp(velocity: .slow) }
             let computer = app.buttons["Vs computer"].firstMatch
             let two = app.buttons["Two players"].firstMatch
             let normal = app.buttons["Normal"].firstMatch
@@ -29,6 +28,7 @@ final class HeritageUITests: XCTestCase {
             }
             if id == "gomoku" {
                 let advanced = app.buttons["Advanced"].firstMatch
+                if !advanced.isHittable { app.swipeUp(velocity: .slow) }
                 advanced.tap()
                 XCTAssertTrue(advanced.isSelected)
                 two.tap()
@@ -44,7 +44,7 @@ final class HeritageUITests: XCTestCase {
                 }
                 XCTAssertTrue(app.staticTexts["Black wins"].waitForExistence(timeout: 6))
                 attach(app, name: "gomoku-native-win")
-                app.swipeDown(velocity: .slow)
+                if !computer.isHittable { app.swipeDown(velocity: .slow) }
                 computer.tap()
                 let confirm = app.buttons["Restart game"]
                 XCTAssertTrue(confirm.waitForExistence(timeout: 6))
@@ -59,6 +59,18 @@ final class HeritageUITests: XCTestCase {
         if !gomoku.isHittable { app.swipeUp() }
         gomoku.tap()
         XCTAssertTrue(app.staticTexts["Black wins"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Two players"].isSelected)
+        app.buttons["Vs computer"].tap()
+        XCTAssertTrue(app.buttons["Restart game"].waitForExistence(timeout: 6))
+        app.buttons["Restart game"].tap()
+        XCTAssertTrue(app.staticTexts["Black to move"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Advanced"].isSelected)
+        app.buttons["White"].tap()
+        XCTAssertTrue(app.staticTexts["White to move"].waitForExistence(timeout: 8))
+        app.buttons["Black"].tap()
+        XCTAssertTrue(app.buttons["Restart game"].waitForExistence(timeout: 6))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["White"].isSelected)
     }
     @MainActor
     private func attach(_ app: XCUIApplication, name: String) {

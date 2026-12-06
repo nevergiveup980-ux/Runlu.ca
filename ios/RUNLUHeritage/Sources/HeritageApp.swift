@@ -154,13 +154,10 @@ struct MatchScreen: View {
         .confirmationDialog(store.text("resetTitle"), isPresented: Binding(
             get: { pendingReset != nil },
             set: { if !$0 { pendingReset = nil } }
-        ), titleVisibility: .visible) {
-            Button(store.text("resetConfirm"), role: .destructive) {
-                if let reset = pendingReset { perform(reset) }
-                pendingReset = nil
-            }
-            Button(store.text("cancel"), role: .cancel) { pendingReset = nil }
-        } message: {
+        ), titleVisibility: .visible, presenting: pendingReset) { reset in
+            Button(store.text("resetConfirm"), role: .destructive) { perform(reset) }
+            Button(store.text("cancel"), role: .cancel) {}
+        } message: { _ in
             Text(store.text("resetMessage"))
         }
     }
