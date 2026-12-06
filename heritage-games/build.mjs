@@ -70,7 +70,7 @@ function header(back, href, heading) {
 const cards = games.map(({ id, state }) => `<section class="game-card" aria-labelledby="${id}-title">
   <svg class="thumbnail" viewBox="0 0 380 320" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${boardMarkup(state, id === 'herd')}</svg>
   ${tag('h2', id, `id="${id}-title"`)}
-  ${tag('p', id + 'Summary')}
+  ${tag('p', id + 'Summary')}${id === 'herd' ? '\n  ' + tag('p', 'comebackLead', 'class="comeback-message"') : ''}
   ${tag('a', 'free', `class="tile" href="${id}.html" aria-describedby="${id}-title"`)}
 </section>`).join('\n');
 
@@ -84,8 +84,15 @@ ${tag('p', 'experimental', 'class="catalog-note"')}`));
 for (const { id, state } of games) {
   const count = state.b.filter(piece => piece === 1).length;
   const releaseLabel = `<p class="edition" ${attrs(release)}>${release[0]}</p>`;
+  const introduction = id === 'herd' ? `<section class="comeback" aria-labelledby="comeback-title">
+${tag('h2', 'comebackLead', 'id="comeback-title"')}
+${tag('p', 'comebackOdds')}
+${tag('p', 'comebackTurn')}
+${tag('p', 'comebackClose')}
+</section>
+` : '';
   write(id + '.html', page(copy[id], `${header('back', 'index.html', releaseLabel + tag('h1', id, 'id="title"'))}
-<section class="game-panel">
+${introduction}<section class="game-panel">
 ${tag('p', 'boot', 'id="boot" role="alert"')}
 <div class="controls">
   ${tag('label', 'mode', 'for="mode"')}
@@ -99,6 +106,7 @@ ${tag('p', 'boot', 'id="boot" role="alert"')}
 </div>
 <p id="lesson" aria-live="polite" hidden></p>
 <div id="status" role="status">Blue to move · ${count} : ${count} · Moves 0</div>
+${id === 'herd' ? '<p id="chase" role="status" hidden></p>' : ''}
 <svg id="board" viewBox="0 0 380 320" aria-label="Game board" xmlns="http://www.w3.org/2000/svg">${boardMarkup(state, id === 'herd')}</svg>
 ${tag('p', 'legal', 'id="guidance" hidden')}
 <div class="controls">
@@ -106,5 +114,6 @@ ${tag('p', 'legal', 'id="guidance" hidden')}
 </div>
 <details>${tag('summary', 'rules', 'id="ruleTitle"')}${tag('p', id + 'Rules', 'id="rules"')}</details>
 ${tag('p', 'experimental', 'id="note"')}
+${id === 'herd' ? tag('p', 'reliefSource') : ''}
 </section>`, id));
 }

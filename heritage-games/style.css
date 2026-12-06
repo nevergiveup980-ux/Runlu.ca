@@ -19,3 +19,9 @@
 .catalog-note{color:#665b4b}
 #guidance{margin:8px 0;color:#295f3d}
 @media(max-width:450px){.catalog{grid-template-columns:1fr}.thumbnail{max-height:230px}}
+
+.comeback{margin:0 0 16px;padding:20px;border-left:4px solid #a44335}
+.comeback h2{margin:0 0 12px;font-size:clamp(1.25rem,4vw,1.65rem);line-height:1.25}
+.comeback p{margin:8px 0;line-height:1.55}
+.comeback p:last-child{margin-bottom:0;font-weight:650}
+.game-card .comeback-message{font-weight:650;color:#78352d}
