@@ -76,6 +76,8 @@ final class NativeTests: XCTestCase {
         XCTAssertNotNil(store.catalog)
         store.open(.gomoku)
         try await settle(store)
+        store.restart(computer: false)
+        try await settle(store)
         for locale in Language.allCases {
             store.updateSetting(\.language, locale)
             XCTAssertFalse(store.text("thinking").isEmpty)
@@ -116,6 +118,71 @@ final class NativeTests: XCTestCase {
         XCTAssertEqual(restarted.position?.result, 1)
         restarted.wipe()
         XCTAssertFalse(FileManager.default.fileExists(atPath: storage.path))
+    }
+
+    @MainActor
+    func testMatchDefaultsIndependentPreferencesAndDifficultyChange() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let archive = directory.appendingPathComponent("archive.json")
+        let store = Store(storageURL: archive)
+        for game in Game.allCases {
+            store.open(game)
+            try await settle(store)
+            XCTAssertEqual(store.match?.computer, true)
+            XCTAssertEqual(store.match?.level, 2)
+            XCTAssertEqual(store.match?.human, 1)
+        }
+        store.setDifficulty(3)
+        XCTAssertEqual(store.match?.level, 3)
+        store.restart(human: 2)
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !store.thinking && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        XCTAssertTrue(store.thinking)
+        let matchID = store.match?.id
+        let beforeAI = store.position?.board
+        store.setDifficulty(1)
+        store.setDifficulty(2)
+        XCTAssertEqual(store.match?.id, matchID)
+        XCTAssertEqual(store.position?.board, beforeAI)
+        try await settle(store)
+        XCTAssertEqual(store.match?.moves.count, 1)
+        XCTAssertEqual(store.match?.moves.first, [112])
+        let moves = store.match?.moves
+        let board = store.position?.board
+        store.setDifficulty(3)
+        XCTAssertEqual(store.match?.id, matchID)
+        XCTAssertEqual(store.match?.moves, moves)
+        XCTAssertEqual(store.position?.board, board)
+
+        store.open(.block)
+        try await settle(store)
+        store.setDifficulty(1)
+        store.restart(computer: false)
+        try await settle(store)
+        store.restart()
+        try await settle(store)
+        XCTAssertEqual(store.match?.computer, false)
+        XCTAssertEqual(store.match?.level, 1)
+
+        let restored = Store(storageURL: archive)
+        restored.open(.gomoku)
+        try await settle(restored)
+        XCTAssertEqual(restored.match?.id, matchID)
+        XCTAssertEqual(restored.match?.moves, moves)
+        XCTAssertEqual(restored.match?.computer, true)
+        XCTAssertEqual(restored.match?.level, 3)
+        XCTAssertEqual(restored.match?.human, 2)
+        restored.open(.block)
+        try await settle(restored)
+        XCTAssertEqual(restored.match?.computer, false)
+        XCTAssertEqual(restored.match?.level, 1)
+        restored.open(.herd)
+        try await settle(restored)
+        XCTAssertEqual(restored.match?.computer, true)
+        XCTAssertEqual(restored.match?.level, 2)
     }
 
     @MainActor

@@ -61,6 +61,14 @@ jobs:
             xcrun xcresulttool get test-results summary --path "$result" > "$RUNNER_TEMP/heritage-output/test-summary.json"
             cat "$RUNNER_TEMP/heritage-output/test-summary.json"
           fi
+      - name: Export actual simulator screenshots
+        if: always()
+        run: |
+          result="$RUNNER_TEMP/heritage-output/HeritageTests.xcresult"
+          if [ -d "$result" ]; then
+            xcrun xcresulttool export attachments --path "$result" \
+              --output-path "$RUNNER_TEMP/heritage-output/screenshots"
+          fi
       - name: Upload simulator build and logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

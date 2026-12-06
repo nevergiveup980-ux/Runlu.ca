@@ -14,21 +14,42 @@ final class HeritageUITests: XCTestCase {
             let board = app.descendants(matching: .any)["game-board"].firstMatch
             XCTAssertTrue(board.waitForExistence(timeout: 10))
             XCTAssertTrue(app.staticTexts[turn].exists)
+            if id != "block" { app.swipeUp(velocity: .slow) }
+            let computer = app.buttons["Vs computer"].firstMatch
+            let two = app.buttons["Two players"].firstMatch
+            let normal = app.buttons["Normal"].firstMatch
+            XCTAssertTrue(computer.exists)
+            XCTAssertTrue(two.exists)
+            XCTAssertTrue(normal.exists)
+            XCTAssertTrue(computer.isSelected)
+            XCTAssertTrue(normal.isSelected)
+            attach(app, name: "\(id)-computer-controls")
             if id == "herd" {
                 XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", "Experimental reconstruction")).firstMatch.exists)
             }
             if id == "gomoku" {
-                if !board.isHittable { app.swipeUp() }
+                let advanced = app.buttons["Advanced"].firstMatch
+                advanced.tap()
+                XCTAssertTrue(advanced.isSelected)
+                two.tap()
+                XCTAssertTrue(two.isSelected)
+                XCTAssertFalse(advanced.exists)
+                XCTAssertFalse(app.buttons["Black"].exists)
+                attach(app, name: "gomoku-two-player-controls")
+                if !board.isHittable { app.swipeUp(velocity: .slow) }
                 for move in [0,15,1,17,2,19,3,21,4] {
                     let x = CGFloat(20 + 20 * (move % 15)) / 320
                     let y = CGFloat(20 + 20 * (move / 15)) / 320
                     board.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
                 }
                 XCTAssertTrue(app.staticTexts["Black wins"].waitForExistence(timeout: 6))
-                let screenshot = XCTAttachment(screenshot: app.screenshot())
-                screenshot.name = "Gomoku native win"
-                screenshot.lifetime = .keepAlways
-                add(screenshot)
+                attach(app, name: "gomoku-native-win")
+                app.swipeDown(velocity: .slow)
+                computer.tap()
+                let confirm = app.buttons["Restart game"]
+                XCTAssertTrue(confirm.waitForExistence(timeout: 6))
+                app.buttons["Cancel"].tap()
+                XCTAssertTrue(app.staticTexts["Black wins"].exists)
             }
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
@@ -39,4 +60,12 @@ final class HeritageUITests: XCTestCase {
         gomoku.tap()
         XCTAssertTrue(app.staticTexts["Black wins"].waitForExistence(timeout: 8))
     }
+    @MainActor
+    private func attach(_ app: XCUIApplication, name: String) {
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
 }

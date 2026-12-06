@@ -166,7 +166,7 @@ final class Store: ObservableObject {
 
     func open(_ game: Game) {
         run { ticket in
-            let match = self.archive.current[game.rawValue] ?? Match(game: game)
+            let match = self.archive.current[game.rawValue] ?? Match(game: game, computer: true)
             let board = try await self.engine.position(match)
             guard self.generation == ticket else { return }
             self.replay = nil
@@ -178,14 +178,27 @@ final class Store: ObservableObject {
 
     func leave() { cancel() }
 
-    func newMatch(computer: Bool, human: Int, level: Int) {
-        guard let game = match?.game else { return }
-        let fresh = Match(game: game, computer: computer, human: human, level: level)
+    func restart(computer: Bool? = nil, human: Int? = nil) {
+        guard let match, !busy || thinking, lessonIndex == nil, replay == nil else { return }
+        let fresh = Match(game: match.game, computer: computer ?? match.computer,
+                          human: human ?? match.human, level: match.level)
         run { ticket in
             let board = try await self.engine.position(fresh)
             guard self.generation == ticket else { return }
             self.commit(fresh, board)
         }
+    }
+
+    func setDifficulty(_ level: Int) {
+        guard var updated = match, updated.computer, updated.level != level,
+              (1...3).contains(level), !busy || thinking, lessonIndex == nil, replay == nil else { return }
+        let shouldReschedule = thinking
+        if shouldReschedule { cancel() }
+        updated.level = level
+        match = updated
+        archive.current[updated.game.rawValue] = updated
+        save()
+        if shouldReschedule { playComputer() }
     }
 
     func tap(_ index: Int) {

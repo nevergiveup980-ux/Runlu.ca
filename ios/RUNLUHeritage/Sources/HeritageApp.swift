@@ -111,10 +111,11 @@ struct Home: View {
 struct MatchScreen: View {
     let game: Game
     @EnvironmentObject private var store: Store
-    @State private var setup = false
-    @State private var computer = false
-    @State private var human = 1
-    @State private var level = 2
+    private enum Reset {
+        case mode(Bool), side(Int), restart
+    }
+
+    @State private var pendingReset: Reset?
 
     var body: some View {
         ScrollView {
@@ -150,7 +151,18 @@ struct MatchScreen: View {
         .background(paper)
         .onAppear { store.open(game) }
         .onDisappear { store.leave() }
-        .sheet(isPresented: $setup) { newGameForm }
+        .confirmationDialog(store.text("resetTitle"), isPresented: Binding(
+            get: { pendingReset != nil },
+            set: { if !$0 { pendingReset = nil } }
+        ), titleVisibility: .visible) {
+            Button(store.text("resetConfirm"), role: .destructive) {
+                if let reset = pendingReset { perform(reset) }
+                pendingReset = nil
+            }
+            Button(store.text("cancel"), role: .cancel) { pendingReset = nil }
+        } message: {
+            Text(store.text("resetMessage"))
+        }
     }
 
     @ViewBuilder
@@ -161,6 +173,7 @@ struct MatchScreen: View {
             Text(store.names(exercise.prompt))
             if store.finishedLesson { Text(store.names(exercise.feedback)).foregroundStyle(ink) }
         } else {
+            if let match = store.match { matchControls(match) }
             Text(status(state)).font(.headline)
             if state.chaser != 0 && state.result == nil {
                 Text(store.text(state.chaser == 1 ? "chaseBlue" : "chaseRed")).font(.caption)
@@ -187,7 +200,7 @@ struct MatchScreen: View {
             }
         } else {
             HStack {
-                Button(store.text("new")) { setup = true }
+                Button(store.text("new")) { requestReset(.restart) }.disabled(store.busy && !store.thinking)
                 Button(store.text("undo")) { store.undo() }.disabled(!store.canUndo)
                 Button(store.text(isFavorite ? "unfavorite" : "favorite")) { store.favorite() }
                     .disabled(store.match?.moves.isEmpty != false)
@@ -212,36 +225,52 @@ struct MatchScreen: View {
         store.archive.records.contains { $0.id == store.match?.id && $0.favorite }
     }
 
-    private var newGameForm: some View {
-        NavigationStack {
-            Form {
-                Picker(store.text("mode"), selection: $computer) {
-                    Text(store.text("two")).tag(false)
-                    Text(store.text("computer")).tag(true)
+    private func matchControls(_ match: Match) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(store.text("mode")).font(.caption.weight(.semibold))
+                .accessibilityHidden(true)
+            Picker(store.text("mode"), selection: Binding(
+                get: { match.computer },
+                set: { if $0 != match.computer { requestReset(.mode($0)) } }
+            )) {
+                Text(store.text("computer")).tag(true).accessibilityIdentifier("mode-computer")
+                Text(store.text("two")).tag(false).accessibilityIdentifier("mode-two")
+            }
+            if match.computer {
+                Text(store.text("level")).font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+                Picker(store.text("level"), selection: Binding(
+                    get: { match.level }, set: store.setDifficulty
+                )) {
+                    Text(store.text("easy")).tag(1).accessibilityIdentifier("difficulty-easy")
+                    Text(store.text("normal")).tag(2).accessibilityIdentifier("difficulty-normal")
+                    Text(store.text("advanced")).tag(3).accessibilityIdentifier("difficulty-advanced")
                 }
-                if computer {
-                    Picker(store.text("side"), selection: $human) {
-                        Text(store.text(game == .gomoku ? "black" : "blue")).tag(1)
-                        Text(store.text(game == .gomoku ? "white" : "red")).tag(2)
-                    }
-                    Picker(store.text("level"), selection: $level) {
-                        Text(store.text("easy")).tag(1)
-                        Text(store.text("normal")).tag(2)
-                        Text(store.text("advanced")).tag(3)
-                    }
-                }
-                Button(store.text("begin")) {
-                    store.newMatch(computer: computer, human: human, level: level)
-                    setup = false
+                Text(store.text("side")).font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+                Picker(store.text("side"), selection: Binding(
+                    get: { match.human },
+                    set: { if $0 != match.human { requestReset(.side($0)) } }
+                )) {
+                    Text(store.text(game == .gomoku ? "black" : "blue")).tag(1).accessibilityIdentifier("side-first")
+                    Text(store.text(game == .gomoku ? "white" : "red")).tag(2).accessibilityIdentifier("side-second")
                 }
             }
-            .navigationTitle(store.text("new"))
-            .toolbar { Button(store.text("cancel")) { setup = false } }
-            .onAppear {
-                computer = store.match?.computer ?? false
-                human = store.match?.human ?? 1
-                level = store.match?.level ?? 2
-            }
+        }
+        .pickerStyle(.segmented)
+        .disabled(store.busy && !store.thinking)
+    }
+
+    private func requestReset(_ reset: Reset) {
+        if store.match?.moves.isEmpty == false { pendingReset = reset }
+        else { perform(reset) }
+    }
+
+    private func perform(_ reset: Reset) {
+        switch reset {
+        case .mode(let computer): store.restart(computer: computer)
+        case .side(let human): store.restart(human: human)
+        case .restart: store.restart()
         }
     }
 
