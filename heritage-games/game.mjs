@@ -1,6 +1,36 @@
 import { lessons } from './tutorial.mjs';
 import { blockStart, herdStart, moves, apply, choose, terminal, key } from './rhg006.mjs';
 import { boardMarkup } from './board.mjs';
+import { copy, locales, translate } from './language.mjs';
+
+const siteLanguage = window.RUNLULanguage;
+const selectLanguage = document.getElementById('lang');
+const preferenceKey = siteLanguage ? siteLanguage.key : 'runlu_site_language';
+
+function storedLanguage() {
+  if (siteLanguage) return siteLanguage.get();
+  try {
+    return localStorage.getItem(preferenceKey);
+  } catch {
+    return null;
+  }
+}
+
+let language = storedLanguage();
+if (!locales.includes(language)) language = 'en';
+const text = id => translate(language, copy[id]);
+
+function useFallbackLocale() {
+  document.documentElement.lang = language === 'zh' ? 'zh-CN' : language;
+  selectLanguage.value = language;
+  selectLanguage.setAttribute('aria-label', translate(language, [
+    'Choose site language', '选择网站语言', 'Choisir la langue du site', 'Elegir el idioma del sitio',
+  ]));
+  document.querySelectorAll('[data-en]').forEach(element => {
+    element.textContent = element.dataset[language];
+  });
+}
+
 
 function init() {
   const herd = document.body.dataset.game === 'herd';
@@ -10,14 +40,12 @@ function init() {
   const board = el('board');
   let history = [start()];
   let selected = -1;
-  let en = false;
   let timer;
   let lesson = -1;
   let complete = false;
+  let wrongPoint = false;
   let saved;
 
-  const tr = (zh, english) => en ? english : zh;
-  const name = side => side === 1 ? tr('蓝方', 'Blue') : tr('红方', 'Red');
   const current = () => history[history.length - 1];
   const ai = () => lesson < 0 && el('mode').value === 'ai' && current().t === 2;
 
@@ -33,6 +61,7 @@ function init() {
     clearTimeout(timer);
     lesson = index;
     complete = false;
+    wrongPoint = false;
     // apply() always returns a new board, so the fixture can be reused.
     history = [course[index].s];
     selected = -1;
@@ -63,6 +92,7 @@ function init() {
     if (lesson >= 0) {
       if (complete) return;
       const [from, to] = course[lesson].m;
+      wrongPoint = point !== from && (point !== to || selected !== from);
       if (point === from) {
         selected = from;
         render();
@@ -72,7 +102,7 @@ function init() {
         complete = true;
         render();
       } else {
-        el('lesson').textContent = tr('请按提示选择金色标记的棋点。', 'Follow the highlighted points.');
+        render();
       }
       return;
     }
@@ -118,7 +148,10 @@ function init() {
       : [];
     const guide = lesson >= 0 && !complete ? course[lesson].m[selected < 0 ? 0 : 1] : -1;
     const focused = board.contains(document.activeElement) && document.activeElement.getAttribute('data-i');
-    const markup = boardMarkup(state, herd, { selected, targets, guide, en, interactive: true });
+    const markup = boardMarkup(state, herd, {
+      selected, targets, guide,
+      pointLabel: (index, piece) => text('point') + ' ' + (index + 1) + ' · ' + text(['empty', 'blue', 'red'][piece]),
+    });
     const svg = new DOMParser().parseFromString(
       '<svg xmlns="http://www.w3.org/2000/svg">' + markup + '</svg>', 'image/svg+xml'
     ).documentElement;
@@ -133,40 +166,24 @@ function init() {
     board.appendChild(points);
     if (focused) board.querySelector('[data-i="' + focused + '"]').focus();
 
-    document.documentElement.lang = en ? 'en' : 'zh';
-    document.title = herd ? tr('赶牛蛋', 'HERD THE BULL') : tr('憋死牛', 'BLOCK THE BULL');
-    el('title').textContent = document.title;
-    el('lang').textContent = en ? '中文' : 'English';
-    el('modeLabel').textContent = tr('模式', 'Mode');
-    el('mode').options[0].text = tr('双人', 'Two players');
-    el('mode').options[1].text = tr('人机', 'Vs computer');
-    el('levelLabel').textContent = tr('难度', 'Level');
-    ['初级', '中级', '高级'].forEach((label, i) => {
-      el('level').options[i].text = tr(label, ['Easy', 'Normal', 'Master'][i]);
-    });
     el('mode').disabled = lesson >= 0;
     el('level').disabled = lesson >= 0 || el('mode').value === 'local';
-    el('teach').textContent = lesson < 0 ? tr('互动教学', 'Tutorial') : tr('退出教学', 'Exit tutorial');
+    el('teach').textContent = text(lesson < 0 ? 'tutorial' : 'exitTutorial');
     el('nextLesson').hidden = lesson < 0 || !complete;
-    el('nextLesson').textContent = lesson === course.length - 1 ? tr('完成教学', 'Finish') : tr('下一课', 'Next lesson');
+    el('nextLesson').textContent = text(lesson === course.length - 1 ? 'finish' : 'next');
     el('lesson').hidden = lesson < 0;
     if (lesson >= 0) {
-      const step = course[lesson];
-      el('lesson').textContent = (lesson + 1) + ' / ' + course.length + ' · ' +
-        (complete ? tr('正确！', 'Correct!') : tr(step.zh, step.en));
+      const instruction = translate(language, course[lesson].text);
+      const message = complete ? text('correct') : wrongPoint ? text('guide') : instruction;
+      el('lesson').textContent = (lesson + 1) + ' / ' + course.length + ' · ' + message;
     }
-    const status = winner === null ? name(state.t) + tr('走棋', ' to move')
-      : winner === 0 ? tr('和棋', 'Draw') : name(winner) + tr('获胜', ' wins');
-    el('status').textContent = status + ' · ' + state.b.filter(x => x === 1).length + ' : ' +
-      state.b.filter(x => x === 2).length + ' · ' + tr('步数 ', 'Moves ') + (history.length - 1);
-    el('undo').textContent = tr('悔棋', 'Undo');
+    const status = winner === null ? (state.t === 1 ? 'blueTurn' : 'redTurn')
+      : ['draw', 'blueWins', 'redWins'][winner];
+    el('status').textContent = text(status) + ' · ' + state.b.filter(x => x === 1).length + ' : ' +
+      state.b.filter(x => x === 2).length + ' · ' + text('moves') + ' ' + (history.length - 1);
     el('undo').disabled = lesson >= 0 || history.length === 1;
-    el('reset').textContent = tr('重新开局', 'Restart');
-    el('ruleTitle').textContent = tr('游戏规则', 'Rules');
-    el('rulesZh').hidden = en;
-    el('rulesEn').hidden = !en;
-    el('note').textContent = tr('实验复原版本 · 规则尚待考证。', 'Experimental reconstruction · Historical rules remain under review.');
-    board.setAttribute('aria-label', tr('游戏棋盘', 'Game board'));
+    el('guidance').hidden = targets.length === 0;
+    board.setAttribute('aria-label', text('board'));
   }
 
   function selectPoint(event) {
@@ -190,7 +207,25 @@ function init() {
   el('mode').onchange = reset;
   el('level').onchange = schedule;
   el('reset').onclick = reset;
-  el('lang').onclick = () => { en = !en; render(); };
+  if (siteLanguage) {
+    window.addEventListener('runlu:languagechange', event => {
+      language = event.detail.language;
+      render();
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === preferenceKey && locales.includes(event.newValue)) {
+        siteLanguage.apply(event.newValue, { announce: true });
+      }
+    });
+  } else {
+    useFallbackLocale();
+    selectLanguage.addEventListener('change', () => {
+      language = selectLanguage.value;
+      try { localStorage.setItem(preferenceKey, language); } catch { /* File viewers may block storage. */ }
+      useFallbackLocale();
+      render();
+    });
+  }
   el('undo').onclick = () => {
     clearTimeout(timer);
     if (history.length > 1) history.pop();
@@ -208,7 +243,10 @@ function init() {
 try {
   init();
 } catch (error) {
-  document.getElementById('boot').textContent =
-    '初始化失败。请重新载入，或在 Safari 打开 HTTPS 工程预览。 Initialization failed. Reload or open the HTTPS preview in Safari.';
+  const boot = document.getElementById('boot');
+  // The shared language manager may apply static translations after this catch.
+  locales.forEach((locale, i) => { boot.dataset[locale] = copy.failed[i]; });
+  boot.textContent = text('failed');
+  if (!siteLanguage) useFallbackLocale();
   console.error(error);
 }

@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { lessons } from './tutorial.mjs';
+import { copy, locales, translate } from './language.mjs';
+
+for (const entry of [...Object.values(copy), ...Object.values(lessons).flat().map(step => step.text)]) {
+  assert.equal(entry.length, locales.length);
+  assert(entry.every(value => typeof value === 'string' && value.trim()));
+}
 
 const require = createRequire(import.meta.url);
 const { chromium, webkit, devices } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -14,6 +20,7 @@ const profiles = [
   ['iPhone 13 emulation', devices['iPhone 13'], 'tap'],
 ];
 const winMoves = [[0,2],[3,0],[2,3],[0,2],[3,0],[4,3]];
+const repetition = [[3,0],[2,3],[0,2],[3,0],[2,3],[0,2]];
 
 try {
   for (const [profile, device, input] of profiles) {
@@ -21,7 +28,19 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    await page.goto(url('../'));
+    assert.equal(await page.locator('a[href="heritage-games/"][data-fr]').count(), 2);
+    await page.goto(url('../play/'));
+    await page.locator('[data-runlu-language-select]').selectOption('fr');
+    await page.locator('a[href="../heritage-games/"]')[input]();
+    await page.waitForURL(url('./'));
+    assert.equal(await page.locator('#lang').inputValue(), 'fr');
+    assert.equal(await page.locator('.thumbnail').count(), 2);
+    await page.locator('.back')[input]();
+    await page.waitForURL(url('../play/'));
+    assert.equal(await page.locator('[data-runlu-language-select]').inputValue(), 'fr');
     const response = await page.goto(url('index.html'));
+    await page.selectOption('#lang', 'en');
     assert.equal(response.status(), 200);
     assert.equal(await page.locator('#menu .tile').count(), 2);
     for (const [id, count, firstMove] of [['block', 5, [0,2]], ['herd', 29, [0,5]]]) {
@@ -37,7 +56,7 @@ try {
       assert.equal(await page.locator('#boot').isVisible(), false);
       assert.equal(await page.locator('#board [data-i]').count(), count);
       assert.equal(await page.locator('#level option').count(), 3);
-      assert.deepEqual(await page.locator('#mode option').allTextContents(), ['双人', '人机']);
+      assert.deepEqual(await page.locator('#mode option').allTextContents(), ['Two players', 'Vs computer']);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (id === 'herd') {
         const measure = await page.locator('#pen').evaluate(pen => {
@@ -47,21 +66,49 @@ try {
           return [bounds.y + bounds.height / 2, (y(4) + y(24)) / 2, bounds.x, Number(point(14).getAttribute('cx'))];
         });
         assert.deepEqual(measure, [160,160,234,234]);
-        assert.match(await page.locator('#note').textContent(), /实验复原/);
+        assert.match(await page.locator('#note').textContent(), /Experimental reconstruction/);
       }
       await play(firstMove);
-      assert.match(await page.locator('#status').textContent(), /红方.*步数 1$/);
-      await act('#lang');
-      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-      assert.match(await page.locator('#status').textContent(), /Red.*Moves 1$/);
+      for (const lang of locales) {
+        await page.selectOption('#lang', lang);
+        const t = key => translate(lang, copy[key]);
+        const htmlLang = lang === 'zh' ? 'zh-CN' : lang;
+        assert.equal(await page.locator('html').getAttribute('lang'), htmlLang);
+        assert.equal(await page.title(), t(id));
+        assert.equal(await page.locator('#mode option[value="ai"]').textContent(), t('ai'));
+        assert.equal(await page.locator('#level option[value="master"]').textContent(), t('master'));
+        assert.equal(await page.locator('#rules').textContent(), t(id + 'Rules'));
+        assert.equal(await page.locator('#note').textContent(), t('experimental'));
+        assert.equal(await page.locator('#undo').textContent(), t('undo'));
+        assert.equal(await page.locator('#status').textContent(), t('redTurn') + ' · ' +
+          (id === 'block' ? '2 : 2' : '5 : 5') + ' · ' + t('moves') + ' 1');
+        assert.equal(await page.locator('#board').getAttribute('aria-label'), t('board'));
+        assert.equal(await point(firstMove[1]).locator('..').getAttribute('aria-label'),
+          t('point') + ' ' + (firstMove[1] + 1) + ' · ' + t('blue'));
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      }
+      await page.selectOption('#lang', 'en');
       await act('#teach');
       for (const [i, lesson] of lessons[id].entries()) {
         assert.match(await page.locator('#lesson').textContent(), new RegExp('^' + (i + 1) + ' / ' + lessons[id].length));
+        for (const lang of locales) {
+          await page.selectOption('#lang', lang);
+          assert.equal(await page.locator('#lesson').textContent(),
+            (i + 1) + ' / ' + lessons[id].length + ' · ' + translate(lang, lesson.text));
+        }
+        await page.selectOption('#lang', 'en');
         await point(lesson.m[1])[input]();
         assert.match(await page.locator('#lesson').textContent(), /highlighted points/);
         await play(lesson.m);
-        assert.match(await page.locator('#lesson').textContent(), /Correct/);
-        if (id === 'herd' && i === 3) assert.match(await page.locator('#status').textContent(), /Blue wins/);
+        for (const lang of locales) {
+          await page.selectOption('#lang', lang);
+          assert.equal(await page.locator('#nextLesson').isVisible(), true);
+          assert.ok((await page.locator('#lesson').textContent()).endsWith(translate(lang, copy.correct)));
+          if (id === 'herd' && i === 3) {
+            assert.ok((await page.locator('#status').textContent()).startsWith(translate(lang, copy.blueWins)));
+          }
+        }
+        await page.selectOption('#lang', 'en');
         await act('#nextLesson');
       }
       assert.match(await page.locator('#status').textContent(), /Red.*Moves 1$/);
@@ -69,12 +116,28 @@ try {
       assert.match(await page.locator('#status').textContent(), /Moves 0$/);
       if (id === 'block') {
         for (const move of winMoves) await play(move);
-        assert.match(await page.locator('#status').textContent(), /Red wins/);
+        for (const lang of locales) {
+          await page.selectOption('#lang', lang);
+          assert.ok((await page.locator('#status').textContent()).startsWith(translate(lang, copy.redWins)));
+        }
+        await page.selectOption('#lang', 'en');
+        await act('#reset');
+        await play(firstMove);
+        for (const move of [...repetition, ...repetition]) await play(move);
+        for (const lang of locales) {
+          await page.selectOption('#lang', lang);
+          assert.ok((await page.locator('#status').textContent()).startsWith(translate(lang, copy.draw)));
+        }
+        await page.selectOption('#lang', 'en');
         await act('#reset');
       }
       await page.selectOption('#mode', 'ai');
       for (const level of ['easy', 'normal', 'master']) {
         await page.selectOption('#level', level);
+        await page.selectOption('#lang', 'es');
+        assert.equal(await page.locator('#level').inputValue(), level);
+        assert.equal(await page.locator('#mode').inputValue(), 'ai');
+        await page.selectOption('#lang', 'en');
         await play(firstMove);
         await page.waitForFunction(() => /Moves 2$/.test(document.getElementById('status').textContent));
         await act('#undo');
@@ -86,7 +149,14 @@ try {
       assert.match(await page.locator('#status').textContent(), /Blue.*Moves 0$/);
       assert.deepEqual(errors, []);
       console.log('PASS', engine, profile, id, 'menu, board, local play, guidance, language, tutorial, AI levels, undo and restart');
-      await page.goto(url('index.html'));
+      await page.selectOption('#lang', 'es');
+      await page.reload();
+      assert.equal(await page.locator('#lang').inputValue(), 'es');
+      await act('.back');
+      await page.waitForURL(url('index.html'));
+      assert.equal(await page.locator('#lang').inputValue(), 'es');
+      assert.equal(await page.locator('#menu .tile').first().textContent(), copy.free[3]);
+      await page.selectOption('#lang', 'en');
     }
     await context.close();
   }
@@ -97,15 +167,18 @@ try {
     await page.goto(url(id + '.html'));
     assert.equal(await page.locator('#boot').isVisible(), true);
     assert.equal(await page.locator('#board [data-i]').count(), count);
-    assert.deepEqual(await page.locator('#mode option').allTextContents(), ['双人', '人机']);
+    assert.deepEqual(await page.locator('#mode option').allTextContents(), ['Two players', 'Vs computer']);
     assert.equal(await page.locator('#reset').isDisabled(), true);
   }
   await noJs.close();
 
   const failure = await browser.newPage(tls);
-  await failure.addInitScript(() => { window.DOMParser = undefined; });
+  await failure.addInitScript(() => {
+    localStorage.setItem('runlu_site_language', 'fr');
+    window.DOMParser = undefined;
+  });
   await failure.goto(url('herd.html'));
-  assert.match(await failure.locator('#boot').textContent(), /初始化失败/);
+  assert.equal(await failure.locator('#boot').textContent(), copy.failed[2]);
   assert.equal(await failure.locator('#boot').isVisible(), true);
   assert.equal(await failure.locator('#board [data-i]').count(), 29);
   assert.equal(await failure.locator('#reset').isDisabled(), true);
@@ -116,8 +189,8 @@ try {
     for (const id of ['block', 'herd']) {
       await file.goto(new URL(id + '.html', process.env.LOCAL_GAME_DIR).href);
       assert.equal(await file.locator('#boot').isVisible(), false);
-      await file.locator('#lang').click();
-      assert.equal(await file.locator('html').getAttribute('lang'), 'en');
+      await file.selectOption('#lang', 'es');
+      assert.equal(await file.locator('html').getAttribute('lang'), 'es');
     }
     await file.close();
     console.log('PASS', engine, 'standalone file:// initialization');
