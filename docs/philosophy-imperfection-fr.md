@@ -14,7 +14,7 @@ Si nous exigeons que tout soit impeccable avant de nous autoriser à goûter à 
 
 Au moment de prendre son indépendance, on se représente souvent l’avenir avec une certaine netteté : un travail épanouissant, une famille heureuse, une bonne santé, des revenus stables. Comme si, à force de volonté, chaque chose devait trouver sa place au moment prévu.
 
-Ces aspirations n’ont rien de condamnable. Elles nous donnent le courage de poursuivre nos efforts lorsque les difficultés surviennent et permettent à des projets longtemps lointains de prendre forme.
+Ces aspirations sont légitimes. Elles nous donnent le courage de poursuivre nos efforts lorsque les difficultés surviennent et permettent à des projets longtemps lointains de prendre forme.
 
 Seulement, la vie n’est pas une copie d’examen que nous serions seuls à remplir. Une maladie bouleverse un week-end soigneusement organisé. Un changement imprévu nous prive d’une occasion pour laquelle nous nous préparions depuis longtemps. Même une journée destinée à la fête peut apporter une nouvelle inquiétante.
 
@@ -28,7 +28,7 @@ Imaginons quelqu’un qui cultive quelques pieds de tomates dans son jardin. Cha
 
 Les efforts méritent le respect, et les résultats méritent d’être examinés. Les uns ne constituent pourtant pas une mesure infaillible des autres.
 
-Lorsqu’une entreprise échoue, il est utile de se demander ce que l’on pourrait améliorer. Mais attribuer chaque déception à un manque d’effort, c’est risquer de négliger des circonstances sur lesquelles nous n’avions aucune prise.
+Lorsque quelque chose échoue, il est utile de se demander ce que l’on pourrait améliorer. Mais attribuer chaque déception à un manque d’effort, c’est risquer de négliger des circonstances sur lesquelles nous n’avions aucune prise.
 
 Un échec peut nous inviter à changer de méthode ou à nous demander si le but poursuivi est toujours pertinent. Il n’a pas à devenir un jugement sur notre existence tout entière.
 
@@ -50,7 +50,7 @@ Il n’est pas nécessaire d’avoir corrigé tous ses défauts pour s’accorde
 
 Une famille s’apprête à partir. L’un ne retrouve pas ses clés, l’autre n’a pas encore mis ses chaussures. La personne qui attend près de la porte consulte l’heure et parle d’un ton de plus en plus impatient. Une fois prêts, tous devront pourtant passer les prochaines heures dans la même voiture.
 
-Il est légitime de rappeler à quelqu’un l’importance de la ponctualité. Mais faire une remarque sur un retard et porter un jugement sur la personne elle-même ne laisseront pas la même atmosphère dans la voiture.
+Il est légitime de rappeler à quelqu’un l’importance de la ponctualité. Mais faire une remarque sur un retard et porter un jugement sur la personne elle-même ne donneront pas le même ton au trajet.
 
 Nous souhaitons que nos propres oublis soient compris, sans toujours nous souvenir que les autres connaissent eux aussi la fatigue, la précipitation et les erreurs de jugement.
 
