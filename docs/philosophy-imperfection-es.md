@@ -26,7 +26,7 @@ Podemos seguir esperando que salga el sol sin dar por perdido un día de lluvia.
 
 Imaginemos a alguien que cultiva unas tomateras en el jardín. Cada día las riega y observa sus hojas con atención. Cuando llega la época de la cosecha, algunas ramas están cargadas de tomates y otras apenas tienen unos cuantos. Quien las cultiva puede examinar la tierra, la exposición al sol y la forma de regarlas, y aprender de todo ello para el año siguiente. Lo que no puede hacer es ordenar a cada flor que dé fruto.
 
-El esfuerzo merece respeto y los resultados merecen ser examinados. Sin embargo, unos no son una medida infalible del otro.
+El esfuerzo merece respeto y los resultados merecen ser examinados. Sin embargo, los resultados no siempre reflejan el esfuerzo realizado.
 
 Cuando algo sale mal, conviene preguntarnos qué podríamos mejorar. Pero atribuir cada decepción a nuestra falta de esfuerzo puede llevarnos a pasar por alto circunstancias que nunca dependieron de nosotros.
 
@@ -50,13 +50,13 @@ No hace falta haber corregido todos nuestros defectos para concedernos una noche
 
 Una familia se dispone a salir de casa. Alguien no encuentra las llaves y otra persona todavía no se ha puesto los zapatos. Quien espera junto a la puerta mira la hora y habla cada vez con mayor impaciencia. Cuando por fin salgan, todos tendrán que compartir el mismo coche durante varias horas.
 
-Es razonable recordar a alguien la importancia de la puntualidad. Pero señalar un retraso concreto y descalificar a la persona que se ha retrasado pueden dejar ambientes muy distintos dentro de ese coche.
+Es razonable recordar a alguien la importancia de la puntualidad. Pero señalar un retraso concreto y descalificar a la persona que se ha retrasado pueden dar un tono muy distinto al viaje.
 
 Esperamos que los demás comprendan nuestros descuidos, aunque a veces olvidamos que ellos también tienen momentos de cansancio, confusión y falta de juicio.
 
 La tolerancia no significa soportar daños continuados ni aceptar como normales los engaños, las promesas incumplidas o la evasión reiterada de responsabilidades. Cuando están en juego la seguridad, la dignidad y las obligaciones compartidas, siguen siendo necesarios los límites claros y las medidas oportunas.
 
-Ante los pequeños errores que podemos hablar y remediar, quizá sea preferible concentrarnos en resolver el problema en lugar de empeñarnos en demostrar quién es mejor persona.
+Ante los pequeños errores de los que podemos hablar y que podemos remediar, quizá sea preferible concentrarnos en resolver el problema en lugar de empeñarnos en demostrar quién es mejor persona.
 
 ## 6. Aceptar no es resignarse
 
