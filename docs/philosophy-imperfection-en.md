@@ -2,7 +2,7 @@
 
 ## 1. The Mark That Would Not Come Off
 
-There was a shallow scratch near the window end of an old dining table. Whenever its owner cleared away the dishes, they would rub that particular spot a little longer than the rest. Watermarks disappeared, grease washed away, but the scratch remained.
+There was a shallow scratch near the window end of an old dining table. Whenever its owner cleared away the dishes, they would rub that particular spot a little longer than the rest. Watermarks faded and grease washed away, but the scratch remained.
 
 One evening, friends came for dinner. They exchanged news across the table, and their laughter drowned out the rain outside. Nobody noticed the scratch. Only after the guests had gone, while wiping the table again, did the owner realize that something which had caused so much irritation had not prevented anyone from enjoying the evening.
 
@@ -36,7 +36,7 @@ What matters is being willing to work for something worthwhile without a guarant
 
 ## 4. Permission to Fall Short
 
-Someone comes home after a long day to find the rubbish still waiting by the door and nothing prepared for dinner. The evening's intended tasks remain untouched. They can take out the rubbish and make a simple meal without spending the entire time telling themselves what a terrible person they are.
+Someone comes home after a long day to find the rubbish still waiting by the door and nothing prepared for dinner. Nothing on the evening's to-do list has been done. They can take out the rubbish and make a simple meal without spending the entire time telling themselves what a terrible person they are.
 
 The standards we set for ourselves ought to help us live better. When their principal effect is a persistent sense of shame, those standards deserve another look.
 
@@ -50,7 +50,7 @@ We do not have to eliminate every personal shortcoming before we are entitled to
 
 A family is about to leave the house. Someone cannot find the keys; someone else has yet to put on their shoes. The person waiting by the door keeps checking the time, their voice growing sharper. Once everyone is ready, they will still have to share a car for the next several hours.
 
-It is reasonable to ask someone to be more punctual. But a reminder about a specific problem and a condemnation of someone's entire character can leave very different atmospheres inside that car.
+It is reasonable to ask someone to be more punctual. But a reminder about a specific problem and a condemnation of someone's entire character can set very different tones for the journey.
 
 We hope others will understand our oversights, yet sometimes forget that they, too, have moments of exhaustion, confusion and poor judgment.
 
