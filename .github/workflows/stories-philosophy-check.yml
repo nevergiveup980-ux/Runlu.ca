@@ -25,6 +25,9 @@ on:
       - 'notes/close-yet-free.html'
       - 'docs/philosophy-close-yet-free-*.md'
       - 'scripts/check-stories-philosophy-07.mjs'
+      - 'notes/making-peace-with-imperfection.html'
+      - 'docs/philosophy-imperfection-*.md'
+      - 'scripts/check-stories-philosophy-08.mjs'
       - 'sitemap.xml'
       - '.github/workflows/stories-philosophy-check.yml'
   workflow_dispatch:
@@ -52,3 +55,4 @@ jobs:
           node scripts/check-stories-philosophy-05.mjs
           node scripts/check-stories-philosophy-06.mjs
           node scripts/check-stories-philosophy-07.mjs
+          node scripts/check-stories-philosophy-08.mjs
