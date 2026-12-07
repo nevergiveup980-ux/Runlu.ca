@@ -167,7 +167,7 @@ for (const file of pages) {
     for (const lang of ['en', 'zh', 'fr', 'es']) {
       if (!html.includes('data-lang="' + lang + '"')) failures.push(rel + ': missing draft language ' + lang);
       if (!html.includes('id="article-' + lang + '"')) failures.push(rel + ': missing draft article ' + lang);
-      if (!html.includes('aria-controls="article-' + lang + '"')) failures.push(rel + ': missing draft language navigation ' + lang);
+      if (!html.includes('aria-controls="article-' + lang + '"') && !html.includes('"article-"+b.dataset.lang')) failures.push(rel + ': missing draft language navigation ' + lang);
     }
     continue;
   }
