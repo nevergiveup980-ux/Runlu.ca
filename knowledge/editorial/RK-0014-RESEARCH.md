@@ -11,3 +11,7 @@ Five hours searching, three duplicate entry, two avoidable rework: ten non-overl
 Exact phrase search attempted; returned results did not establish an exact matching title, but search coverage insufficient for clearance. Broader title, trademark and independent rights review pending. Accounting-specific external source verification pending; use conditional illustrative arithmetic rather than accounting advice. No independent native-language review yet.
 ## Gate
 Initial process-improvement evidence supports drafting; not a publication approval. Complete accounting-source check and further title review before final release.
+
+## Accounting supplement — 2026-12-07
+ACCA, Relevant costs: https://www.accaglobal.com/uk/en/student/exam-support-resources/fundamentals-exams-study-resources/f5/technical-articles/relevant-costs.html — retrieved text confirms unchanged allocated fixed costs do not change cash flows; decision analysis considers future changes in payments and receipts.
+ACCA, Relevant cash flows: https://www.accaglobal.com/uk/en/student/exam-support-resources/foundation-level-study-resources/ffm/ffm-technical-articles/relevant-cash-flows.html — retrieved text confirms unchanged wages are excluded from incremental cash flows and alternative use may have opportunity cost. Accounting concept check completed for illustrative model, not financial reporting advice. Earlier lean source inspection is recorded but not independently reverified in this session. Broader title and rights review remains pending.
