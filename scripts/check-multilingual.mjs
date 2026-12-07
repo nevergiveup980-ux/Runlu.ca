@@ -159,6 +159,18 @@ for (const file of pages) {
     const duplicate=names.find((name,index)=>names.indexOf(name)!==index);
     if(duplicate) failures.push(`${rel}: duplicate ${duplicate} attribute`);
   }
+  // Unpublished Frontiers editorial previews use self-contained language tabs.
+  // Keep checking all four languages and draft privacy, rather than requiring
+  // the public website's select control or shared script on a noindex draft.
+  if (/^drafts\/frontiers-season-05-06-four-language-(?:editorial-preview-v0[1-4]|publication-candidate-v01)\.html$/.test(rel)) {
+    if (!/<meta\s+name="robots"\s+content="noindex,nofollow"/i.test(html)) failures.push(rel + ': unpublished preview must remain noindex,nofollow');
+    for (const lang of ['en', 'zh', 'fr', 'es']) {
+      if (!html.includes('data-lang="' + lang + '"')) failures.push(rel + ': missing draft language ' + lang);
+      if (!html.includes('id="article-' + lang + '"')) failures.push(rel + ': missing draft article ' + lang);
+      if (!html.includes('aria-controls="article-' + lang + '"')) failures.push(rel + ': missing draft language navigation ' + lang);
+    }
+    continue;
+  }
   // Self-contained four-language editorial pages use their own accessible button
   // selector and language-specific article blocks; they intentionally do not
   // load the global site selector. Validate their own contract instead.
