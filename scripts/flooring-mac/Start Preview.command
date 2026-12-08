@@ -20,6 +20,6 @@ case "$wifi_ip" in
     *) printf 'No private Wi-Fi IPv4 address. Join the same trusted Wi-Fi as your iPhone.\n' >&2; exit 1 ;;
 esac
 
-printf 'V1.0 Demo Candidate\nOpen the address below in iPhone Safari.\n'
+printf 'V1.0 Public Beta\nOpen the address below in iPhone Safari.\n'
 printf 'Keep this window open. To stop, double-click Stop Preview.command or press Control-C.\n\n'
 exec /usr/bin/perl "$dir/preview-server.pl" "$wifi_ip" 8765 "$dir/index.html"

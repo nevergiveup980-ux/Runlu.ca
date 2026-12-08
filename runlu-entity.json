@@ -66,11 +66,12 @@
       "itemOffered": {
         "@type": "SoftwareApplication",
         "@id": "https://runlu.ca/flooring-business-os.html#software",
-        "name": "RUNLU Flooring Business OS",
+        "name": "RUNLU FLOORING OS V1.0 Public Beta",
+        "softwareVersion": "1.0 Public Beta",
         "alternateName": "Flooring Business OS by RUNLU",
         "url": "https://runlu.ca/flooring-business-os.html",
         "applicationCategory": "BusinessApplication",
-        "description": "An integrated working build connecting the workflow of a flooring business; active development continues through real workflows."
+        "description": "A free evaluation demo with fictional data, from customer inquiry to payment."
       }
     },
     {

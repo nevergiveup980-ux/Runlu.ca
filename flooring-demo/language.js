@@ -2,7 +2,7 @@
   const words = {
     language: ["Language","语言","語言","Langue","Idioma"],
     title: ["Juniper Sample Floors","杜松地板演示公司","杜松地板示範公司","Sols Démo Genévrier","Pisos Demo Enebro"],
-    intro: ["Follow a fictional flooring job from inquiry to payment. Use made-up information only.","用虚构业务体验从咨询到收款。请只输入虚构信息。","用虛構業務體驗從諮詢到收款。請只輸入虛構資訊。","Suivez un chantier fictif du premier contact au paiement. Saisissez uniquement des données inventées.","Sigue un trabajo ficticio desde la consulta hasta el cobro. Introduce solo datos inventados."],
+    intro: ["Free demo with fictional data, for evaluation only. Follow a flooring job from inquiry to payment.","免费体验，仅使用虚构数据，限演示用途。体验从客户咨询到收款的地板业务流程。","免費體驗，僅使用虛構資料，限示範用途。體驗從客戶諮詢到收款的地板業務流程。","Démo gratuite avec données fictives, réservée à l’évaluation. Suivez un chantier du premier contact au règlement.","Demo gratuita con datos ficticios, solo para evaluación. Sigue un trabajo desde la consulta hasta el cobro."],
     reset: ["Reset demo data","重置演示数据","重設示範資料","Réinitialiser la démo","Restablecer la demo"],
     resetConfirm: ["Restore the initial demo data?","恢复初始演示数据？","還原初始示範資料？","Restaurer les données initiales ?","¿Restaurar los datos iniciales?"],
     modules: ["Business modules","业务模块","業務模組","Modules de gestion","Módulos de gestión"],
@@ -69,7 +69,7 @@
     guideStock: ["Create the purchase order, select a supplier, receive material and complete installation.","创建采购单、选择供应商、确认收货并完成安装。","建立採購單、選擇供應商、確認收貨並完成安裝。","Créez le bon d’achat, choisissez un fournisseur, réceptionnez le matériel et terminez la pose.","Crea la orden de compra, elige un proveedor, recibe el material y completa la instalación."],
     guidePayment: ["Issue the demo invoice and record a partial or full payment. Review the session in Management.","开出演示发票，登记部分或全额收款，并在管理模块查看会话记录。","開立示範發票，登記部分或全額收款，並在管理模組查看工作階段紀錄。","Émettez la facture démo et enregistrez un paiement partiel ou intégral. Consultez la session dans Gestion.","Emite la factura demo y registra un pago parcial o total. Revisa la sesión en Gestión."],
     closeGuide: ["Close quick start","收起入门指南","收合入門指南","Fermer le guide","Cerrar la guía"],
-    demoTitle: ["RUNLU Flooring Business OS · Demo","RUNLU 地板业务系统 · 演示","RUNLU 地板業務系統 · 示範","RUNLU Flooring Business OS · Démo","RUNLU Flooring Business OS · Demo"]
+    demoTitle: ["RUNLU FLOORING OS V1.0 Public Beta", "RUNLU FLOORING OS V1.0 Public Beta", "RUNLU FLOORING OS V1.0 Public Beta", "RUNLU FLOORING OS V1.0 Public Beta", "RUNLU FLOORING OS V1.0 Public Beta"]
   };
   const locales = ["en", "zh", "zh-Hant", "fr", "es"];
   const translate = (key, locale) => words[key]?.[locales.indexOf(locale)] ?? key;

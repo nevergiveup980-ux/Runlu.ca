@@ -25,7 +25,7 @@ const options = process.env.FOS_CHROMIUM ? {executablePath: process.env.FOS_CHRO
       await page.goto(base + "/flooring-demo/");
       const click = label => page.getByRole("button", {name: label, exact:true}).first().click();
       const field = label => page.getByLabel(label, {exact:true});
-      assert.equal(await page.getByText("V1.0 Demo Candidate", {exact:true}).count(), 1);
+      assert.equal(await page.getByText("RUNLU FLOORING OS V1.0 Public Beta", {exact:true}).count(), 1);
       assert.equal(await page.getByText("DEMO MODE", {exact:true}).count(), 1);
       assert.equal(await page.locator("#guide").evaluate(node => node.open), true);
       await click("Close quick start");
