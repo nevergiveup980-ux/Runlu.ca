@@ -1,0 +1,68 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import fs from 'node:fs';
+import {normalize,summarize} from './data.mjs';
+import {appendSnapshot,readFootprint,handleFootprint,captureWindows,calgaryDate} from './server.mjs';
+import world,{continents} from './world.mjs';
+import {L} from './strings.mjs';
+const host='fixture.example', options={authorize:async()=>true,host,assets:{'index.html':'fixture'}};
+const manual={source:'manual',host,days:7,recordedOn:'2026-09-03',countries:[{code:'FR',views:3},{code:'US',views:9}]};
+const api={source:'cloudflare',host,days:30,recordedOn:'2026-10-03',from:'2026-09-03',through:'2026-10-02',sampled:true,metric:'page_views',hostScope:'exact',complete:true,hostViews:27,unknownViews:2,countries:[{code:'FR',views:5},{code:'JP',views:20}]};
+function dbFixture(){
+ const sqlite=new DatabaseSync(':memory:');sqlite.exec(fs.readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
+ return { prepare(query){return {bind(...args){return {run:()=>sqlite.prepare(query).run(...args),all:async()=>({results:sqlite.prepare(query).all(...args)})}}}},async batch(qs){sqlite.exec('BEGIN');try{const out=qs.map(q=>({meta:q.run()}));sqlite.exec('COMMIT');return out;}catch(e){sqlite.exec('ROLLBACK');throw e;}} };
+}
+test('Manual numbers only reconcile to listed-country denominator',()=>{
+ const x=normalize(manual);assert.equal(x.knownCountryViews,12);assert.equal(x.hostViews,null);assert.equal(x.externalEstimate,null);
+ const x2=summarize(x).snapshot;assert.deepEqual(x2.countries.map(c=>c.share),[75,25]);
+ assert.throws(()=>normalize({...manual,hostViews:12}));assert.throws(()=>normalize({...manual,days:30}));
+});
+test('API dates, exact host scope, completeness, unknown counts, duplicates',()=>{
+ const x=normalize(api);assert.equal(x.knownCountryViews,25);assert.equal(x.unknownViews,2);assert.equal(x.hostViews,27);
+ for(const changes of [{complete:false},{hostViews:26},{hostScope:'prefix'},{from:'2026-09-04'},{sampled:undefined},{through:'2026-10-32'},{countries:[api.countries[0],api.countries[0]]}])assert.throws(()=>normalize({...api,...changes}));
+ assert.throws(()=>normalize({...manual,countries:[{code:'ZZ',views:2}]}));
+});
+test('Internal and estimated external only with verified same-scope split',()=>{
+ assert.equal(normalize(api).externalEstimate,null);
+ assert.throws(()=>normalize({...api,internalViews:5}));
+ assert.equal(normalize({...api,internalViews:5,internalVerified:true}).externalEstimate,22);
+});
+test('SQLite persistence is first-write-wins; comparisons and host isolation',async()=>{
+ const db=dbFixture();assert.equal((await appendSnapshot(db,api)).inserted,true);
+ assert.equal((await appendSnapshot(db,manual)).inserted,true);
+ assert.equal((await appendSnapshot(db,manual)).inserted,false);
+ assert.equal((await appendSnapshot(db,{...manual,countries:[{code:'DE',views:2}]})).inserted,false);
+ await appendSnapshot(db,{...manual,host:'other.example',countries:[{code:'GB',views:2}]});
+ const r=await readFootprint(db,host,30);assert.equal(r.cumulativeCountries,3);
+ assert.equal(r.snapshot.countries.find(c=>c.code==='FR').firstRecordedOn,'2026-09-03');
+ assert.deepEqual(r.newlyObserved.map(o=>o.code),['JP']);
+ const no=await readFootprint(db,host,90);assert.equal(no.snapshot,null);assert.equal(no.cumulativeCountries,3);
+ const archived=await readFootprint(db,host,7,{recordedOn:manual.recordedOn,source:'manual'});assert.equal(archived.snapshot.knownCountryViews,12);
+});
+test('Private routes deny before bindings; no writes, invalid ranges rejected and no-store',async()=>{
+ const req=(path,method='GET')=>new Request('https://test.example'+path,{method});
+ const db=dbFixture();
+ assert.equal(await handleFootprint(req('/api/analytics'),options),null);
+ assert.equal((await handleFootprint(req('/global-footprint/api?days=7'),{...options,authorize:null})).status,401);
+ assert.equal((await handleFootprint(req('/global-footprint/api?days=7'),{...options,authorize:()=>{throw Error('bad credential');}})).status,401);
+ assert.equal((await handleFootprint(req('/global-footprint/api?days=30','POST'),{...options,db})).status,405);
+ assert.equal((await handleFootprint(req('/global-footprint/api?days=12'),{...options,db})).status,400);
+ assert.equal((await handleFootprint(req('/global-footprint/api?days=7&source=manual'),{...options,db})).status,400);
+ assert.equal((await handleFootprint(req('/global-footprint'),options)).status,308);
+ assert.equal((await handleFootprint(req('/global-footprint/api?days=7'),options)).status,503);
+ const r=await handleFootprint(req('/global-footprint/api?days=90'),{...options,db});
+ assert.equal(r.headers.get('cache-control'),'private, no-store');assert.equal((await r.json()).snapshot,null);
+});
+test('Capture accepts supported windows only, never manufactures history',async()=>{
+ const db=dbFixture();
+ const res=await captureWindows({db,host,now:new Date('2026-10-04T01:00:00Z'),readWindow:async({days})=>days===30?api:null});
+ assert.deepEqual(res.map(x=>x.value?.status??x.value?.inserted),['unavailable',true,'unavailable']);
+ assert.equal(calgaryDate(new Date('2026-12-09T05:30:00Z')),'2026-12-08');
+ assert.equal(calgaryDate(new Date('2026-07-01T05:30:00Z')),'2026-06-30');
+});
+test('Five complete locale packs; map contains tested regions and continent classifiers',()=>{
+ const ref=Object.keys(L.en);
+ for(const pack of Object.values(L)){assert.deepEqual(Object.keys(pack),ref);assert(ref.every(k=>pack[k]));}
+ for(const code of ['US','BR','FR','CN','NZ'])assert(world.some(([c,path])=>c===code&&path.length>0)&&continents[code]);
+});

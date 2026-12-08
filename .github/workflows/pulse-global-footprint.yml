@@ -1,0 +1,20 @@
+name: PULSE Global Footprint checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'pulse/global-footprint/**'
+      - '.github/workflows/pulse-global-footprint.yml'
+permissions:
+  contents: read
+jobs:
+  footprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          for file in pulse/global-footprint/*.mjs; do node --check "$file"; done
+          node --test pulse/global-footprint/test.mjs
