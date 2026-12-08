@@ -58,6 +58,17 @@
     finish: ["Complete installation","完成安装","完成安裝","Terminer la pose","Completar instalación"],
     issueInvoice: ["Issue demo invoice","开出演示发票","開立示範發票","Émettre la facture démo","Emitir factura demo"],
     recordPayment: ["Record payment","登记收款","登記收款","Enregistrer le paiement","Registrar cobro"],
+    overview: ["Control center","控制中心","控制中心","Centre de pilotage","Centro de control"],
+    overviewHelp: ["Track jobs, completed payments and the remaining balance for this demo session.","查看本次演示的业务单、已结清单据和应收余额。","查看本次示範的業務單、已結清單據和應收餘額。","Suivez les chantiers, les règlements et le solde de cette session.","Consulta los trabajos, los cobros completados y el saldo de esta sesión."],
+    openJobs: ["Open jobs","进行中的业务单","進行中的業務單","Chantiers ouverts","Trabajos abiertos"],
+    settledJobs: ["Paid invoices","已结清发票","已結清發票","Factures réglées","Facturas pagadas"],
+    openBalance: ["Invoiced balance","发票待收余额","發票待收餘額","Solde facturé","Saldo facturado"],
+    guide: ["Quick start and usage","快速入门与使用说明","快速入門與使用說明","Démarrage et utilisation","Primeros pasos y uso"],
+    guideIntro: ["Use fictional details. Changes stay in this browser session. Reset demo data restores the samples.","请使用虚构资料。更改仅保留在当前浏览器会话，重置后恢复示例。","請使用虛構資料。變更僅保留於目前瀏覽器工作階段，重設後還原範例。","Utilisez des données fictives. Les modifications restent dans cette session. La réinitialisation restaure les exemples.","Usa datos ficticios. Los cambios quedan en esta sesión. Al restablecer se recuperan los ejemplos."],
+    guideQuote: ["Add a customer, start a quote, then convert it into a sales order.","新增客户并创建报价，再将报价转为销售订单。","新增客戶並建立報價，再將報價轉為銷售訂單。","Ajoutez un client, créez un devis et convertissez-le en commande.","Añade un cliente, crea un presupuesto y conviértelo en pedido."],
+    guideStock: ["Create the purchase order, select a supplier, receive material and complete installation.","创建采购单、选择供应商、确认收货并完成安装。","建立採購單、選擇供應商、確認收貨並完成安裝。","Créez le bon d’achat, choisissez un fournisseur, réceptionnez le matériel et terminez la pose.","Crea la orden de compra, elige un proveedor, recibe el material y completa la instalación."],
+    guidePayment: ["Issue the demo invoice and record a partial or full payment. Review the session in Management.","开出演示发票，登记部分或全额收款，并在管理模块查看会话记录。","開立示範發票，登記部分或全額收款，並在管理模組查看工作階段紀錄。","Émettez la facture démo et enregistrez un paiement partiel ou intégral. Consultez la session dans Gestion.","Emite la factura demo y registra un pago parcial o total. Revisa la sesión en Gestión."],
+    closeGuide: ["Close quick start","收起入门指南","收合入門指南","Fermer le guide","Cerrar la guía"],
     demoTitle: ["RUNLU Flooring Business OS · Demo","RUNLU 地板业务系统 · 演示","RUNLU 地板業務系統 · 示範","RUNLU Flooring Business OS · Démo","RUNLU Flooring Business OS · Demo"]
   };
   const locales = ["en", "zh", "zh-Hant", "fr", "es"];

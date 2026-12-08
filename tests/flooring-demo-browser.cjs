@@ -25,6 +25,15 @@ const options = process.env.FOS_CHROMIUM ? {executablePath: process.env.FOS_CHRO
       await page.goto(base + "/flooring-demo/");
       const click = label => page.getByRole("button", {name: label, exact:true}).first().click();
       const field = label => page.getByLabel(label, {exact:true});
+      assert.equal(await page.getByText("V1.0 Demo Candidate", {exact:true}).count(), 1);
+      assert.equal(await page.getByText("DEMO MODE", {exact:true}).count(), 1);
+      assert.equal(await page.locator("#guide").evaluate(node => node.open), true);
+      await click("Close quick start");
+      assert.equal(await page.locator("#guide").evaluate(node => node.open), false);
+      await page.reload();
+      assert.equal(await page.locator("#guide").evaluate(node => node.open), false);
+      await page.locator("#guide summary").click();
+      assert.equal(await page.locator("#guide").evaluate(node => node.open), true);
       await click("Add");
       await field("Name").fill("Fictional Test Client");
       await field("Inquiry or fictional contact").fill("fixture@example.invalid");
@@ -52,6 +61,7 @@ const options = process.env.FOS_CHROMIUM ? {executablePath: process.env.FOS_CHRO
       await field("Payment amount (CAD)").fill("20");
       await click("Save");
       assert.match(await job.innerText(), /48\.50/);
+      assert.match(await page.locator("#metrics").innerText(), /Invoiced balance\s+[^\n]*48\.50/);
       await step("Record payment");
       await click("Save");
       assert.match(await job.innerText(), /Paid.*0\.00/s);
@@ -60,6 +70,9 @@ const options = process.env.FOS_CHROMIUM ? {executablePath: process.env.FOS_CHRO
       for (const locale of ["zh","zh-Hant","fr","es","en"]) {
         await page.locator("#language").selectOption(locale);
         assert.equal(await page.locator("html").getAttribute("lang"), locale === "zh" ? "zh-CN" : locale);
+        const guide = await page.locator("#guide summary").innerText();
+        assert.ok(guide.length);
+        if (locale !== "en") assert.notEqual(guide, "Quick start and usage");
         for (const tab of await page.locator("#modules button").all()) {
           await tab.click();
           assert.ok(await page.locator("#heading").innerText());
@@ -87,9 +100,11 @@ const options = process.env.FOS_CHROMIUM ? {executablePath: process.env.FOS_CHRO
     assert.equal(await page.locator('#flooringInterestForm').count(), 1);
     assert.equal(await page.locator('a[href="#interest"]').count() > 0, true);
     assert.equal(await page.locator('#workflow').count(), 1);
+    assert.equal(await page.locator('#demo-editions').count(), 1);
     await page.locator("[data-runlu-language-select]").selectOption("fr");
     await page.getByRole("link", {name:"Lancer la démo gratuite"}).click();
-    assert.equal(await page.locator("html").getAttribute("lang"), "fr");
+    await page.waitForURL(url => url.pathname === "/flooring-demo/" && url.searchParams.get("lang") === "fr");
+    await page.locator('html[lang="fr"]').waitFor();
     console.log("PASS existing product page, beta form and localized demo navigation");
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

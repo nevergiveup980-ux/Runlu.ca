@@ -6,6 +6,7 @@
   const sections = ["customers", ...stages, "admin"];
   const stepActions = ["acceptQuote", "createPO", "orderMaterials", "receive", "finish", "issueInvoice", "recordPayment"];
   const storageKey = "runlu_fos_demo_session_v1";
+  const guideKey = storageKey + "_guide_seen";
   const requested = new URLSearchParams(location.search).get("lang");
   let locale = locales.includes(requested) ? requested : "en";
   let active = "customers";
@@ -139,11 +140,25 @@
     const details = [material?.name, row.quantity + " " + t("quantity"), money(total(row)), stage, supplier?.name].filter(Boolean).join(" · ");
     return card("DEMO-" + row.id + " · " + customer?.name, details + balance + date, actions);
   }
+  function renderMetrics() {
+    const rows = [
+      ["openJobs", state.jobs.filter(job => job.stage < stages.length).length],
+      ["settledJobs", state.jobs.filter(job => job.stage === stages.length).length],
+      ["openBalance", money(state.jobs.filter(job => stages[job.stage] === "payments")
+        .reduce((balance, job) => balance + total(job) - (job.received || 0), 0))]
+    ];
+    $("metrics").replaceChildren(...rows.map(([key, value]) => {
+      const cell = element("div");
+      cell.append(element("dt", t(key)), element("dd", String(value)));
+      return cell;
+    }));
+  }
   function render() {
     document.documentElement.lang = locale === "zh" ? "zh-CN" : locale;
     document.title = t("demoTitle");
     $("language").value = locale;
     for (const node of document.querySelectorAll("[data-text]")) node.textContent = t(node.dataset.text);
+    renderMetrics();
     $("notice").textContent = "";
     $("modules").setAttribute("aria-label", t("modules"));
     $("modules").replaceChildren(...sections.map(key => {
@@ -169,6 +184,7 @@
     if (!confirm(t("resetConfirm"))) return;
     setState(initial());
     active = "customers";
+    $("guide").open = true;
     render();
   });
   $("cancel").addEventListener("click", () => $("editor").close());
@@ -182,6 +198,17 @@
     } catch (error) {
       $("form-error").textContent = t(error.message in FlooringDemoLanguage.words ? error.message : "invalid");
     }
+  });
+  try { $("guide").open = sessionStorage.getItem(guideKey) !== "1"; }
+  catch { $("guide").open = true; }
+  $("guide").addEventListener("toggle", () => {
+    if (!$("guide").open) {
+      try { sessionStorage.setItem(guideKey, "1"); } catch { /* Guide remains usable without storage. */ }
+    }
+  });
+  $("close-guide").addEventListener("click", () => {
+    $("guide").open = false;
+    $("guide").querySelector("summary").focus();
   });
   render();
 })();
