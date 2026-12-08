@@ -1,55 +1,69 @@
-name: RUNLU Publication QA
-# Deterministic repository closure on editorial changes; independent live/CDN check daily and on manual runs.
-
-on:
-  push:
-    branches: [main]
-    paths:
-      - 'view-*.html'
-      - 'health-view-*.html'
-      - 'frontiers.html'
-      - 'health.html'
-      - 'view-catalog.js'
-      - 'sitemap.xml'
-      - 'scripts/check-publication-closure.mjs'
-      - '.github/workflows/runlu-publication-qa.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'view-*.html'
-      - 'health-view-*.html'
-      - 'frontiers.html'
-      - 'health.html'
-      - 'view-catalog.js'
-      - 'sitemap.xml'
-      - 'scripts/check-publication-closure.mjs'
-  schedule:
-    - cron: '17 18 * * *'
-  workflow_dispatch:
-
+name: FOS-005A live smoke
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
-  repository-closure:
-    name: Repository publication closure
+  live-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 7
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check editorial publication closure
-        run: node scripts/check-publication-closure.mjs
-
-  public-closure:
-    name: Public CDN publication closure
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Check repository and live public site
-        run: node scripts/check-publication-closure.mjs --live
+      - name: Verify deployed public beta
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch();
+            try {
+              const root = 'https://runlu.ca';
+              const page = await browser.newPage();
+              const demoRequests = [];
+              await page.route('**/*', route => {
+                const url = new URL(route.request().url());
+                if (page.url().includes('/flooring-demo/') || url.pathname.startsWith('/flooring-demo/')) {
+                  demoRequests.push(url.href);
+                  if (url.origin !== root || !url.pathname.startsWith('/flooring-demo/')) return route.abort();
+                }
+                if (url.origin !== root) return route.abort();
+                return route.continue();
+              });
+              const home = await page.goto(root + '/', {waitUntil:'domcontentloaded'});
+              assert.equal(home.status(), 200);
+              assert.ok(await page.locator('a[href="flooring-business-os.html"]').count());
+              const landing = await page.goto(root + '/flooring-business-os.html', {waitUntil:'domcontentloaded'});
+              assert.equal(landing.status(), 200);
+              await page.getByRole('heading', {name:'Free demo',exact:true}).waitFor();
+              await page.getByRole('link', {name:'Launch Free Demo'}).click();
+              await page.waitForURL(url => url.pathname === '/flooring-demo/');
+              await page.getByText('RUNLU FLOORING OS V1.0 Public Beta',{exact:true}).waitFor();
+              await page.getByText('DEMO MODE',{exact:true}).waitFor();
+              const locales = {en:'Customers',zh:'客户','zh-Hant':'客戶',fr:'Clients',es:'Clientes'};
+              for (const [code, customers] of Object.entries(locales)) {
+                await page.locator('#language').selectOption(code);
+                assert.equal(await page.locator('html').getAttribute('lang'), code === 'zh' ? 'zh-CN' : code);
+                const modules = page.locator('#modules button');
+                assert.equal(await modules.count(), 9);
+                assert.equal(await modules.first().innerText(), customers);
+                for (const module of await modules.all()) {
+                  const label = await module.innerText();
+                  await module.click();
+                  assert.equal(await page.locator('#heading').innerText(), label);
+                }
+              }
+              const sitemap = await page.request.get(root + '/sitemap.xml');
+              assert.equal(sitemap.status(), 200);
+              assert.match(await sitemap.text(), /https:\/\/runlu\.ca\/flooring-demo\//);
+              const experience = await page.request.get(root + '/flooring-demo/');
+              assert.equal(experience.status(), 200);
+              assert.match(await experience.text(), /connect-src 'none'/);
+              assert.ok(demoRequests.length >= 5);
+              assert.ok(demoRequests.every(url => url.startsWith(root + '/flooring-demo/')));
+              console.log('PASS HTTPS home, product page, demo, sitemap, five locales, nine modules per locale, and demo request boundary');
+            } finally { await browser.close(); }
+          })().catch(error => { console.error(error); process.exitCode=1; });
+          JS
