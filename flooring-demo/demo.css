@@ -1,0 +1,59 @@
+:root{color-scheme:light;--paper:#f8f6f0;--ink:#172c25;--green:#245447;--muted:#495e55;--line:#d7dfd6;--card:#fffefa;font:16px/1.5 system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+.frame{width:min(1130px,calc(100% - 2.5rem));margin:auto}
+.bar,.intro,.section-head,.actions{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.bar{min-height:4.5rem;padding:.5rem 0}
+.bar strong{letter-spacing:.06em}
+.bar strong span{font-weight:500;letter-spacing:0}
+.language{display:flex;align-items:center;gap:.5rem}
+.intro{padding:2.8rem 0 1.6rem}
+.badge{display:inline-block;background:#e1ece3;color:#244d3f;border-radius:99px;padding:.25rem .75rem;font:700 .78rem/1.5 system-ui;letter-spacing:.09em}
+h1,h2,h3,p{margin:0}
+h1{font-family:Georgia,serif;font-size:clamp(2rem,6vw,3.65rem);line-height:1.1;margin:.6rem 0}
+h2{font-size:clamp(1.35rem,3vw,1.8rem)}
+p{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1.1rem}
+button,select,input{font:inherit;min-height:44px;border-radius:.55rem}
+button{border:1px solid var(--green);padding:.45rem .8rem;background:var(--green);color:white;cursor:pointer;text-align:center}
+button.secondary,nav button{background:var(--card);color:var(--ink);border-color:var(--line)}
+nav button[aria-current=true]{background:var(--green);color:white;border-color:var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9b6329;outline-offset:2px}
+.workspace{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:clamp(.85rem,3vw,1.6rem);margin-bottom:2rem}
+#notice:not(:empty){margin:.7rem 0;color:#214e3e}
+#records{display:grid;gap:.65rem;margin-top:1rem}
+.record{display:flex;justify-content:space-between;align-items:center;gap:.85rem;flex-wrap:wrap;border:1px solid var(--line);border-radius:.75rem;padding:.8rem;overflow-wrap:anywhere}
+.record h3{font-size:1rem}
+.actions{justify-content:flex-start;gap:.45rem}
+dialog{border:1px solid var(--line);border-radius:1rem;background:var(--card);color:var(--ink);width:min(31rem,calc(100% - 1.5rem));max-height:90dvh;overflow:auto;padding:1rem}
+dialog::backdrop{background:#172c2570}
+#fields{display:grid;gap:.6rem;margin:.75rem 0}
+#fields label{display:grid;gap:.2rem}
+select,input{border:1px solid #84968b;color:var(--ink);background:white;padding:.35rem .5rem;min-width:0}
+#form-error:not(:empty){color:#8b2b22;margin-bottom:.6rem}
+@media(max-width:40rem){.frame{width:calc(100% - 1.2rem)}.intro{padding-top:1.25rem}.record>.actions{width:100%}.record>.actions button{flex:1 1 auto}}
+.status-line{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.version{font-size:.82rem;font-weight:650;color:var(--muted)}
+.overview{background:#e8efe7;border:1px solid var(--line);border-radius:1rem;margin-bottom:1.15rem;padding:clamp(.85rem,3vw,1.45rem)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.9rem 0}
+.metrics div{background:var(--card);border:1px solid var(--line);border-radius:.65rem;padding:.6rem .7rem;overflow-wrap:anywhere}
+.metrics dt{color:var(--muted);font-size:.84rem}
+.metrics dd{margin:0;font-size:clamp(1rem,3vw,1.45rem);font-weight:700;font-variant-numeric:tabular-nums}
+.guide{border-top:1px solid #c6d2c7;padding-top:.4rem}
+.guide summary{cursor:pointer;font-weight:650;min-height:44px;padding:.6rem 0}
+.guide summary:focus-visible{outline:3px solid #9b6329;outline-offset:2px}
+.guide ol{padding-inline-start:1.4rem;margin:.5rem 0 .75rem}
+.workbench{display:grid;grid-template-columns:minmax(9.5rem,12rem) minmax(0,1fr);gap:1rem}
+#modules{flex-direction:column;flex-wrap:nowrap;align-self:start}
+#modules button{text-align:start}
+@media(max-width:55rem){
+  .workbench{display:block}
+  #modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #modules button{text-align:center;overflow-wrap:anywhere}
+}
+@media(max-width:26rem){
+  .metrics{gap:.35rem}
+  .metrics div{padding:.45rem}
+  #modules button{padding-inline:.35rem}
+}

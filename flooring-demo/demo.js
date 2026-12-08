@@ -1,0 +1,214 @@
+(() => {
+  "use strict";
+  const { initial, apply, stages, total } = FlooringDemoModel;
+  const { locales, translate } = FlooringDemoLanguage;
+  const $ = id => document.getElementById(id);
+  const sections = ["customers", ...stages, "admin"];
+  const stepActions = ["acceptQuote", "createPO", "orderMaterials", "receive", "finish", "issueInvoice", "recordPayment"];
+  const storageKey = "runlu_fos_demo_session_v1";
+  const guideKey = storageKey + "_guide_seen";
+  const requested = new URLSearchParams(location.search).get("lang");
+  let locale = locales.includes(requested) ? requested : "en";
+  let active = "customers";
+  let state = initial();
+  let onSubmit;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (saved?.version === state.version) state = saved;
+  } catch { /* The demo can also run with storage disabled. */ }
+
+  const t = key => translate(key, locale);
+  const money = cents => new Intl.NumberFormat(locale, { style: "currency", currency: "CAD" }).format(cents / 100);
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function button(key, action, relative = false) {
+    const node = element("button", t(key), relative ? "secondary" : "");
+    node.type = "button";
+    node.addEventListener("click", action);
+    return node;
+  }
+  function setState(next) {
+    state = next;
+    try { sessionStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* In-memory state remains available. */ }
+  }
+  function change(type, id, values, goTo) {
+    setState(apply(state, {type, id, values}));
+    if (goTo) active = goTo;
+    render();
+    $("notice").textContent = t("change");
+  }
+  function perform(action) {
+    try { action(); } catch (error) { $("notice").textContent = t(error.message in FlooringDemoLanguage.words ? error.message : "invalid"); }
+  }
+  function form(title, fields, callback) {
+    $("editor-title").textContent = t(title);
+    $("form-error").textContent = "";
+    $("fields").replaceChildren(...fields.map(({ key, value = "", choices, type = "text", optional = false }) => {
+      const label = element("label", t(key));
+      const input = element(choices ? "select" : "input");
+      input.name = key;
+      input.required = !optional;
+      if (choices) {
+        for (const item of choices) input.add(new Option(item.name, item.id));
+      } else {
+        input.type = type;
+        input.maxLength = 120;
+        if (type === "number") { input.min = "0"; input.step = ["unit", "amount"].includes(key) ? ".01" : "1"; }
+      }
+      if (value !== "") input.value = value;
+      label.append(input);
+      return label;
+    }));
+    onSubmit = callback;
+    $("editor").showModal();
+  }
+  function editEntity(type, row = {}) {
+    const fields = [{ key: "name", value: row.name }];
+    if (type === "customers") fields.push({ key: "note", value: row.note, optional: true });
+    if (type === "materials") fields.push({ key: "stock", value: row.stock ?? 0, type: "number" });
+    form(row.id ? "edit" : "add", fields, values => {
+      const record = { name: values.name.trim() };
+      if (type === "customers") record.note = values.note.trim();
+      if (type === "materials") record.stock = Number(values.stock);
+      change(type, row.id, record);
+    });
+  }
+  function quote(row = {}, customer) {
+    if (!state.customers.length || !state.materials.length) {
+      $("notice").textContent = t("invalid");
+      return;
+    }
+    form(row.id ? "edit" : "createQuote", [
+      { key: "customer", choices: state.customers, value: customer || row.customer },
+      { key: "material", choices: state.materials, value: row.material },
+      { key: "quantity", value: row.quantity ?? 1, type: "number" },
+      { key: "unit", value: row.unit ? row.unit / 100 : 25, type: "number" }
+    ], values => change("jobs", row.id, {
+      customer: Number(values.customer), material: Number(values.material), quantity: Number(values.quantity), unit: Math.round(Number(values.unit) * 100)
+    }, "quotes"));
+  }
+  function advance(row) {
+    const key = stepActions[row.stage];
+    const nextSection = stages[row.stage + 1] || "payments";
+    if (row.stage === 2) {
+      form(key, [{ key: "supplier", choices: state.suppliers }], values => change("advance", row.id, {supplier: Number(values.supplier)}, nextSection));
+    } else if (row.stage === 4) {
+      form(key, [{ key: "date", type: "date", value: row.date }], values => change("advance", row.id, {date: values.date}, nextSection));
+    } else if (row.stage === 6) {
+      form(key, [{ key: "amount", type: "number", value: (total(row) - (row.received || 0)) / 100 }], values =>
+        change("advance", row.id, {amount: Math.round(Number(values.amount) * 100)}, nextSection));
+    } else {
+      perform(() => change("advance", row.id, {}, nextSection));
+    }
+  }
+  function remove(type, id) {
+    if (confirm(t("removeConfirm"))) perform(() => change(type + "Delete", id));
+  }
+  function card(title, detail, actions = []) {
+    const node = element("article", "", "record");
+    const summary = element("div");
+    summary.append(element("h3", title));
+    if (detail) summary.append(element("p", detail));
+    node.append(summary);
+    if (actions.length) {
+      const controls = element("div", "", "actions");
+      controls.append(...actions);
+      node.append(controls);
+    }
+    return node;
+  }
+  function entityCard(type, row) {
+    const actions = [button("edit", () => editEntity(type, row), true), button("remove", () => remove(type, row.id), true)];
+    if (type === "customers") actions.unshift(button("createQuote", () => quote({}, row.id)));
+    return card(row.name, type === "materials" ? t("stock") + " · " + row.stock : row.note, actions);
+  }
+  function jobCard(row) {
+    const step = stages[row.stage];
+    const customer = state.customers.find(item => item.id === row.customer);
+    const material = state.materials.find(item => item.id === row.material);
+    const actions = [];
+    if (step === active) actions.push(button(stepActions[row.stage], () => advance(row)));
+    if (active === "quotes" && row.stage === 0) actions.push(button("edit", () => quote(row), true), button("remove", () => remove("jobs", row.id), true));
+    const balance = active === "payments" ? " · " + t("balance") + " " + money(total(row) - (row.received || 0)) : "";
+    const supplier = state.suppliers.find(item => item.id === row.supplier);
+    const stage = step ? t(step) : t("paid");
+    const date = row.date ? " · " + new Intl.DateTimeFormat(locale, {dateStyle:"medium", timeZone:"UTC"}).format(new Date(row.date + "T00:00:00Z")) : "";
+    const details = [material?.name, row.quantity + " " + t("quantity"), money(total(row)), stage, supplier?.name].filter(Boolean).join(" · ");
+    return card("DEMO-" + row.id + " · " + customer?.name, details + balance + date, actions);
+  }
+  function renderMetrics() {
+    const rows = [
+      ["openJobs", state.jobs.filter(job => job.stage < stages.length).length],
+      ["settledJobs", state.jobs.filter(job => job.stage === stages.length).length],
+      ["openBalance", money(state.jobs.filter(job => stages[job.stage] === "payments")
+        .reduce((balance, job) => balance + total(job) - (job.received || 0), 0))]
+    ];
+    $("metrics").replaceChildren(...rows.map(([key, value]) => {
+      const cell = element("div");
+      cell.append(element("dt", t(key)), element("dd", String(value)));
+      return cell;
+    }));
+  }
+  function render() {
+    document.documentElement.lang = locale === "zh" ? "zh-CN" : locale;
+    document.title = t("demoTitle");
+    $("language").value = locale;
+    for (const node of document.querySelectorAll("[data-text]")) node.textContent = t(node.dataset.text);
+    renderMetrics();
+    $("notice").textContent = "";
+    $("modules").setAttribute("aria-label", t("modules"));
+    $("modules").replaceChildren(...sections.map(key => {
+      const tab = button(key, () => { active = key; render(); $("modules").querySelector('[aria-current="true"]').focus(); });
+      tab.setAttribute("aria-current", String(active === key));
+      return tab;
+    }));
+    $("heading").textContent = t(active);
+    $("description").textContent = t(active + "Help");
+    const actions = { customers: () => editEntity("customers"), quotes: () => quote(), inventory: () => editEntity("materials"), admin: () => editEntity("suppliers") };
+    $("toolbar").replaceChildren(...(actions[active] ? [button("add", actions[active])] : []));
+    const cards = state.jobs.filter(row => stages.indexOf(active) >= 0 && row.stage >= stages.indexOf(active)).map(jobCard);
+    if (active === "customers") cards.push(...state.customers.map(row => entityCard("customers", row)));
+    if (active === "inventory") cards.push(element("h3", t("materials")), ...state.materials.map(row => entityCard("materials", row)));
+    if (active === "admin") {
+      cards.push(element("h3", t("suppliers")), ...state.suppliers.map(row => entityCard("suppliers", row)), element("h3", t("activity")));
+      cards.push(...state.activity.map(event => card(t("change") + " · #" + event.id)));
+    }
+    $("records").replaceChildren(...(cards.length ? cards : [element("p", t("empty"))]));
+  }
+  $("language").addEventListener("change", event => { locale = event.target.value; render(); });
+  $("reset").addEventListener("click", () => {
+    if (!confirm(t("resetConfirm"))) return;
+    setState(initial());
+    active = "customers";
+    $("guide").open = true;
+    render();
+  });
+  $("cancel").addEventListener("click", () => $("editor").close());
+  $("form").addEventListener("submit", event => {
+    event.preventDefault();
+    try {
+      onSubmit(Object.fromEntries(new FormData(event.currentTarget)));
+      $("editor").close();
+      $("heading").tabIndex = -1;
+      $("heading").focus();
+    } catch (error) {
+      $("form-error").textContent = t(error.message in FlooringDemoLanguage.words ? error.message : "invalid");
+    }
+  });
+  try { $("guide").open = sessionStorage.getItem(guideKey) !== "1"; }
+  catch { $("guide").open = true; }
+  $("guide").addEventListener("toggle", () => {
+    if (!$("guide").open) {
+      try { sessionStorage.setItem(guideKey, "1"); } catch { /* Guide remains usable without storage. */ }
+    }
+  });
+  $("close-guide").addEventListener("click", () => {
+    $("guide").open = false;
+    $("guide").querySelector("summary").focus();
+  });
+  render();
+})();

@@ -1,3 +1,4 @@
+import '../flooring-demo/language.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -55,6 +56,22 @@ const failures = [];
 for (const file of pages) {
   const rel = path.relative(root, file);
   if (excluded.has(rel) || excludedPrefixes.some(prefix => rel.startsWith(prefix))) continue;
+  if (rel === 'flooring-demo/index.html') {
+    const edition = fs.readFileSync(file, 'utf8');
+    const {locales, words} = globalThis.FlooringDemoLanguage;
+    const selector = edition.match(/<select id="language">([\s\S]*?)<\/select>/)?.[1] || '';
+    for (const locale of ['en', 'zh', 'zh-Hant', 'fr', 'es']) {
+      if (!locales.includes(locale) || !selector.includes(`value="${locale}"`)) failures.push(`${rel}: missing demo language ${locale}`);
+    }
+    for (const [key, row] of Object.entries(words)) {
+      if (row.length !== locales.length || row.some(value => !value.trim())) failures.push(`${rel}: incomplete demo translations for ${key}`);
+    }
+    for (const [, key] of edition.matchAll(/data-text="([^"]+)"/g)) {
+      if (!Object.hasOwn(words, key)) failures.push(`${rel}: missing demo translation key ${key}`);
+    }
+    if (!edition.includes('src="./language.js"')) failures.push(`${rel}: standalone language catalog is not loaded`);
+    continue;
+  }
   // Research serves complete, independently indexable language editions.
   const research = rel.match(/^everyday-research\/(index|er-00[1234])(?:-(zh|fr|es))?\.html$/);
   if (research) {
