@@ -35,16 +35,20 @@ function pageCap(query,maxSize){
  }
  return {query,limits:result};
 }
-export async function readLifetimeSegments({account,token,host,start,end,query,fetcher=fetch}){
+export async function readLifetimeSegments({account,token,host,start,end,query,fetcher=(input,init)=>globalThis.fetch(input,init)}){
  if(!account||!token||!host||typeof query!=='string')throw Error('Missing lifetime configuration');
  async function graph(document,vars){
-   const r=await fetcher(ENDPOINT,{method:'POST',redirect:'error',
-     headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},
-     signal:AbortSignal.timeout(12000),body:JSON.stringify({query:document,variables:{accountTag:account,...vars}})});
-   if(!r.ok)throw Error('Lifetime provider request failed');
-   const p=await r.json(), list=p?.data?.viewer?.accounts;
-   if(p?.errors?.length||!Array.isArray(list)||list.length!==1)throw Error('Lifetime data unavailable');
-   return list[0];
+   // Some Worker APIs require the runtime receiver. A portable timeout avoids a runtime-only static method.
+   const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),12000);
+   try{
+     const r=await fetcher(ENDPOINT,{method:'POST',redirect:'error',
+       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},
+       signal:controller.signal,body:JSON.stringify({query:document,variables:{accountTag:account,...vars}})});
+     if(!r.ok)throw Error('Lifetime provider request failed');
+     const p=await r.json(), list=p?.data?.viewer?.accounts;
+     if(p?.errors?.length||!Array.isArray(list)||list.length!==1)throw Error('Lifetime data unavailable');
+     return list[0];
+   }finally{clearTimeout(timeout);}
  }
  const flags=(await graph(SETTINGS,{}))?.settings?.[DATASET];
  if(!flags?.enabled||!safeInt(flags.maxPageSize)||flags.maxPageSize<2)throw Error('Lifetime dataset unavailable');

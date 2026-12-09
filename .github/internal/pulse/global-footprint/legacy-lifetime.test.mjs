@@ -59,3 +59,17 @@ test('Failure, capped dimensions, inconsistent metadata and out-of-slice dates a
 test('Unexpected deployed legacy source cannot be rewired accidentally',()=>{
  assert.throws(()=>stageLegacyLifetime('async function fetchLifetime(env) {}'));
 });
+
+test('Default outbound fetch keeps the Worker global receiver and uses a request signal',async()=>{
+ const original=globalThis.fetch;
+ globalThis.fetch=function(_url,init){
+  assert.equal(this,globalThis);
+  assert.equal(init.signal instanceof AbortSignal,true);
+  const q=JSON.parse(init.body);
+  return Promise.resolve(
+   q.query.includes('LifetimeLimits')?envelope({settings:{rumPageloadEventsAdaptiveGroups:cap}}):envelope(sample(q.variables.start))
+  );
+ };
+ try{const r=await readLifetimeSegments(opts);assert.equal(r.account.totals[0].count,9);}
+ finally{globalThis.fetch=original;}
+});
