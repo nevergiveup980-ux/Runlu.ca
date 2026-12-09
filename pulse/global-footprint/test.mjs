@@ -6,6 +6,7 @@ import {normalize,summarize} from './data.mjs';
 import {appendSnapshot,readFootprint,readCumulative,handleFootprint,captureWindows,calgaryDate} from './server.mjs';
 import world,{continents} from './world.mjs';
 import {L} from './strings.mjs';
+import {pulseWithFootprint} from './integration.mjs';
 const host='fixture.example', options={authorize:async()=>true,host,deliveryHost:'test.example',assets:{'index.html':'fixture'}};
 const manual={source:'manual',host,days:7,recordedOn:'2026-09-03',countries:[{code:'FR',views:3},{code:'US',views:9}]};
 const api={source:'cloudflare',host,days:30,recordedOn:'2026-10-03',from:'2026-09-03',through:'2026-10-02',sampled:true,metric:'page_views',hostScope:'exact',complete:true,hostViews:27,unknownViews:2,countries:[{code:'FR',views:5},{code:'JP',views:20}]};
@@ -141,6 +142,30 @@ test('Cumulative archive streams beyond both the regular display cap and a daily
  const {snapshot}=await readCumulative(db,host);
  assert.deepEqual([snapshot.from,snapshot.through,snapshot.coveredDays,snapshot.gapDays,snapshot.hostViews],
   [stamp(0),stamp(129),130,0,27*130]);
+});
+test('Overview links to the private footprint while original markup and routes stay intact',async()=>{
+ const original='<html><body><header><h1>Legacy PULSE</h1></header><section id="existing-chart">Trend and referrals</section></body></html>';
+ const legacy=async(req)=>{
+   const p=new URL(req.url).pathname;
+   return p==='/api/analytics'?Response.json({summary:{visits:5}})
+     :new Response(original,{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':"default-src 'self'; style-src 'self' 'unsafe-inline'",etag:'old'}});
+ };
+ const opts={...options,legacyFetch:legacy};
+ const r=await pulseWithFootprint(new Request('https://test.example/'),{},{},opts);
+ const html=await r.text();
+ assert.equal(html.replace(/<p style="margin:0[^]*?<\/p>/,''),original);
+ assert.match(html,/href="\/global-footprint\//);
+ assert.equal(r.headers.get('etag'),null);
+ assert.match(r.headers.get('content-security-policy'),/default-src/);
+ assert.equal(r.headers.get('cache-control'),'private, no-store');
+ for(const [url,authorize] of [['https://test.example/',()=>false],['https://alternate.example/',()=>true],['https://test.example/unrelated',()=>true]]){
+  const r=await pulseWithFootprint(new Request(url),{},{},{...opts,authorize});
+  assert.equal(await r.text(),original);
+ }
+ const api=await pulseWithFootprint(new Request('https://test.example/api/analytics?days=7'),{},{},opts);
+ assert.deepEqual(await api.json(),{summary:{visits:5}});
+ const denied=await pulseWithFootprint(new Request('https://test.example/global-footprint/'),{},{},{...opts,authorize:()=>false,legacyFetch:()=>{throw Error('Unexpected fallback');}});
+ assert.equal(denied.status,401);
 });
 test('Five complete locale packs; map contains tested regions and continent classifiers',()=>{
  const ref=Object.keys(L.en);

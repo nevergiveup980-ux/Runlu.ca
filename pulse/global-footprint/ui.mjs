@@ -70,6 +70,7 @@ async function load(){
  }catch{if(count!==token)return;failed=true;}
  repaint();
 }
+if(document.documentElement.hasAttribute('data-owner-preview'))$('overviewLink').href='https://pulse.runlu.ca/';
 lsel.addEventListener('change',()=>{language=lsel.value;try{localStorage.setItem('runlu-pulse-footprint-language',language);}catch{}repaint();});
 wsel.addEventListener('change',()=>{archive=null;load();});
 load();
