@@ -28,6 +28,9 @@ on:
       - 'notes/making-peace-with-imperfection.html'
       - 'docs/philosophy-imperfection-*.md'
       - 'scripts/check-stories-philosophy-08.mjs'
+      - 'notes/stop-trying-to-prove-ourselves.html'
+      - 'docs/philosophy-prove-ourselves-*.md'
+      - 'scripts/check-stories-philosophy-09.mjs'
       - 'sitemap.xml'
       - '.github/workflows/stories-philosophy-check.yml'
   workflow_dispatch:
@@ -56,3 +59,4 @@ jobs:
           node scripts/check-stories-philosophy-06.mjs
           node scripts/check-stories-philosophy-07.mjs
           node scripts/check-stories-philosophy-08.mjs
+          node scripts/check-stories-philosophy-09.mjs
