@@ -61,6 +61,34 @@ test('Capture accepts supported windows only, never manufactures history',async(
  assert.equal(calgaryDate(new Date('2026-12-09T05:30:00Z')),'2026-12-08');
  assert.equal(calgaryDate(new Date('2026-07-01T05:30:00Z')),'2026-06-30');
 });
+test('Stale complete windows cannot claim a date; valid retry persists across a Calgary DST boundary',async()=>{
+ const db=dbFixture(), now=new Date('2026-11-02T05:30:00Z');
+ const fixture={...api,days:7,recordedOn:'2026-11-01',from:'2026-10-01',through:'2026-10-07'};
+ const run=(row)=>captureWindows({db,host,now,readWindow:async({days,from,through,recordedOn,timeZone})=>{
+   if(days!==7)return null;
+   assert.deepEqual([from,through,recordedOn,timeZone],['2026-10-25','2026-10-31','2026-11-01','America/Edmonton']);
+   return row;
+ }});
+ const stale=await run(fixture);
+ assert.equal(stale[0].status,'rejected');assert.match(stale[0].reason.message,/Provider scope mismatch/);
+ assert.equal((await readFootprint(db,host,7)).snapshot,null);
+ const good=await run({...fixture,from:'2026-10-25',through:'2026-10-31'});
+ assert.equal(good[0].value.inserted,true);
+ assert.equal((await readFootprint(db,host,7)).snapshot.through,'2026-10-31');
+});
+test('New countries follow the selected snapshot date, including archives and empty windows',async()=>{
+ const db=dbFixture();
+ await appendSnapshot(db,manual);
+ await appendSnapshot(db,{...api,days:7,recordedOn:'2026-09-10',from:'2026-09-03',through:'2026-09-09',hostViews:3,unknownViews:0,countries:[{code:'FR',views:3}]});
+ const latest=await readFootprint(db,host,7);
+ assert.equal(latest.newlyObservedOn,'2026-09-10');
+ assert.deepEqual(latest.newlyObserved,[]);
+ const past=await readFootprint(db,host,7,{recordedOn:manual.recordedOn,source:'manual'});
+ assert.deepEqual(past.newlyObserved.map(o=>o.code),['FR','US']);
+ const missing=await readFootprint(db,host,90);
+ assert.equal(missing.newlyObservedOn,null);
+ assert.deepEqual(missing.newlyObserved,[]);
+});
 test('Five complete locale packs; map contains tested regions and continent classifiers',()=>{
  const ref=Object.keys(L.en);
  for(const pack of Object.values(L)){assert.deepEqual(Object.keys(pack),ref);assert(ref.every(k=>pack[k]));}

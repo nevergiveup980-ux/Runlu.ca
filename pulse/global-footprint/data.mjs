@@ -31,10 +31,10 @@ export function normalize(s){
 }
 export function summarize(snapshot,observed=[],history=[]){
  const dates=new Map(observed.map(r=>[r.code,r.recordedOn]));
- const latest=observed.reduce((d,r)=>!d||r.recordedOn>d?r.recordedOn:d,null);
+ const selectedDate=snapshot?.recordedOn??null;
  return {snapshot:snapshot?{...snapshot,countries:[...snapshot.countries].sort((a,b)=>b.views-a.views||a.code.localeCompare(b.code))
  .map(r=>({...r,share:pct(r.views,snapshot.knownCountryViews),firstRecordedOn:dates.get(r.code)??snapshot.recordedOn}))}:null,
- cumulativeCountries:observed.length,latestRecordedOn:latest,
- newlyObserved:observed.filter(r=>r.recordedOn===latest),history,
+ cumulativeCountries:observed.length,newlyObservedOn:selectedDate,
+ newlyObserved:selectedDate?observed.filter(r=>r.recordedOn===selectedDate):[],history,
  attribution:{countryToContent:null,countryToLanguage:null}};
 }

@@ -44,7 +44,7 @@ function repaint(){
  $('unknownViews').textContent=fmt(s?.unknownViews);
  $('internalViews').textContent=fmt(s?.internalViews);
  $('externalViews').textContent=fmt(s?.externalEstimate);
- $('new').replaceChildren(...(current?.newlyObserved?.length ? current.newlyObserved.map(r=>o('li',display(r.code)+' · '+date(r.recordedOn))) : [o('li',t('noNew'))]));
+ $('new').replaceChildren(...(current?.newlyObserved?.length ? current.newlyObserved.map(r=>o('li',display(r.code)+' · '+date(r.recordedOn))) : [o('li',t(s?'noNew':'unavailable'))]));
  $('archive').replaceChildren(...(current?.history?.length ? current.history.map(r=>{
   const item=o('li',''), label=date(r.recordedOn)+' · '+t(r.source==='manual'?'sourceManual':'sourceCloudflare');
   if(!document.documentElement.hasAttribute('data-owner-preview')){

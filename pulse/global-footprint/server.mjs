@@ -56,12 +56,15 @@ export async function handleFootprint(request,{authorize,db,host,assets}){
 }
 // Call from an existing authorized schedule only after the exact provider adapter is verified.
 // Adapter returns null for unsupported windows. No end-user endpoint writes historical data.
+// Shift date-only Gregorian labels; do not subtract 24 hours from local instants across DST.
+const shiftDate=(date,days)=>new Date(Date.parse(date)+days*86400000).toISOString().slice(0,10);
 export async function captureWindows({db,host,readWindow,now=new Date()}){
  const recordedOn=calgaryDate(now);
  return Promise.allSettled(WINDOWS.map(async days=>{
-   const s=await readWindow({host,days,recordedOn,timeZone:'America/Edmonton'});
+   const from=shiftDate(recordedOn,-days), through=shiftDate(recordedOn,-1);
+   const s=await readWindow({host,days,recordedOn,timeZone:'America/Edmonton',from,through});
    if(!s)return {days,status:'unavailable'};
-   if(s.source!=='cloudflare' || !validDate(s.from) || !validDate(s.through) || s.through>recordedOn || s.host!==host || s.days!==days || s.recordedOn!==recordedOn)throw Error('Provider scope mismatch');
+   if(s.source!=='cloudflare' || s.from!==from || s.through!==through || s.host!==host || s.days!==days || s.recordedOn!==recordedOn)throw Error('Provider scope mismatch');
    return {days,...await appendSnapshot(db,s)};
  }));
 }
