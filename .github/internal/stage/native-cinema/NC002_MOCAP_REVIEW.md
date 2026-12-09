@@ -46,9 +46,10 @@ mechanics under test; it cannot grade naturalness or replace the owner's iPhone 
 
 ## Optional trailing knee retouch
 
-Use `--rear-extension` to correct the captured trailing left knee at frame 66
-(2.708 s). It preserves the original toe point, body trajectory, arms, leading foot,
-camera and timing, and fades the correction in/out over frames 63–70. It does not
+Use `--rear-extension` to correct the trailing left knee at the two owner-marked
+frames, 34 (1.375 s) and 66 (2.708 s). The first adjustment fades over frames
+33–38; the second uses frames 63–70. Both preserve the original toe point,
+body trajectory, arms, leading foot, camera and timing. It does not
 lock the knee or remove the recorded bending during the swing that follows.
 Run the pose checker with `--baseline ORIGINAL/pose-metrics.json` to validate both
 versions; use `--poses-only` to produce the metric files in each render mode.

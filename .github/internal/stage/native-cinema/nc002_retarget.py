@@ -33,9 +33,14 @@ class Retarget:
     @staticmethod
     def extend_trailing_leg(frame, hip, ankle, pitch, thigh, shin):
         """Extend around the sole's toe, not by moving the planted front leg."""
-        # Pinned 104_02 transition: source frame 611 is review frame 66 (2.708 s).
-        begin, peak, end = 591, 611, 636
-        if frame <= begin or frame >= end or pitch >= 0:
+        # Pinned 104_02: source frames 451 / 611 are review frames 34 / 66.
+        if 436 < frame < 476:
+            begin, peak, end, degrees = 436, 451, 476, 15.
+        elif 591 < frame < 636:
+            begin, peak, end, degrees = 591, 611, 636, 18.
+        else:
+            return ankle, pitch
+        if pitch >= 0:
             return ankle, pitch
         u = (frame-begin)/(peak-begin) if frame <= peak else (end-frame)/(end-peak)
         blend = u*u*u*(10+u*(-15+6*u))
@@ -46,7 +51,9 @@ class Retarget:
         # Bound the extension to the unchanged hip and leg lengths; leave a natural soft knee.
         reach = (ankle-hip).length
         flex = acos(max(-1., min(1., (reach**2-thigh**2-shin**2)/(2*thigh*shin))))
-        soft_knee = max(.14, flex-radians(18)*blend)
+        if peak == 451 and flex <= .14:
+            return ankle, pitch
+        soft_knee = max(.14, flex-radians(degrees)*blend)
         limit = (thigh**2 + shin**2 + 2*thigh*shin*cos(soft_knee))**.5
         if (toe_anchor-toe_vector(target)-hip).length > limit:
             low, high = pitch, target

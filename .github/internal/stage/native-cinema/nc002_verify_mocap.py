@@ -29,7 +29,7 @@ def verify_retouch(baseline, fixed):
     if len(baseline) != len(fixed) or len(fixed) != 120:
         raise ValueError('expected two sequences of 120 poses')
     changed = [i for i,(a,b) in enumerate(zip(baseline,fixed),1) if a != b]
-    if changed != list(range(63,71)):
+    if changed != list(range(33,39))+list(range(63,71)):
         raise ValueError(f'unexpected change to motion range: {changed}')
     def toe(f):
         p=f['pitch']; x,y,z=f['ankle']
@@ -40,11 +40,14 @@ def verify_retouch(baseline, fixed):
             raise ValueError('the root, opposite leg or arms changed')
         if dist(toe(a['feet']['L']),toe(b['feet']['L'])) > 1e-6:
             raise ValueError('the trailing toe anchor moved')
-    old, new = (p[65]['feet']['L']['kneeFlex'] for p in (baseline,fixed))
-    if not 8 <= new <= 15 or old-new < 15:
-        raise ValueError('correction at the user-selected frame did not meet its target')
-    return {'edited_frames': changed, 'frame_66_before_deg': round(old,1),
-            'frame_66_after_deg': round(new,1)}
+    report = {'edited_frames': changed}
+    for frame, reduction in ((34,14),(66,15)):
+        old, new = (p[frame-1]['feet']['L']['kneeFlex'] for p in (baseline,fixed))
+        if not 8 <= new <= 15 or old-new < reduction:
+            raise ValueError(f'correction at frame {frame} did not meet its target')
+        report.update({f'frame_{frame}_before_deg':round(old,1),
+                       f'frame_{frame}_after_deg':round(new,1)})
+    return report
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
