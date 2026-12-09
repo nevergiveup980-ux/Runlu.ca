@@ -86,3 +86,33 @@ ffmpeg -framerate 24 -i /tmp/nc002-rain/frame-%04d.png -i /tmp/nc002-rain/review
 The foley validates its six pinned contact cues against the rotating soles in
 the measured pose sequence. It reuses the original deterministic stereo rain,
 wind and wet footstep synthesizer. The OIDN cleanup is optional and unchanged.
+
+## Full ten-second continuous take
+
+Add `--full-rain-shot` to the rain review flags. The shot clock is 24 fps:
+30 new approach frames, 120 approved walk/stop frames, then 90 new frames.
+The tail smoothly settles onto the recorded standing pose before an authored
+head-led turn toward the shop window, with the shoulders following and the
+camera creeping in. No extra gait cycle, still-frame hold, or synthetic footfalls
+after the last step. Use a second output path; do not overwrite the five-second
+baseline or eleven-second master.
+
+```sh
+blender -b -t 7 --python-exit-code 1 --python nc002_mocap_review.py -- \
+  --motion /tmp/nc002-joints.json --out /tmp/nc002-full --samples 5 \
+  --rear-extension --umbrella-review --rain-review --full-rain-shot
+python nc002_verify_mocap.py /tmp/nc002-full/pose-metrics.json \
+  --full-core /tmp/nc002-approved/pose-metrics.json
+python nc002_rain_foley.py --poses /tmp/nc002-full/pose-metrics.json --wav /tmp/full.wav
+ffmpeg -framerate 24 -i /tmp/nc002-full/frame-%04d.png -i /tmp/full.wav \
+  -t 10 -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 128k \
+  -af volume=4dB -movflags +faststart /tmp/nc002-full.mp4
+```
+
+To reuse the exact 120 approved frames, use `--extension-frames-only`, compare
+the approved and full pose files using the command above, then map the old frame
+numbers 1–120 to positions 31–150. In the distributed review, the approved,
+already-denoised core images are reused byte for byte; only the 120 new images
+are denoised. Audio is remixed continuously with eight pose-checked contacts;
+the first right-heel contact of the shared take is detected one frame earlier
+when pre-roll is available, and must not be sounded twice.

@@ -5,6 +5,8 @@ import json
 from math import cos, dist, isfinite, sin
 from pathlib import Path
 
+from nc002_timeline import CORE, FULL, PRE_ROLL
+
 def verify(poses):
     if len(poses) != 120:
         raise ValueError('expected 120 poses at 24 fps')
@@ -73,13 +75,38 @@ def verify_umbrella(baseline, held):
     return {'unchanged_walk_frames':len(held),'max_grip_error_m':max(grip),
             'min_canopy_margin_pct':round(100*min(framing),2)}
 
+def verify_full_shot(approved, full):
+    if len(full)!=FULL or len(approved)!=CORE:
+        raise ValueError('expected full and accepted core poses')
+    if approved!=full[PRE_ROLL:PRE_ROLL+CORE]:
+        raise ValueError('accepted core differs from the extended shot')
+    margins=[p['carry']['canopy_margin'] for p in full]
+    grips=[p['carry']['palm_anchor_error'] for p in full]
+    if not all(map(isfinite,margins+grips)) or min(margins)<.01 or max(grips)>1e-5:
+        raise ValueError('full shot clips the canopy or loses the grip')
+    if max(p['carry']['elbow_reach_error'] for p in full)>1e-5:
+        raise ValueError('full shot has a held wrist out of reach')
+    tail=full[PRE_ROLL+CORE:]
+    peak=max(p.get('look',[0.])[0] for p in tail)
+    if not .8<peak<1.0:
+        raise ValueError('no visible final head turn')
+    if any(full[i]['feet'][tag]['ankle']!=full[-1]['feet'][tag]['ankle']
+           for i in range(FULL-48,FULL) for tag in ('L','R')):
+        raise ValueError('boot positions move after settling')
+    return {'full_frames':FULL,'identical_core_frames':CORE,'max_grip_error_m':max(grips),
+            'canopy_margin_pct':round(min(margins)*100,2),'head_turn_deg':round(peak*180/3.14159265,1)}
+
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('poses',type=Path)
     cli.add_argument('--baseline',type=Path)
     cli.add_argument('--empty-hand',type=Path)
+    cli.add_argument('--full-core',type=Path)
     args = cli.parse_args()
     poses=json.loads(args.poses.read_text())
+    if args.full_core:
+        print(json.dumps(verify_full_shot(json.loads(args.full_core.read_text()),poses)))
+        raise SystemExit(0)
     report=verify(poses)
     if args.baseline:
         report.update(verify_retouch(json.loads(args.baseline.read_text()),poses))

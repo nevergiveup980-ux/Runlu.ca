@@ -16,6 +16,9 @@ from nc002_rig import Rig
 from engine import SceneBuilder, mat
 
 
+from nc002_timeline import CORE, FPS, FULL, PRE_ROLL, full_shot
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--out',type=Path,required=True)
@@ -23,19 +26,26 @@ def main():
     p.add_argument('--poses-only',action='store_true')
     p.add_argument('--umbrella-review',action='store_true',help='show a right-hand open umbrella while preserving the walk')
     p.add_argument('--rain-review',action='store_true',help='set the shot on the existing wet archive street')
+    p.add_argument('--full-rain-shot',action='store_true',help='ten-second approach and stop/look extension on the rain street')
+    p.add_argument('--extension-frames-only',action='store_true',help='reuse the already rendered core after verifying pose equivalence')
     p.add_argument('--rear-extension',action='store_true',help='apply the pinned CMU 104_02 toe-off retouch')
     p.add_argument('--source-start',type=int,default=286)
     p.add_argument('--first',type=int,default=1)
-    p.add_argument('--last',type=int,default=120)
+    p.add_argument('--last',type=int)
     p.add_argument('--samples',type=int,default=4)
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
+    a.last=a.last or (FULL if a.full_rain_shot else CORE)
+    if a.full_rain_shot and (not a.rain_review or a.source_start!=286):
+        p.error('full rain shot uses the pinned rain review')
+    if a.extension_frames_only and not a.full_rain_shot:
+        p.error('extension-only applies to the full rain shot')
     if a.rain_review and not (a.umbrella_review and a.rear_extension):
         p.error('rain review needs --umbrella-review and --rear-extension')
     samples=json.loads(a.motion.read_text(encoding='utf-8'))
     m=Retarget(samples,a.source_start,rear_extension=a.rear_extension,umbrella_review=a.umbrella_review)
-    if not (1<=a.first<=a.last<=120 and 1<=a.samples<=128):
+    if not (1<=a.first<=a.last<=(FULL if a.full_rain_shot else CORE) and 1<=a.samples<=128):
         p.error('invalid frame range or samples')
-    if not 7<=a.source_start<=len(samples)-1-(a.last-1)*5:
+    if (a.full_rain_shot and len(samples)<886) or (not a.full_rain_shot and not 7<=a.source_start<=len(samples)-1-(a.last-1)*5):
         p.error('source must cover the requested 120 Hz motion')
     a.out.mkdir(parents=True,exist_ok=True)
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
@@ -93,12 +103,21 @@ def main():
     cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();s.camera=cam
     if a.umbrella_review:
         canopy=next(obj for obj in char.umbrella.children if obj.name.startswith('Waterproof eight-panel canopy'))
+    base_cam=cam.location.copy()
+    base_scale=data.ortho_scale
     for frame in range(a.first,a.last+1):
-        s.frame_set(frame);m.pose(char,a.source_start+(frame-1)*5)
+        s.frame_set(frame)
+        if a.full_rain_shot:
+            source,truck,scale,look,turn,breath=full_shot(frame)
+            cam.location=base_cam+Vector((0,truck,0))
+            data.ortho_scale=base_scale*scale
+            m.pose(char,source,look,turn,breath)
+        else:
+            m.pose(char,a.source_start+(frame-1)*5)
         if street is not None:
             char.arm.location+=origin
             bpy.context.view_layer.update()
-            t=(frame-1)/24
+            t=(frame-1-(PRE_ROLL if a.full_rain_shot else 0))/FPS
             rim=char.umbrella.matrix_world @ Vector((0,0,char.p['shaft_length']))
             radius2=(char.p['radius']*char.scale*.96)**2
             values=[]
@@ -117,7 +136,8 @@ def main():
                 for p in canopy.bound_box]
             m.world[-1]['carry']['canopy_margin']=min(min(q.x,q.y,1-q.x,1-q.y) for q in uv)
         s.render.filepath=str((a.out/f'frame-{frame:04d}.png').resolve())
-        if not a.poses_only:
+        render_core=not(a.extension_frames_only and PRE_ROLL<frame<=PRE_ROLL+CORE)
+        if not a.poses_only and render_core:
             bpy.ops.render.render(write_still=True)
     (a.out/'pose-metrics.json').write_text(json.dumps(m.world))
 

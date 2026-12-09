@@ -6,16 +6,18 @@ from math import cos, sin
 from pathlib import Path
 
 from nc002_audio import write_audio
+from nc002_timeline import CORE, FPS, FULL, PRE_ROLL
 
 # Approved clip starts during a right-heel contact. Last event is the close step.
 CONTACTS = ((1,'R'),(15,'L'),(30,'R'),(44,'L'),(60,'R'),(78,'L'))
-FPS = 24
+FULL_CONTACTS = ((1,'R'),(15,'L'),(30,'R')) + tuple((frame+PRE_ROLL,tag) for frame,tag in CONTACTS[1:])
 
 def cue_points(poses):
-    if len(poses) != 120:
-        raise ValueError('use the full five-second fixed-camera take')
+    if len(poses) not in (CORE,FULL):
+        raise ValueError('use a full five- or ten-second take')
+    contacts=FULL_CONTACTS if len(poses)==FULL else CONTACTS
     cues=[]
-    for frame,tag in CONTACTS:
+    for frame,tag in contacts:
         foot=poses[frame-1]['feet'][tag]
         z=foot['ankle'][2]; slope=foot['pitch']
         # Check the rotating toe/heel clearance for the actual retargeted ankle.
@@ -33,9 +35,10 @@ def main():
     parser.add_argument('--poses',type=Path,required=True)
     parser.add_argument('--wav',type=Path,required=True)
     a=parser.parse_args()
-    points=cue_points(json.loads(a.poses.read_text()))
-    write_audio(a.wav,120/FPS,points,seed=1402)
-    print(json.dumps({'rate':48000,'cue_frames':[f for f,_ in CONTACTS],
+    poses=json.loads(a.poses.read_text())
+    points=cue_points(poses)
+    write_audio(a.wav,len(poses)/FPS,points,seed=1402)
+    print(json.dumps({'rate':48000,'cue_frames':[round(t*FPS)+1 for t,_ in points],
                       'cue_seconds':[round(t,4) for t,_ in points]}))
 
 if __name__=='__main__':

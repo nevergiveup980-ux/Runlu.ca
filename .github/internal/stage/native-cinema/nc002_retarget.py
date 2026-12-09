@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Position-based retarget of an actual human performance, separate from the rain engine."""
-from math import acos, atan2, cos, radians, sin
+from math import acos, atan2, cos, floor, radians, sin
 from statistics import median
-from mathutils import Vector as V
+from mathutils import Matrix, Vector as V
 from nc002_rig import ik
 
 class Retarget:
@@ -67,14 +67,22 @@ class Retarget:
             target = low
         return toe_anchor-toe_vector(target), target
 
-    def pose(self, rig, frame):
-        p = {k: V([sum(w*self.poses[max(0,min(len(self.poses)-1,frame+j))][k][n]
-                         for j,w in zip((-6,-3,0,3,6),(.08,.24,.36,.24,.08)))
-                   for n in range(3)]) for k in self.poses[frame]}
+    def pose(self, rig, frame, look=0., turn=0., breath=0.):
+        f=int(floor(frame))
+        sub=frame-f
+        def point(key,axis,index):
+            i=max(0,min(len(self.poses)-1,index))
+            value=self.poses[i][key][axis]
+            if sub:
+                value+=(self.poses[min(len(self.poses)-1,i+1)][key][axis]-value)*sub
+            return value
+        p={k:V([sum(w*point(k,n,f+j) for j,w in
+                    zip((-6,-3,0,3,6),(.08,.24,.36,.24,.08)))
+                for n in range(3)]) for k in self.poses[f]}
         delta = (p['Hips']-self.origin)*self.unit
         rig.arm.location = (-delta.y,-delta.x,0)
-        def bone(n,a,b):
-            rig.bone(n,V(a),V(b))
+        def bone(n,a,b,roll=0.):
+            rig.bone(n,V(a),V(b),roll)
         def joint(n):
             return (rig.rest[n][1]-rig.rest[n][0]).length
 
@@ -103,11 +111,16 @@ class Retarget:
         pelvis_z-=correction
         torso0=V((0,0,pelvis_z+.14))
         torso_d=self.direction(p['LowerBack'],p['Neck'])
+        if turn or breath:
+            torso_d=(torso_d+V((.07*turn,-.017*breath,0.))).normalized()
         torso1=torso0+joint('spine')*torso_d
         bone('pelvis',(0,0,pelvis_z),torso0)
-        bone('spine',torso0,torso1)
+        bone('spine',torso0,torso1,turn)
         head0=torso1+.02*torso_d
-        bone('head',head0,head0+joint('head')*self.direction(p['Neck'],p['Head']))
+        aim=self.direction(p['Neck'],p['Head'])
+        if look:
+            aim=(aim+V((0,-.026*look,0))).normalized()
+        bone('head',head0,head0+joint('head')*aim,look)
         feet={}
         carry=None
         for tag,(side,s,hip,ankle,pole,pitch,thigh,shin,_) in hips.items():
@@ -118,15 +131,18 @@ class Retarget:
             bone('thigh.'+tag,hip,knee);bone('shin.'+tag,knee,ankle)
             bone('foot.'+tag,ankle,ankle+V((0,-.23*cos(pitch),.23*sin(pitch))))
             shoulder_offset=(p[side+'Arm']-(p['LeftArm']+p['RightArm'])/2)*self.unit
-            shoulder=torso1+V((s*.210,-shoulder_offset.x,-.054+shoulder_offset.z))
+            shoulder_vector=V((s*.210,-shoulder_offset.x,-.054+shoulder_offset.z))
+            if turn:
+                shoulder_vector=Matrix.Rotation(turn,3,'Z')@shoulder_vector
+            shoulder=torso1+shoulder_vector
             elbow=shoulder+joint('arm.'+tag)*self.direction(p[side+'Arm'],p[side+'ForeArm'])
             wrist=elbow+joint('forearm.'+tag)*self.direction(p[side+'ForeArm'],p[side+'Hand'])
             holding = self.umbrella_review and tag == 'R'
             if holding:
                 # Hand rides with the torso. A fraction of the recorded shoulder swing
                 # reaches the grip; the elbow takes up the rest rather than the canopy.
-                wrist=V((.203,torso1.y-.328-.25*shoulder_offset.x,
-                         torso1.z-.137+.33*shoulder_offset.z))
+                wrist=V((.203+.07*turn,torso1.y-.328-.25*shoulder_offset.x+.027*turn,
+                         torso1.z-.137+.33*shoulder_offset.z-.020*look))
                 upper, lower = joint('arm.R'),joint('forearm.R')
                 elbow=ik(shoulder,wrist,upper,lower,V((.32,.15,-1.0)))
             hand_dir=(wrist-elbow).normalized()
@@ -146,6 +162,8 @@ class Retarget:
                        'reach_error':abs((knee-ankle).length-shin),
                        'wrist':list(wrist+rig.arm.location),'pitch':pitch}
         metrics=dict(root=list(rig.arm.location),feet=feet)
+        if look or turn or breath:
+            metrics['look']=[look,turn,breath]
         if carry is not None:
             hand=rig.arm.pose.bones['hand.R']
             palm=hand.head+.043*(hand.tail-hand.head).normalized()
