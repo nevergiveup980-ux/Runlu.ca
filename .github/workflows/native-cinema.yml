@@ -19,6 +19,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check source syntax
-        run: python -m py_compile engine.py audio.py render.py test_core.py
+        run: python -m py_compile engine.py audio.py render.py polish.py test_core.py
       - name: Verify offline clip contract and deterministic audio
         run: python -m unittest -v test_core.py
