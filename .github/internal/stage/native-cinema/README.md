@@ -35,3 +35,14 @@ On a headless CPU machine use Cycles CPU. Eevee is worth trying on a machine wit
 ## Licensing and costs
 
 No paid calls, retries or new paid services. NC code is GPL-2.0-or-later (see COPYING); no third-party executable is distributed. [Blender](https://www.blender.org/about/license/) does not impose its GPL on normally rendered films. [FFmpeg](https://ffmpeg.org/doxygen/trunk/md_LICENSE.html) changes from LGPL to GPL when built with libx264; encoding normally does not GPL the movie. [Codec patent obligations](https://www.ffmpeg.org/legal.html#Patent-Mini-FAQ) are separate, particularly for commercial distribution of software/encoders. No claim of blanket patent or territorial clearance.
+
+### Optional local cleanup for the fast preview
+
+The delivered fast-preview acceptance file runs the official offline CPU [Open Image Denoise](https://github.com/RenderKit/oidn/releases/tag/v2.5.1) RT filter at 84% blend before muxing. This filters original path-traced frames, not generation, motion interpolation or substitution. The original 960 × 540 frames are the image source; final Lanczos scaling does not produce native 1080p detail. The filter can soften small rain streaks and still show some temporal grain at 2 samples.
+
+Install an OIDN binary separately for your platform, verify its release digest, and ensure Pillow and NumPy are available. OIDN is [Apache-2.0](https://github.com/RenderKit/oidn/blob/master/LICENSE.txt); no binary or bundled weights are shipped here. With frames from the `--scale 50` render:
+
+```sh
+python3 polish.py --oidn /path/to/oidnDenoise --source /tmp/nc001-review/frames --output /tmp/nc001-polished/frames
+python3 render.py --work /tmp/nc001-polished --reuse-frames --scale 50 --out /tmp/the-rainy-night-polished.mp4
+```
