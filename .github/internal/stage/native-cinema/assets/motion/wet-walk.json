@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "walk_from": 0.65, "walk_to": 7.8, "step_count": 12, "step_length": 0.44,
+  "step_width": 0.21, "lift": 0.13, "ground": -0.020,
+  "head_from": 7.8, "head_peak": 9.35, "head_to": 10.85, "head_degrees": 54,
+  "grip_from": 8.15, "grip_peak": 9.2, "grip_to": 10.85
+}
