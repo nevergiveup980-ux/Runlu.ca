@@ -1,0 +1,28 @@
+name: PULSE Global Footprint checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/internal/pulse/global-footprint/**'
+      - 'pulse/global-footprint/**'
+      - '.github/workflows/pulse-global-footprint.yml'
+      - '.nojekyll'
+      - '_config.yml'
+permissions:
+  contents: read
+jobs:
+  footprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Keep the PULSE Worker outside Pages output
+        run: |
+          test ! -e pulse/global-footprint
+          test ! -e .nojekyll
+          test -f .github/internal/pulse/global-footprint/page.html.template
+      - run: |
+          for file in .github/internal/pulse/global-footprint/*.mjs; do node --check "$file"; done
+          node --test .github/internal/pulse/global-footprint/test.mjs

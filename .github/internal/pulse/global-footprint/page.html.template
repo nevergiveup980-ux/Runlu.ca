@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>RUNLU PULSE · Global Footprint</title>
+<style>
+:root{font:16px system-ui,-apple-system,BlinkMacSystemFont,sans-serif;color:#132d28;background:#eef3ef;line-height:1.5;--line:#d5e0da}
+*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:clamp(.85rem,4vw,3rem)}header{margin-bottom:1.4rem}h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.06;letter-spacing:-.045em;margin:.25rem 0 .9rem}h2{margin:.1rem 0 .75rem;font-size:1.25rem}p{margin:.55rem 0}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:.875rem;font-weight:750;color:#355950}.filters,.legend{display:flex;align-items:flex-end;gap:.65rem 1rem;flex-wrap:wrap}.filters label{display:grid;gap:.25rem;font-weight:600}select{min-height:44px;font:inherit;color:inherit;border:1px solid #75968b;background:#fff;border-radius:8px;padding:.4rem .65rem}
+.notice,.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(.75rem,2.5vw,1.35rem);min-width:0}.notice{margin:1rem 0;background:#e1ece4;font-weight:600}.stats,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1rem 0}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat strong{display:block;font-size:clamp(1.35rem,4vw,2.1rem);font-variant-numeric:tabular-nums;line-height:1.2}.stat span,.muted{color:#3e5b51}.panel{margin:1rem 0}svg{display:block;width:100%;height:auto;background:#f6faf7;border:1px solid var(--line);border-radius:10px}path{stroke:#fff;stroke-width:.55;stroke-linejoin:round;fill-rule:evenodd}.level0,.sw0{fill:#ccd9d1;background:#ccd9d1}.level1,.sw1{fill:#88b9a0;background:#88b9a0}.level2,.sw2{fill:#437c63;background:#437c63}.level3,.sw3{fill:#0f4935;background:#0f4935}.legend i{display:inline-block;width:.85rem;height:.85rem;border-radius:3px;margin-right:.3rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;table-layout:auto}thead th{border-bottom:2px solid var(--line)}td,th{text-align:right;border-bottom:1px solid var(--line);padding:.5rem .35rem;overflow-wrap:anywhere}td:first-child,th:first-child{text-align:left}dt{color:#33544a}dd{font-weight:650;margin:0 0 .6rem;overflow-wrap:anywhere}ul{margin:.4rem 0;padding-left:1.2rem}li{margin:.17rem 0}
+@media(max-width:580px){.split{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:first-child{grid-column:span 2}table{font-size:.875rem}td,th{padding:.45rem .18rem}}
+</style>
+<main>
+<header><p><a id="overviewLink" href="/" data-word="overviewBack">PULSE overview</a></p><p class="kicker" data-word="subtitle">RUNLU PULSE · GF-001</p><h1 data-word="title">Global Footprint</h1>
+<div class="filters"><label><span data-word="window">Reporting window</span><select id="window"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="total">Cumulative</option></select></label>
+<label><span data-word="locale">Language</span><select id="locale"><option value="en">English</option><option value="zh">简体中文</option><option value="zh-Hant">繁體中文</option><option value="fr">Français</option><option value="es">Español</option></select></label></div></header>
+<p class="notice" id="sNotice" role="status">Loading…</p>
+<p class="muted" id="cumulativeNote" hidden></p>
+<section class="stats"><div class="stat"><strong id="known">—</strong><span data-word="listed"></span></div><div class="stat"><strong id="countryCount">—</strong><span data-word="count"></span></div><div class="stat"><strong id="cumulative">—</strong><span data-word="coverage"></span></div></section>
+<section class="panel"><h2 data-word="availability"></h2>
+<svg id="map" viewBox="0 0 720 290" role="img" aria-label="Country distribution"></svg>
+<p class="legend"><span><i class="sw0"></i><span data-word="basemap"></span></span><span><i class="sw1"></i>1–4</span><span><i class="sw2"></i>5–24</span><span><i class="sw3"></i>25+</span></p><p class="muted" data-word="note"></p>
+<table><thead><tr><th scope="col" data-word="country"></th><th scope="col" data-word="views"></th><th scope="col" data-word="share"></th><th scope="col" data-word="first"></th></tr></thead><tbody id="rows"></tbody></table>
+<p class="muted" data-word="shareNote"></p></section>
+<div class="split"><section class="panel"><h2 data-word="report"></h2><dl>
+<dt data-word="outsideCA"></dt><dd id="outsideCA">—</dd><dt data-word="continents"></dt><dd id="continents">—</dd><dd id="continentConflict" class="muted"></dd><dt data-word="scope"></dt><dd id="scopeVal">—</dd><dt data-word="host"></dt><dd id="hostViews">—</dd><dt data-word="unknown"></dt><dd id="unknownViews">—</dd><dt data-word="internal"></dt><dd id="internalViews">—</dd><dt data-word="external"></dt><dd id="externalViews">—</dd>
+<dt data-word="content"></dt><dd data-word="unavailable"></dd><dt data-word="language"></dt><dd data-word="unavailable"></dd></dl></section>
+<section class="panel"><h2 data-word="newly"></h2><ul id="new"></ul><p class="muted" data-word="observed"></p><h2 id="archiveTitle" data-word="history"></h2><ul id="archive"></ul></section></div>
+</main><script type="module" src="./ui.mjs"></script></html>
