@@ -33,11 +33,11 @@ function countryResolver(){
    return iso.has(upper)?upper:names.get(key(str))??false;
  };
 }
-export function createCloudflareReader({account,token,expectedHost,fetcher=fetch,now=()=>new Date(),settleHours=12}){
+export function createCloudflareReader({account,token,expectedHost,fetcher=(input,init)=>globalThis.fetch(input,init),now=()=>new Date(),settleHours=12}){
  if(typeof account!=='string'||!account||typeof token!=='string'||!token||!expectedHost||!Number.isFinite(settleHours)||settleHours<0)throw Error('Invalid provider configuration');
  const resolve=countryResolver();
  async function readGraphQL(document,params={}){
-   const response=await fetcher(ENDPOINT,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:document,variables:{account,...params}})});
+   const response=await fetcher(ENDPOINT,{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:document,variables:{account,...params}})});
    if(!response.ok)return null;
    const payload=await response.json();
    const accounts=payload?.data?.viewer?.accounts;
