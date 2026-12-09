@@ -41,9 +41,10 @@ export async function readLifetimeSegments({account,token,host,start,end,query,f
    // Some Worker APIs require the runtime receiver. A portable timeout avoids a runtime-only static method.
    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),12000);
    try{
-     const r=await fetcher(ENDPOINT,{method:'POST',redirect:'error',
+     const r=await fetcher(ENDPOINT,{method:'POST',redirect:'manual',
        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},
        signal:controller.signal,body:JSON.stringify({query:document,variables:{accountTag:account,...vars}})});
+     // A 3xx is rejected here, without sending the analytics token to a redirected destination.
      if(!r.ok)throw Error('Lifetime provider request failed');
      const p=await r.json(), list=p?.data?.viewer?.accounts;
      if(p?.errors?.length||!Array.isArray(list)||list.length!==1)throw Error('Lifetime data unavailable');

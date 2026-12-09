@@ -29,7 +29,7 @@ test('Retention cut, reduced provider windows, and invalid horizons',()=>{
 test('Exact host, half-open filter, deduplicated dimensions, retained first seen and estimates',async()=>{
  let i=0;
  const r=await readLifetimeSegments({...opts,fetcher:async(_url,init)=>{
-  assert.equal(init.redirect,'error');
+  assert.equal(init.redirect,'manual');
   const q=JSON.parse(init.body);
   if(q.query.includes('LifetimeLimits'))return envelope({settings:{rumPageloadEventsAdaptiveGroups:cap}});
   assert.match(q.query,/datetime_lt:/);assert(!q.query.includes('datetime_leq'));
@@ -72,4 +72,15 @@ test('Default outbound fetch keeps the Worker global receiver and uses a request
  };
  try{const r=await readLifetimeSegments(opts);assert.equal(r.account.totals[0].count,9);}
  finally{globalThis.fetch=original;}
+});
+
+test('Older Worker redirect modes are supported and a redirect never resends credentials',async()=>{
+ let calls=0;
+ await assert.rejects(()=>readLifetimeSegments({...opts,fetcher:async(_url,init)=>{
+   calls++;
+   if(init.redirect==='error')throw new TypeError('redirect error is not supported');
+   assert.equal(init.redirect,'manual');
+   return new Response(null,{status:307,headers:{Location:'https://elsewhere.example/'}});
+ }}),/Lifetime provider request failed/);
+ assert.equal(calls,1);
 });
