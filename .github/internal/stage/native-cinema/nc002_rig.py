@@ -205,10 +205,17 @@ class Rig:
         delayed=self.motion.body(max(0.,t-.18))[5]
         hips=.064*gait*math.sin(phase-.25)
         twist=-.11*gait*math.sin(phase-.70)+.23*delayed
+        reviewing=getattr(self.motion,'review_mode',False)
+        if reviewing:
+            rel,lean=self.motion.upper(t)
+            hips=.076*rel
+            twist=-.135*rel+.17*delayed
+        else:
+            lean=-.028*gait
         shoulder_roll=.022*gait*math.sin(phase-.35)
         pose('pelvis',(0,0,hip_z),(0,0,1.11+d),hips)
-        pose('spine',(0,0,1.11+d),(.015*math.sin(phase)*gait,-.028*gait,1.50+d),twist)
-        pose('head',(.010,-.028*gait,1.52+d),(.010,-.031*gait,1.77+d),head+.40*twist)
+        pose('spine',(0,0,1.11+d),(.015*math.sin(phase)*gait,lean,1.50+d),twist)
+        pose('head',(.010,lean,1.52+d),(.010,lean-.003*gait,1.77+d),head+.40*twist)
         for s,tag in [(-1,'L'),(1,'R')]:
             f,lift,pitch=self.motion.foot(s,t,scale)
             hip=V((s*.105,0,hip_z))
@@ -221,8 +228,14 @@ class Rig:
             self.bone('foot.'+tag,ankle,tip)
             swing=self.c['cloth_sway']*(.46*math.sin(4.1*t+s*.9)+.72*gait*math.sin(phase+s*1.7))
             pose('hem.'+tag,(s*.13,0,1.02+d),(s*(.15+.012*math.sin(3*t)),swing,.64+d),twist*.45)
-            shoulder=V((s*.212,-.018*gait+s*twist*.212,1.441+d+s*shoulder_roll))
-            if s>0:
+            shoulder=V((s*.212,(lean*.65 if reviewing else -.018*gait)+s*twist*.212,1.441+d+s*shoulder_roll))
+            if reviewing:
+                swing=-s*rel
+                wrist=V((s*(.240+.008*gait),-.025+.163*swing+lean*.38,
+                         .888+d+.028*max(0.,-swing)))
+                elbow=ik(shoulder,wrist,.308,.263,V((s*.65,.47,-.33)))
+                handdir=(wrist-elbow).normalized()
+            elif s>0:
                 wrist=V((.242-.095*grip-.28*side/scale,-.302+.074*grip+.019*gait*math.sin(phase-.9),1.312+.44*d+.085*grip))
                 elbow=ik(shoulder,wrist,.308,.263,V((1,.12,-.82)))
                 handdir=V((-.030,-.080,.020)).normalized()

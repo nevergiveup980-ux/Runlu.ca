@@ -21,4 +21,4 @@ jobs:
       - name: Check renderer syntax
         run: python -m py_compile *.py
       - name: Verify clip, asset, motion and audio contracts
-        run: python -m unittest -v test_core test_nc002
+        run: python -m unittest -v test_core test_nc002 test_weight_transfer
