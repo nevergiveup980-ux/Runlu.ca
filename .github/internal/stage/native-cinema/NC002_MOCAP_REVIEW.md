@@ -43,3 +43,12 @@ acceptance render. The coat still uses the existing bone-led deformation.
 `python nc002_verify_mocap.py /tmp/nc002-frames/pose-metrics.json` checks the
 pinned 120-pose excerpt for range of flexion, reach and deceleration. This verifies the
 mechanics under test; it cannot grade naturalness or replace the owner's iPhone review.
+
+## Optional trailing knee retouch
+
+Use `--rear-extension` to correct the captured trailing left knee at frame 66
+(2.708 s). It preserves the original toe point, body trajectory, arms, leading foot,
+camera and timing, and fades the correction in/out over frames 63–70. It does not
+lock the knee or remove the recorded bending during the swing that follows.
+Run the pose checker with `--baseline ORIGINAL/pose-metrics.json` to validate both
+versions; use `--poses-only` to produce the metric files in each render mode.

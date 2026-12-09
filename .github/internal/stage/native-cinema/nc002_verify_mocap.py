@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Regression check of rendered-pose data for the pinned studio review."""
+import argparse
 import json
-from math import dist, isfinite
+from math import cos, dist, isfinite, sin
 from pathlib import Path
-import sys
 
 def verify(poses):
     if len(poses) != 120:
@@ -25,5 +25,34 @@ def verify(poses):
             'settle_m_s': round(stop_speed, 3),
             'max_reach_m': max(p['feet'][tag]['reach_error'] for p in poses for tag in ('L','R'))}
 
+def verify_retouch(baseline, fixed):
+    if len(baseline) != len(fixed) or len(fixed) != 120:
+        raise ValueError('expected two sequences of 120 poses')
+    changed = [i for i,(a,b) in enumerate(zip(baseline,fixed),1) if a != b]
+    if changed != list(range(63,71)):
+        raise ValueError(f'unexpected change to motion range: {changed}')
+    def toe(f):
+        p=f['pitch']; x,y,z=f['ankle']
+        return (x,y-.214*cos(p)-.098*sin(p),z+.214*sin(p)-.098*cos(p))
+    for a,b in zip(baseline,fixed):
+        if (a['root'] != b['root'] or a['feet']['R'] != b['feet']['R']
+                or a['feet']['L']['wrist'] != b['feet']['L']['wrist']):
+            raise ValueError('the root, opposite leg or arms changed')
+        if dist(toe(a['feet']['L']),toe(b['feet']['L'])) > 1e-6:
+            raise ValueError('the trailing toe anchor moved')
+    old, new = (p[65]['feet']['L']['kneeFlex'] for p in (baseline,fixed))
+    if not 8 <= new <= 15 or old-new < 15:
+        raise ValueError('correction at the user-selected frame did not meet its target')
+    return {'edited_frames': changed, 'frame_66_before_deg': round(old,1),
+            'frame_66_after_deg': round(new,1)}
+
 if __name__ == '__main__':
-    print(json.dumps(verify(json.loads(Path(sys.argv[1]).read_text()))))
+    cli = argparse.ArgumentParser()
+    cli.add_argument('poses',type=Path)
+    cli.add_argument('--baseline',type=Path)
+    args = cli.parse_args()
+    poses=json.loads(args.poses.read_text())
+    report=verify(poses)
+    if args.baseline:
+        report.update(verify_retouch(json.loads(args.baseline.read_text()),poses))
+    print(json.dumps(report))

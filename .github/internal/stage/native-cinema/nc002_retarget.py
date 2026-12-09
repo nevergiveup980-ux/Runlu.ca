@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Position-based retarget of an actual human performance, separate from the rain engine."""
-from math import atan2, cos, sin
+from math import acos, atan2, cos, radians, sin
 from statistics import median
 from mathutils import Vector as V
 from nc002_rig import ik
 
 class Retarget:
-    def __init__(self, poses, first):
+    def __init__(self, poses, first, rear_extension=False):
         self.poses = poses
+        self.rear_extension = rear_extension
         self.origin = V(poses[first]['Hips'])
         # Source coordinates after Blender import: forward +X, side +Y, up +Z.
         self.unit = .052
@@ -28,6 +29,35 @@ class Retarget:
     def direction(self, a, b):
         d = V(b)-V(a)
         return V((-d.y,-d.x,d.z)).normalized()
+
+    @staticmethod
+    def extend_trailing_leg(frame, hip, ankle, pitch, thigh, shin):
+        """Extend around the sole's toe, not by moving the planted front leg."""
+        # Pinned 104_02 transition: source frame 611 is review frame 66 (2.708 s).
+        begin, peak, end = 591, 611, 636
+        if frame <= begin or frame >= end or pitch >= 0:
+            return ankle, pitch
+        u = (frame-begin)/(peak-begin) if frame <= peak else (end-frame)/(end-peak)
+        blend = u*u*u*(10+u*(-15+6*u))
+        def toe_vector(angle):
+            return V((0, -.214*cos(angle)-.098*sin(angle), .214*sin(angle)-.098*cos(angle)))
+        target = pitch + min(.23, -.55*pitch)*blend
+        toe_anchor = ankle+toe_vector(pitch)
+        # Bound the extension to the unchanged hip and leg lengths; leave a natural soft knee.
+        reach = (ankle-hip).length
+        flex = acos(max(-1., min(1., (reach**2-thigh**2-shin**2)/(2*thigh*shin))))
+        soft_knee = max(.14, flex-radians(18)*blend)
+        limit = (thigh**2 + shin**2 + 2*thigh*shin*cos(soft_knee))**.5
+        if (toe_anchor-toe_vector(target)-hip).length > limit:
+            low, high = pitch, target
+            for _ in range(16):
+                mid = (low+high)*.5
+                if (toe_anchor-toe_vector(mid)-hip).length > limit:
+                    high = mid
+                else:
+                    low = mid
+            target = low
+        return toe_anchor-toe_vector(target), target
 
     def pose(self, rig, frame):
         p = {k: V([sum(w*self.poses[max(0,min(len(self.poses)-1,frame+j))][k][n]
@@ -73,6 +103,8 @@ class Retarget:
         feet={}
         for tag,(side,s,hip,ankle,pole,pitch,thigh,shin,_) in hips.items():
             hip.z-=correction
+            if self.rear_extension and tag == 'L':
+                ankle,pitch=self.extend_trailing_leg(frame,hip,ankle,pitch,thigh,shin)
             knee=ik(hip,ankle,thigh,shin,pole)
             bone('thigh.'+tag,hip,knee);bone('shin.'+tag,knee,ankle)
             bone('foot.'+tag,ankle,ankle+V((0,-.23*cos(pitch),.23*sin(pitch))))

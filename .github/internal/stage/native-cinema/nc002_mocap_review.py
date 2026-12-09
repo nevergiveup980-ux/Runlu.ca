@@ -20,13 +20,14 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--motion',type=Path,required=True)
     p.add_argument('--poses-only',action='store_true')
+    p.add_argument('--rear-extension',action='store_true',help='apply the pinned CMU 104_02 toe-off retouch')
     p.add_argument('--source-start',type=int,default=286)
     p.add_argument('--first',type=int,default=1)
     p.add_argument('--last',type=int,default=120)
     p.add_argument('--samples',type=int,default=4)
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
     samples=json.loads(a.motion.read_text(encoding='utf-8'))
-    m=Retarget(samples,a.source_start)
+    m=Retarget(samples,a.source_start,rear_extension=a.rear_extension)
     if not (1<=a.first<=a.last<=120 and 1<=a.samples<=128):
         p.error('invalid frame range or samples')
     if not 7<=a.source_start<=len(samples)-1-(a.last-1)*5:
