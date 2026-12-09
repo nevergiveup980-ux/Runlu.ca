@@ -1,5 +1,7 @@
 // Import into the existing private Worker, not as a public standalone deployment.
 import { summarize, cumulativeFootprint, CAPTURE_WINDOWS, WINDOWS, validDate, normalize } from './data.mjs';
+import {calgaryDate} from './clock.mjs';
+export {calgaryDate};
 const P='/global-footprint';
 const head={'cache-control':'private, no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'};
 const json=(data,status=200)=>Response.json(data,{status,headers:head});
@@ -8,10 +10,6 @@ const S={query:'SELECT payload FROM gf_snapshots WHERE host=? AND days=? ORDER B
  daily:"SELECT payload, recorded_on FROM gf_snapshots WHERE host=? AND days=1 AND source='cloudflare' AND recorded_on>? ORDER BY recorded_on LIMIT 128",
  first:'SELECT code, first_recorded_on FROM gf_observations WHERE host=? ORDER BY first_recorded_on, code',
  append:'INSERT OR IGNORE INTO gf_snapshots(id,host,days,recorded_on,source,payload) VALUES(?,?,?,?,?,?)'};
-export function calgaryDate(t) {
- const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(t).map(({type,value})=>[type,value]));
- return parts.year+'-'+parts.month+'-'+parts.day;
-}
 export async function appendSnapshot(db,input) {
  const s=normalize(input);
  // One immutable API aggregate per host, date, and window; manual evidence never overwrites it.

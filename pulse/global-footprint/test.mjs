@@ -8,7 +8,8 @@ import world,{continents} from './world.mjs';
 import {L} from './strings.mjs';
 import {makePulseWorker} from './worker.mjs';
 import {createAccessAuthorizer} from './access.mjs';
-import {createCloudflareReader,calgaryMidnight} from './provider.mjs';
+import {createCloudflareReader} from './provider.mjs';
+import {calgaryMidnight} from './clock.mjs';
 import {pulseWithFootprint} from './integration.mjs';
 const host='fixture.example', options={authorize:async()=>true,host,deliveryHost:'test.example',assets:{'index.html':'fixture'}};
 const manual={source:'manual',host,days:7,recordedOn:'2026-09-03',countries:[{code:'FR',views:3},{code:'US',views:9}]};
@@ -176,7 +177,7 @@ test('Five complete locale packs; map contains tested regions and continent clas
  for(const code of ['US','BR','FR','CN','NZ'])assert(world.some(([c,path])=>c===code&&path.length>0)&&continents[code]);
 });
 
-test('Cloudflare reader uses exact-host UTC half-open bounds across Calgary DST, with sampling and reconciliation',async()=>{
+test('Cloudflare reader uses exact-host UTC half-open bounds across the Alberta time change, with sampling and reconciliation',async()=>{
  const responses=[], a={host,days:1,from:'2026-11-01',through:'2026-11-01',recordedOn:'2026-11-02',timeZone:'America/Edmonton'};
  const cap={enabled:true,maxPageSize:1000,maxDuration:86400*90,notOlderThan:86400*95};
  const payload=data=>Response.json({data:{viewer:{accounts:[data]}}});
@@ -190,10 +191,12 @@ test('Cloudflare reader uses exact-host UTC half-open bounds across Calgary DST,
  const read=createCloudflareReader({account:'fixture',token:'fixture',expectedHost:host,fetcher,now:()=>new Date('2026-11-02T20:00Z')});
  assert.equal(await read({...a,host:'wrong.example'}),null);assert.equal(responses.length,0);
  const r=await read(a);
- assert.deepEqual(responses[1].variables,{account:'fixture',host,start:'2026-11-01T06:00:00.000Z',end:'2026-11-02T07:00:00.000Z',limit:256});
+ assert.deepEqual(responses[1].variables,{account:'fixture',host,start:'2026-11-01T06:00:00.000Z',end:'2026-11-02T06:00:00.000Z',limit:256});
  assert.match(responses[1].query,/datetime_lt:\$end/);assert.match(responses[1].query,/bot:0/);
  assert.equal(r.sampled,true);assert.equal(r.unknownViews,2);assert.equal(r.hostViews,10);
  assert.deepEqual(r.countries,[{code:'CA',views:8}]);
+ assert.equal(calgaryDate(new Date('2026-12-09T06:30:00Z')),'2026-12-09');
+ assert.equal(calgaryMidnight('2026-03-08').toISOString(),'2026-03-08T07:00:00.000Z');
  assert.equal(calgaryMidnight('2026-03-09').toISOString(),'2026-03-09T06:00:00.000Z');
  rows[1].count=1;assert.equal(await read(a),null);
  rows[1].count=2;rows[1].dimensions.countryName='not-a-country';assert.equal(await read(a),null);

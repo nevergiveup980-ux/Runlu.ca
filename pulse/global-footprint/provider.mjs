@@ -1,4 +1,5 @@
 import {CAPTURE_WINDOWS,validDate} from './data.mjs';
+import {calgaryMidnight} from './clock.mjs';
 const ENDPOINT='https://api.cloudflare.com/client/v4/graphql';
 const CALGARY='America/Edmonton', HOUR=3600000, DAY=24*HOUR;
 const metric='rumPageloadEventsAdaptiveGroups';
@@ -11,19 +12,6 @@ const query=`query Footprint($account: String!,$start: Time!,$end: Time!,$host: 
  countries: ${metric}(limit:$limit,orderBy:[count_DESC],filter:{datetime_geq:$start,datetime_lt:$end,requestHost:$host,bot:0}) { count avg { sampleInterval } dimensions { countryName } }
  } }
 }`;
-const clockFmt=new Intl.DateTimeFormat('en-CA',{timeZone:CALGARY,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-const parts=(ms)=>Object.fromEntries(clockFmt.formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
-export function calgaryMidnight(date){
- if(!validDate(date))throw Error('Invalid Calgary date');
- const target=Date.parse(date);let ms=target;
- for(let i=0;i<3;i++){
-   const {year,month,day,hour,minute,second}=parts(ms);
-   const offset=Date.UTC(+year,+month-1,+day,+hour,+minute,+second)-target;
-   if(!offset)return new Date(ms);
-   ms-=offset;
- }
- throw Error('Calgary midnight unresolved');
-}
 const gregorian=(stamp,days)=>new Date(Date.parse(stamp)+DAY*days).toISOString().slice(0,10);
 const goodCount=n=>Number.isSafeInteger(n)&&n>=0;
 const sampling=n=>typeof n==='number'&&Number.isFinite(n)&&n>=1;
