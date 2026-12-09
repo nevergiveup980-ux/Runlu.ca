@@ -1,0 +1,24 @@
+name: Native Cinema checks
+on:
+  pull_request:
+    paths:
+      - '.github/internal/stage/native-cinema/**'
+      - '.github/workflows/native-cinema.yml'
+permissions:
+  contents: read
+jobs:
+  local-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: .github/internal/stage/native-cinema
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check source syntax
+        run: python -m py_compile engine.py audio.py render.py test_core.py
+      - name: Verify offline clip contract and deterministic audio
+        run: python -m unittest -v test_core.py
