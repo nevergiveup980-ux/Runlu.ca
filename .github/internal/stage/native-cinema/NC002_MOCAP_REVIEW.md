@@ -53,3 +53,17 @@ body trajectory, arms, leading foot, camera and timing. It does not
 lock the knee or remove the recorded bending during the swing that follows.
 Run the pose checker with `--baseline ORIGINAL/pose-metrics.json` to validate both
 versions; use `--poses-only` to produce the metric files in each render mode.
+
+## Fixed-camera open-umbrella study
+
+Use `--rear-extension --umbrella-review` on the same pinned input. This reuses
+the existing umbrella asset and poses one right-hand carry; it does not simulate
+opening, wind, or rain. The grip follows the armature palm with the elbow solved
+at the existing segment lengths. A small part of the capture's shoulder movement
+affects the canopy angle. The fixed camera keeps its angle but is widened and raised
+slightly to include the canopy and both feet. The rain scene and the no-flag render
+remain untouched. In pose-only mode, the review emits the world-space palm/shaft
+error and conservative image margin from the projected canopy box. With the poses
+from the matching `--rear-extension` empty-hand render, use
+`python nc002_verify_mocap.py UMBRELLA/pose-metrics.json --empty-hand EMPTY/pose-metrics.json`
+to check that walking, the root, the unoccupied arm, and both knee retouches match.

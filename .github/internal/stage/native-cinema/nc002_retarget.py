@@ -6,9 +6,10 @@ from mathutils import Vector as V
 from nc002_rig import ik
 
 class Retarget:
-    def __init__(self, poses, first, rear_extension=False):
+    def __init__(self, poses, first, rear_extension=False, umbrella_review=False):
         self.poses = poses
         self.rear_extension = rear_extension
+        self.umbrella_review = umbrella_review
         self.origin = V(poses[first]['Hips'])
         # Source coordinates after Blender import: forward +X, side +Y, up +Z.
         self.unit = .052
@@ -108,6 +109,7 @@ class Retarget:
         head0=torso1+.02*torso_d
         bone('head',head0,head0+joint('head')*self.direction(p['Neck'],p['Head']))
         feet={}
+        carry=None
         for tag,(side,s,hip,ankle,pole,pitch,thigh,shin,_) in hips.items():
             hip.z-=correction
             if self.rear_extension and tag == 'L':
@@ -119,11 +121,35 @@ class Retarget:
             shoulder=torso1+V((s*.210,-shoulder_offset.x,-.054+shoulder_offset.z))
             elbow=shoulder+joint('arm.'+tag)*self.direction(p[side+'Arm'],p[side+'ForeArm'])
             wrist=elbow+joint('forearm.'+tag)*self.direction(p[side+'ForeArm'],p[side+'Hand'])
+            holding = self.umbrella_review and tag == 'R'
+            if holding:
+                # Hand rides with the torso. A fraction of the recorded shoulder swing
+                # reaches the grip; the elbow takes up the rest rather than the canopy.
+                wrist=V((.203,torso1.y-.328-.25*shoulder_offset.x,
+                         torso1.z-.137+.33*shoulder_offset.z))
+                upper, lower = joint('arm.R'),joint('forearm.R')
+                elbow=ik(shoulder,wrist,upper,lower,V((.32,.15,-1.0)))
+            hand_dir=(wrist-elbow).normalized()
             bone('arm.'+tag,shoulder,elbow);bone('forearm.'+tag,elbow,wrist)
-            bone('hand.'+tag,wrist,wrist+.09*(wrist-elbow).normalized())
+            bone('hand.'+tag,wrist,wrist+.09*hand_dir)
+            if holding:
+                # Shared point in the existing character armature's local space.
+                grip=wrist+.043*hand_dir
+                rig.umbrella.location=grip
+                rig.umbrella.rotation_euler=(radians(-8)+.40*shoulder_offset.x,
+                                             -.035+.43*shoulder_offset.z,0.)
+                carry={'tilt':list(rig.umbrella.rotation_euler),
+                       'elbow_reach_error':abs((wrist-elbow).length-lower)}
             hem=V((s*.13,hip.y,pelvis_z+.05))
             bone('hem.'+tag,hem,hem+V((s*.02,.16*(knee.y-hip.y),-.38)))
             feet[tag]={'ankle':list(ankle+rig.arm.location),'kneeFlex':180-(hip-knee).angle(ankle-knee)*180/3.14159265,
                        'reach_error':abs((knee-ankle).length-shin),
                        'wrist':list(wrist+rig.arm.location),'pitch':pitch}
-        self.world.append(dict(root=list(rig.arm.location),feet=feet))
+        metrics=dict(root=list(rig.arm.location),feet=feet)
+        if carry is not None:
+            hand=rig.arm.pose.bones['hand.R']
+            palm=hand.head+.043*(hand.tail-hand.head).normalized()
+            carry['palm_anchor_error']=((rig.arm.matrix_world@palm)
+                                        -rig.umbrella.matrix_world.translation).length
+            metrics['carry']=carry
+        self.world.append(metrics)

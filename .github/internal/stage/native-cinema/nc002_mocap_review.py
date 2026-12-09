@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sys
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 ROOT=Path(__file__).resolve().parent
@@ -20,6 +21,7 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--motion',type=Path,required=True)
     p.add_argument('--poses-only',action='store_true')
+    p.add_argument('--umbrella-review',action='store_true',help='show a right-hand open umbrella while preserving the walk')
     p.add_argument('--rear-extension',action='store_true',help='apply the pinned CMU 104_02 toe-off retouch')
     p.add_argument('--source-start',type=int,default=286)
     p.add_argument('--first',type=int,default=1)
@@ -27,7 +29,7 @@ def main():
     p.add_argument('--samples',type=int,default=4)
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
     samples=json.loads(a.motion.read_text(encoding='utf-8'))
-    m=Retarget(samples,a.source_start,rear_extension=a.rear_extension)
+    m=Retarget(samples,a.source_start,rear_extension=a.rear_extension,umbrella_review=a.umbrella_review)
     if not (1<=a.first<=a.last<=120 and 1<=a.samples<=128):
         p.error('invalid frame range or samples')
     if not 7<=a.source_start<=len(samples)-1-(a.last-1)*5:
@@ -56,17 +58,24 @@ def main():
     builder.area('Soft front fill',(-2,3,2.8),(.72,.84,1.),210,3,(0,-.6,1.0))
     char=Rig(json.loads((ROOT/'assets/character/archivist.json').read_text()),
              json.loads((ROOT/'assets/prop/city-umbrella.json').read_text()),m,ss)
-    char.umbrella.hide_render=True
-    for part in char.umbrella.children_recursive:part.hide_render=True
+    char.umbrella.hide_render=not a.umbrella_review
+    for part in char.umbrella.children_recursive:part.hide_render=not a.umbrella_review
     data=bpy.data.cameras.new('Locked profile')
-    data.type='ORTHO'; data.ortho_scale=4.25
+    data.type='ORTHO'; data.ortho_scale=5.05 if a.umbrella_review else 4.25
     cam=bpy.data.objects.new('Locked profile',data);s.collection.objects.link(cam)
     # 18 degrees toward the front from a true profile allows both boots and hands to read.
-    cam.location=(-6.0,-3.05,1.34)
-    target=Vector((0,-1.17,.95))
+    headroom=.285 if a.umbrella_review else 0.
+    cam.location=(-6.0,-3.05,1.34+headroom)
+    target=Vector((0,-1.17,.95+headroom))
     cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();s.camera=cam
+    if a.umbrella_review:
+        canopy=next(obj for obj in char.umbrella.children if obj.name.startswith('Waterproof eight-panel canopy'))
     for frame in range(a.first,a.last+1):
         s.frame_set(frame);m.pose(char,a.source_start+(frame-1)*5)
+        if a.umbrella_review:
+            uv=[world_to_camera_view(s,cam,canopy.matrix_world @ Vector(p))
+                for p in canopy.bound_box]
+            m.world[-1]['carry']['canopy_margin']=min(min(q.x,q.y,1-q.x,1-q.y) for q in uv)
         s.render.filepath=str((a.out/f'frame-{frame:04d}.png').resolve())
         if not a.poses_only:
             bpy.ops.render.render(write_still=True)

@@ -49,13 +49,40 @@ def verify_retouch(baseline, fixed):
                        f'frame_{frame}_after_deg':round(new,1)})
     return report
 
+def verify_umbrella(baseline, held):
+    if len(baseline) != len(held) or len(held) != 120:
+        raise ValueError('expected two 120-pose sequences')
+    grip, framing = [], []
+    for a,b in zip(baseline,held):
+        baseline_feet = a['feet']
+        for tag in ('L','R'):
+            for key in baseline_feet[tag]:
+                if tag == 'R' and key == 'wrist':
+                    continue
+                if baseline_feet[tag][key] != b['feet'][tag][key]:
+                    raise ValueError(f'carrying should not alter the {tag}/{key} baseline')
+        if a['root'] != b['root']:
+            raise ValueError('carrying changed the root trajectory')
+        data = b['carry']
+        grip.append(data['palm_anchor_error'])
+        framing.append(data['canopy_margin'])
+        if data['elbow_reach_error'] > 1e-5:
+            raise ValueError('held wrist out of reach')
+    if not all(map(isfinite,grip+framing)) or max(grip)>1e-5 or min(framing)<.025:
+        raise ValueError('unstable hand anchor or clipped canopy')
+    return {'unchanged_walk_frames':len(held),'max_grip_error_m':max(grip),
+            'min_canopy_margin_pct':round(100*min(framing),2)}
+
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('poses',type=Path)
     cli.add_argument('--baseline',type=Path)
+    cli.add_argument('--empty-hand',type=Path)
     args = cli.parse_args()
     poses=json.loads(args.poses.read_text())
     report=verify(poses)
     if args.baseline:
         report.update(verify_retouch(json.loads(args.baseline.read_text()),poses))
+    if args.empty_hand:
+        report.update(verify_umbrella(json.loads(args.empty_hand.read_text()),poses))
     print(json.dumps(report))
