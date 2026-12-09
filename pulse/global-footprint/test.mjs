@@ -6,6 +6,9 @@ import {normalize,summarize} from './data.mjs';
 import {appendSnapshot,readFootprint,readCumulative,handleFootprint,captureWindows,calgaryDate} from './server.mjs';
 import world,{continents} from './world.mjs';
 import {L} from './strings.mjs';
+import {makePulseWorker} from './worker.mjs';
+import {createAccessAuthorizer} from './access.mjs';
+import {createCloudflareReader,calgaryMidnight} from './provider.mjs';
 import {pulseWithFootprint} from './integration.mjs';
 const host='fixture.example', options={authorize:async()=>true,host,deliveryHost:'test.example',assets:{'index.html':'fixture'}};
 const manual={source:'manual',host,days:7,recordedOn:'2026-09-03',countries:[{code:'FR',views:3},{code:'US',views:9}]};
@@ -126,7 +129,7 @@ test('Cumulative uses exact complete daily snapshots only, counts zero days, and
  assert.equal((await handleFootprint(req('total'),{...options,db,authorize:()=>false})).status,401);
 });
 test('Cumulative capture requests the previous complete Calgary day and does not double-count retries',async()=>{
- const db=dbFixture(), now=new Date('2026-11-03T06:30:00Z');
+ const db=dbFixture(), now=new Date('2026-11-03T19:30:00Z');
  const cfg={db,host,now,readWindow:async({host,days,from,through,recordedOn})=>{
   if(days!==1)return null;
   assert.deepEqual([from,through,recordedOn],['2026-11-02','2026-11-02','2026-11-03']);
@@ -171,4 +174,88 @@ test('Five complete locale packs; map contains tested regions and continent clas
  const ref=Object.keys(L.en);
  for(const pack of Object.values(L)){assert.deepEqual(Object.keys(pack),ref);assert(ref.every(k=>pack[k]));}
  for(const code of ['US','BR','FR','CN','NZ'])assert(world.some(([c,path])=>c===code&&path.length>0)&&continents[code]);
+});
+
+test('Cloudflare reader uses exact-host UTC half-open bounds across Calgary DST, with sampling and reconciliation',async()=>{
+ const responses=[], a={host,days:1,from:'2026-11-01',through:'2026-11-01',recordedOn:'2026-11-02',timeZone:'America/Edmonton'};
+ const cap={enabled:true,maxPageSize:1000,maxDuration:86400*90,notOlderThan:86400*95};
+ const payload=data=>Response.json({data:{viewer:{accounts:[data]}}});
+ const rows=[{count:8,avg:{sampleInterval:1},dimensions:{countryName:'Canada'}},{count:2,avg:{sampleInterval:2},dimensions:{countryName:'ZZ'}}];
+ const fetcher=async(url,init)=>{
+   assert.equal(url,'https://api.cloudflare.com/client/v4/graphql');assert.equal(init.redirect,'error');
+   const req=JSON.parse(init.body);responses.push(req);
+   if(req.query.includes('FootprintSettings'))return payload({settings:{rumPageloadEventsAdaptiveGroups:cap}});
+   return payload({totals:[{count:10,avg:{sampleInterval:1}}],countries:rows});
+ };
+ const read=createCloudflareReader({account:'fixture',token:'fixture',expectedHost:host,fetcher,now:()=>new Date('2026-11-02T20:00Z')});
+ assert.equal(await read({...a,host:'wrong.example'}),null);assert.equal(responses.length,0);
+ const r=await read(a);
+ assert.deepEqual(responses[1].variables,{account:'fixture',host,start:'2026-11-01T06:00:00.000Z',end:'2026-11-02T07:00:00.000Z',limit:256});
+ assert.match(responses[1].query,/datetime_lt:\$end/);assert.match(responses[1].query,/bot:0/);
+ assert.equal(r.sampled,true);assert.equal(r.unknownViews,2);assert.equal(r.hostViews,10);
+ assert.deepEqual(r.countries,[{code:'CA',views:8}]);
+ assert.equal(calgaryMidnight('2026-03-09').toISOString(),'2026-03-09T06:00:00.000Z');
+ rows[1].count=1;assert.equal(await read(a),null);
+ rows[1].count=2;rows[1].dimensions.countryName='not-a-country';assert.equal(await read(a),null);
+ assert.equal(responses.filter(x=>x.query.includes('FootprintSettings')).length,1);
+});
+test('Cloudflare reader avoids out-of-retention, still settling, empty and capped results',async()=>{
+ const a={host,days:7,from:'2026-12-01',through:'2026-12-07',recordedOn:'2026-12-08',timeZone:'America/Edmonton'};
+ const row={count:1,avg:{sampleInterval:1},dimensions:{countryName:'CA'}};
+ const make=(cap,payload,date='2026-12-08T20:00Z')=>{
+  const calls=[];
+  const read=createCloudflareReader({account:'fixture',token:'fixture',expectedHost:host,now:()=>new Date(date),fetcher:async(_url,init)=>{
+   const req=JSON.parse(init.body);calls.push(req);
+   const data=req.query.includes('FootprintSettings')?{settings:{rumPageloadEventsAdaptiveGroups:cap}}:payload;
+   return Response.json({data:{viewer:{accounts:[data]}}});
+  }});
+  return [read,calls];
+ };
+ const cap={enabled:true,maxPageSize:2,maxDuration:86400*30,notOlderThan:86400*30};
+ const totals=[{count:2,avg:{sampleInterval:1}}];
+ for(const [limit,data,callsExpected] of [
+   [{...cap,notOlderThan:86400*7},{totals,countries:[row]},1],
+   [cap,{totals:[],countries:[]},2],
+   [cap,{totals,countries:[row,{...row,dimensions:{countryName:'US'}}]},2]
+ ]){const [read,calls]=make(limit,data);assert.equal(await read(a),null);assert.equal(calls.length,callsExpected);}
+ const [early,calls]=make(cap,{totals,countries:[row]},'2026-12-08T08:00Z');assert.equal(await early(a),null);assert.equal(calls.length,0);
+});
+
+test('Access verifier requires a real trusted RS256 signature, exact app and owner, and a current expiry',async()=>{
+ const issuer='https://fixture.cloudflareaccess.com', audience='app-aud', ownerEmail='owner@fixture.example', time=2000000000000;
+ const {publicKey,privateKey}=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+ const jwk={...(await crypto.subtle.exportKey('jwk',publicKey)),kid:'fixture-key',alg:'RS256',use:'sig'};
+ let requests=0;
+ const authorize=createAccessAuthorizer({issuer,audience,ownerEmail,now:()=>time,fetcher:async(url,opts)=>{
+   requests++;assert.equal(url.href,issuer+'/cdn-cgi/access/certs');assert.equal(opts.redirect,'error');return Response.json({keys:[jwk]});
+ }});
+ const req=(jwt)=>new Request('https://private.example/',jwt?{headers:{'cf-access-jwt-assertion':jwt}}:undefined);
+ const b=obj=>Buffer.from(JSON.stringify(obj)).toString('base64url');
+ const fields={iss:issuer,aud:[audience],email:ownerEmail,type:'app',iat:time/1000-30,exp:time/1000+30};
+ async function sign(overrides={},headers={}){
+  const value=b({alg:'RS256',kid:'fixture-key',...headers})+'.'+b({...fields,...overrides});
+  const s=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',privateKey,new TextEncoder().encode(value));
+  return value+'.'+Buffer.from(s).toString('base64url');
+ }
+ const trusted=await sign();
+ assert.equal(await authorize(req()),false);
+ for(const c of [{email:'another@fixture.example'},{aud:['different']},{iss:'https://other.cloudflareaccess.com'},{exp:time/1000},{type:'service'},{nbf:time/1000+5}])assert.equal(await authorize(req(await sign(c))),false);
+ assert.equal(requests,0);
+ assert.equal(await authorize(req(trusted)),true);
+ const [h,p,sig]=trusted.split('.');assert.equal(await authorize(req(h+'.'+p+'.'+(sig[0]==='A'?'B':'A')+sig.slice(1))),false);
+ assert.equal(await authorize(req(await sign({}, {alg:'none'}))),false);
+ assert.equal(requests,1);
+});
+
+test('Worker candidate preserves unrelated routes and leaves capture disabled by default',async()=>{
+ let legacyCalls=0, schedulerCalls=0;
+ const worker=makePulseWorker({legacy:{fetch(){legacyCalls++;return new Response('legacy');},scheduled(){schedulerCalls++;}},assets:options.assets});
+ const env={GF_DB:dbFixture(),GF_DELIVERY_HOST:'test.example',RUNLU_HOST:host};
+ assert.equal(await (await worker.fetch(new Request('https://test.example/garden-feed'),env,{})).text(),'legacy');
+ assert.equal((await worker.fetch(new Request('https://test.example/global-footprint/'),env,{})).status,401);
+ assert.equal((await worker.fetch(new Request('https://wrong.example/global-footprint/'),env,{})).status,404);
+ assert.equal(legacyCalls,1);
+ await worker.scheduled({scheduledTime:Date.now()},{...env,GF_CAPTURE_ENABLED:'false'},{});
+ assert.equal(schedulerCalls,1);
+ assert.equal((await readFootprint(env.GF_DB,host,7)).snapshot,null);
 });
