@@ -22,12 +22,15 @@ def main():
     p.add_argument('--motion',type=Path,required=True)
     p.add_argument('--poses-only',action='store_true')
     p.add_argument('--umbrella-review',action='store_true',help='show a right-hand open umbrella while preserving the walk')
+    p.add_argument('--rain-review',action='store_true',help='set the shot on the existing wet archive street')
     p.add_argument('--rear-extension',action='store_true',help='apply the pinned CMU 104_02 toe-off retouch')
     p.add_argument('--source-start',type=int,default=286)
     p.add_argument('--first',type=int,default=1)
     p.add_argument('--last',type=int,default=120)
     p.add_argument('--samples',type=int,default=4)
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
+    if a.rain_review and not (a.umbrella_review and a.rear_extension):
+        p.error('rain review needs --umbrella-review and --rear-extension')
     samples=json.loads(a.motion.read_text(encoding='utf-8'))
     m=Retarget(samples,a.source_start,rear_extension=a.rear_extension,umbrella_review=a.umbrella_review)
     if not (1<=a.first<=a.last<=120 and 1<=a.samples<=128):
@@ -42,20 +45,40 @@ def main():
     cpu_scene(ss,s,7,100,False)
     s.world.node_tree.nodes.get('Background').inputs[0].default_value=(.24,.31,.38,1)
     s.world.node_tree.nodes.get('Background').inputs[1].default_value=.42
-    floor=mat('Matte blue-gray floor',(.09,.135,.15),.79)
-    marking=mat('Distance ticks',(.21,.26,.265),.78)
-    contrasting=mat('Contact ruler',(.34,.29,.215),.71)
-    builder=SceneBuilder(ss)
-    builder.block(floor,(0,0,-.075),(200,200,.15))
-    for i in range(-12,13):
-        y=i*.25
-        for reach in (-.55,.63):
-            builder.block(marking,(reach,y,.0006),(.094 if i%2 else .17,.010,.0012))
-    builder.block(contrasting,(-.54,-.53,.0007),(.014,2.39,.0014))
-    builder.bake(builder.static)
-    builder.area('Large soft key',(-4,-3,5),(1.,.86,.72),630,4,(0,-.5,1.))
-    builder.area('Rim and leg separation',(2,1,3.2),(.61,.78,1),500,3,(0,-.55,1.))
-    builder.area('Soft front fill',(-2,3,2.8),(.72,.84,1.),210,3,(0,-.6,1.0))
+    origin=Vector((0.,0.,0.))
+    street=None
+    if a.rain_review:
+        base=json.loads((ROOT/'rainy-night.json').read_text())
+        rain=json.loads((ROOT/'assets/environment/archive-street.json').read_text())['rain']
+        base.update(rain=rain,render=ss['render'])
+        street=SceneBuilder(base)
+        street.street()
+        street.rain_init()
+        # Asset transforms and camera move together; the tested blocking stays identical.
+        origin=Vector((2.0,3.15,-.02))
+        s.view_settings.exposure=.52
+        s.world.node_tree.nodes.get('Background').inputs[1].default_value=.19
+        street.area('Soft street light on walker',(-1.2,3.15,4.1),
+                    (.59,.77,1.),340,4.5,(2.0,1.9,1.3))
+        street.area('Warm rim from the shopfront',(4.72,1.8,3.1),
+                    (1.,.54,.30),305,2.8,(2.05,1.6,1.20))
+        street.area('Window reflection across road',(3.95,4.4,4.65),
+                    (1.,.59,.30),215,3.0,(.1,2.5,.0))
+    else:
+        floor=mat('Matte blue-gray floor',(.09,.135,.15),.79)
+        marking=mat('Distance ticks',(.21,.26,.265),.78)
+        contrasting=mat('Contact ruler',(.34,.29,.215),.71)
+        builder=SceneBuilder(ss)
+        builder.block(floor,(0,0,-.075),(200,200,.15))
+        for i in range(-12,13):
+            y=i*.25
+            for reach in (-.55,.63):
+                builder.block(marking,(reach,y,.0006),(.094 if i%2 else .17,.010,.0012))
+        builder.block(contrasting,(-.54,-.53,.0007),(.014,2.39,.0014))
+        builder.bake(builder.static)
+        builder.area('Large soft key',(-4,-3,5),(1.,.86,.72),630,4,(0,-.5,1.))
+        builder.area('Rim and leg separation',(2,1,3.2),(.61,.78,1),500,3,(0,-.55,1.))
+        builder.area('Soft front fill',(-2,3,2.8),(.72,.84,1.),210,3,(0,-.6,1.0))
     char=Rig(json.loads((ROOT/'assets/character/archivist.json').read_text()),
              json.loads((ROOT/'assets/prop/city-umbrella.json').read_text()),m,ss)
     char.umbrella.hide_render=not a.umbrella_review
@@ -65,13 +88,30 @@ def main():
     cam=bpy.data.objects.new('Locked profile',data);s.collection.objects.link(cam)
     # 18 degrees toward the front from a true profile allows both boots and hands to read.
     headroom=.285 if a.umbrella_review else 0.
-    cam.location=(-6.0,-3.05,1.34+headroom)
-    target=Vector((0,-1.17,.95+headroom))
+    cam.location=origin+Vector((-6.0,-3.05,1.34+headroom))
+    target=origin+Vector((0,-1.17,.95+headroom))
     cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler();s.camera=cam
     if a.umbrella_review:
         canopy=next(obj for obj in char.umbrella.children if obj.name.startswith('Waterproof eight-panel canopy'))
     for frame in range(a.first,a.last+1):
         s.frame_set(frame);m.pose(char,a.source_start+(frame-1)*5)
+        if street is not None:
+            char.arm.location+=origin
+            bpy.context.view_layer.update()
+            t=(frame-1)/24
+            rim=char.umbrella.matrix_world @ Vector((0,0,char.p['shaft_length']))
+            radius2=(char.p['radius']*char.scale*.96)**2
+            values=[]
+            for x,y,z,speed,width in street.drops:
+                x=(x+t*rain['wind']+7)%14-7
+                z=(z-t*rain['speed']*speed)%10+.02
+                under=z<rim.z and (x-rim.x)**2+(y-rim.y)**2<radius2
+                half_width=.0055*width
+                values.extend((x,y,-.4)*3 if under else
+                              (x-half_width,y,z,x+half_width,y,z,
+                               x-.12*rain['length'],y,z+rain['length']*speed))
+            street.rain.data.vertices.foreach_set('co',values)
+            street.rain.data.update()
         if a.umbrella_review:
             uv=[world_to_camera_view(s,cam,canopy.matrix_world @ Vector(p))
                 for p in canopy.bound_box]

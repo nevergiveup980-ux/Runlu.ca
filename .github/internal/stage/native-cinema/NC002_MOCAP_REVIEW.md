@@ -67,3 +67,22 @@ error and conservative image margin from the projected canopy box. With the pose
 from the matching `--rear-extension` empty-hand render, use
 `python nc002_verify_mocap.py UMBRELLA/pose-metrics.json --empty-hand EMPTY/pose-metrics.json`
 to check that walking, the root, the unoccupied arm, and both knee retouches match.
+
+## Five-second wet street and synchronized foley
+
+Add `--rain-review` to the full `--rear-extension --umbrella-review` render.
+It places the same 120 poses and locked camera in the existing Archive Street,
+uses moving procedural rain with the existing canopy shelter approximation,
+and adds local shopfront/sky lighting. This mode is independent of the published
+stage and the original eleven-second rain master. No vehicle, speech, or music.
+
+```sh
+python nc002_rain_foley.py --poses /tmp/nc002-rain/pose-metrics.json --wav /tmp/nc002-rain/review.wav
+ffmpeg -framerate 24 -i /tmp/nc002-rain/frame-%04d.png -i /tmp/nc002-rain/review.wav \
+  -frames:v 120 -t 5 -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 128k \
+  -af volume=5dB -movflags +faststart /tmp/nc002-rain-review.mp4
+```
+
+The foley validates its six pinned contact cues against the rotating soles in
+the measured pose sequence. It reuses the original deterministic stereo rain,
+wind and wet footstep synthesizer. The OIDN cleanup is optional and unchanged.
