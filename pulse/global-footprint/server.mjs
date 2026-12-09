@@ -37,8 +37,10 @@ export async function readFootprint(db,host,days,archive=null){
  return summarize(chosen,observed,snapshots.map(x=>({recordedOn:x.recordedOn,source:x.source})));
 }
 // Call from the already-authorized Worker route. An explicit authorization function remains mandatory.
-export async function handleFootprint(request,{authorize,db,host,assets}){
+export async function handleFootprint(request,{authorize,db,host,deliveryHost,assets}){
  const url=new URL(request.url); if(url.pathname!==P&&!url.pathname.startsWith(P+'/'))return null;
+ // Delivery hostname is independent of the website host being measured.
+ if(!deliveryHost || url.protocol!=='https:' || url.host!==deliveryHost)return json({error:'not_found'},404);
  try{if(typeof authorize!=='function'||!await authorize(request))return json({error:'unauthorized'},401);}catch{return json({error:'unauthorized'},401);}
  if(request.method!=='GET')return json({error:'method_not_allowed'},405);
  if(url.pathname===P)return new Response(null,{status:308,headers:{...head,location:P+'/'}});

@@ -6,7 +6,7 @@ import {normalize,summarize} from './data.mjs';
 import {appendSnapshot,readFootprint,handleFootprint,captureWindows,calgaryDate} from './server.mjs';
 import world,{continents} from './world.mjs';
 import {L} from './strings.mjs';
-const host='fixture.example', options={authorize:async()=>true,host,assets:{'index.html':'fixture'}};
+const host='fixture.example', options={authorize:async()=>true,host,deliveryHost:'test.example',assets:{'index.html':'fixture'}};
 const manual={source:'manual',host,days:7,recordedOn:'2026-09-03',countries:[{code:'FR',views:3},{code:'US',views:9}]};
 const api={source:'cloudflare',host,days:30,recordedOn:'2026-10-03',from:'2026-09-03',through:'2026-10-02',sampled:true,metric:'page_views',hostScope:'exact',complete:true,hostViews:27,unknownViews:2,countries:[{code:'FR',views:5},{code:'JP',views:20}]};
 function dbFixture(){
@@ -53,6 +53,18 @@ test('Private routes deny before bindings; no writes, invalid ranges rejected an
  assert.equal((await handleFootprint(req('/global-footprint/api?days=7'),options)).status,503);
  const r=await handleFootprint(req('/global-footprint/api?days=90'),{...options,db});
  assert.equal(r.headers.get('cache-control'),'private, no-store');assert.equal((await r.json()).snapshot,null);
+});
+test('Only the configured private HTTPS hostname can reach pages, modules, live data or archives',async()=>{
+ let authorizations=0;
+ const opts={...options,authorize:()=>{authorizations++;return true;}};
+ const paths=['/global-footprint','/global-footprint/','/global-footprint/ui.mjs','/global-footprint/api?days=7','/global-footprint/api?days=7&date=2026-09-03&source=manual'];
+ for(const origin of ['https://alternate.example','http://test.example','https://test.example:8443'])
+   for(const path of paths)assert.equal((await handleFootprint(new Request(origin+path),opts)).status,404);
+ assert.equal((await handleFootprint(new Request('https://test.example/global-footprint/'),{...opts,deliveryHost:undefined})).status,404);
+ assert.equal(authorizations,0);
+ for(const path of paths)assert.equal((await handleFootprint(new Request('https://test.example'+path),{...options,authorize:()=>false})).status,401);
+ assert.equal((await handleFootprint(new Request('https://test.example/global-footprint/'),opts)).status,200);
+ assert.equal(authorizations,1);
 });
 test('Capture accepts supported windows only, never manufactures history',async()=>{
  const db=dbFixture();
