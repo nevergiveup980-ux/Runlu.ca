@@ -34,7 +34,7 @@ La comparaison n’est pas toujours inutile. Les réussites d’un collègue peu
 
 On peut comparer des revenus, des compétences ou la qualité d’un travail. Mais les responsabilités et les aspirations diffèrent d’une personne à l’autre. Aucun de ces critères ne suffit à établir la valeur respective de deux existences.
 
-Une règle graduée sert à mesurer des choses précises. Si nous lui demandons de mesurer toute la valeur d’une personne, elle laissera de côté une grande partie de ce qui ne s’exprime pas en chiffres.
+Lorsqu’une rencontre bouleverse nos projets d’achat, nous pouvons remettre la décision à quelques jours plus tard. Une fois la gêne dissipée, demandons-nous si ce besoin existait avant la rencontre ou s’il vient seulement d’apparaître.
 
 ## 4. Certaines disputes ne méritent pas d’être gagnées
 
@@ -70,19 +70,19 @@ Ces deux attitudes ne se contredisent pas. Renoncer au besoin constant de faire 
 
 Nous pouvons toujours aspirer à un meilleur poste, acquérir de nouvelles connaissances et développer une activité avec sérieux. Nos objectifs n’ont simplement pas besoin de consister à dépasser quelqu’un, et chaque revers ne signifie pas que nous avons pris du retard dans une course imaginaire.
 
-Les critiques utiles méritent notre attention, même lorsqu’elles sont difficiles à entendre. Nous pouvons corriger nos méthodes à la lumière des faits sans laisser un jugement défavorable effacer la valeur de tous nos efforts passés.
+Face à une critique, commençons par demander à quelle étape précise le problème est survenu. En revenant aux détails que nous pouvons examiner, nous n’avons plus à défendre dans l’urgence l’ensemble de nos compétences.
 
-## 7. Continuer à cultiver la terre quand personne n’applaudit
+## 7. Tous nos choix n’exigent pas une justification
 
-Chaque semaine, une personne bénévole dans une bibliothèque de quartier range les livres rapportés. La plupart des lecteurs ne sauront jamais qui les a remis à leur place. Le travail est néanmoins accompli avec soin, car permettre au prochain lecteur de trouver le livre dont il a besoin en constitue précisément l’une des raisons d’être.
+Un ami décline une invitation à dîner parce qu’il souhaite passer la soirée chez lui. Après avoir envoyé sa réponse, il ajoute quelques lignes pour expliquer combien il a été occupé ces derniers temps. Devant son écran, il songe même à trouver une excuse plus convaincante.
 
-Une grande partie de la vie quotidienne repose sur de tels travaux. Ils ne donnent lieu à aucune cérémonie et reçoivent rarement des remerciements particuliers, mais ils facilitent les journées de nombreuses personnes.
+Pourtant, il a déjà décliné poliment et n’a manqué à aucun engagement. Personne ne lui demande ces précisions supplémentaires. Il les donne par crainte de passer pour quelqu’un de peu sociable.
 
-Le dévouement discret ne suppose pas d’accepter des conditions injustes. Le travail mérite une rémunération équitable, et des responsabilités longtemps ignorées peuvent nécessiter une discussion ouverte. Nous n’avons pas à renoncer à nos droits pour afficher notre détachement.
+Les explications ont bien sûr leur place. Modifier un projet commun, assumer ses responsabilités professionnelles ou dissiper un malentendu exige une communication sincère et opportune. Mais expliquer une décision n’est pas demander la permission de mener sa propre vie.
 
-Mais lorsque les conditions sont équitables, nous pouvons travailler avec un soin qui ne dépend pas d’applaudissements immédiats. Ce que nous accomplissons aujourd’hui passera peut-être inaperçu, tout en offrant un point d’appui solide pour demain.
+Nous pouvons apprendre à nous arrêter lorsqu’aucune autre explication n’est nécessaire. Inutile d’envoyer aussitôt un nouveau message ou de chercher à deviner ce que pense son destinataire. Si quelqu’un ne comprend pas notre choix, nous ne sommes pas toujours tenus de dissiper immédiatement cette incompréhension.
 
-Certaines graines mettent longtemps à sortir de terre. Le jardinier ne peut pas les déterrer chaque matin pour prouver aux passants qu’elles sont en train de pousser.
+Le plus difficile, parfois, n’est pas de faire un choix, mais de le maintenir avant même que les autres ne l’approuvent.
 
 ## 8. Retrouver le droit de juger notre propre vie
 
