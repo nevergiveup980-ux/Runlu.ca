@@ -2,7 +2,7 @@
 
 ## 1. El reencuentro que perdió su calidez
 
-Un grupo de antiguos compañeros de clase se reúne alrededor de una mesa después de muchos años. Al principio hablan de sus profesores, de los árboles que había frente a las ventanas del aula y de aquellas travesuras cuyo origen nadie recuerda del todo. Alguien ríe y golpea la mesa, como si el tiempo nunca hubiera pasado.
+Un grupo de antiguos compañeros de clase se reúne alrededor de una mesa después de muchos años. Al principio hablan de sus profesores, de los árboles que había frente a las ventanas del aula y de aquellas travesuras cuyo origen nadie recuerda del todo. Alguien ríe y golpea la mesa, como si todos aquellos años quedaran al otro lado de la puerta del aula.
 
 Después, la conversación gira hacia el trabajo, las casas y los hijos. Uno habla de su automóvil nuevo; otro, del tamaño de su empresa. Un hombre que hasta entonces participaba con entusiasmo guarda silencio. Tiene un pequeño taller de reparaciones y lleva una vida tranquila, pero de pronto siente que no tiene nada digno de contar.
 
@@ -30,7 +30,7 @@ Dos familias viven en la misma calle. A una le gusta viajar; a la otra, cultivar
 
 Si los jardineros empiezan a despreciar su patio porque envidian aquellas fotografías, y los viajeros dudan de sus decisiones al contemplar el hermoso jardín vecino, ambos pueden perder de vista la felicidad que ya tenían a su alcance.
 
-Compararnos no siempre resulta inútil. Los logros de un colega pueden mostrarnos dónde mejorar. La experiencia de un amigo puede abrir una ventana hacia nuevas posibilidades. Lo importante es saber qué estamos comparando.
+Compararnos también puede ser útil. Los logros de un colega pueden mostrarnos dónde mejorar. La experiencia de un amigo puede abrir una ventana hacia nuevas posibilidades. Lo importante es saber qué estamos comparando.
 
 Podemos comparar ingresos, habilidades y la calidad de un trabajo. Pero cada persona tiene responsabilidades y aspiraciones distintas. Ninguna de esas medidas basta para establecer el valor de una vida entera frente a otra.
 
@@ -58,7 +58,7 @@ Sin embargo, algunas cosas todavía incompletas necesitan tiempo lejos de las mi
 
 Sin espectadores podemos estropear una hoja, desmontar una pieza mal ensamblada o reconocer que el método de ayer no sirve para resolver el problema de hoy.
 
-Aunque un esfuerzo no quede registrado, no se comparta ni reciba elogios, puede ampliar nuestras capacidades o aportar una satisfacción verdadera a una tarde cualquiera.
+Aunque un esfuerzo no quede registrado, no se comparta ni reciba elogios, puede ayudarnos a desarrollar nuestras capacidades o aportar una satisfacción verdadera a una tarde cualquiera.
 
 ## 6. Dejar de demostrar nuestro valor no significa renunciar a progresar
 
