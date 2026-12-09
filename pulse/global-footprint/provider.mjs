@@ -49,12 +49,13 @@ export function createCloudflareReader({account,token,expectedHost,fetcher=fetch
      ||gregorian(from,days-1)!==through||gregorian(through,1)!==recordedOn)return null;
    try{
      const start=calgaryMidnight(from),end=calgaryMidnight(recordedOn), current=now();
-     if(!Number.isFinite(+current)||current-end<settleHours*HOUR)return null;
+     const startAt=start.getTime(),endAt=end.getTime(),currentAt=new Date(current).getTime();
+     if(!Number.isFinite(currentAt)||currentAt-endAt<settleHours*HOUR)return null;
      settingsP??=readGraphQL(settingsQuery);
      const cap=(await settingsP)?.settings?.[metric];
      if(!cap?.enabled||!Number.isSafeInteger(cap.maxPageSize)||cap.maxPageSize<2
        ||!Number.isSafeInteger(cap.maxDuration)||!Number.isSafeInteger(cap.notOlderThan)
-       ||!(cap.maxDuration>0&&cap.notOlderThan>0)||(end-start)/1000>cap.maxDuration||(current-start)/1000>cap.notOlderThan)return null;
+       ||!(cap.maxDuration>0&&cap.notOlderThan>0)||(endAt-startAt)/1000>cap.maxDuration||(currentAt-startAt)/1000>cap.notOlderThan)return null;
      const limit=Math.min(cap.maxPageSize,256);
      const r=await readGraphQL(query,{host,start:start.toISOString(),end:end.toISOString(),limit});
      if(!Array.isArray(r?.totals)||r.totals.length!==1||!Array.isArray(r.countries)||r.countries.length>=limit)return null;

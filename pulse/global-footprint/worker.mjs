@@ -17,8 +17,20 @@ export function makePulseWorker({legacy,assets,logger=console}){
  }
  return {
    fetch(request,env,ctx){
+     const authorize=async request=>{
+       const identityContext=ctx?.access;
+       if(identityContext&&identityContext.aud===env.GF_ACCESS_AUD&&typeof identityContext.getIdentity==='function'){
+         try{
+           const identity=await identityContext.getIdentity();
+           if(typeof identity?.email==='string'){
+             return typeof env.GF_OWNER_EMAIL==='string'&&identity.email.toLowerCase()===env.GF_OWNER_EMAIL.toLowerCase();
+           }
+         }catch{/* Verify the original signed app assertion instead. */}
+       }
+       return authorization(env)(request);
+     };
      return pulseWithFootprint(request,env,ctx,{
-       legacyFetch:(...args)=>legacy.fetch(...args),authorize:authorization(env),assets,db:env.GF_DB,
+       legacyFetch:(...args)=>legacy.fetch(...args),authorize,assets,db:env.GF_DB,
        host:env.RUNLU_HOST,deliveryHost:env.GF_DELIVERY_HOST
      });
    },

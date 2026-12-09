@@ -3,7 +3,7 @@ function decode(input){
  if(typeof input!=='string'||!input||!/^[a-zA-Z0-9_-]+$/.test(input))throw Error('Invalid base64url');
  return Uint8Array.from(atob(input.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 }
-const json=input=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decode(input)));
+const json=input=>JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(decode(input)));
 export function createAccessAuthorizer({issuer,audience,ownerEmail,fetcher=fetch,now=()=>Date.now()}){
  const origin=new URL(issuer);
  if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(origin.origin)||origin.origin!==issuer
@@ -27,7 +27,10 @@ export function createAccessAuthorizer({issuer,audience,ownerEmail,fetcher=fetch
  }
  return async request=>{
    try {
-     const token=request.headers.get('cf-access-jwt-assertion');
+     const headerToken=request.headers.get('cf-access-jwt-assertion');
+     // The browser Access cookie is an app JWT too; it is never trusted without the same verification.
+     const cookies=(request.headers.get('cookie')??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith('CF_Authorization='));
+     const token=headerToken??(cookies.length===1?cookies[0].slice('CF_Authorization='.length):null);
      if(!token||token.length>16384)return false;
      const seg=token.split('.');if(seg.length!==3)return false;
      const [h,p,sig]=seg,header=json(h),claims=json(p), t=now()/1000;

@@ -245,6 +245,9 @@ test('Access verifier requires a real trusted RS256 signature, exact app and own
  for(const c of [{email:'another@fixture.example'},{aud:['different']},{iss:'https://other.cloudflareaccess.com'},{exp:time/1000},{type:'service'},{nbf:time/1000+5}])assert.equal(await authorize(req(await sign(c))),false);
  assert.equal(requests,0);
  assert.equal(await authorize(req(trusted)),true);
+ const cookieReq=jwt=>new Request('https://private.example/',{headers:{cookie:'other=1; CF_Authorization='+jwt}});
+ assert.equal(await authorize(cookieReq(trusted)),true);
+ assert.equal(await authorize(cookieReq(trusted+'; CF_Authorization='+trusted)),false);
  const [h,p,sig]=trusted.split('.');assert.equal(await authorize(req(h+'.'+p+'.'+(sig[0]==='A'?'B':'A')+sig.slice(1))),false);
  assert.equal(await authorize(req(await sign({}, {alg:'none'}))),false);
  assert.equal(requests,1);
@@ -261,4 +264,16 @@ test('Worker candidate preserves unrelated routes and leaves capture disabled by
  await worker.scheduled({scheduledTime:Date.now()},{...env,GF_CAPTURE_ENABLED:'false'},{});
  assert.equal(schedulerCalls,1);
  assert.equal((await readFootprint(env.GF_DB,host,7)).snapshot,null);
+});
+
+test('Worker trusts only runtime-verified exact application and owner, never user-supplied identity headers',async()=>{
+ const worker=makePulseWorker({legacy:{fetch(){return new Response('old');}},assets:options.assets});
+ const env={GF_DELIVERY_HOST:'test.example',GF_ACCESS_AUD:'app-good',GF_OWNER_EMAIL:'Owner@example.test',
+  GF_ACCESS_ISSUER:'https://fixture.cloudflareaccess.com',RUNLU_HOST:host};
+ const req=new Request('https://test.example/global-footprint/',{headers:{'Cf-Access-Authenticated-User-Email':'Owner@example.test'}});
+ assert.equal((await worker.fetch(req,env,{})).status,401);
+ assert.equal((await worker.fetch(req,env,{access:{aud:'wrong',getIdentity:async()=>({email:'Owner@example.test'})}})).status,401);
+ assert.equal((await worker.fetch(req,env,{access:{aud:'app-good',getIdentity:async()=>({email:'other@example.test'})}})).status,401);
+ assert.equal((await worker.fetch(req,env,{access:{aud:'app-good',getIdentity:async()=>({email:'owner@example.test'})}})).status,200);
+ assert.equal((await worker.fetch(new Request('https://alternate.example/global-footprint/'),env,{access:{aud:'app-good',getIdentity:async()=>({email:'owner@example.test'})}})).status,404);
 });
