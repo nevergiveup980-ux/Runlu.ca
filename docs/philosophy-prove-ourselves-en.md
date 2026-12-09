@@ -34,7 +34,7 @@ Comparison is not always unhelpful. A colleague's achievements may reveal areas 
 
 We can compare incomes, skills and the quality of work. But people have different responsibilities and aspirations. No single measurement can establish the relative worth of their entire lives.
 
-A ruler is useful for measuring particular things. Ask it to measure the whole worth of a person, and it will miss much of what cannot be expressed in numbers.
+When a social gathering changes our shopping plans, we might set the decision aside for a few days. Once the embarrassment has faded, we can ask whether the need existed before the gathering or appeared only afterwards.
 
 ## 4. Some Arguments Are Not Worth Winning
 
@@ -70,19 +70,19 @@ There is no contradiction between these attitudes. Giving up the constant need t
 
 We can still pursue better positions, acquire new knowledge and build businesses with dedication. Our goals need not always involve overtaking someone else, nor must every setback mean that we have fallen behind in some imagined race through life.
 
-Useful criticism deserves attention, even when it is uncomfortable to hear. We can revise our methods in light of the facts without allowing one unfavourable judgment to erase the worth of everything we have done before.
+When criticised, we might begin by asking which particular step went wrong. Once our attention returns to details that can be examined, we need not rush to defend our competence as a whole.
 
-## 7. Keep Tending the Soil When Nobody Applauds
+## 7. Not Every Choice Requires an Explanation
 
-A volunteer at a community library sorts returned books each week. Most readers will never know who placed them back on the correct shelves. The volunteer works carefully all the same, because helping the next reader find a needed book is part of the purpose of the work.
+A friend declines an invitation to dinner because he wants an evening at home. After sending his reply, he adds several lines explaining how busy he has been. Looking at the screen, he considers finding an even more convincing excuse.
 
-Much of everyday life depends on such labour. There are no award ceremonies for it, and often no particular words of thanks, yet it helps keep ordinary days running smoothly for many people.
+Yet he has already declined politely and broken no commitment. Nobody has asked for these additional explanations. He offers them because he worries that others might think him unsociable.
 
-Quiet dedication does not require accepting unfair treatment. Work deserves fair compensation, and responsibilities that have long gone unrecognised may need to be discussed openly. We need not surrender our rights to demonstrate how little we care about recognition.
+Explanations have their place. Changing shared plans, fulfilling professional responsibilities and clearing up misunderstandings all require timely, sincere communication. But explaining a decision is not the same as asking permission to live our own lives.
 
-But where conditions are fair, we can cultivate a kind of diligence that does not depend on immediate applause. What we accomplish today may attract little notice while providing a dependable foundation for tomorrow.
+We can practise stopping when no further explanation is needed. We need not send another message or immediately speculate about what the recipient thinks. Even if someone does not understand our choice, we need not resolve that misunderstanding at once.
 
-Some seeds take a long time to emerge from the soil. A gardener cannot dig them up every morning to prove to passing strangers that they are growing.
+Sometimes the hardest part is not making a choice, but allowing it to stand before anyone else has approved it.
 
 ## 8. Reclaiming the Right to Judge Our Own Lives
 
