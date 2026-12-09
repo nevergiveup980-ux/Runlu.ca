@@ -2,7 +2,7 @@
 
 ## 1. The Reunion That Lost Its Warmth
 
-Former classmates gather around a table after years apart. At first, they talk about their old teachers, the trees outside their classroom and the practical jokes whose origins nobody quite remembers. Someone laughs and slaps the table, as though the intervening years had never happened.
+Former classmates gather around a table after years apart. At first, they talk about their old teachers, the trees outside their classroom and the practical jokes whose origins nobody quite remembers. Someone laughs and slaps the table, as though those years were only a classroom door away.
 
 Then the conversation turns to careers, houses and children. Someone mentions a new car; someone else describes the size of a business. One man, animated only moments earlier, grows quiet. He runs a modest repair shop and leads a comfortable life, yet suddenly feels he has nothing worth telling the others.
 
@@ -10,7 +10,7 @@ After dinner, he walks into the parking lot and looks at the car he has driven f
 
 The car has not changed. Neither has his life. What has changed is the standard by which he measures it.
 
-Sometimes we leave home carrying the lives we have made, only to return carrying someone else's measuring stick. A life that felt warm and sufficient can seem strangely diminished after an evening of unintended comparisons.
+Sometimes we leave home carrying the lives we have made, only to return carrying someone else's measuring stick. A life that once felt like enough can seem strangely diminished after an evening of unintended comparisons.
 
 ## 2. When We Are Young, We Want to Make an Impression
 
@@ -42,7 +42,7 @@ After dinner, two friends recall an insignificant event from years ago. One reme
 
 Facts that matter deserve to be established. When safety, rights, professional responsibilities or important decisions are involved, appearing easygoing is no reason to abandon necessary explanations.
 
-Yet some arguments cease to be about finding an answer. They become attempts to avoid admitting that we might have remembered something incorrectly or appeared less knowledgeable than someone else.
+Yet some arguments cease to be about finding an answer. They become attempts to avoid admitting that we might have remembered something incorrectly or that someone else might know more than we do.
 
 Saying, “Perhaps I remembered it wrong,” does not diminish everything we know. Listening to a different opinion does not oblige us to adopt it.
 
