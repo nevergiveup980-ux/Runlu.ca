@@ -96,14 +96,42 @@ def verify_full_shot(approved, full):
     return {'full_frames':FULL,'identical_core_frames':CORE,'max_grip_error_m':max(grips),
             'canopy_margin_pct':round(min(margins)*100,2),'head_turn_deg':round(peak*180/3.14159265,1)}
 
+def verify_quiet_settle(original, revised):
+    if len(original)!=FULL or len(revised)!=FULL:
+        raise ValueError('quiet settle needs two full shots')
+    changed=[i for i,(a,b) in enumerate(zip(original,revised),1) if a!=b]
+    if changed!=list(range(131,168)):
+        raise ValueError(f'unexpected edit range {changed}')
+    for a,b in zip(original,revised):
+        if a['root']!=b['root'] or a.get('look')!=b.get('look'):
+            raise ValueError('the root or authored head/shoulder timing changed')
+        for tag in ('L','R'):
+            for k in ('ankle','pitch','kneeFlex','reach_error'):
+                if a['feet'][tag][k]!=b['feet'][tag][k]:
+                    raise ValueError(f'leg motion changed: {tag}/{k}')
+        if b['carry']['palm_anchor_error']>1e-5 or b['carry']['canopy_margin']<.01:
+            raise ValueError('the correction moved the grip or clipped the canopy')
+    def arc(frames,tag):
+        wrists=[f['feet'][tag]['wrist'] for f in frames[129:168]]
+        return sum(dist(x,y) for x,y in zip(wrists,wrists[1:]))
+    old,new=(arc(x,'L') for x in (original,revised))
+    if not new<.60*old or arc(revised,'R')>=arc(original,'R'):
+        raise ValueError('upper-body retouch did not reduce both wrist paths')
+    return {'changed_span':[changed[0],changed[-1]],'left_wrist_travel_mm_before':round(old*1000),
+            'left_wrist_travel_mm_after':round(new*1000)}
+
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('poses',type=Path)
     cli.add_argument('--baseline',type=Path)
     cli.add_argument('--empty-hand',type=Path)
     cli.add_argument('--full-core',type=Path)
+    cli.add_argument('--quiet-reference',type=Path)
     args = cli.parse_args()
     poses=json.loads(args.poses.read_text())
+    if args.quiet_reference:
+        print(json.dumps(verify_quiet_settle(json.loads(args.quiet_reference.read_text()),poses)))
+        raise SystemExit(0)
     if args.full_core:
         print(json.dumps(verify_full_shot(json.loads(args.full_core.read_text()),poses)))
         raise SystemExit(0)

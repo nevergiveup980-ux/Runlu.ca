@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 from unittest import TestCase
-from nc002_timeline import CORE, FULL, PRE_ROLL, full_shot
+from nc002_timeline import CORE, FULL, PRE_ROLL, full_shot, quiet_settle
 from nc002_rain_foley import FULL_CONTACTS
 
 class NativeRainTimelineTest(TestCase):
@@ -22,3 +22,11 @@ class NativeRainTimelineTest(TestCase):
     def test_do_not_double_voice_the_shared_contact(self):
         self.assertNotIn((PRE_ROLL+1,'R'),FULL_CONTACTS)
         self.assertEqual(FULL_CONTACTS[2],(PRE_ROLL,'R'))
+
+
+    def test_quiet_settle_is_one_ease_in_a_fixed_span(self):
+        ramp=[quiet_settle(i) for i in range(130,168)]
+        self.assertEqual(ramp[0],0.)
+        self.assertEqual(ramp[-1],1.)
+        self.assertEqual(ramp,sorted(ramp))
+        self.assertEqual(quiet_settle(168),0.)

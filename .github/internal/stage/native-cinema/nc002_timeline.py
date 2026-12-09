@@ -26,3 +26,9 @@ def full_shot(frame):
     breath=sin((tail-.30)*2.15)*smooth((tail-.30)/.8)
     return (881-52*settle,-.82*move,1.-.085*move,look,turn,breath)
 
+
+def quiet_settle(frame):
+    """Single easing after the final contact and before the authored turn."""
+    if not 131 <= frame <= 167:
+        return 0.
+    return smooth((frame-130)/14)

@@ -16,7 +16,7 @@ from nc002_rig import Rig
 from engine import SceneBuilder, mat
 
 
-from nc002_timeline import CORE, FPS, FULL, PRE_ROLL, full_shot
+from nc002_timeline import CORE, FPS, FULL, PRE_ROLL, full_shot, quiet_settle
 
 
 def main():
@@ -27,6 +27,7 @@ def main():
     p.add_argument('--umbrella-review',action='store_true',help='show a right-hand open umbrella while preserving the walk')
     p.add_argument('--rain-review',action='store_true',help='set the shot on the existing wet archive street')
     p.add_argument('--full-rain-shot',action='store_true',help='ten-second approach and stop/look extension on the rain street')
+    p.add_argument('--quiet-settle',action='store_true',help='quiet the shoulder and hand motion before the turn')
     p.add_argument('--extension-frames-only',action='store_true',help='reuse the already rendered core after verifying pose equivalence')
     p.add_argument('--rear-extension',action='store_true',help='apply the pinned CMU 104_02 toe-off retouch')
     p.add_argument('--source-start',type=int,default=286)
@@ -37,6 +38,8 @@ def main():
     a.last=a.last or (FULL if a.full_rain_shot else CORE)
     if a.full_rain_shot and (not a.rain_review or a.source_start!=286):
         p.error('full rain shot uses the pinned rain review')
+    if a.quiet_settle and (not a.full_rain_shot or a.extension_frames_only):
+        p.error('quiet settle requires the full shot and may update its last core frames')
     if a.extension_frames_only and not a.full_rain_shot:
         p.error('extension-only applies to the full rain shot')
     if a.rain_review and not (a.umbrella_review and a.rear_extension):
@@ -111,7 +114,7 @@ def main():
             source,truck,scale,look,turn,breath=full_shot(frame)
             cam.location=base_cam+Vector((0,truck,0))
             data.ortho_scale=base_scale*scale
-            m.pose(char,source,look,turn,breath)
+            m.pose(char,source,look,turn,breath,quiet_settle(frame) if a.quiet_settle else 0.)
         else:
             m.pose(char,a.source_start+(frame-1)*5)
         if street is not None:

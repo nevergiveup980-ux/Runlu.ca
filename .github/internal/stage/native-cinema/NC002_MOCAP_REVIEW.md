@@ -116,3 +116,14 @@ already-denoised core images are reused byte for byte; only the 120 new images
 are denoised. Audio is remixed continuously with eight pose-checked contacts;
 the first right-heel contact of the shared take is detected one frame earlier
 when pre-roll is available, and must not be sounded twice.
+
+### Optional quiet settle before the head turn
+
+On the full ten-second take, add `--quiet-settle` to replace the small out-and-back
+upper-body movement between frames 131 and 167. This eases once toward the same
+settled posture. The foot/ankle poses, root trajectory, authored turn timing, camera,
+and footfall cue clock are unchanged. It does revise the last part of the reused core,
+so do not combine it with `--extension-frames-only`. When keeping all other renders,
+regenerate only frames 131–167 and reuse the original audio stream. With a full
+new pose-only pass verify against the unmodified ten-second take using:
+`python nc002_verify_mocap.py NEW/pose-metrics.json --quiet-reference ORIGINAL/pose-metrics.json`.

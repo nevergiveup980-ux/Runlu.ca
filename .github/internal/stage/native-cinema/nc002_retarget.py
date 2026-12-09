@@ -67,7 +67,7 @@ class Retarget:
             target = low
         return toe_anchor-toe_vector(target), target
 
-    def pose(self, rig, frame, look=0., turn=0., breath=0.):
+    def pose(self, rig, frame, look=0., turn=0., breath=0., quiet=0.):
         f=int(floor(frame))
         sub=frame-f
         def point(key,axis,index):
@@ -107,17 +107,35 @@ class Retarget:
             shift=max(0,hip.z-ankle.z-max(1e-8,(thigh+shin-.002)**2-dxdy)**.5)
             pole=self.direction(p[side+'UpLeg'],p[side+'Leg'])
             hips[tag]=(side,sign,hip,ankle,pole,pitch,thigh,shin,shift)
+        upper=p
+        settled_offset=V((0,0,0))
+        if quiet:
+            # Quiet only the upper-body transition; reuse the sampled lower-body track.
+            # Rather than following the captured shift out and back, converge once
+            # toward the same filtered resting posture used after the turn starts.
+            upper=p.copy()
+            keys=('Hips','LowerBack','Neck','Head','LeftArm','LeftForeArm','LeftHand',
+                  'RightArm','RightForeArm','RightHand')
+            for key in keys:
+                at_rest=V([sum(w*self.poses[829+j][key][n] for j,w in
+                              zip((-6,-3,0,3,6),(.08,.24,.36,.24,.08)))
+                           for n in range(3)])
+                upper[key]=p[key].lerp(at_rest,quiet)
+            d=(upper['Hips']-p['Hips'])*self.unit
+            settled_offset=V((-d.y,-d.x,d.z))
         correction=max(d[-1] for d in hips.values())
         pelvis_z-=correction
         torso0=V((0,0,pelvis_z+.14))
-        torso_d=self.direction(p['LowerBack'],p['Neck'])
+        torso_d=self.direction(upper['LowerBack'],upper['Neck'])
+        if quiet:
+            torso_d=(torso_d+settled_offset/joint('spine')).normalized()
         if turn or breath:
             torso_d=(torso_d+V((.07*turn,-.017*breath,0.))).normalized()
         torso1=torso0+joint('spine')*torso_d
         bone('pelvis',(0,0,pelvis_z),torso0)
         bone('spine',torso0,torso1,turn)
         head0=torso1+.02*torso_d
-        aim=self.direction(p['Neck'],p['Head'])
+        aim=self.direction(upper['Neck'],upper['Head'])
         if look:
             aim=(aim+V((0,-.026*look,0))).normalized()
         bone('head',head0,head0+joint('head')*aim,look)
@@ -130,13 +148,13 @@ class Retarget:
             knee=ik(hip,ankle,thigh,shin,pole)
             bone('thigh.'+tag,hip,knee);bone('shin.'+tag,knee,ankle)
             bone('foot.'+tag,ankle,ankle+V((0,-.23*cos(pitch),.23*sin(pitch))))
-            shoulder_offset=(p[side+'Arm']-(p['LeftArm']+p['RightArm'])/2)*self.unit
+            shoulder_offset=(upper[side+'Arm']-(upper['LeftArm']+upper['RightArm'])/2)*self.unit
             shoulder_vector=V((s*.210,-shoulder_offset.x,-.054+shoulder_offset.z))
             if turn:
                 shoulder_vector=Matrix.Rotation(turn,3,'Z')@shoulder_vector
             shoulder=torso1+shoulder_vector
-            elbow=shoulder+joint('arm.'+tag)*self.direction(p[side+'Arm'],p[side+'ForeArm'])
-            wrist=elbow+joint('forearm.'+tag)*self.direction(p[side+'ForeArm'],p[side+'Hand'])
+            elbow=shoulder+joint('arm.'+tag)*self.direction(upper[side+'Arm'],upper[side+'ForeArm'])
+            wrist=elbow+joint('forearm.'+tag)*self.direction(upper[side+'ForeArm'],upper[side+'Hand'])
             holding = self.umbrella_review and tag == 'R'
             if holding:
                 # Hand rides with the torso. A fraction of the recorded shoulder swing
@@ -164,6 +182,8 @@ class Retarget:
         metrics=dict(root=list(rig.arm.location),feet=feet)
         if look or turn or breath:
             metrics['look']=[look,turn,breath]
+        if quiet:
+            metrics['quiet_settle']=quiet
         if carry is not None:
             hand=rig.arm.pose.bones['hand.R']
             palm=hand.head+.043*(hand.tail-hand.head).normalized()
