@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import fs from 'node:fs';
 import {normalize,summarize} from './data.mjs';
-import {appendSnapshot,readFootprint,handleFootprint,captureWindows,calgaryDate} from './server.mjs';
+import {appendSnapshot,readFootprint,readCumulative,handleFootprint,captureWindows,calgaryDate} from './server.mjs';
 import world,{continents} from './world.mjs';
 import {L} from './strings.mjs';
 const host='fixture.example', options={authorize:async()=>true,host,deliveryHost:'test.example',assets:{'index.html':'fixture'}};
@@ -69,7 +69,7 @@ test('Only the configured private HTTPS hostname can reach pages, modules, live 
 test('Capture accepts supported windows only, never manufactures history',async()=>{
  const db=dbFixture();
  const res=await captureWindows({db,host,now:new Date('2026-10-04T01:00:00Z'),readWindow:async({days})=>days===30?api:null});
- assert.deepEqual(res.map(x=>x.value?.status??x.value?.inserted),['unavailable',true,'unavailable']);
+ assert.deepEqual(res.map(x=>x.value?.status??x.value?.inserted),['unavailable',true,'unavailable','unavailable']);
  assert.equal(calgaryDate(new Date('2026-12-09T05:30:00Z')),'2026-12-08');
  assert.equal(calgaryDate(new Date('2026-07-01T05:30:00Z')),'2026-06-30');
 });
@@ -100,6 +100,47 @@ test('New countries follow the selected snapshot date, including archives and em
  const missing=await readFootprint(db,host,90);
  assert.equal(missing.newlyObservedOn,null);
  assert.deepEqual(missing.newlyObserved,[]);
+});
+test('Cumulative uses exact complete daily snapshots only, counts zero days, and reports gaps',async()=>{
+ const db=dbFixture();
+ const day=(from,recordedOn,code,views)=>({...api,days:1,from,through:from,recordedOn,hostViews:views,unknownViews:0,countries:views?[{code,views}]:[],sampled:false});
+ await appendSnapshot(db,manual);
+ await appendSnapshot(db,api);
+ assert.equal((await readCumulative(db,host)).snapshot,null);
+ const first=day('2026-10-04','2026-10-05','FR',3);
+ await appendSnapshot(db,first);
+ assert.equal((await appendSnapshot(db,first)).inserted,false);
+ await appendSnapshot(db,day('2026-10-05','2026-10-06','FR',0));
+ await appendSnapshot(db,{...day('2026-10-07','2026-10-08','JP',7),hostViews:9,unknownViews:2});
+ await appendSnapshot(db,{...day('2026-10-04','2026-10-05','DE',71),host:'elsewhere.example'});
+ const r=await readCumulative(db,host), s=r.snapshot;
+ assert.equal(r.cumulativeCountries,3);
+ assert.deepEqual([s.from,s.through,s.coveredDays,s.gapDays,s.knownCountryViews,s.unknownViews,s.hostViews,s.internalViews],
+  ['2026-10-04','2026-10-07',3,1,10,2,12,null]);
+ assert.deepEqual(s.countries.map(({code,share})=>[code,share]),[['JP',70],['FR',30]]);
+ const req=(q)=>new Request('https://test.example/global-footprint/api?days='+q);
+ assert.equal((await handleFootprint(req('total'),{...options,db})).status,200);
+ assert.equal((await handleFootprint(req('total&date=2026-10-05&source=cloudflare'),{...options,db})).status,400);
+ assert.equal((await handleFootprint(req('1'),{...options,db})).status,400);
+ assert.equal((await handleFootprint(req('total'),{...options,db,authorize:()=>false})).status,401);
+});
+test('Cumulative capture requests the previous complete Calgary day and does not double-count retries',async()=>{
+ const db=dbFixture(), now=new Date('2026-11-03T06:30:00Z');
+ const cfg={db,host,now,readWindow:async({host,days,from,through,recordedOn})=>{
+  if(days!==1)return null;
+  assert.deepEqual([from,through,recordedOn],['2026-11-02','2026-11-02','2026-11-03']);
+  return {...api,host,days,from,through,recordedOn};
+ }};
+ assert.equal((await captureWindows(cfg)).at(-1).value.inserted,true);
+ assert.equal((await captureWindows(cfg)).at(-1).value.inserted,false);
+ assert.equal((await readCumulative(db,host)).snapshot.hostViews,27);
+});
+test('Cumulative archive streams beyond both the regular display cap and a daily read page',async()=>{
+ const db=dbFixture(), stamp=i=>new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10);
+ for(let i=0;i<130;i++)await appendSnapshot(db,{...api,days:1,from:stamp(i),through:stamp(i),recordedOn:stamp(i+1)});
+ const {snapshot}=await readCumulative(db,host);
+ assert.deepEqual([snapshot.from,snapshot.through,snapshot.coveredDays,snapshot.gapDays,snapshot.hostViews],
+  [stamp(0),stamp(129),130,0,27*130]);
 });
 test('Five complete locale packs; map contains tested regions and continent classifiers',()=>{
  const ref=Object.keys(L.en);

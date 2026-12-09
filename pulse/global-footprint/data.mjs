@@ -1,10 +1,11 @@
 export const WINDOWS=[7,30,90];
+export const CAPTURE_WINDOWS=[...WINDOWS,1]; // 1-day records are private inputs to the cumulative tab.
 export function validDate(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;}
 const integer=x=>Number.isSafeInteger(x)&&x>=0;
 const codeOk=x=>typeof x==='string'&&/^[A-Z]{2}$/.test(x)&&!['XX','ZZ'].includes(x);
 export const pct=(n,d)=>d?100*n/d:null;
 export function normalize(s){
- if(!s||!WINDOWS.includes(s.days)||!validDate(s.recordedOn)||!['manual','cloudflare'].includes(s.source)
+ if(!s||!CAPTURE_WINDOWS.includes(s.days)||!validDate(s.recordedOn)||!['manual','cloudflare'].includes(s.source)
  ||typeof s.host!=='string'||!/^([a-z0-9-]+\.)+[a-z0-9-]+$/.test(s.host)||!Array.isArray(s.countries)||s.countries.length>249) throw Error('Invalid snapshot');
  const manual=s.source==='manual';
  const reportedContinents=manual?s.reportedContinents??null:null;
@@ -28,6 +29,27 @@ export function normalize(s){
  return {host:s.host,days:s.days,recordedOn:s.recordedOn,source:s.source,countries:rows,
   knownCountryViews:known,reportedContinents,unknownViews:unknown,hostViews,internalViews:internal,externalEstimate:internal===null?null:hostViews-internal,
   sampled:manual?null:s.sampled,from:manual?null:s.from,through:manual?null:s.through,metric:'page_views'};
+}
+export async function cumulativeFootprint(host,records){
+ const totals=new Map();let first=null,last=null,recordedOn=null,coveredDays=0,knownCountryViews=0,unknownViews=0,hostViews=0;
+ let internalViews=0,sampled=false;
+ for await(const s of records){
+   const day=s.from;
+   if(s.source!=='cloudflare'||s.host!==host||s.days!==1||!validDate(day)||day!==s.through||!validDate(s.recordedOn)
+     ||Date.parse(s.recordedOn)-Date.parse(day)!==864e5||(last&&day<=last))throw Error('Invalid cumulative input');
+   first??=day;last=day;recordedOn=s.recordedOn;coveredDays++;
+   knownCountryViews+=s.knownCountryViews;unknownViews+=s.unknownViews;hostViews+=s.hostViews;
+   internalViews=internalViews===null||s.internalViews===null?null:internalViews+s.internalViews;
+   sampled ||= s.sampled;
+   for(const {code,views} of s.countries)totals.set(code,(totals.get(code)||0)+views);
+ }
+ if(!coveredDays)return null;
+ if(![knownCountryViews,unknownViews,hostViews].every(integer)||knownCountryViews+unknownViews!==hostViews)throw Error('Invalid cumulative total');
+ const countries=Array.from(totals,([code,views])=>({code,views}));
+ return {host,days:'total',source:'cloudflare',recordedOn,from:first,through:last,coveredDays,
+   gapDays:(Date.parse(last)-Date.parse(first))/864e5+1-coveredDays,
+   countries,knownCountryViews,unknownViews,hostViews,internalViews,
+   externalEstimate:internalViews===null?null:hostViews-internalViews,sampled,reportedContinents:null,metric:'page_views'};
 }
 export function summarize(snapshot,observed=[],history=[]){
  const dates=new Map(observed.map(r=>[r.code,r.recordedOn]));

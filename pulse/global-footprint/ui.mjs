@@ -27,9 +27,12 @@ function map(s){
 function repaint(){
  document.documentElement.lang=locales[language];document.title='RUNLU PULSE · '+t('title');lsel.value=language;
  document.querySelectorAll('[data-word]').forEach(x=>x.textContent=t(x.dataset.word));
- for(const opt of wsel.options)opt.textContent=opt.value+(language.startsWith('zh')?'':' ')+t('pt')+(language==='en'?'s':'');
- const s=current?.snapshot;
- $('sNotice').textContent=failed?t('error'):!current?t('loading'):!s?t('noData'):[s.source==='manual'?t('sourceManual'):t('sourceCloudflare'),date(s.recordedOn),s.from&&date(s.from)+' – '+date(s.through),s.sampled&&t('sampled')].filter(Boolean).join(' · ');
+ for(const opt of wsel.options)opt.textContent=opt.value==='total'?t('total'):opt.value+(language.startsWith('zh')?'':' ')+t('pt')+(language==='en'?'s':'');
+ const s=current?.snapshot, total=wsel.value==='total';
+ $('sNotice').textContent=failed?t('error'):!current?t('loading'):!s?t(total?'totalNoData':'noData'):[s.source==='manual'?t('sourceManual'):t('sourceCloudflare'),date(s.recordedOn),s.from&&date(s.from)+' – '+date(s.through),s.sampled&&t('sampled')].filter(Boolean).join(' · ');
+ $('cumulativeNote').hidden=!total;
+ $('cumulativeNote').textContent=total?[t('totalBasis'),s&&t('totalCoverage').replace('{covered}',fmt(s.coveredDays)).replace('{gaps}',fmt(s.gapDays))].filter(Boolean).join(' '):'';
+ $('archiveTitle').hidden=$('archive').hidden=total;
  $('scopeVal').textContent=s?.source==='cloudflare'?s.host:t('unavailable');
  $('known').textContent=fmt(s?.knownCountryViews);
  $('countryCount').textContent=fmt(s?.countries.length);

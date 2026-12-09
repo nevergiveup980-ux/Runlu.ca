@@ -1,10 +1,11 @@
 // Import into the existing private Worker, not as a public standalone deployment.
-import { summarize, WINDOWS, validDate, normalize } from './data.mjs';
+import { summarize, cumulativeFootprint, CAPTURE_WINDOWS, WINDOWS, validDate, normalize } from './data.mjs';
 const P='/global-footprint';
 const head={'cache-control':'private, no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'};
 const json=(data,status=200)=>Response.json(data,{status,headers:head});
 const S={query:'SELECT payload FROM gf_snapshots WHERE host=? AND days=? ORDER BY recorded_on DESC, source ASC, id ASC LIMIT 90',
  at:'SELECT payload FROM gf_snapshots WHERE host=? AND days=? AND recorded_on=? AND source=? LIMIT 1',
+ daily:"SELECT payload, recorded_on FROM gf_snapshots WHERE host=? AND days=1 AND source='cloudflare' AND recorded_on>? ORDER BY recorded_on LIMIT 128",
  first:'SELECT code, first_recorded_on FROM gf_observations WHERE host=? ORDER BY first_recorded_on, code',
  append:'INSERT OR IGNORE INTO gf_snapshots(id,host,days,recorded_on,source,payload) VALUES(?,?,?,?,?,?)'};
 export function calgaryDate(t) {
@@ -36,6 +37,18 @@ export async function readFootprint(db,host,days,archive=null){
  const observed=o.results.map(x=>({code:x.code,recordedOn:x.first_recorded_on}));
  return summarize(chosen,observed,snapshots.map(x=>({recordedOn:x.recordedOn,source:x.source})));
 }
+export async function readCumulative(db,host){
+ async function* daily(){
+   for(let cursor='';;){
+     const {results}=await db.prepare(S.daily).bind(host,cursor).all();
+     for(const row of results)yield JSON.parse(row.payload);
+     if(results.length<128)break;
+     cursor=results.at(-1).recorded_on;
+   }
+ }
+ const [snapshot,{results}]=await Promise.all([cumulativeFootprint(host,daily()),db.prepare(S.first).bind(host).all()]);
+ return summarize(snapshot,results.map(x=>({code:x.code,recordedOn:x.first_recorded_on})));
+}
 // Call from the already-authorized Worker route. An explicit authorization function remains mandatory.
 export async function handleFootprint(request,{authorize,db,host,deliveryHost,assets}){
  const url=new URL(request.url); if(url.pathname!==P&&!url.pathname.startsWith(P+'/'))return null;
@@ -46,11 +59,12 @@ export async function handleFootprint(request,{authorize,db,host,deliveryHost,as
  if(url.pathname===P)return new Response(null,{status:308,headers:{...head,location:P+'/'}});
  if(url.pathname===P+'/')return new Response(assets?.['index.html']??'',{status:assets?.['index.html']?200:503,headers:{...head,'content-type':'text/html; charset=utf-8'}});
  if(url.pathname===P+'/api'){
-   const days=Number(url.searchParams.get('days'));if(!WINDOWS.includes(days))return json({error:'invalid_window'},400);
+   const window=url.searchParams.get('days'), total=window==='total', days=Number(window);if(!total&&!WINDOWS.includes(days))return json({error:'invalid_window'},400);
    if(!db||!host)return json({error:'not_configured'},503);
    const recordedOn=url.searchParams.get('date'), source=url.searchParams.get('source');
+   if(total&&(recordedOn!==null||source!==null))return json({error:'invalid_snapshot'},400);
    if((recordedOn!==null||source!==null)&&(!validDate(recordedOn)||!['manual','cloudflare'].includes(source)))return json({error:'invalid_snapshot'},400);
-   try{return json(await readFootprint(db,host,days,recordedOn?{recordedOn,source}:null));}catch{return json({error:'unavailable'},503);}
+   try{return json(total?await readCumulative(db,host):await readFootprint(db,host,days,recordedOn?{recordedOn,source}:null));}catch{return json({error:'unavailable'},503);}
  }
  const name=url.pathname.slice(P.length+1);
  if(['ui.mjs','world.mjs','data.mjs','strings.mjs'].includes(name)&&assets?.[name])return new Response(assets[name],{headers:{...head,'content-type':'text/javascript; charset=utf-8'}});
@@ -62,7 +76,7 @@ export async function handleFootprint(request,{authorize,db,host,deliveryHost,as
 const shiftDate=(date,days)=>new Date(Date.parse(date)+days*86400000).toISOString().slice(0,10);
 export async function captureWindows({db,host,readWindow,now=new Date()}){
  const recordedOn=calgaryDate(now);
- return Promise.allSettled(WINDOWS.map(async days=>{
+ return Promise.allSettled(CAPTURE_WINDOWS.map(async days=>{
    const from=shiftDate(recordedOn,-days), through=shiftDate(recordedOn,-1);
    const s=await readWindow({host,days,recordedOn,timeZone:'America/Edmonton',from,through});
    if(!s)return {days,status:'unavailable'};
