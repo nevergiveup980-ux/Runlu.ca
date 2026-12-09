@@ -2,7 +2,7 @@
 
 ## 1. Ces retrouvailles qui ont perdu leur chaleur
 
-Des anciens camarades de classe se retrouvent autour d’une table après de longues années. Au début, ils évoquent leurs professeurs, les arbres devant les fenêtres de la salle de classe et ces farces dont personne ne se rappelle vraiment l’origine. Quelqu’un rit en frappant la table, comme si le temps n’avait jamais passé.
+D’anciens camarades de classe se retrouvent autour d’une table après de longues années. Au début, ils évoquent leurs professeurs, les arbres devant les fenêtres de la salle de classe et ces farces dont personne ne se rappelle vraiment l’origine. Quelqu’un rit en frappant la table, comme si toutes ces années ne tenaient que dans l’épaisseur d’une porte de classe.
 
 Puis la conversation glisse vers les carrières, les maisons et les enfants. L’un parle de sa nouvelle voiture, l’autre de la taille de son entreprise. Un homme, jusque-là très animé, devient silencieux. Il tient un petit atelier de réparation et mène une vie paisible. Pourtant, il a soudain l’impression de n’avoir rien qui mérite d’être raconté.
 
@@ -80,7 +80,7 @@ Une grande partie de la vie quotidienne repose sur de tels travaux. Ils ne donne
 
 Le dévouement discret ne suppose pas d’accepter des conditions injustes. Le travail mérite une rémunération équitable, et des responsabilités longtemps ignorées peuvent nécessiter une discussion ouverte. Nous n’avons pas à renoncer à nos droits pour afficher notre détachement.
 
-Mais lorsque les conditions sont équitables, nous pouvons cultiver une application qui ne dépend pas d’applaudissements immédiats. Ce que nous accomplissons aujourd’hui passera peut-être inaperçu, tout en offrant un point d’appui solide pour demain.
+Mais lorsque les conditions sont équitables, nous pouvons travailler avec un soin qui ne dépend pas d’applaudissements immédiats. Ce que nous accomplissons aujourd’hui passera peut-être inaperçu, tout en offrant un point d’appui solide pour demain.
 
 Certaines graines mettent longtemps à sortir de terre. Le jardinier ne peut pas les déterrer chaque matin pour prouver aux passants qu’elles sont en train de pousser.
 
