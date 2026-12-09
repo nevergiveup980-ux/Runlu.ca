@@ -34,7 +34,7 @@ Compararnos también puede ser útil. Los logros de un colega pueden mostrarnos 
 
 Podemos comparar ingresos, habilidades y la calidad de un trabajo. Pero cada persona tiene responsabilidades y aspiraciones distintas. Ninguna de esas medidas basta para establecer el valor de una vida entera frente a otra.
 
-Una regla sirve para medir cosas concretas. Si pretendemos medir con ella todo el valor de una persona, dejaremos fuera mucho de lo que no puede expresarse en cifras.
+Cuando una reunión cambia nuestros planes de compra, podemos aplazar la decisión unos días. Una vez pasada la incomodidad, preguntémonos si esa necesidad existía antes de la reunión o acaba de surgir.
 
 ## 4. Hay discusiones que no merece la pena ganar
 
@@ -70,19 +70,19 @@ Estas dos actitudes no se contradicen. Abandonar la necesidad constante de demos
 
 Podemos seguir aspirando a un puesto mejor, adquirir nuevos conocimientos y desarrollar un negocio con dedicación. Nuestros objetivos no tienen por qué consistir siempre en superar a alguien, ni cada contratiempo significa que nos hemos quedado atrás en una carrera imaginaria por la vida.
 
-Las críticas útiles merecen atención, aunque resulte incómodo escucharlas. Podemos corregir nuestros métodos a la luz de los hechos sin permitir que un juicio desfavorable borre el valor de todos nuestros esfuerzos anteriores.
+Ante una crítica, podemos empezar preguntando en qué paso concreto surgió el problema. Al volver a los detalles que podemos examinar, ya no necesitamos apresurarnos a defender toda nuestra capacidad.
 
-## 7. Seguir cultivando la tierra cuando nadie aplaude
+## 7. No todas nuestras decisiones necesitan una explicación
 
-Cada semana, una persona voluntaria de una biblioteca de barrio ordena los libros devueltos. La mayoría de los lectores nunca sabrá quién los colocó en el estante correcto. Aun así, realiza su tarea con cuidado, porque ayudar al siguiente lector a encontrar el libro que necesita es una de las razones de ese trabajo.
+Un amigo rechaza una invitación a cenar porque quiere pasar la noche en casa. Después de enviar su respuesta, añade unas líneas para explicar lo ocupado que ha estado últimamente. Frente a la pantalla, incluso piensa en buscar una excusa más convincente.
 
-Buena parte de la vida cotidiana depende de labores semejantes. No hay ceremonias de premiación para ellas y pocas veces reciben un agradecimiento especial, pero hacen más llevaderos los días de muchas personas.
+Sin embargo, ya ha declinado la invitación con cortesía y no ha incumplido ningún compromiso. Nadie le ha pedido esas explicaciones adicionales. Las ofrece porque teme que los demás lo consideren poco sociable.
 
-La dedicación discreta no exige aceptar un trato injusto. El trabajo merece una remuneración justa, y las responsabilidades ignoradas durante mucho tiempo pueden requerir una conversación abierta. No tenemos que renunciar a nuestros derechos para demostrar que no buscamos reconocimiento.
+Las explicaciones tienen su lugar. Cambiar planes compartidos, cumplir responsabilidades profesionales y aclarar malentendidos exige una comunicación sincera y oportuna. Pero explicar una decisión no equivale a pedir permiso para vivir nuestra propia vida.
 
-Pero cuando las condiciones son justas, podemos cultivar una diligencia que no dependa del aplauso inmediato. Lo que hacemos hoy quizá pase inadvertido y, sin embargo, deje una base firme para mañana.
+Podemos aprender a detenernos cuando no hace falta explicar nada más. No es necesario enviar otro mensaje de inmediato ni intentar adivinar lo que piensa quien lo recibe. Si alguien no comprende nuestra elección, no siempre tenemos que resolver esa incomprensión en el acto.
 
-Algunas semillas tardan mucho en brotar. Quien cultiva la tierra no puede desenterrarlas cada mañana para demostrarles a los transeúntes que están creciendo.
+A veces lo más difícil no es tomar una decisión, sino permitir que siga en pie antes de que los demás la aprueben.
 
 ## 8. Recuperar el derecho a valorar nuestra propia vida
 
