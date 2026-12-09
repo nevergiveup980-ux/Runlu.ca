@@ -206,8 +206,10 @@ class Rig:
         hips=.064*gait*math.sin(phase-.25)
         twist=-.11*gait*math.sin(phase-.70)+.23*delayed
         reviewing=getattr(self.motion,'review_mode',False)
+        settle_arm=settle_head=0.
         if reviewing:
             rel,lean=self.motion.upper(t)
+            _,settle_arm,settle_head=self.motion.follow_through(t)
             hips=.076*rel
             twist=-.135*rel+.17*delayed
         else:
@@ -215,7 +217,7 @@ class Rig:
         shoulder_roll=.022*gait*math.sin(phase-.35)
         pose('pelvis',(0,0,hip_z),(0,0,1.11+d),hips)
         pose('spine',(0,0,1.11+d),(.015*math.sin(phase)*gait,lean,1.50+d),twist)
-        pose('head',(.010,lean,1.52+d),(.010,lean-.003*gait,1.77+d),head+.40*twist)
+        pose('head',(.010,lean,1.52+d),(.010,lean-.003*gait+settle_head,1.77+d),head+.40*twist)
         for s,tag in [(-1,'L'),(1,'R')]:
             f,lift,pitch=self.motion.foot(s,t,scale)
             hip=V((s*.105,0,hip_z))
@@ -231,7 +233,7 @@ class Rig:
             shoulder=V((s*.212,(lean*.65 if reviewing else -.018*gait)+s*twist*.212,1.441+d+s*shoulder_roll))
             if reviewing:
                 swing=-s*rel
-                wrist=V((s*(.240+.008*gait),-.025+.163*swing+lean*.38,
+                wrist=V((s*(.240+.008*gait),-.025+.163*swing+lean*.38-settle_arm*(.88 if s<0 else 1.),
                          .888+d+.028*max(0.,-swing)))
                 elbow=ik(shoulder,wrist,.308,.263,V((s*.65,.47,-.33)))
                 handdir=(wrist-elbow).normalized()

@@ -42,6 +42,12 @@ class WeightTransfer:
             points=c[key]
             if points[0][0]!=0 or points[-1][0]!=c['seconds'] or any(b[0]<=a[0] for a,b in zip(points,points[1:])):
                 raise ValueError(f'bad time points: {key}')
+        self.response=c.get('settle_response')
+        if self.response:
+            q=self.response
+            if not .03<=q['strike_rise']<q['strike_release']<=.42 or not all(
+                0<=q[k]<=.085 for k in ('pelvis_drop','torso_brake','arm_brake','neck_counter')):
+                raise ValueError('out-of-range settle response')
         self.initial={-1:c['initial_contacts']['left'],1:c['initial_contacts']['right']}
         last=self.initial.copy()
         self.steps=[]
@@ -90,14 +96,38 @@ class WeightTransfer:
         gaze=.09*smooth((t-2.78)/.43)
         return (f,x,0.,phase,energy,gaze,0.)
 
+    def loading(self,t):
+        """Contact response with a quick but continuous loading phase and slower recovery."""
+        if not self.response:return 0.
+        rise=self.response['strike_rise'];end=self.response['strike_release']
+        phases=((t-step.end,step.cutback) for step in self.steps)
+        return sum(w*(smooth(u/rise) if u<rise else 1-smooth((u-rise)/(end-rise)))
+                   for u,w in phases if 0<=u<end)
+
+    def follow_through(self,t):
+        """The trunk and hands release at different times after the last heel contact."""
+        if not self.response:return (0.,0.,0.)
+        contact=self.steps[-1].end
+        dt=t-contact
+        # An arrest wave: short forward carry, small counter movement, then rest.
+        stem=smooth(dt/.14)*(1-smooth((dt-.14)/.30))
+        counter=smooth((dt-.27)/.14)*(1-smooth((dt-.41)/.26))
+        arms=smooth((dt-.055)/.18)*(1-smooth((dt-.235)/.38))
+        neck=smooth((dt-.041)/.13)*(1-smooth((dt-.17)/.32))
+        r=self.response
+        return (r['torso_brake']*(stem-.24*counter),
+                r['arm_brake']*arms,r['neck_counter']*neck)
+
     def hip_height(self,t,scale=1.):
         f,x,_,_,energy,_,_=self.body(t)
         actual_reach=math.hypot(.44,.04)+math.hypot(.43,.04)
         z=.1+actual_reach-.005-.014*energy
-        for step in self.steps:
-            # Accept weight after contact. Pelvis rebounds as the support leg takes the load.
-            v=(t-step.end)/.25
-            if 0<v<1:z-=.029*step.cutback*math.sin(math.pi*v)**2
+        if self.response:
+            z-=self.response['pelvis_drop']*self.loading(t)
+        else:
+            for step in self.steps:
+                v=(t-step.end)/.25
+                if 0<v<1:z-=.029*step.cutback*math.sin(math.pi*v)**2
         for side in (-1,1):
             ankle_y,ankle_z,_=self.foot(side,t,scale)
             dy=(ankle_y-f)/scale;dx=(side*self.cfg['step_width']/2-x)/scale-side*.105
@@ -115,7 +145,7 @@ class WeightTransfer:
         # A small initiation/settling lean as well as the bust counterturn.
         lean=-.040*min(1.,wanted/.63)-.018*smooth((t-.27)/.31)*(1-smooth((t-.67)/.31))
         lean+=.019*smooth((t-2.04)/.22)*(1-smooth((t-2.42)/.47))
-        return rel,lean
+        return rel,lean-self.follow_through(t)[0]
 
     def footfalls(self):
         return [(s.end,s.side*.35) for s in self.steps]

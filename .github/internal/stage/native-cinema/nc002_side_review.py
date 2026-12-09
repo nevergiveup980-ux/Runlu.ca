@@ -18,11 +18,12 @@ ROOT=Path(__file__).resolve().parent
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--motion',type=Path,default=ROOT/'assets/motion/three-step-review.json')
     p.add_argument('--first',type=int,default=1)
     p.add_argument('--last',type=int,default=96)
     p.add_argument('--samples',type=int,default=4)
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
-    m=WeightTransfer()
+    m=WeightTransfer(a.motion)
     if not (1<=a.first<=a.last<=m.cfg['seconds']*24 and 1<=a.samples<=128):
         p.error('invalid frame range or samples')
     a.out.mkdir(parents=True,exist_ok=True)

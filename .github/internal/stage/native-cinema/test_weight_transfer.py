@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 import math
+from pathlib import Path
 import unittest
 from nc002_weight_transfer import WeightTransfer, track
 
@@ -53,5 +54,26 @@ class WeightTransferTest(unittest.TestCase):
     def test_curve_not_an_exact_stop_at_each_key(self):
         p=[[0,0],[1,2],[2,4],[3,4]]
         self.assertAlmostEqual((track(p,1.0001)-track(p,.9999))/.0002,2.,places=3)
+
+class SettledGaitTest(unittest.TestCase):
+    def setUp(self):
+        self.m=WeightTransfer(Path(__file__).resolve().parent/'assets/motion/three-step-settle.json')
+
+    def test_load_and_recovery_on_all_heel_strikes(self):
+        m=self.m
+        for s in m.steps:
+            self.assertAlmostEqual(m.loading(s.end),0.)
+            self.assertAlmostEqual(m.loading(s.end+.067),s.cutback)
+            self.assertAlmostEqual(m.loading(s.end+.264),0.)
+            self.assertLess(m.hip_height(s.end+.067),m.hip_height(s.end)-.010)
+
+    def test_body_and_arms_release_at_different_times(self):
+        m=self.m;t=m.steps[-1].end
+        self.assertEqual(m.follow_through(t-.01),(0.,0.,0.))
+        self.assertEqual(m.follow_through(t+.75),(0.,0.,0.))
+        self.assertGreater(m.follow_through(t+.14)[0],.05)
+        self.assertGreater(m.follow_through(t+.235)[1],m.follow_through(t+.14)[1]+.020)
+        self.assertGreater(m.follow_through(t+.17)[2],.020)
+        self.assertAlmostEqual(m.body(3.25)[0],m.body(3.95)[0])
 
 if __name__=='__main__':unittest.main()
