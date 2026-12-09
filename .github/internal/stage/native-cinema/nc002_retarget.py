@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Position-based retarget of an actual human performance, separate from the rain engine."""
+from math import atan2, cos, sin
+from statistics import median
+from mathutils import Vector as V
+from nc002_rig import ik
+
+class Retarget:
+    def __init__(self, poses, first):
+        self.poses = poses
+        self.origin = V(poses[first]['Hips'])
+        # Source coordinates after Blender import: forward +X, side +Y, up +Z.
+        self.unit = .052
+        self.neutral = {}
+        for side in ('Left','Right'):
+            self.neutral[side] = (
+                median(p[side+'Foot'][2] for p in poses[-90:]),
+                median(self.pitch(p, side) for p in poses[-90:]))
+        self.height = median(p['Hips'][2] for p in poses[-90:])
+        self.world = []
+
+    @staticmethod
+    def pitch(p, side):
+        a, b = V(p[side+'Foot']), V(p[side+'ToeBase'])
+        d = b-a
+        return atan2(d.z, (d.x*d.x+d.y*d.y)**.5)
+
+    def direction(self, a, b):
+        d = V(b)-V(a)
+        return V((-d.y,-d.x,d.z)).normalized()
+
+    def pose(self, rig, frame):
+        p = {k: V([sum(w*self.poses[max(0,min(len(self.poses)-1,frame+j))][k][n]
+                         for j,w in zip((-6,-3,0,3,6),(.08,.24,.36,.24,.08)))
+                   for n in range(3)]) for k in self.poses[frame]}
+        delta = (p['Hips']-self.origin)*self.unit
+        rig.arm.location = (-delta.y,-delta.x,0)
+        def bone(n,a,b):
+            rig.bone(n,V(a),V(b))
+        def joint(n):
+            return (rig.rest[n][1]-rig.rest[n][0]).length
+
+        # Preserve the recorded pelvis and shoulder roll. Derive knee direction from the
+        # recording, while solving for the new character's different bone lengths.
+        hips = {}
+        pelvis_z = .966 + (p['Hips'].z-self.height)*self.unit
+        for side, tag, sign in (('Left','L',-1),('Right','R',1)):
+            hip_bone=p[side+'UpLeg']-(p['LeftUpLeg']+p['RightUpLeg'])/2
+            hip=V((sign*.105,-hip_bone.x*self.unit,pelvis_z+hip_bone.z*self.unit))
+            foot=p[side+'Foot']-p['Hips']
+            flat_z, flat_pitch = self.neutral[side]
+            pitch=self.pitch(p,side)-flat_pitch
+            # Match sole contact on the new boot; original sensor points are not shoe soles.
+            clearance = max(0, (p[side+'Foot'].z-flat_z)*self.unit)
+            clearance = max(clearance,.087*max(0,sin(pitch))+.098*(cos(pitch)-1),
+                            .214*max(0,-sin(pitch))+.098*(cos(pitch)-1))
+            ankle=V((-foot.y*self.unit,-foot.x*self.unit,.10+clearance))
+            # Lower the pelvis just enough when the longest grounded stride would overreach.
+            thigh,shin=joint('thigh.'+tag),joint('shin.'+tag)
+            dxdy=(hip.x-ankle.x)**2+(hip.y-ankle.y)**2
+            shift=max(0,hip.z-ankle.z-max(1e-8,(thigh+shin-.002)**2-dxdy)**.5)
+            pole=self.direction(p[side+'UpLeg'],p[side+'Leg'])
+            hips[tag]=(side,sign,hip,ankle,pole,pitch,thigh,shin,shift)
+        correction=max(d[-1] for d in hips.values())
+        pelvis_z-=correction
+        torso0=V((0,0,pelvis_z+.14))
+        torso_d=self.direction(p['LowerBack'],p['Neck'])
+        torso1=torso0+joint('spine')*torso_d
+        bone('pelvis',(0,0,pelvis_z),torso0)
+        bone('spine',torso0,torso1)
+        head0=torso1+.02*torso_d
+        bone('head',head0,head0+joint('head')*self.direction(p['Neck'],p['Head']))
+        feet={}
+        for tag,(side,s,hip,ankle,pole,pitch,thigh,shin,_) in hips.items():
+            hip.z-=correction
+            knee=ik(hip,ankle,thigh,shin,pole)
+            bone('thigh.'+tag,hip,knee);bone('shin.'+tag,knee,ankle)
+            bone('foot.'+tag,ankle,ankle+V((0,-.23*cos(pitch),.23*sin(pitch))))
+            shoulder_offset=(p[side+'Arm']-(p['LeftArm']+p['RightArm'])/2)*self.unit
+            shoulder=torso1+V((s*.210,-shoulder_offset.x,-.054+shoulder_offset.z))
+            elbow=shoulder+joint('arm.'+tag)*self.direction(p[side+'Arm'],p[side+'ForeArm'])
+            wrist=elbow+joint('forearm.'+tag)*self.direction(p[side+'ForeArm'],p[side+'Hand'])
+            bone('arm.'+tag,shoulder,elbow);bone('forearm.'+tag,elbow,wrist)
+            bone('hand.'+tag,wrist,wrist+.09*(wrist-elbow).normalized())
+            hem=V((s*.13,hip.y,pelvis_z+.05))
+            bone('hem.'+tag,hem,hem+V((s*.02,.16*(knee.y-hip.y),-.38)))
+            feet[tag]={'ankle':list(ankle+rig.arm.location),'kneeFlex':180-(hip-knee).angle(ankle-knee)*180/3.14159265,
+                       'reach_error':abs((knee-ankle).length-shin),
+                       'wrist':list(wrist+rig.arm.location),'pitch':pitch}
+        self.world.append(dict(root=list(rig.arm.location),feet=feet))

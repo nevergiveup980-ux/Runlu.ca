@@ -1,0 +1,45 @@
+# NC-002 motion reset: observed walk → stop
+
+An optional, fixed-camera 5-second geometry review. It does not replace the rain scene,
+its default animation, the old procedural revisions, or the existing private viewer.
+The clip uses an excerpt of a single recorded performance, already walking at the left edge
+of the shot; the stopping steps and residual sway are not looped or held on a freeze frame.
+No rain, umbrella, sound, network access at render time, or paid API. Native 960 × 540 at 24 fps.
+
+## Provenance and rights
+
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+
+- [CMU Graphics Lab Motion Capture Database and usage notice](https://mocap.cs.cmu.edu/).
+- Subject 104 trial 02: neutral male walk, exact footfalls. 120 Hz (BVH includes a first setup pose).
+- [Exact MotionBuilder BVH conversion mirror revision](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/104/104_02.bvh)
+  (conversion attributed by mirror to Bruce Hahne).
+- BVH SHA-256: `c7b350504477fc77e890dad93f700af0c98228dd02e16a9f489b37a6fc32cf62`.
+  The raw recording and extracted joint file are deliberately not committed. Do not resell the data itself.
+- The Archivist model and studio scene are RUNLU assets; the trajectory is
+  retargeted from a human performance, not original live footage, or pose-estimated from a video.
+
+## Reproduce locally
+
+Put the three Python files beside the existing NC-002 native-cinema sources. Download and
+verify only the linked BVH. Run from the native-cinema directory:
+
+```sh
+blender -b -t 2 --python-exit-code 1 --python nc002_extract_mocap.py -- --bvh /path/to/104_02.bvh --out /tmp/nc002-joints.json
+blender -b -t 7 --python-exit-code 1 --python nc002_mocap_review.py -- --motion /tmp/nc002-joints.json --out /tmp/nc002-frames --samples 9
+ffmpeg -framerate 24 -i /tmp/nc002-frames/frame-%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/nc002-review.mp4
+```
+
+Optional existing `polish.py` OIDN pass was used for the delivered studio clip. Pass
+`--poses-only` to emit the contact/joint report without rendering. The extraction and scene
+are deliberately decoupled. Positions are smoothed locally with a symmetric five-tap filter.
+The feet retain recorded phase and position plus a boot contact floor adjustment. The rig
+solves each knee in its recorded bend direction, taking the character's different segment
+lengths into account; upper-body vectors transfer independently from the recording.
+This is not a clinical foot-pressure model, a perfect no-slip constraint, or a wardrobe/shape
+acceptance render. The coat still uses the existing bone-led deformation.
+
+`python nc002_verify_mocap.py /tmp/nc002-frames/pose-metrics.json` checks the
+pinned 120-pose excerpt for range of flexion, reach and deceleration. This verifies the
+mechanics under test; it cannot grade naturalness or replace the owner's iPhone review.
