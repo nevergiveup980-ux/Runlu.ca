@@ -96,12 +96,16 @@ def main():
                 obj.location=Vector((cx,cy,cfg['ground']+.003))+yaw@Vector((side*cfg['step_width']/2,-step.new-.065,0))
                 obj.scale=(.35+2.2*age,.47+2.8*age,max(.035,.55-1.3*age))
         if args.pose_check:
-            positions={}
+            positions={};knees={}; flex={}
             for side,tag in [(-1,'L'),(1,'R')]:
                 pose=char.arm.pose.bones['foot.'+tag]
                 positions[tag]=list(char.arm.matrix_world @ pose.head)
+                knee=char.arm.pose.bones['shin.'+tag].head
+                hip=char.arm.pose.bones['thigh.'+tag].head
+                knees[tag]=list(char.arm.matrix_world @ knee)
+                flex[tag]=180-math.degrees((hip-knee).angle(pose.head-knee))
             meta.append(dict(frame=frame,t=t,ankles=positions,head=char.arm.pose.bones['head'].matrix.to_euler().z,
-                umbrella=list(canopy)))
+                umbrella=list(canopy),knees=knees,flex=flex))
         else:
             s.render.filepath=str((args.output/f'frame-{frame:04d}.png').resolve())
             bpy.ops.render.render(write_still=True)

@@ -200,18 +200,19 @@ class Rig:
         self.arm.location=V((x,y,cfg['ground']))+orient@V((side,-travel,0))
         def pose(n,a,b,twist=0):
             self.bone(n,V(a),V(b),twist)
-        # Torso height lets the stance knee flex without moving the planted sole.
-        hip_z=.897+bob
+        hip_z=self.motion.hip_height(t,scale)
         d=hip_z-.97
-        twist=.041*gait*math.sin(phase)+.11*head
-        pose('pelvis',(0,0,hip_z),(0,0,1.11+d))
-        pose('spine',(0,0,1.11+d),(.010,.015,1.50+d),twist)
-        pose('head',(.011,.015,1.52+d),(.014,.012,1.77+d),head+twist)
+        delayed=self.motion.body(max(0.,t-.18))[5]
+        hips=.064*gait*math.sin(phase-.25)
+        twist=-.11*gait*math.sin(phase-.70)+.23*delayed
+        shoulder_roll=.022*gait*math.sin(phase-.35)
+        pose('pelvis',(0,0,hip_z),(0,0,1.11+d),hips)
+        pose('spine',(0,0,1.11+d),(.015*math.sin(phase)*gait,-.028*gait,1.50+d),twist)
+        pose('head',(.010,-.028*gait,1.52+d),(.010,-.031*gait,1.77+d),head+.40*twist)
         for s,tag in [(-1,'L'),(1,'R')]:
-            f,lift,pitch=self.motion.foot(s,t)
+            f,lift,pitch=self.motion.foot(s,t,scale)
             hip=V((s*.105,0,hip_z))
             ankle=V(((s*cfg['step_width']/2-side)/scale,(travel-f)/scale,.10+lift/scale))
-            # The standard last is kept on the ground during stance; rotation is swing-only.
             tip=ankle+V((0,-.23*math.cos(pitch),.23*math.sin(pitch)))
             thigh,shin=[(self.rest[n+'.'+tag][1]-self.rest[n+'.'+tag][0]).length for n in ('thigh','shin')]
             knee=ik(hip,ankle,thigh,shin,V((.06*s,-1,0)))
@@ -220,16 +221,17 @@ class Rig:
             self.bone('foot.'+tag,ankle,tip)
             swing=self.c['cloth_sway']*(.46*math.sin(4.1*t+s*.9)+.72*gait*math.sin(phase+s*1.7))
             pose('hem.'+tag,(s*.13,0,1.02+d),(s*(.15+.012*math.sin(3*t)),swing,.64+d),twist*.45)
-            shoulder=V((s*.212,.012-s*twist*.17,1.441+d))
+            shoulder=V((s*.212,-.018*gait+s*twist*.212,1.441+d+s*shoulder_roll))
             if s>0:
-                wrist=V((.242-.095*grip,-.302+.074*grip,1.312+d+.085*grip))
+                wrist=V((.242-.095*grip-.28*side/scale,-.302+.074*grip+.019*gait*math.sin(phase-.9),1.312+.44*d+.085*grip))
                 elbow=ik(shoulder,wrist,.308,.263,V((1,.12,-.82)))
                 handdir=V((-.030,-.080,.020)).normalized()
                 self.umbrella.location=wrist+.043*handdir
                 self.umbrella.rotation_euler=(math.radians(self.p['angle_degrees'])*(.35+.9*grip),
                     math.radians(self.p['wind_degrees'])*math.sin(t*2.1)+.06*grip,.13*grip)
             else:
-                wrist=V((-.238+.45*.12*grip,-.027-.112*gait*math.sin(phase)-.23*grip,.889+d+.36*grip))
+                swing=math.sin(phase-.70)
+                wrist=V((-.245+.035*grip,-.041+.140*gait*swing-.17*grip,.886+d+.34*grip+.027*gait*max(0.,-swing)))
                 elbow=ik(shoulder,wrist,.308,.263,V((-.52,.86,-.20)))
                 handdir=(wrist-elbow).normalized()
             self.bone('arm.'+tag,shoulder,elbow)

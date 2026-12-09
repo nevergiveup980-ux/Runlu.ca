@@ -34,10 +34,22 @@ class NativeMotionTest(unittest.TestCase):
         last={-1:0,1:0}
         for q in self.motion.steps:
             self.assertEqual(q.old,last[q.side])
-            self.assertEqual(self.motion.foot(q.side,q.start),(q.old,0,0))
-            self.assertGreater(self.motion.foot(q.side,(q.end+q.start)/2)[1],0)
-            for t in (q.end,q.end+.03,q.end+.05):
-                self.assertEqual(self.motion.foot(q.side,t),(q.new,0,0))
+            m=self.motion
+            at_toe=m.foot(q.side,q.start)
+            at_heel=m.foot(q.side,q.end)
+            self.assertLess(at_toe[2],0)
+            self.assertGreater(at_heel[2],0)
+            self.assertGreater(m.foot(q.side,(q.end+q.start)/2)[1],0)
+            for t, expected, pivot in ((q.start-.03,q.old,-.214),
+                                       (q.start,q.old,-.214),
+                                       (q.end,q.new,.088),
+                                       (q.end+.05,q.new,.088)):
+                f,z,pitch=m.foot(q.side,t)
+                # In the renderer +Y points backwards; recover world-space contact from the ankle.
+                rotation_offset=(math.cos(pitch)-1.)*pivot-.098*math.sin(pitch)
+                self.assertAlmostEqual(f-rotation_offset,expected,places=7)
+                self.assertAlmostEqual(z-pivot*math.sin(pitch)-.098*(math.cos(pitch)-1.),0.,places=7)
+            self.assertEqual(m.foot(q.side,q.end+.115),(q.new,0.,0.))
             last[q.side]=q.new
         self.assertEqual(len(self.motion.footfalls()),12)
         self.assertEqual([t for t,_ in self.motion.footfalls()],[q.end for q in self.motion.steps])
@@ -52,6 +64,24 @@ class NativeMotionTest(unittest.TestCase):
         h=.0001
         self.assertLess(abs((m.body(c['walk_to'])[0]-m.body(c['walk_to']-h)[0])/h),.001)
 
+    def test_leg_extension_and_reach(self):
+        m=self.motion
+        upper=math.hypot(.44,.04);lower=math.hypot(.43,.04)
+        self.assertGreater(m.hip_height(8.2),.959)
+        for frame in range(264):
+            t=frame/24
+            travel,lateral,*_=m.body(t)
+            for side in (-1,1):
+                f,lift,_=m.foot(side,t)
+                dx=side*(m.cfg['step_width']/2-.105)-lateral
+                dy=travel-f
+                dz=m.hip_height(t)-.10-lift
+                distance=math.sqrt(dx*dx+dy*dy+dz*dz)
+                self.assertLess(distance,upper+lower)
+                if t>8.1:
+                    cos_angle=(upper*upper+lower*lower-distance*distance)/(2*upper*lower)
+                    self.assertLess(180.-math.degrees(math.acos(cos_angle)),12.)
+    
     def test_audio_determinism_and_timeline(self):
         arr=[]
         for footfalls in ([(.2,0)],[(.2,0)],[]):
