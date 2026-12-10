@@ -31,6 +31,9 @@ on:
       - 'notes/stop-trying-to-prove-ourselves.html'
       - 'docs/philosophy-prove-ourselves-*.md'
       - 'scripts/check-stories-philosophy-09.mjs'
+      - 'notes/the-courage-to-begin-again.html'
+      - 'docs/philosophy-begin-again-*.md'
+      - 'scripts/check-stories-philosophy-10.mjs'
       - 'sitemap.xml'
       - '.github/workflows/stories-philosophy-check.yml'
   workflow_dispatch:
@@ -60,3 +63,4 @@ jobs:
           node scripts/check-stories-philosophy-07.mjs
           node scripts/check-stories-philosophy-08.mjs
           node scripts/check-stories-philosophy-09.mjs
+          node scripts/check-stories-philosophy-10.mjs
