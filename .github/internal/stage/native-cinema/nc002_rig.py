@@ -7,10 +7,18 @@ from engine import mat
 
 V = Vector
 
-def loop_mesh(name, rings, materials, arm, weights, sector=24, material_index=None):
+def loop_mesh(name, rings, materials, arm, weights, sector=24, material_index=None, relief=None):
     """Closed elliptical rings with per-vertex skinning; angle 3π/2 is front."""
     vs = [(cx+rx*math.cos(a),cy+ry*math.sin(a),z) for cx,cy,z,rx,ry in rings
           for a in (i*math.tau/sector for i in range(sector))]
+    if relief is not None:
+        shaped=[]
+        for k,(x,y,z) in enumerate(vs):
+            j,i=divmod(k,sector)
+            a=i*math.tau/sector
+            d=relief(j,a)
+            shaped.append((x+d*math.cos(a),y+d*math.sin(a),z))
+        vs=shaped
     n = len(rings)
     fs = [tuple(range(sector-1,-1,-1))]
     fs += [(j*sector+i,j*sector+(i+1)%sector,(j+1)*sector+(i+1)%sector,(j+1)*sector+i)
@@ -107,6 +115,10 @@ class Rig:
         hair=mat('Dark hair',(.028,.021,.017),.67)
         scarf=mat('Charcoal collar',(.033,.026,.024),.68)
         button=mat('Horn buttons',(.105,.087,.063),.4)
+        tailoring=scene.get('coat_tailoring',False)
+        if tailoring:
+            from nc002_coat import rainwear_material, sleeve_fold, sleeve_rings, sleeve_weights
+            rainwear_material(coat,character['coat'])
         def weighted_coat(j,i,p):
             if j<4:
                 left=.5+.5*math.tanh(-p[0]/.055)
@@ -144,12 +156,17 @@ class Rig:
                  (x,-.067,.055,.071,.143),(x,-.036,.087,.066,.106),
                  (x,0,.132,.058,.066),(x,0,.184,.057,.060)],[boot,rubber],self.arm,
                  lambda *_:{'foot.'+tag:1},material_index=lambda j,i:int(j==0))
-            loop_mesh('Sleeve.'+tag,[(side*.241,-.025,.865,.047,.052),(side*.243,-.025,.92,.050,.054),
-                (side*.254,-.019,1.06,.061,.066),(side*.262,-.012,1.136,.065,.069),
-                (side*.250,-.007,1.21,.068,.077),(side*.225,0,1.385,.076,.088),
-                (side*.204,0,1.464,.061,.065)],[coat,lining],self.arm,
-                lambda j,*_:{'forearm.'+tag:(1.,1.,.91,.53,.14,0,0)[j],'arm.'+tag:(0.,0.,.09,.47,.86,1,1)[j]},
-                material_index=lambda j,i:int(j==0))
+            if tailoring:
+                loop_mesh('Tailored sleeve.'+tag,sleeve_rings(side),[coat,lining],self.arm,
+                    lambda j,*_:sleeve_weights(j,tag),sector=40,relief=sleeve_fold,
+                    material_index=lambda j,i:int(j==0))
+            else:
+                loop_mesh('Sleeve.'+tag,[(side*.241,-.025,.865,.047,.052),(side*.243,-.025,.92,.050,.054),
+                    (side*.254,-.019,1.06,.061,.066),(side*.262,-.012,1.136,.065,.069),
+                    (side*.250,-.007,1.21,.068,.077),(side*.225,0,1.385,.076,.088),
+                    (side*.204,0,1.464,.061,.065)],[coat,lining],self.arm,
+                    lambda j,*_:{'forearm.'+tag:(1.,1.,.91,.53,.14,0,0)[j],'arm.'+tag:(0.,0.,.09,.47,.86,1,1)[j]},
+                    material_index=lambda j,i:int(j==0))
             ellipsoid('Palm.'+tag,(side*.241,-.025,.838),(.035,.036,.052),skin,self.arm,'hand.'+tag)
             ellipsoid('Thumb.'+tag,(side*.217,-.052,.845),(.016,.024,.027),skin,self.arm,'hand.'+tag)
         self.make_umbrella()

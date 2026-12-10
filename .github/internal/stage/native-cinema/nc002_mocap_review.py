@@ -22,6 +22,7 @@ from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, 
 
 def main():
     p=argparse.ArgumentParser()
+    p.add_argument('--coat-tailoring',action='store_true',help='use rounded shoulders and textured damp gabardine')
     p.add_argument('--portrait',action='store_true',help='use the experimental sculpt only in the grip insert')
     p.add_argument('--support-settle',action='store_true',help='try a short weight transfer after the last left contact')
     p.add_argument('--cast-skin',action='store_true',help='opt-in variation in skin shine and tone')
@@ -87,6 +88,7 @@ def main():
     cpu_scene(ss,s,7,100,False)
     s.world.node_tree.nodes.get('Background').inputs[0].default_value=(.24,.31,.38,1)
     s.world.node_tree.nodes.get('Background').inputs[1].default_value=.42
+    ss['coat_tailoring']=a.coat_tailoring
     origin=Vector((0.,0.,0.))
     street=None
     if a.rain_review:
