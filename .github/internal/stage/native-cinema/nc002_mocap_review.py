@@ -21,6 +21,7 @@ from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, 
 
 def main():
     p=argparse.ArgumentParser()
+    p.add_argument('--portrait',action='store_true',help='use the experimental sculpt only in the grip insert')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--motion',type=Path,required=True)
     p.add_argument('--poses-only',action='store_true')
@@ -40,6 +41,8 @@ def main():
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
     if a.listen_tail and not (a.full_rain_shot and a.quiet_settle):
         p.error('listening tail continues the full quiet-settle take')
+    if a.portrait and not a.grip_insert:
+        p.error('portrait requires the grip insert')
     if a.grip_insert and not a.listen_tail:
         p.error('grip insert requires the listening take')
     last_frame=INSERT_FULL if a.grip_insert else (LISTEN_FULL if a.listen_tail else (FULL if a.full_rain_shot else CORE))
@@ -106,6 +109,13 @@ def main():
         builder.area('Soft front fill',(-2,3,2.8),(.72,.84,1.),210,3,(0,-.6,1.0))
     char=Rig(json.loads((ROOT/'assets/character/archivist.json').read_text()),
              json.loads((ROOT/'assets/prop/city-umbrella.json').read_text()),m,ss)
+    old_head = new_head = ()
+    if a.portrait:
+        from nc002_portrait import add_portrait, portrait_frame
+        from nc002_rig import ellipsoid
+        old_head = tuple(ob for ob in char.arm.children if ob.name.startswith(
+            ('Sculpted head','Nose bridge','Nose tip','Mouth shadow','Eye.','Ear.')))
+        new_head = add_portrait(char.arm,char.c['skin'],mat,ellipsoid)
     char.umbrella.hide_render=not a.umbrella_review
     for part in char.umbrella.children_recursive:part.hide_render=not a.umbrella_review
     data=bpy.data.cameras.new('Locked profile')
@@ -123,6 +133,10 @@ def main():
     base_scale=data.ortho_scale
     for frame in range(a.first,a.last+1):
         s.frame_set(frame)
+        if a.portrait:
+            portrait_cut=portrait_frame(frame)
+            for part in old_head:part.hide_render=portrait_cut
+            for part in new_head:part.hide_render=not portrait_cut
         if a.full_rain_shot:
             if a.street_end:
                 clock,tilt=street_end(frame)
