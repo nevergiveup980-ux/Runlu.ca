@@ -68,7 +68,7 @@ class Retarget:
             target = low
         return toe_anchor-toe_vector(target), target
 
-    def pose(self, rig, frame, look=0., turn=0., breath=0., quiet=0.):
+    def pose(self, rig, frame, look=0., turn=0., breath=0., quiet=0., grip_tilt=0.):
         f=int(floor(frame))
         sub=frame-f
         def point(key,axis,index):
@@ -167,13 +167,16 @@ class Retarget:
                 elbow=ik(shoulder,wrist,upper,lower,V((.32,.15,-1.0)))
             hand_dir=(wrist-elbow).normalized()
             bone('arm.'+tag,shoulder,elbow);bone('forearm.'+tag,elbow,wrist)
-            bone('hand.'+tag,wrist,wrist+.09*hand_dir)
+            bone('hand.'+tag,wrist,wrist+.09*hand_dir,.55*grip_tilt if holding else 0.)
             if holding:
                 # Shared point in the existing character armature's local space.
                 grip=wrist+.043*hand_dir
+                if grip_tilt:
+                    hand=rig.arm.pose.bones['hand.R']
+                    grip=hand.head+.043*(hand.tail-hand.head).normalized()
                 rig.umbrella.location=grip
                 rig.umbrella.rotation_euler=(radians(-8)+.40*shoulder_offset.x,
-                                             -.035+.43*shoulder_offset.z,0.)
+                                             -.035+.43*shoulder_offset.z+grip_tilt,0.)
                 carry={'tilt':list(rig.umbrella.rotation_euler),
                        'elbow_reach_error':abs((wrist-elbow).length-lower)}
             hem=V((s*.13,hip.y,pelvis_z+.05))

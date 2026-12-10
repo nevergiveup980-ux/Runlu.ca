@@ -64,3 +64,23 @@ class ListeningTailTest(TestCase):
         original=cue_points([pose]*FULL)
         self.assertEqual(len(original),8)
         self.assertEqual(cue_points([pose]*LISTEN_FULL),original)
+
+class GripInsertTest(TestCase):
+    def test_insert_preserves_every_accepted_frame_and_changes_tilt_once(self):
+        from math import degrees
+        from nc002_timeline import INSERT_FULL, LISTEN_FULL, grip_insert, listen_shot
+        self.assertEqual([grip_insert(i) for i in range(1,LISTEN_FULL+1)],
+                         [(listen_shot(i),0.) for i in range(1,LISTEN_FULL+1)])
+        tail=[grip_insert(i) for i in range(LISTEN_FULL+1,INSERT_FULL+1)]
+        self.assertEqual(len(tail),36)
+        self.assertEqual(tail[0][1],0.)
+        self.assertAlmostEqual(max(degrees(r[1]) for r in tail),7.)
+        self.assertAlmostEqual(degrees(tail[-1][1]),5.)
+        self.assertTrue(all(row[0][:5]==listen_shot(LISTEN_FULL)[:5] for row in tail))
+
+    def test_no_extra_step_on_umbrella_adjustment(self):
+        from nc002_timeline import INSERT_FULL, LISTEN_FULL
+        from nc002_rain_foley import cue_points
+        boot={'ankle':[0.,0.,.100], 'pitch':0.}
+        pose={'feet':{'L':boot,'R':boot},'root':[0.,0.,0.]}
+        self.assertEqual(cue_points([pose]*INSERT_FULL),cue_points([pose]*LISTEN_FULL))

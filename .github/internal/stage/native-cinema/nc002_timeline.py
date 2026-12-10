@@ -8,6 +8,7 @@ CORE=120
 FULL=240
 LISTEN_TAIL=2*FPS
 LISTEN_FULL=FULL+LISTEN_TAIL
+INSERT_FULL=LISTEN_FULL+36
 QUIET_START=130
 QUIET_REST=152
 QUIET_END=167
@@ -49,3 +50,15 @@ def listen_shot(frame):
     # A single small look adjustment, then settle without cueing another step.
     listen = radians(4)*smooth((t-.12)/.70)-radians(1.5)*smooth((t-1.22)/.62)
     return source, truck, scale, look+listen, turn, breath*(1-.45*smooth(t/1.4))
+
+def grip_insert(frame):
+    """Continuous stopped character, with a small grip-led umbrella adjustment."""
+    if not 1 <= frame <= INSERT_FULL:
+        raise ValueError('frame outside grip insert take')
+    if frame <= LISTEN_FULL:
+        return listen_shot(frame), 0.
+    t=(frame-LISTEN_FULL-1)/FPS
+    source,truck,scale,look,turn,_=listen_shot(LISTEN_FULL)
+    breath=full_shot(frame)[5]*.55
+    tilt=radians(7)*smooth((t-.10)/.74)-radians(2)*smooth((t-.91)/.43)
+    return (source,truck,scale,look,turn,breath),tilt

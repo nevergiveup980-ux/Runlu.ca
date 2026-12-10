@@ -150,3 +150,18 @@ python nc002_rain_foley.py --poses EXTENDED/pose-metrics.json --wav listen.wav
 The twelve-second sound bed uses the same deterministic rain and the same
 eight contact cues. It continues through the splice instead of fading at ten
 seconds. The accepted ten-second video remains a separate file.
+
+### Optional hand-and-umbrella insert
+
+Add `--grip-insert` to the full quiet-settle listening flags. The first 288
+frames stay the same. The cut at 12 seconds holds the original character on
+the same side of the motion axis; the close camera deliberately crops the
+canopy so the grip and shaft read clearly. The prop pivots around the same
+palm anchor with a small hand twist. The legs, root, rain clock and eight
+contact cues are retained; no new footsteps are synthesized.
+
+For the private review render only `--first 289 --last 324` and append these
+images to the original graded sequence. Run the full `--poses-only` pass
+without the range and verify against the twelve-second pose baseline using
+`nc002_verify_mocap.py EXTENDED/pose-metrics.json --grip-reference BASELINE/pose-metrics.json`.
+The unmodified twelve-second export remains separate.

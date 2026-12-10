@@ -16,7 +16,7 @@ from nc002_rig import Rig
 from engine import SceneBuilder, mat
 
 
-from nc002_timeline import CORE, FPS, FULL, LISTEN_FULL, PRE_ROLL, full_shot, listen_shot, quiet_settle
+from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, full_shot, grip_insert, listen_shot, quiet_settle
 
 
 def main():
@@ -27,6 +27,7 @@ def main():
     p.add_argument('--umbrella-review',action='store_true',help='show a right-hand open umbrella while preserving the walk')
     p.add_argument('--rain-review',action='store_true',help='set the shot on the existing wet archive street')
     p.add_argument('--full-rain-shot',action='store_true',help='ten-second approach and stop/look extension on the rain street')
+    p.add_argument('--grip-insert',action='store_true',help='cut in to the hand and umbrella after the listening beat')
     p.add_argument('--listen-tail',action='store_true',help='continue the accepted rain take for two seconds without another step')
     p.add_argument('--quiet-settle',action='store_true',help='quiet the shoulder and hand motion before the turn')
     p.add_argument('--extension-frames-only',action='store_true',help='reuse the already rendered core after verifying pose equivalence')
@@ -38,7 +39,9 @@ def main():
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
     if a.listen_tail and not (a.full_rain_shot and a.quiet_settle):
         p.error('listening tail continues the full quiet-settle take')
-    last_frame=LISTEN_FULL if a.listen_tail else (FULL if a.full_rain_shot else CORE)
+    if a.grip_insert and not a.listen_tail:
+        p.error('grip insert requires the listening take')
+    last_frame=INSERT_FULL if a.grip_insert else (LISTEN_FULL if a.listen_tail else (FULL if a.full_rain_shot else CORE))
     a.last=a.last or last_frame
     if a.full_rain_shot and (not a.rain_review or a.source_start!=286):
         p.error('full rain shot uses the pinned rain review')
@@ -115,10 +118,15 @@ def main():
     for frame in range(a.first,a.last+1):
         s.frame_set(frame)
         if a.full_rain_shot:
-            source,truck,scale,look,turn,breath=(listen_shot if a.listen_tail else full_shot)(frame)
+            if a.grip_insert:
+                clock,tilt=grip_insert(frame)
+            else:
+                clock=(listen_shot if a.listen_tail else full_shot)(frame)
+                tilt=0.
+            source,truck,scale,look,turn,breath=clock
             cam.location=base_cam+Vector((0,truck,0))
             data.ortho_scale=base_scale*scale
-            m.pose(char,source,look,turn,breath,quiet_settle(frame) if a.quiet_settle else 0.)
+            m.pose(char,source,look,turn,breath,quiet_settle(frame) if a.quiet_settle else 0., tilt)
         else:
             m.pose(char,a.source_start+(frame-1)*5)
         if street is not None:
@@ -139,6 +147,14 @@ def main():
             street.rain.data.vertices.foreach_set('co',values)
             street.rain.data.update()
         if a.umbrella_review:
+            if a.grip_insert and frame>LISTEN_FULL:
+                focus=char.umbrella.matrix_world.translation+Vector((-.03,.055,.25))
+                cam.location=focus+Vector((-3.1,-6.1,.37))
+                cam.rotation_euler=(focus-cam.location).to_track_quat('-Z','Y').to_euler()
+                data.ortho_scale=1.48
+                bpy.context.view_layer.update()
+                pos=world_to_camera_view(s,cam,char.umbrella.matrix_world.translation)
+                m.world[-1]['carry']['insert_grip_margin']=min(pos.x,pos.y,1-pos.x,1-pos.y)
             uv=[world_to_camera_view(s,cam,canopy.matrix_world @ Vector(p))
                 for p in canopy.bound_box]
             m.world[-1]['carry']['canopy_margin']=min(min(q.x,q.y,1-q.x,1-q.y) for q in uv)

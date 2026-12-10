@@ -5,7 +5,7 @@ import json
 from math import cos, dist, isfinite, sin
 from pathlib import Path
 
-from nc002_timeline import CORE, FULL, LISTEN_FULL, PRE_ROLL
+from nc002_timeline import CORE, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL
 
 def verify(poses):
     if len(poses) != 120:
@@ -138,6 +138,25 @@ def verify_listen_tail(original, extended):
             'min_canopy_margin_pct':round(min(p['carry']['canopy_margin'] for p in tail)*100,2)}
 
 
+def verify_grip_insert(original, extended):
+    if len(original)!=LISTEN_FULL or len(extended)!=INSERT_FULL or extended[:LISTEN_FULL]!=original:
+        raise ValueError('the accepted twelve-second master was not preserved')
+    seam=original[-1]
+    tail=extended[LISTEN_FULL:]
+    for p in tail:
+        if p['root']!=seam['root']:
+            raise ValueError('root moved during the grip insert')
+        for tag in ('L','R'):
+            for k in ('ankle','pitch','kneeFlex','reach_error'):
+                if p['feet'][tag][k]!=seam['feet'][tag][k]:
+                    raise ValueError(f'boot moved during the grip insert: {tag}/{k}')
+        if p['carry']['palm_anchor_error']>1e-5 or p['carry'].get('insert_grip_margin',0.)<.12:
+            raise ValueError('grip detached or not safely framed')
+    return {'unchanged_pose_frames':LISTEN_FULL,'new_insert_frames':len(tail),
+            'max_palm_error_mm':round(1e3*max(p['carry']['palm_anchor_error'] for p in tail),4),
+            'min_grip_margin_pct':round(100*min(p['carry']['insert_grip_margin'] for p in tail),2)}
+
+
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('poses',type=Path)
@@ -146,8 +165,12 @@ if __name__ == '__main__':
     cli.add_argument('--full-core',type=Path)
     cli.add_argument('--quiet-reference',type=Path)
     cli.add_argument('--listen-reference',type=Path)
+    cli.add_argument('--grip-reference',type=Path)
     args = cli.parse_args()
     poses=json.loads(args.poses.read_text())
+    if args.grip_reference:
+        print(json.dumps(verify_grip_insert(json.loads(args.grip_reference.read_text()),poses)))
+        raise SystemExit(0)
     if args.listen_reference:
         print(json.dumps(verify_listen_tail(json.loads(args.listen_reference.read_text()),poses)))
         raise SystemExit(0)
