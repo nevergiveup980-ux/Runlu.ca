@@ -5,7 +5,7 @@ import json
 from math import cos, dist, isfinite, sin
 from pathlib import Path
 
-from nc002_timeline import CORE, FULL, PRE_ROLL
+from nc002_timeline import CORE, FULL, LISTEN_FULL, PRE_ROLL
 
 def verify(poses):
     if len(poses) != 120:
@@ -120,6 +120,24 @@ def verify_quiet_settle(original, revised):
     return {'changed_span':[changed[0],changed[-1]],'left_wrist_travel_mm_before':round(old*1000),
             'left_wrist_travel_mm_after':round(new*1000)}
 
+def verify_listen_tail(original, extended):
+    if len(original)!=FULL or len(extended)!=LISTEN_FULL or extended[:FULL]!=original:
+        raise ValueError('the accepted ten-second pose sequence was not preserved')
+    seam=original[-1]
+    tail=extended[FULL:]
+    for p in tail:
+        if p['root']!=seam['root']:
+            raise ValueError('root moved during the listening beat')
+        for tag in ('L','R'):
+            for k in ('ankle','pitch','kneeFlex','reach_error'):
+                if p['feet'][tag][k]!=seam['feet'][tag][k]:
+                    raise ValueError(f'boot moved during the listening beat: {tag}/{k}')
+        if p['carry']['palm_anchor_error']>1e-5 or p['carry']['canopy_margin']<.01:
+            raise ValueError('the listening beat affected the grip or clipped the canopy')
+    return {'unchanged_pose_frames':FULL,'new_stationary_frames':len(tail),
+            'min_canopy_margin_pct':round(min(p['carry']['canopy_margin'] for p in tail)*100,2)}
+
+
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('poses',type=Path)
@@ -127,8 +145,12 @@ if __name__ == '__main__':
     cli.add_argument('--empty-hand',type=Path)
     cli.add_argument('--full-core',type=Path)
     cli.add_argument('--quiet-reference',type=Path)
+    cli.add_argument('--listen-reference',type=Path)
     args = cli.parse_args()
     poses=json.loads(args.poses.read_text())
+    if args.listen_reference:
+        print(json.dumps(verify_listen_tail(json.loads(args.listen_reference.read_text()),poses)))
+        raise SystemExit(0)
     if args.quiet_reference:
         print(json.dumps(verify_quiet_settle(json.loads(args.quiet_reference.read_text()),poses)))
         raise SystemExit(0)

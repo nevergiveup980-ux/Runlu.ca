@@ -16,7 +16,7 @@ from nc002_rig import Rig
 from engine import SceneBuilder, mat
 
 
-from nc002_timeline import CORE, FPS, FULL, PRE_ROLL, full_shot, quiet_settle
+from nc002_timeline import CORE, FPS, FULL, LISTEN_FULL, PRE_ROLL, full_shot, listen_shot, quiet_settle
 
 
 def main():
@@ -27,6 +27,7 @@ def main():
     p.add_argument('--umbrella-review',action='store_true',help='show a right-hand open umbrella while preserving the walk')
     p.add_argument('--rain-review',action='store_true',help='set the shot on the existing wet archive street')
     p.add_argument('--full-rain-shot',action='store_true',help='ten-second approach and stop/look extension on the rain street')
+    p.add_argument('--listen-tail',action='store_true',help='continue the accepted rain take for two seconds without another step')
     p.add_argument('--quiet-settle',action='store_true',help='quiet the shoulder and hand motion before the turn')
     p.add_argument('--extension-frames-only',action='store_true',help='reuse the already rendered core after verifying pose equivalence')
     p.add_argument('--rear-extension',action='store_true',help='apply the pinned CMU 104_02 toe-off retouch')
@@ -35,7 +36,10 @@ def main():
     p.add_argument('--last',type=int)
     p.add_argument('--samples',type=int,default=4)
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
-    a.last=a.last or (FULL if a.full_rain_shot else CORE)
+    if a.listen_tail and not (a.full_rain_shot and a.quiet_settle):
+        p.error('listening tail continues the full quiet-settle take')
+    last_frame=LISTEN_FULL if a.listen_tail else (FULL if a.full_rain_shot else CORE)
+    a.last=a.last or last_frame
     if a.full_rain_shot and (not a.rain_review or a.source_start!=286):
         p.error('full rain shot uses the pinned rain review')
     if a.quiet_settle and (not a.full_rain_shot or a.extension_frames_only):
@@ -46,7 +50,7 @@ def main():
         p.error('rain review needs --umbrella-review and --rear-extension')
     samples=json.loads(a.motion.read_text(encoding='utf-8'))
     m=Retarget(samples,a.source_start,rear_extension=a.rear_extension,umbrella_review=a.umbrella_review)
-    if not (1<=a.first<=a.last<=(FULL if a.full_rain_shot else CORE) and 1<=a.samples<=128):
+    if not (1<=a.first<=a.last<=last_frame and 1<=a.samples<=128):
         p.error('invalid frame range or samples')
     if (a.full_rain_shot and len(samples)<886) or (not a.full_rain_shot and not 7<=a.source_start<=len(samples)-1-(a.last-1)*5):
         p.error('source must cover the requested 120 Hz motion')
@@ -111,7 +115,7 @@ def main():
     for frame in range(a.first,a.last+1):
         s.frame_set(frame)
         if a.full_rain_shot:
-            source,truck,scale,look,turn,breath=full_shot(frame)
+            source,truck,scale,look,turn,breath=(listen_shot if a.listen_tail else full_shot)(frame)
             cam.location=base_cam+Vector((0,truck,0))
             data.ortho_scale=base_scale*scale
             m.pose(char,source,look,turn,breath,quiet_settle(frame) if a.quiet_settle else 0.)

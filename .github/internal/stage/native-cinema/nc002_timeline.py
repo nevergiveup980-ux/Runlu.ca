@@ -6,6 +6,8 @@ FPS=24
 PRE_ROLL=30
 CORE=120
 FULL=240
+LISTEN_TAIL=2*FPS
+LISTEN_FULL=FULL+LISTEN_TAIL
 QUIET_START=130
 QUIET_REST=152
 QUIET_END=167
@@ -35,3 +37,15 @@ def quiet_settle(frame):
     if not QUIET_START < frame <= QUIET_END:
         return 0.
     return smooth((frame-QUIET_START)/(QUIET_REST-QUIET_START))
+
+def listen_shot(frame):
+    """Extend the accepted take with a stationary, rain-covered listening beat."""
+    if not 1 <= frame <= LISTEN_FULL:
+        raise ValueError('frame outside listening take')
+    source, truck, scale, look, turn, breath = full_shot(frame)
+    if frame <= FULL:
+        return source, truck, scale, look, turn, breath
+    t = (frame-FULL)/FPS
+    # A single small look adjustment, then settle without cueing another step.
+    listen = radians(4)*smooth((t-.12)/.70)-radians(1.5)*smooth((t-1.22)/.62)
+    return source, truck, scale, look+listen, turn, breath*(1-.45*smooth(t/1.4))

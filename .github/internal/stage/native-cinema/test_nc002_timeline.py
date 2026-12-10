@@ -38,3 +38,29 @@ class NativeRainTimelineTest(TestCase):
         self.assertLess(quiet_settle(QUIET_START + 1), .002)
         self.assertTrue(all(quiet_settle(i) == 1.
                             for i in range(QUIET_REST, QUIET_END + 1)))
+
+class ListeningTailTest(TestCase):
+    def test_original_take_is_not_retimed(self):
+        from nc002_timeline import listen_shot
+        self.assertEqual([listen_shot(i) for i in range(1,FULL+1)],
+                         [full_shot(i) for i in range(1,FULL+1)])
+
+    def test_hold_source_and_camera_with_one_small_look_adjustment(self):
+        from nc002_timeline import LISTEN_FULL, listen_shot
+        from math import degrees
+        end=full_shot(FULL)
+        poses=[listen_shot(i) for i in range(FULL+1,LISTEN_FULL+1)]
+        self.assertEqual(len(poses),48)
+        self.assertTrue(all(p[:3]==end[:3] and p[4]==end[4] for p in poses))
+        self.assertAlmostEqual(degrees(poses[0][3]-end[3]),0.)
+        self.assertAlmostEqual(max(degrees(p[3]-end[3]) for p in poses),4.)
+        self.assertAlmostEqual(degrees(poses[-1][3]-end[3]),2.5)
+
+    def test_extension_reuses_all_eight_footfall_cues(self):
+        from nc002_timeline import LISTEN_FULL
+        from nc002_rain_foley import cue_points
+        boot={'ankle':[0.,0.,.100], 'pitch':0.}
+        pose={'feet':{'L':boot,'R':boot},'root':[0.,0.,0.]}
+        original=cue_points([pose]*FULL)
+        self.assertEqual(len(original),8)
+        self.assertEqual(cue_points([pose]*LISTEN_FULL),original)

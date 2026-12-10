@@ -129,3 +129,24 @@ so do not combine it with `--extension-frames-only`. When keeping all other rend
 regenerate only frames 131–167 and reuse the original audio stream. With a full
 new pose-only pass verify against the unmodified ten-second take using:
 `python nc002_verify_mocap.py NEW/pose-metrics.json --quiet-reference ORIGINAL/pose-metrics.json`.
+
+### Optional listening beat
+
+Add `--listen-tail` to the full quiet-settle flags to append 48 original native
+frames. The first 240 frames use the exact same pose clock. Frames 241–288
+retain the camera and foot anchors, continue the rain and breath, and let
+the head make one small listening adjustment without an extra footstep.
+Default outputs (without the flag) are unchanged.
+
+For a small review, render only `--first 241 --last 288`, then append those
+frames to the ten-second graded image sequence. Run a full `--poses-only`
+pass with the same shot flags (omit the frame limits), then use:
+
+```sh
+python nc002_verify_mocap.py EXTENDED/pose-metrics.json --listen-reference BASELINE/pose-metrics.json
+python nc002_rain_foley.py --poses EXTENDED/pose-metrics.json --wav listen.wav
+```
+
+The twelve-second sound bed uses the same deterministic rain and the same
+eight contact cues. It continues through the splice instead of fading at ten
+seconds. The accepted ten-second video remains a separate file.
