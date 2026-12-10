@@ -16,7 +16,7 @@ After dinner that evening, she took the paper from her pocket and made the call.
 
 As children, we know when school begins and when the holidays arrive. Adult life has no such orderly timetable. Some people discover a lifelong vocation early; others are approaching retirement when they first recognise what they would genuinely like to learn.
 
-We often use age to decide whether an undertaking is appropriate without asking where its supposed deadline came from. Learning a language, identifying a plant or reading a passage of music need not be accomplished before a particular birthday.
+We often use age to decide whether an undertaking is appropriate without asking where its supposed deadline came from. Learning a language, identifying a plant or reading a few bars of music need not be accomplished before a particular birthday.
 
 Of course, the changes that accompany age are real. Physical endurance, family responsibilities and disposable income can all narrow our options. Certain occupations also have genuine qualification and physical requirements.
 
@@ -42,7 +42,7 @@ During her first attempt at throwing pottery, the lump of clay slipped away from
 
 At the office, it had been years since she had encountered such a simple-looking problem that she could not immediately solve. Familiar work had given her confidence in her judgement; it had also left her unaccustomed to feeling so clumsy.
 
-The instructor did not finish the piece for her. Instead, he demonstrated how to brace her elbows and steady her palms against the movement of the wheel. She took another lump of clay and returned to the most elementary movements.
+The instructor did not finish the piece for her. Instead, the instructor demonstrated how to brace her elbows and steady her palms against the movement of the wheel. She took another lump of clay and returned to the most elementary movements.
 
 There is a particular difficulty in learning as an adult. Having grown accustomed to knowing the answers in certain areas of life, we must accept that elsewhere we may not even know how to ask the right questions. Learning involves more than acquiring skills; it changes our relationship with the unfamiliar.
 
@@ -82,7 +82,7 @@ We can establish a few practical conditions for an ambition. Can we set aside tw
 
 Sometimes what we lack is not additional time but a decision to use some of the time already available. An entire afternoon may be out of reach, but perhaps we can reserve an hour on Wednesday evening instead of letting it disappear into familiar distractions.
 
-Courage does not demand that we leap before we can see the way ahead. It may consist of examining the ground beneath our feet and walking a distance whose consequences we can reasonably bear.
+Courage does not demand that we leap before we can see the way ahead. It may consist of examining the ground beneath our feet and taking a step whose consequences we can reasonably bear.
 
 ## 8. The Pages Still to Be Written
 
