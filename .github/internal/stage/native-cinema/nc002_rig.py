@@ -7,7 +7,7 @@ from engine import mat
 
 V = Vector
 
-def loop_mesh(name, rings, materials, arm, weights, sector=24, material_index=None, relief=None):
+def loop_mesh(name, rings, materials, arm, weights, sector=24, material_index=None, relief=None, open_ends=False):
     """Closed elliptical rings with per-vertex skinning; angle 3π/2 is front."""
     vs = [(cx+rx*math.cos(a),cy+ry*math.sin(a),z) for cx,cy,z,rx,ry in rings
           for a in (i*math.tau/sector for i in range(sector))]
@@ -20,10 +20,10 @@ def loop_mesh(name, rings, materials, arm, weights, sector=24, material_index=No
             shaped.append((x+d*math.cos(a),y+d*math.sin(a),z))
         vs=shaped
     n = len(rings)
-    fs = [tuple(range(sector-1,-1,-1))]
+    fs = [] if open_ends else [tuple(range(sector-1,-1,-1))]
     fs += [(j*sector+i,j*sector+(i+1)%sector,(j+1)*sector+(i+1)%sector,(j+1)*sector+i)
            for j in range(n-1) for i in range(sector)]
-    fs += [tuple(range((n-1)*sector,n*sector))]
+    if not open_ends: fs += [tuple(range((n-1)*sector,n*sector))]
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(vs,[],fs)
     mesh.update()
@@ -33,9 +33,9 @@ def loop_mesh(name, rings, materials, arm, weights, sector=24, material_index=No
     for m in materials:
         mesh.materials.append(m)
     for p in mesh.polygons:
-        p.use_smooth = 0 < p.index < len(fs)-1
+        p.use_smooth = open_ends or 0 < p.index < len(fs)-1
         if material_index and p.use_smooth:
-            p.material_index = material_index(*divmod(p.index-1,sector))
+            p.material_index = material_index(*divmod(p.index-int(not open_ends),sector))
     groups = {}
     for j,p in enumerate(vs):
         for bone,w in weights(j//sector,j%sector,p).items():
@@ -125,11 +125,9 @@ class Rig:
                 hem=(1.,.91,.56,.22)[j]
                 return {'hem.L':left*hem,'hem.R':(1-left)*hem,'pelvis':1-hem}
             return {'spine':(0.23,.73,1,1,1,1)[j-4],'pelvis':(0.77,.27,0,0,0,0)[j-4]}
-        loop_mesh('Raincoat with articulated hem',[
-            (0,.014,.66,.232,.132),(0,.014,.70,.247,.143),(0,.013,.80,.236,.144),
-            (0,.008,.94,.214,.147),(0,0,1.05,.199,.129),(0,0,1.16,.177,.13),
-            (0,0,1.32,.213,.145),(0,.004,1.435,.243,.133),(0,.01,1.495,.175,.108),(0,.011,1.526,.102,.084)
-        ],[coat,lining],self.arm,weighted_coat,sector=40,material_index=lambda j,i: int(i in (29,30) or j==0))
+        from nc002_wardrobe import COAT_BODY
+        details=scene.get('coat_details',False) and tailoring
+        loop_mesh('Raincoat with articulated hem',COAT_BODY,[coat,lining],self.arm,weighted_coat,sector=40,material_index=lambda j,i: int(j==0 or (not details and i in (29,30))))
         loop_mesh('Raised coat collar',[(0,0,1.438,.147,.103),(0,0,1.50,.120,.084),
                   (0,.01,1.555,.101,.080)], [scarf],self.arm,lambda *_:{'spine':1})
         ellipsoid('Neck',(0,0,1.535),(.064,.063,.10),skin,self.arm,'head')
@@ -142,8 +140,16 @@ class Rig:
         ellipsoid('Nose bridge',(0,-.081,1.661),(.018,.034,.033),skin,self.arm,'head')
         ellipsoid('Nose tip',(0,-.109,1.648),(.019,.017,.012),skin,self.arm,'head')
         ellipsoid('Mouth shadow',(0,-.087,1.621),(.026,.007,.005),scarf,self.arm,'head')
-        for k in range(5):
-            ellipsoid('Button',(.029,-.142,1.07+k*.076),(.010,.006,.010),button,self.arm,'spine')
+        if details:
+            from nc002_wardrobe import trims
+            facing=mat('Folded waxed rainwear facing',tuple(c*.83 for c in character['coat']),.63)
+            stitching=mat('Matte matching thread',tuple(c*.63 for c in character['coat']),.78)
+            recess=mat('Weathered closure shadow',tuple(c*.49 for c in character['coat']),.72)
+            y=trims(self.arm,coat,facing,stitching,recess,weighted_coat,loop_mesh,sleeve_weights,sleeve_rings)
+            ellipsoid('Rainwear / top snap',(.009,y,1.445),(.0068,.002,.0068),button,self.arm,'spine')
+        else:
+            for k in range(5):
+                ellipsoid('Button',(.029,-.142,1.07+k*.076),(.010,.006,.010),button,self.arm,'spine')
         for side,tag in [(-1,'L'),(1,'R')]:
             ellipsoid('Ear.'+tag,(side*.082,.002,1.674),(.016,.018,.026),skin,self.arm,'head')
             ellipsoid('Eye.'+tag,(side*.036,-.083,1.684),(.018,.006,.005),hair,self.arm,'head')

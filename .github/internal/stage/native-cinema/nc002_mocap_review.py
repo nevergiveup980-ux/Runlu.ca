@@ -22,6 +22,8 @@ from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, 
 
 def main():
     p=argparse.ArgumentParser()
+    p.add_argument('--coat-details',action='store_true',help='add skinned storm closure, pockets and cuff facings')
+    p.add_argument('--wardrobe-check',action='store_true',help='temporary matching front angle for wardrobe stills')
     p.add_argument('--coat-tailoring',action='store_true',help='use rounded shoulders and textured damp gabardine')
     p.add_argument('--portrait',action='store_true',help='use the experimental sculpt only in the grip insert')
     p.add_argument('--support-settle',action='store_true',help='try a short weight transfer after the last left contact')
@@ -46,6 +48,10 @@ def main():
     p.add_argument('--last',type=int)
     p.add_argument('--samples',type=int,default=4)
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
+    if a.coat_details and not a.coat_tailoring:
+        p.error('coat details require the tailored shoulder')
+    if a.wardrobe_check and not a.grip_insert:
+        p.error('wardrobe check requires the grip insert')
     if a.listen_tail and not (a.full_rain_shot and a.quiet_settle):
         p.error('listening tail continues the full quiet-settle take')
     if (a.cast_gaze or a.cast_skin) and not a.cast_assets:
@@ -89,6 +95,7 @@ def main():
     s.world.node_tree.nodes.get('Background').inputs[0].default_value=(.24,.31,.38,1)
     s.world.node_tree.nodes.get('Background').inputs[1].default_value=.42
     ss['coat_tailoring']=a.coat_tailoring
+    ss['coat_details']=a.coat_details
     origin=Vector((0.,0.,0.))
     street=None
     if a.rain_review:
@@ -204,6 +211,11 @@ def main():
                 cam.location=focus+Vector((-3.1,-6.1,.37))
                 cam.rotation_euler=(focus-cam.location).to_track_quat('-Z','Y').to_euler()
                 data.ortho_scale=1.48
+                if a.wardrobe_check:
+                    focus=char.arm.matrix_world@Vector((0,-.05,1.205))
+                    cam.location=focus+Vector((-2.40,-5.9,.32))
+                    cam.rotation_euler=(focus-cam.location).to_track_quat('-Z','Y').to_euler()
+                    data.ortho_scale=1.20
                 if a.cast_screen_test:
                     hp=char.arm.pose.bones['head']
                     bind=char.arm.matrix_world @ hp.matrix @ hp.bone.matrix_local.inverted()
