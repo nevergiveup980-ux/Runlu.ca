@@ -120,8 +120,10 @@ when pre-roll is available, and must not be sounded twice.
 ### Optional quiet settle before the head turn
 
 On the full ten-second take, add `--quiet-settle` to replace the small out-and-back
-upper-body movement between frames 131 and 167. This eases once toward the same
-settled posture. The foot/ankle poses, root trajectory, authored turn timing, camera,
+upper-body movement between frames 131 and 167. The upper-body track eases
+between two fixed filtered source poses, so the captured swing cannot feed back
+into the transition. It reaches the resting pose at frame 152; the authored
+head turn and trailing torso turn still run on their original clock. The foot/ankle poses, root trajectory, authored turn timing, camera,
 and footfall cue clock are unchanged. It does revise the last part of the reused core,
 so do not combine it with `--extension-frames-only`. When keeping all other renders,
 regenerate only frames 131–167 and reuse the original audio stream. With a full

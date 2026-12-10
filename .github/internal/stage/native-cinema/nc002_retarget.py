@@ -4,6 +4,7 @@ from math import acos, atan2, cos, floor, radians, sin
 from statistics import median
 from mathutils import Matrix, Vector as V
 from nc002_rig import ik
+from nc002_timeline import QUIET_START, full_shot
 
 class Retarget:
     def __init__(self, poses, first, rear_extension=False, umbrella_review=False):
@@ -110,17 +111,18 @@ class Retarget:
         upper=p
         settled_offset=V((0,0,0))
         if quiet:
-            # Quiet only the upper-body transition; reuse the sampled lower-body track.
-            # Rather than following the captured shift out and back, converge once
-            # toward the same filtered resting posture used after the turn starts.
+            # Blend two fixed filtered poses. Tracking the moving source during
+            # the blend can leak its second shoulder swing into the new motion.
             upper=p.copy()
             keys=('Hips','LowerBack','Neck','Head','LeftArm','LeftForeArm','LeftHand',
                   'RightArm','RightForeArm','RightHand')
-            for key in keys:
-                at_rest=V([sum(w*self.poses[829+j][key][n] for j,w in
+            start=round(full_shot(QUIET_START)[0])
+            def filtered_pose(key, center):
+                return V([sum(w*self.poses[center+j][key][n] for j,w in
                               zip((-6,-3,0,3,6),(.08,.24,.36,.24,.08)))
-                           for n in range(3)])
-                upper[key]=p[key].lerp(at_rest,quiet)
+                          for n in range(3)])
+            for key in keys:
+                upper[key]=filtered_pose(key,start).lerp(filtered_pose(key,829),quiet)
             d=(upper['Hips']-p['Hips'])*self.unit
             settled_offset=V((-d.y,-d.x,d.z))
         correction=max(d[-1] for d in hips.values())

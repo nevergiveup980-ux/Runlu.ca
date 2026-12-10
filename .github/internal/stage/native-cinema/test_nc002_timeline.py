@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 from unittest import TestCase
-from nc002_timeline import CORE, FULL, PRE_ROLL, full_shot, quiet_settle
+from nc002_timeline import CORE, FULL, PRE_ROLL, QUIET_START, QUIET_REST, QUIET_END, full_shot, quiet_settle
 from nc002_rain_foley import FULL_CONTACTS
 
 class NativeRainTimelineTest(TestCase):
@@ -30,3 +30,11 @@ class NativeRainTimelineTest(TestCase):
         self.assertEqual(ramp[-1],1.)
         self.assertEqual(ramp,sorted(ramp))
         self.assertEqual(quiet_settle(168),0.)
+
+    def test_anchored_settle_matches_source_at_both_splices(self):
+        self.assertEqual(full_shot(QUIET_START)[0], 781)
+        self.assertEqual(full_shot(QUIET_END + 1)[0], 829)
+        self.assertEqual(quiet_settle(QUIET_REST), 1.)
+        self.assertLess(quiet_settle(QUIET_START + 1), .002)
+        self.assertTrue(all(quiet_settle(i) == 1.
+                            for i in range(QUIET_REST, QUIET_END + 1)))

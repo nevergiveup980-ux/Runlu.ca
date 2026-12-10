@@ -6,6 +6,9 @@ FPS=24
 PRE_ROLL=30
 CORE=120
 FULL=240
+QUIET_START=130
+QUIET_REST=152
+QUIET_END=167
 
 def smooth(t):
     t=max(0.,min(1.,t))
@@ -29,6 +32,6 @@ def full_shot(frame):
 
 def quiet_settle(frame):
     """Single easing after the final contact and before the authored turn."""
-    if not 131 <= frame <= 167:
+    if not QUIET_START < frame <= QUIET_END:
         return 0.
-    return smooth((frame-130)/14)
+    return smooth((frame-QUIET_START)/(QUIET_REST-QUIET_START))
