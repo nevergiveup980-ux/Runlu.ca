@@ -68,7 +68,9 @@ class Retarget:
             target = low
         return toe_anchor-toe_vector(target), target
 
-    def pose(self, rig, frame, look=0., turn=0., breath=0., quiet=0., grip_tilt=0.):
+    def pose(self, rig, frame, look=0., turn=0., breath=0., quiet=0., grip_tilt=0., support=None):
+        sx,sy,sz,lean,hand_y,hand_z,wrist_roll=support or (0.,)*7
+        active=any((sx,sy,sz,lean,hand_y,hand_z,wrist_roll))
         f=int(floor(frame))
         sub=frame-f
         def point(key,axis,index):
@@ -91,9 +93,11 @@ class Retarget:
         # recording, while solving for the new character's different bone lengths.
         hips = {}
         pelvis_z = .966 + (p['Hips'].z-self.height)*self.unit
+        if active:pelvis_z+=sz
         for side, tag, sign in (('Left','L',-1),('Right','R',1)):
             hip_bone=p[side+'UpLeg']-(p['LeftUpLeg']+p['RightUpLeg'])/2
             hip=V((sign*.105,-hip_bone.x*self.unit,pelvis_z+hip_bone.z*self.unit))
+            if active:hip+=V((sx,sy,0.))
             foot=p[side+'Foot']-p['Hips']
             flat_z, flat_pitch = self.neutral[side]
             pitch=self.pitch(p,side)-flat_pitch
@@ -127,14 +131,15 @@ class Retarget:
             settled_offset=V((-d.y,-d.x,d.z))
         correction=max(d[-1] for d in hips.values())
         pelvis_z-=correction
-        torso0=V((0,0,pelvis_z+.14))
+        torso0=V((sx,sy,pelvis_z+.14)) if active else V((0,0,pelvis_z+.14))
         torso_d=self.direction(upper['LowerBack'],upper['Neck'])
         if quiet:
             torso_d=(torso_d+settled_offset/joint('spine')).normalized()
         if turn or breath:
             torso_d=(torso_d+V((.07*turn,-.017*breath,0.))).normalized()
+        if active:torso_d=(torso_d+V((lean,0,0))).normalized()
         torso1=torso0+joint('spine')*torso_d
-        bone('pelvis',(0,0,pelvis_z),torso0)
+        bone('pelvis',(sx,sy,pelvis_z) if active else (0,0,pelvis_z),torso0)
         bone('spine',torso0,torso1,turn)
         head0=torso1+.02*torso_d
         aim=self.direction(upper['Neck'],upper['Head'])
@@ -163,28 +168,31 @@ class Retarget:
                 # reaches the grip; the elbow takes up the rest rather than the canopy.
                 wrist=V((.203+.07*turn,torso1.y-.328-.25*shoulder_offset.x+.027*turn,
                          torso1.z-.137+.33*shoulder_offset.z-.020*look))
+                if active:wrist+=V((sx,hand_y,hand_z))
                 upper, lower = joint('arm.R'),joint('forearm.R')
                 elbow=ik(shoulder,wrist,upper,lower,V((.32,.15,-1.0)))
             hand_dir=(wrist-elbow).normalized()
             bone('arm.'+tag,shoulder,elbow);bone('forearm.'+tag,elbow,wrist)
-            bone('hand.'+tag,wrist,wrist+.09*hand_dir,.55*grip_tilt if holding else 0.)
+            grip_angle=grip_tilt+wrist_roll if active else grip_tilt
+            bone('hand.'+tag,wrist,wrist+.09*hand_dir,.55*grip_angle if holding else 0.)
             if holding:
                 # Shared point in the existing character armature's local space.
                 grip=wrist+.043*hand_dir
-                if grip_tilt:
+                if grip_angle:
                     hand=rig.arm.pose.bones['hand.R']
                     grip=hand.head+.043*(hand.tail-hand.head).normalized()
                 rig.umbrella.location=grip
                 rig.umbrella.rotation_euler=(radians(-8)+.40*shoulder_offset.x,
-                                             -.035+.43*shoulder_offset.z+grip_tilt,0.)
+                                             -.035+.43*shoulder_offset.z+grip_angle,0.)
                 carry={'tilt':list(rig.umbrella.rotation_euler),
                        'elbow_reach_error':abs((wrist-elbow).length-lower)}
-            hem=V((s*.13,hip.y,pelvis_z+.05))
+            hem=V((s*.13+sx if active else s*.13,hip.y,pelvis_z+.05))
             bone('hem.'+tag,hem,hem+V((s*.02,.16*(knee.y-hip.y),-.38)))
             feet[tag]={'ankle':list(ankle+rig.arm.location),'kneeFlex':180-(hip-knee).angle(ankle-knee)*180/3.14159265,
                        'reach_error':abs((knee-ankle).length-shin),
                        'wrist':list(wrist+rig.arm.location),'pitch':pitch}
         metrics=dict(root=list(rig.arm.location),feet=feet)
+        if active:metrics['support_settle']={'pelvis':list(rig.arm.pose.bones['pelvis'].head+rig.arm.location),'offset':list(support)}
         if look or turn or breath:
             metrics['look']=[look,turn,breath]
         if quiet:

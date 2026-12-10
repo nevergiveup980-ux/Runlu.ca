@@ -13,6 +13,7 @@ sys.path.insert(0,str(ROOT))
 from nc002_retarget import Retarget
 from nc002_engine import cpu_scene
 from nc002_rig import Rig
+from nc002_stop import support_settle
 from engine import SceneBuilder, mat
 
 
@@ -22,6 +23,7 @@ from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--portrait',action='store_true',help='use the experimental sculpt only in the grip insert')
+    p.add_argument('--support-settle',action='store_true',help='try a short weight transfer after the last left contact')
     p.add_argument('--cast-skin',action='store_true',help='opt-in variation in skin shine and tone')
     p.add_argument('--cast-gaze',action='store_true',help='eye-first listening beat on the opt-in cast insert')
     p.add_argument('--cast-assets',type=Path,help='opt-in local CC0 portrait source folder')
@@ -63,6 +65,8 @@ def main():
     a.last=a.last or last_frame
     if a.full_rain_shot and (not a.rain_review or a.source_start!=286):
         p.error('full rain shot uses the pinned rain review')
+    if a.support_settle and not a.quiet_settle:
+        p.error('support settle requires the original quiet-settle rain take')
     if a.quiet_settle and (not a.full_rain_shot or a.extension_frames_only):
         p.error('quiet settle requires the full shot and may update its last core frames')
     if a.extension_frames_only and not a.full_rain_shot:
@@ -167,7 +171,8 @@ def main():
             data.ortho_scale=base_scale*scale
             if a.street_end and frame==INSERT_FULL+1:
                 cam.rotation_euler=base_rotation
-            m.pose(char,source,look,turn,breath,quiet_settle(frame) if a.quiet_settle else 0., tilt)
+            m.pose(char,source,look,turn,breath,quiet_settle(frame) if a.quiet_settle else 0., tilt,
+                   support_settle(frame) if a.support_settle else None)
         else:
             m.pose(char,a.source_start+(frame-1)*5)
         if a.cast_gaze and portrait_cut:
