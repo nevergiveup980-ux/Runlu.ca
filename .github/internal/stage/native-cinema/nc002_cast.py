@@ -4,7 +4,7 @@ from pathlib import Path
 import math
 import random
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 def read_asset(path):
@@ -19,7 +19,7 @@ def read_asset(path):
             fs.append(tuple(tuple(int(a)-1 for a in tok.split('/')[:2]) for tok in w[1:]))
     return verts,uv,groups
 
-def add_cast(arm, root):
+def add_cast(arm, root, eye_motion=False):
     verts,uv,groups=read_asset(root/'base.obj')
     verts=[Vector(v) for v in verts]
     for title,k in [('young',.72),('old',.28)]:
@@ -142,6 +142,8 @@ def add_cast(arm, root):
     g=ob.vertex_groups.new(name='head');g.add(list(range(len(ob.data.vertices))),1.,'REPLACE')
     ob.modifiers.new('Head bind','ARMATURE').object=arm
 
+    eye_controls=[]
+    lid_centers=[]
     for tag,gname in (('L','helper-l-eye'),('R','helper-r-eye')):
         ids={j for f in groups[gname] for j,_ in f}
         center=sum((verts[j] for j in ids),Vector())/len(ids)
@@ -160,8 +162,47 @@ def add_cast(arm, root):
                 a=k*N+s; b=k*N+(s+1)%N
                 fs.append((a,b,b+N,a+N))
         eyeball=skinned('Cast / eye '+tag,points,fs,[eye,iris,pupil])
+        if eye_motion:
+            # Vertex positions are in the armature bind frame. Keep the orb
+            # centered while rotating the iris before the shared head deform.
+            bb=eyeball.shape_key_add(name='Basis')
+            key=eyeball.shape_key_add(name='Gaze')
+            eye_controls.append((center,bb,key))
+            lid_centers.append(center)
         for p in eyeball.data.polygons:
             k=p.index//N
             if k<2:p.material_index=2
             elif k<6:p.material_index=1
-    return tuple(o for o in arm.children if o.name.startswith('Cast /'))
+    controls=None
+    if eye_motion:
+        head.shape_key_add(name='Basis')
+        lid=head.shape_key_add(name='Upper lid settles')
+        for v in head.data.vertices:
+            for c in lid_centers:
+                dx,dy,dz=v.co-c
+                if abs(dx)>.015 or dy>-.006 or dz<-.004 or dz>.022:
+                    continue
+                across=max(0.,1-(dx/.015)**2)**.67
+                front=min(1.,(-.006-dy)/.005)
+                if dz>=.001:
+                    # Move the lid rim most, the upper socket least.
+                    w=max(0.,1.-abs(dz-.004)/.018)
+                    dz_shift=-.0064*across*front*w
+                else:
+                    dz_shift=.0008*across*front
+                lid.data[v.index].co.z+=dz_shift
+        controls=(eye_controls,lid)
+    return tuple(o for o in arm.children if o.name.startswith('Cast /')),controls
+
+def animate_gaze(arm, controls, beat):
+    yaw,pitch,head_yaw,closure=beat
+    eyes,lid=controls
+    turn=Matrix.Rotation(yaw,3,'Z')@Matrix.Rotation(-pitch,3,'X')
+    for center,base,key in eyes:
+        for v,k in zip(base.data,key.data):
+            k.co=center+turn@(v.co-center)
+        key.value=1.
+    lid.value=closure
+    h=arm.pose.bones['head']
+    h.matrix=h.matrix @ Matrix.Rotation(head_yaw,4,'Y')
+
