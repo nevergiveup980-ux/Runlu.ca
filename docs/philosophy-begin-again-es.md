@@ -6,13 +6,13 @@ En el pasillo de un centro comunitario, una mujer que llevaba más de treinta a�
 
 De joven había querido aprender cerámica. Después llegaron el trabajo, los hijos y los fines de semana cada vez más ocupados. Nadie se había opuesto a aquel deseo. Sencillamente, había ido quedando relegado ante una sucesión de asuntos más urgentes.
 
-Ahora sus hijos habían crecido y por fin disponía de algunas tardes que podía organizar a su gusto. Sin embargo, ante un sencillo formulario de inscripción, vacilaba más que cuando acudió a su primera entrevista de trabajo.
+Ahora sus hijos habían crecido y por fin disponía de algunas horas de la noche que podía organizar a su gusto. Sin embargo, ante un sencillo formulario de inscripción, vacilaba más que cuando acudió a su primera entrevista de trabajo.
 
 Le preocupaba no tener suficiente destreza en las manos, encontrarse en un aula llena de jóvenes y descubrir, después de pagar el curso, que aquella actividad no le gustaba tanto como había imaginado.
 
 Después de cenar, sacó el papel del bolsillo e hizo la llamada. El nombre que no había escrito treinta años atrás encontró por fin su lugar en un nuevo formulario.
 
-## 2. La edad no marca el plazo para vivir
+## 2. La edad no pone fecha límite a la vida
 
 Durante la infancia, el comienzo de las clases y las vacaciones tienen fechas precisas. La vida adulta no sigue un calendario tan ordenado. Hay quienes descubren pronto una vocación para toda la vida y quienes, cerca de jubilarse, comprenden por primera vez qué les gustaría aprender.
 
@@ -54,7 +54,7 @@ Hay quien quiere aprender fotografía y pasa semanas comparando cámaras sin det
 
 Prepararse tiene su valor. Sin embargo, cuando los preparativos crecen y la práctica nunca comienza, conviene preguntarse qué falta realmente: otra herramienta o la oportunidad de experimentar la actividad en persona.
 
-La contable no compró un torno ni se matriculó en un curso de un año. Asistió primero a seis sesiones de iniciación, utilizando el material del centro para descubrir si de verdad disfrutaba pasando aquellas tardes entre la arcilla y el torno.
+La contable no compró un torno ni se matriculó en un curso de un año. Asistió primero a seis sesiones de iniciación, utilizando el material del centro para descubrir si de verdad disfrutaba pasando aquellas noches entre la arcilla y el torno.
 
 Si su interés resultaba menor de lo esperado, podía detenerse al terminar el curso. Si deseaba continuar, podría organizar su tiempo y sus gastos según lo aprendido. Una experiencia limitada puede aportar más información que un gran proyecto que nunca se ha puesto a prueba.
 
@@ -80,9 +80,9 @@ Esperar no es en sí mismo un fracaso. Lo importante es saber qué esperamos y c
 
 Podemos establecer unas condiciones sencillas. ¿Es posible reservar dos horas semanales? ¿Hay recursos de iniciación gratuitos o económicos? ¿En qué nos basaremos, después de un mes de práctica, para decidir si continuamos? Si faltan las condiciones, podemos prepararlas; si ya existen, podemos intentarlo.
 
-A veces no necesitamos más tiempo, sino decidir cómo utilizar el que tenemos. Quizá no podamos disponer de toda una tarde, pero sí reservar una hora el miércoles por la tarde en lugar de dejar que se pierda entre las distracciones habituales.
+A veces no necesitamos más tiempo, sino decidir cómo utilizar el que tenemos. Quizá no podamos disponer de toda una tarde, pero sí reservar una hora el miércoles por la noche en lugar de dejar que se pierda entre las distracciones habituales.
 
-El valor no nos exige saltar sin ver el camino. También puede consistir en observar bien el terreno bajo nuestros pies y recorrer una distancia cuyas consecuencias podamos asumir.
+El valor no nos exige saltar sin ver el camino. También puede consistir en observar bien el terreno bajo nuestros pies y dar un paso cuyas consecuencias podamos asumir.
 
 ## 8. Las páginas que aún quedan por escribir
 
@@ -90,7 +90,7 @@ Al terminar las seis sesiones de cerámica, la mujer llevó a casa un pequeño c
 
 Aquel cuenco no había cambiado su profesión ni la había convertido en ceramista. Seguía teniendo cuentas que revisar y tareas domésticas que atender. Pero cada vez que lo veía recordaba que todavía era capaz de aprender algo que antes no sabía hacer.
 
-Más adelante se matriculó en el siguiente curso. Esta vez no llevó el formulario a casa para pensarlo una y otra vez. Ya sabía cómo transcurrirían aquellas tardes y qué deseaba seguir aprendiendo.
+Más adelante se matriculó en el siguiente curso. Esta vez no llevó el formulario a casa para pensarlo una y otra vez. Ya sabía cómo transcurrirían aquellas noches y qué deseaba seguir aprendiendo.
 
 No todo el mundo necesita emprender una nueva carrera en los años que le quedan por delante. Algunas personas recuperan una antigua afición; otras aprenden una forma distinta de relacionarse con sus familiares o prueban por fin un ritmo de vida que les conviene más. El significado de un nuevo comienzo no tiene por qué medirse por la magnitud del cambio.
 
