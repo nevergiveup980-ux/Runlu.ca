@@ -22,6 +22,8 @@ from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--portrait',action='store_true',help='use the experimental sculpt only in the grip insert')
+    p.add_argument('--cast-assets',type=Path,help='opt-in local CC0 portrait source folder')
+    p.add_argument('--cast-screen-test',action='store_true',help='temporary front-side portrait framing for evaluation only')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--motion',type=Path,required=True)
     p.add_argument('--poses-only',action='store_true')
@@ -41,6 +43,10 @@ def main():
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
     if a.listen_tail and not (a.full_rain_shot and a.quiet_settle):
         p.error('listening tail continues the full quiet-settle take')
+    if a.cast_assets and not a.portrait:
+        p.error('cast assets require --portrait')
+    if a.cast_screen_test and not a.cast_assets:
+        p.error('cast screen test needs local source assets')
     if a.portrait and not a.grip_insert:
         p.error('portrait requires the grip insert')
     if a.grip_insert and not a.listen_tail:
@@ -115,7 +121,12 @@ def main():
         from nc002_rig import ellipsoid
         old_head = tuple(ob for ob in char.arm.children if ob.name.startswith(
             ('Sculpted head','Nose bridge','Nose tip','Mouth shadow','Eye.','Ear.')))
-        new_head = add_portrait(char.arm,char.c['skin'],mat,ellipsoid)
+        if a.cast_assets:
+            from nc002_cast import add_cast
+            old_head+=tuple(ob for ob in char.arm.children if ob.name=='Neck')
+            new_head=add_cast(char.arm,a.cast_assets)
+        else:
+            new_head=add_portrait(char.arm,char.c['skin'],mat,ellipsoid)
     char.umbrella.hide_render=not a.umbrella_review
     for part in char.umbrella.children_recursive:part.hide_render=not a.umbrella_review
     data=bpy.data.cameras.new('Locked profile')
@@ -176,6 +187,13 @@ def main():
                 cam.location=focus+Vector((-3.1,-6.1,.37))
                 cam.rotation_euler=(focus-cam.location).to_track_quat('-Z','Y').to_euler()
                 data.ortho_scale=1.48
+                if a.cast_screen_test:
+                    hp=char.arm.pose.bones['head']
+                    bind=char.arm.matrix_world @ hp.matrix @ hp.bone.matrix_local.inverted()
+                    focus=bind @ Vector((0,-.027,1.686))
+                    cam.location=focus+bind.to_3x3()@Vector((-3.10,-5.0,.26))
+                    cam.rotation_euler=(focus-cam.location).to_track_quat('-Z','Y').to_euler()
+                    data.ortho_scale=.66
                 bpy.context.view_layer.update()
                 pos=world_to_camera_view(s,cam,char.umbrella.matrix_world.translation)
                 m.world[-1]['carry']['insert_grip_margin']=min(pos.x,pos.y,1-pos.x,1-pos.y)
