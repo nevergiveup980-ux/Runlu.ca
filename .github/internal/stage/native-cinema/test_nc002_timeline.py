@@ -84,3 +84,25 @@ class GripInsertTest(TestCase):
         boot={'ankle':[0.,0.,.100], 'pitch':0.}
         pose={'feet':{'L':boot,'R':boot},'root':[0.,0.,0.]}
         self.assertEqual(cue_points([pose]*INSERT_FULL),cue_points([pose]*LISTEN_FULL))
+
+class StreetEndingTest(TestCase):
+    def test_street_ending_preserves_previous_cut_and_holds_the_umbrella(self):
+        from math import degrees
+        from nc002_timeline import INSERT_FULL, STREET_END_FULL, grip_insert, street_end
+        self.assertEqual([street_end(i) for i in range(1,INSERT_FULL+1)],
+                         [grip_insert(i) for i in range(1,INSERT_FULL+1)])
+        pose,tilt=grip_insert(INSERT_FULL)
+        first,first_tilt=street_end(INSERT_FULL+1)
+        end,end_tilt=street_end(STREET_END_FULL)
+        self.assertEqual(STREET_END_FULL,360)
+        self.assertEqual((first[0],first[3],first[4]),(pose[0],pose[3],pose[4]))
+        self.assertEqual((first_tilt,end_tilt),(tilt,tilt))
+        self.assertGreater(end[2],pose[2])
+        self.assertAlmostEqual(degrees(end[3]-first[3]),-3.)
+
+    def test_street_ending_does_not_create_new_step_sounds(self):
+        from nc002_timeline import INSERT_FULL, STREET_END_FULL
+        from nc002_rain_foley import cue_points
+        boot={'ankle':[0.,0.,.100], 'pitch':0.}
+        pose={'feet':{'L':boot,'R':boot},'root':[0.,0.,0.]}
+        self.assertEqual(cue_points([pose]*STREET_END_FULL),cue_points([pose]*INSERT_FULL))

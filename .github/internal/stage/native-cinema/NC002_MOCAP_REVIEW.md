@@ -165,3 +165,19 @@ images to the original graded sequence. Run the full `--poses-only` pass
 without the range and verify against the twelve-second pose baseline using
 `nc002_verify_mocap.py EXTENDED/pose-metrics.json --grip-reference BASELINE/pose-metrics.json`.
 The unmodified twelve-second export remains separate.
+
+### Optional return to the street
+
+Add `--street-end` to the grip-insert flags for a 360-frame / 15-second
+sequence. The first 324 frames are preserved. The final 36 use the original
+street camera angle with a slightly wider scale. The grip and canopy pitch
+stay continuous over the cut while the head eases back three degrees;
+rain continues and the feet do not move.
+
+Render `--first 325 --last 360` to append to the prior graded images. To make
+the full shot in one invocation, omit the range; the original camera angle
+is restored at the transition. For verification run the full `--poses-only`
+pass and compare it using
+`nc002_verify_mocap.py EXTENDED/pose-metrics.json --street-reference INSERT/pose-metrics.json`.
+Render the same rain bed and eight footfall cues via `nc002_rain_foley.py`;
+the phone edit may fade only the last 0.2 seconds of audio.

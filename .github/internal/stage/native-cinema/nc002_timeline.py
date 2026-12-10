@@ -9,6 +9,7 @@ FULL=240
 LISTEN_TAIL=2*FPS
 LISTEN_FULL=FULL+LISTEN_TAIL
 INSERT_FULL=LISTEN_FULL+36
+STREET_END_FULL=INSERT_FULL+36
 QUIET_START=130
 QUIET_REST=152
 QUIET_END=167
@@ -62,3 +63,14 @@ def grip_insert(frame):
     breath=full_shot(frame)[5]*.55
     tilt=radians(7)*smooth((t-.10)/.74)-radians(2)*smooth((t-.91)/.43)
     return (source,truck,scale,look,turn,breath),tilt
+
+def street_end(frame):
+    """Return to the street without resetting the character at the cut."""
+    if not 1 <= frame <= STREET_END_FULL:
+        raise ValueError('frame outside street ending')
+    if frame <= INSERT_FULL:
+        return grip_insert(frame)
+    t=(frame-INSERT_FULL)/FPS
+    (source,truck,scale,look,turn,_),tilt=grip_insert(INSERT_FULL)
+    return (source,truck,scale*1.08,look-radians(3)*smooth((t-.22)/1.0),
+            turn,full_shot(frame)[5]*.55),tilt

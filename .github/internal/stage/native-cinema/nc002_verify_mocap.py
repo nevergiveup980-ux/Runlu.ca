@@ -5,7 +5,7 @@ import json
 from math import cos, dist, isfinite, sin
 from pathlib import Path
 
-from nc002_timeline import CORE, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL
+from nc002_timeline import CORE, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, STREET_END_FULL
 
 def verify(poses):
     if len(poses) != 120:
@@ -157,6 +157,25 @@ def verify_grip_insert(original, extended):
             'min_grip_margin_pct':round(100*min(p['carry']['insert_grip_margin'] for p in tail),2)}
 
 
+def verify_street_end(original, extended):
+    if len(original)!=INSERT_FULL or len(extended)!=STREET_END_FULL or extended[:INSERT_FULL]!=original:
+        raise ValueError('the first 13.5 seconds did not match the accepted two-shot sequence')
+    seam=original[-1]
+    tail=extended[INSERT_FULL:]
+    for p in tail:
+        if p['root']!=seam['root']:
+            raise ValueError('root moved during the wide return')
+        for tag in ('L','R'):
+            for k in ('ankle','pitch','kneeFlex','reach_error'):
+                if p['feet'][tag][k]!=seam['feet'][tag][k]:
+                    raise ValueError(f'boot moved during the wide return: {tag}/{k}')
+        carry=p['carry']
+        if carry['tilt']!=seam['carry']['tilt'] or carry['palm_anchor_error']>1e-5 or carry['canopy_margin']<.01:
+            raise ValueError('umbrella continuity, camera framing, or palm anchor failed')
+    return {'unchanged_pose_frames':INSERT_FULL,'new_wide_frames':len(tail),
+            'min_canopy_margin_pct':round(100*min(x['carry']['canopy_margin'] for x in tail),2)}
+
+
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('poses',type=Path)
@@ -166,8 +185,12 @@ if __name__ == '__main__':
     cli.add_argument('--quiet-reference',type=Path)
     cli.add_argument('--listen-reference',type=Path)
     cli.add_argument('--grip-reference',type=Path)
+    cli.add_argument('--street-reference',type=Path)
     args = cli.parse_args()
     poses=json.loads(args.poses.read_text())
+    if args.street_reference:
+        print(json.dumps(verify_street_end(json.loads(args.street_reference.read_text()),poses)))
+        raise SystemExit(0)
     if args.grip_reference:
         print(json.dumps(verify_grip_insert(json.loads(args.grip_reference.read_text()),poses)))
         raise SystemExit(0)

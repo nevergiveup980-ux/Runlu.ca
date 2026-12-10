@@ -6,14 +6,14 @@ from math import cos, sin
 from pathlib import Path
 
 from nc002_audio import write_audio
-from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL
+from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, STREET_END_FULL
 
 # Approved clip starts during a right-heel contact. Last event is the close step.
 CONTACTS = ((1,'R'),(15,'L'),(30,'R'),(44,'L'),(60,'R'),(78,'L'))
 FULL_CONTACTS = ((1,'R'),(15,'L'),(30,'R')) + tuple((frame+PRE_ROLL,tag) for frame,tag in CONTACTS[1:])
 
 def cue_points(poses):
-    if len(poses) not in (CORE,FULL,LISTEN_FULL,INSERT_FULL):
+    if len(poses) not in (CORE,FULL,LISTEN_FULL,INSERT_FULL,STREET_END_FULL):
         raise ValueError('use a full supported complete shot or cut')
     contacts=FULL_CONTACTS if len(poses)>=FULL else CONTACTS
     cues=[]
