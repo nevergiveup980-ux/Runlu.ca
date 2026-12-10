@@ -26,7 +26,7 @@ Le temps ne remontera pas son cours à la seule force de nos désirs. Heureuseme
 
 ## 3. Ce que nous apportons du passé
 
-Lors du premier cours de poterie, on apprit aux élèves à peser l'argile et à noter les proportions des différents mélanges. La comptable découvrit que ses tableaux et ses habitudes de documentation trouvaient une utilité inattendue dans cet atelier inconnu.
+Lors du premier cours de poterie, on apprit aux élèves à peser l'argile et à noter les proportions des différents mélanges. La comptable découvrit que ses tableaux et son habitude de consigner les détails trouvaient une utilité inattendue dans cet atelier inconnu.
 
 Son expérience professionnelle ne suffisait pas à produire un beau vase. Elle lui permettait néanmoins de conserver une trace des conditions de chaque essai et de comprendre les différences entre deux pièces. Ces années apparemment étrangères à la poterie n'avaient pas été perdues.
 
@@ -70,7 +70,7 @@ Recommencer ne suppose pas davantage de quitter son emploi, de déménager ou de
 
 Si un changement doit avoir des conséquences sur les revenus du foyer, les responsabilités envers un proche ou les projets communs, il convient d'en parler avec les personnes concernées et d'en mesurer soigneusement le coût. Nos aspirations méritent le respect, tout comme les obligations qui les accompagnent.
 
-La vie ne nous oblige pas à arracher les pages précédentes tous les quelques ans. Nous pouvons conserver les chapitres déjà écrits et changer de manière d'écrire à la page suivante.
+La vie ne nous oblige pas à arracher les pages précédentes tous les quelques ans. Nous pouvons conserver les chapitres déjà écrits et changer de plume à la page suivante.
 
 ## 7. Ne pas attendre que toutes les conditions soient idéales
 
@@ -82,7 +82,7 @@ Nous pouvons définir quelques conditions concrètes. Est-il possible de dégage
 
 Parfois, ce qui nous manque n'est pas davantage de temps, mais la décision d'employer autrement celui dont nous disposons. Nous ne pouvons peut-être pas libérer tout un après-midi, mais nous pouvons réserver une heure le mercredi soir au lieu de la laisser se perdre dans nos distractions habituelles.
 
-Le courage ne nous demande pas de nous élancer sans voir le chemin. Il peut consister à examiner le sol sous nos pieds, puis à parcourir une distance dont nous sommes en mesure d'assumer les conséquences.
+Le courage ne nous demande pas de nous élancer sans voir le chemin. Il peut consister à examiner le sol sous nos pieds, puis à faire un pas dont nous sommes en mesure d'assumer les conséquences.
 
 ## 8. Les pages qui restent à écrire
 
