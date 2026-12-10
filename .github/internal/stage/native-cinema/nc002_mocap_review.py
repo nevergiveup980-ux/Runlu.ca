@@ -22,6 +22,7 @@ from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--portrait',action='store_true',help='use the experimental sculpt only in the grip insert')
+    p.add_argument('--cast-skin',action='store_true',help='opt-in variation in skin shine and tone')
     p.add_argument('--cast-gaze',action='store_true',help='eye-first listening beat on the opt-in cast insert')
     p.add_argument('--cast-assets',type=Path,help='opt-in local CC0 portrait source folder')
     p.add_argument('--cast-screen-test',action='store_true',help='temporary front-side portrait framing for evaluation only')
@@ -44,8 +45,8 @@ def main():
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
     if a.listen_tail and not (a.full_rain_shot and a.quiet_settle):
         p.error('listening tail continues the full quiet-settle take')
-    if a.cast_gaze and not a.cast_assets:
-        p.error('cast gaze requires cast assets')
+    if (a.cast_gaze or a.cast_skin) and not a.cast_assets:
+        p.error('cast gaze and skin finish require cast assets')
     if a.cast_assets and not a.portrait:
         p.error('cast assets require --portrait')
     if a.cast_screen_test and not a.cast_assets:
@@ -129,7 +130,7 @@ def main():
             from nc002_cast import add_cast, animate_gaze
             from nc002_gaze import gaze_beat
             old_head+=tuple(ob for ob in char.arm.children if ob.name=='Neck')
-            new_head,gaze_controls=add_cast(char.arm,a.cast_assets,a.cast_gaze)
+            new_head,gaze_controls=add_cast(char.arm,a.cast_assets,a.cast_gaze,a.cast_skin)
         else:
             new_head=add_portrait(char.arm,char.c['skin'],mat,ellipsoid)
     char.umbrella.hide_render=not a.umbrella_review

@@ -19,7 +19,7 @@ def read_asset(path):
             fs.append(tuple(tuple(int(a)-1 for a in tok.split('/')[:2]) for tok in w[1:]))
     return verts,uv,groups
 
-def add_cast(arm, root, eye_motion=False):
+def add_cast(arm, root, eye_motion=False, skin_finish=False):
     verts,uv,groups=read_asset(root/'base.obj')
     verts=[Vector(v) for v in verts]
     for title,k in [('young',.72),('old',.28)]:
@@ -105,6 +105,9 @@ def add_cast(arm, root, eye_motion=False):
     orig=bs.inputs['Base Color'].links[0].from_socket
     links.new(orig,tint.inputs[1]);links.new(dark.outputs['Fac'],tint.inputs[0])
     links.new(tint.outputs[0],bs.inputs['Base Color'])
+    if skin_finish:
+        from nc002_skin import use_skin_finish
+        use_skin_finish(head,skin,bs,links,normal.outputs['Normal'])
     for a,b,c,n,area in triangles:
         for _ in range(round(area*195000)):
             u,v=rng.random(),rng.random()
