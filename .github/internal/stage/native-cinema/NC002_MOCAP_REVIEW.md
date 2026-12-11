@@ -181,3 +181,9 @@ pass and compare it using
 `nc002_verify_mocap.py EXTENDED/pose-metrics.json --street-reference INSERT/pose-metrics.json`.
 Render the same rain bed and eight footfall cues via `nc002_rain_foley.py`;
 the phone edit may fade only the last 0.2 seconds of audio.
+
+### Optional rear hem follow-through
+
+For the F performance, use `--coat-tailoring --coat-details --support-settle --hem-settle` with the existing full-shot flags. This optional shape key moves only the rear skirt below the pocket-facing area around final foot contact (frame 108). It peaks at frame 111 and is zero again at frame 128. It does not modify tracked body joints, camera, portrait controls, prop, front closures, or audio. No cloth cache or external assets are required.
+
+Use frames 96–143 for an A/B at the original framing. For a consistent wardrobe across the full cut, render all 360 frames with the same coat flags and reuse the established audio stream; do not splice old coat frames into the new edit. See `test_nc002_hem.py` for the envelope and mask checks.

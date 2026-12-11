@@ -22,6 +22,7 @@ from nc002_timeline import CORE, FPS, FULL, INSERT_FULL, LISTEN_FULL, PRE_ROLL, 
 
 def main():
     p=argparse.ArgumentParser()
+    p.add_argument('--hem-settle',action='store_true',help='test a short rear hem settle at the pinned stop')
     p.add_argument('--coat-details',action='store_true',help='add skinned storm closure, pockets and cuff facings')
     p.add_argument('--wardrobe-check',action='store_true',help='temporary matching front angle for wardrobe stills')
     p.add_argument('--coat-tailoring',action='store_true',help='use rounded shoulders and textured damp gabardine')
@@ -48,6 +49,8 @@ def main():
     p.add_argument('--last',type=int)
     p.add_argument('--samples',type=int,default=4)
     a=p.parse_args(sys.argv[sys.argv.index('--')+1:])
+    if a.hem_settle and not (a.coat_details and a.support_settle):
+        p.error('hem settle requires the detailed coat and pinned stop')
     if a.coat_details and not a.coat_tailoring:
         p.error('coat details require the tailored shoulder')
     if a.wardrobe_check and not a.grip_insert:
@@ -132,6 +135,10 @@ def main():
         builder.area('Soft front fill',(-2,3,2.8),(.72,.84,1.),210,3,(0,-.6,1.0))
     char=Rig(json.loads((ROOT/'assets/character/archivist.json').read_text()),
              json.loads((ROOT/'assets/prop/city-umbrella.json').read_text()),m,ss)
+    hem_key = None
+    if a.hem_settle:
+        from nc002_hem import make_hem_key, settle_weight
+        hem_key = make_hem_key(next(ob for ob in char.arm.children if ob.name == 'Raincoat with articulated hem'))
     old_head = new_head = ()
     face_metrics=[]
     if a.portrait:
@@ -184,6 +191,8 @@ def main():
                    support_settle(frame) if a.support_settle else None)
         else:
             m.pose(char,a.source_start+(frame-1)*5)
+        if hem_key is not None:
+            hem_key.value=settle_weight(frame)
         if a.cast_gaze and portrait_cut:
             beat=gaze_beat(frame)
             animate_gaze(char.arm,gaze_controls,beat)
