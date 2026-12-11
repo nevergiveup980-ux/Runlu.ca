@@ -1,0 +1,7 @@
+{
+  "version": 2, "scene": "THE MAN IN THE RAIN", "seed": 31, "seconds": 11,
+  "render": {"width": 1920, "height": 1080, "fps": 24, "samples": 2, "engine": "CYCLES", "exposure": 0.63},
+  "character": "character/archivist.json", "motion": "motion/wet-walk.json",
+  "prop": "prop/city-umbrella.json", "camera": "camera/archive-dolly.json", "environment": "environment/archive-street.json",
+  "start": [-2.05, 2.7], "direction_degrees": 0
+}

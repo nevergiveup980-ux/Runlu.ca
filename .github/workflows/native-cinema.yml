@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check source syntax
-        run: python -m py_compile engine.py audio.py render.py polish.py test_core.py
-      - name: Verify offline clip contract and deterministic audio
-        run: python -m unittest -v test_core.py
+      - name: Check renderer syntax
+        run: python -m py_compile *.py
+      - name: Verify clip, asset, motion and audio contracts
+        run: python -m unittest -v test_core test_nc002 test_weight_transfer test_nc002_timeline
