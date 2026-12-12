@@ -14,3 +14,9 @@
 2. 从教学找到顶子基础、顶子反击和三法组合。第一课走 B4→A4，检查 A2 转色。
 3. 切换三级 AI，核对对局、悔棋、重开与窄屏触控。
 4. 进入回放页，分别展开旧 99 手和新 215 手。新版蓝方在第 12 手剩一子，第 15 手恢复三子，第 41 手成为追击方。
+
+## 独立检查结果
+
+- 从网页候选重新生成静态页面，工作树无差异。四份共用源码与 #600 原生构建的 SHA-256 锁一致。
+- 旧规则、旧棋谱、新顶子规则、215 手回放及 400 盘模拟通过。Chromium 与 WebKit 在桌面和 iPhone 13 模拟布局上均通过。全站 Site integrity 也通过。 [浏览器与规则测试](https://github.com/nevergiveup980-ux/Runlu.ca/actions/runs/49037394395) · [全站检查](https://github.com/nevergiveup980-ux/Runlu.ca/actions/runs/49037399294)
+- Cloud 专用服务在 3001 端口验证了游戏和回放页。当前环境尚未配置 HTTP Preview，实体 iPhone Safari 仍待验收。 [本地预览 ZIP](https://github.com/nevergiveup980-ux/Runlu.ca/actions/runs/49037394395/artifacts/16642859788)
