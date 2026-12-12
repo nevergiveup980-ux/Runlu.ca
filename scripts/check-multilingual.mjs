@@ -73,16 +73,19 @@ for (const file of pages) {
     continue;
   }
   // Research serves complete, independently indexable language editions.
-  const research = rel.match(/^everyday-research\/(index|er-00[1234])(?:-(zh|fr|es))?\.html$/);
+  const research = rel.match(/^everyday-research\/(index|er-00[12345])(?:-(zh-hant|zh|fr|es))?\.html$/);
   if (research) {
-    const [, page, locale = 'en'] = research;
+    const [, page, slug = 'en'] = research;
+    const locale = slug === 'zh-hant' ? 'zh-Hant' : slug;
     const edition = fs.readFileSync(file, 'utf8');
     const nav = edition.match(/<nav class="research-languages"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
     if (!edition.includes(`<html lang="${locale === 'zh' ? 'zh-CN' : locale}">`)) failures.push(`${rel}: incorrect document language`);
-    for (const lang of ['en', 'zh', 'fr', 'es', 'x-default']) {
+    const languages = ['en', 'zh', 'fr', 'es', 'x-default'];
+    if (page === 'index' || page === 'er-005') languages.push('zh-Hant');
+    for (const lang of languages) {
       const route = lang === 'en' || lang === 'x-default'
         ? (page === 'index' ? '' : `${page}.html`)
-        : `${page}-${lang}.html`;
+        : `${page}-${lang.toLowerCase()}.html`;
       const url = `https://runlu.ca/everyday-research/${route}`;
       if (!fs.existsSync(path.join(root, 'everyday-research', route || 'index.html'))) failures.push(`${rel}: missing edition ${url}`);
       if (!edition.includes(`rel="alternate" hreflang="${lang}" href="${url}"`)) failures.push(`${rel}: missing alternate ${lang}`);

@@ -1,0 +1,52 @@
+{
+  "id": "ER-005",
+  "version": "1.0",
+  "currency": "CAD",
+  "hypothetical": true,
+  "annual_defaults": {
+    "repair": 250,
+    "old_years": 4,
+    "old_energy": 100,
+    "old_maintenance": 30,
+    "new_price": 1000,
+    "new_years": 12,
+    "new_energy": 70,
+    "new_maintenance": 10
+  },
+  "risk_defaults": {
+    "repair": 250,
+    "new_price": 1000,
+    "new_residual": 400,
+    "old_annual": 130,
+    "new_annual": 80,
+    "years": 4,
+    "probability": 0.8
+  },
+  "formulas": {
+    "annual": "initial / years + energy + maintenance",
+    "direct": "new_price - new_residual + years * new_annual",
+    "success": "repair + years * old_annual",
+    "failure": "repair + direct",
+    "expected": "p * success + (1-p) * failure",
+    "probability_threshold": "repair / (direct - years * old_annual) when denominator positive",
+    "life_threshold": "repair / (new_annualized - old_energy - old_maintenance) when denominator positive"
+  },
+  "tests": {
+    "annual_old_4": 192.5,
+    "annual_old_8": 161.25,
+    "annual_new": 163.33333333333334,
+    "life_threshold": 7.5,
+    "direct": 920,
+    "success": 770,
+    "failure": 1170,
+    "expected_p80": 850,
+    "savings_p80": 70,
+    "threshold_p": 0.625,
+    "expected_p0": 1170,
+    "expected_p1": 770,
+    "expected_threshold": 920,
+    "threshold_impossible": 1.25,
+    "zero_repair_p0": 920,
+    "negative_benefit_expected": 1298
+  }
+}
