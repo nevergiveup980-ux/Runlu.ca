@@ -25,6 +25,8 @@ struct BoardDefinition: Decodable, Sendable {
 struct Catalog: Decodable, Sendable {
     let games: [String: BoardDefinition]
     let comeback: [[Int]]
+    let threeMoveComeback: [[Int]]
+    let herdCandidate: [[String]]
     let heritage: [[String]]
     let herdPhilosophy: [[String]]
     let gomokuPhilosophy: [[String]]
@@ -56,6 +58,9 @@ struct Match: Codable, Identifiable, Sendable {
     var human = 1
     var level = 2
     var moves: [[Int]] = []
+    var rules: String?
+
+    static let threeMoves = "rhg-014-three-moves"
 }
 
 enum EngineError: Error { case bundle, response, javascript(String) }
@@ -70,6 +75,7 @@ actor Engine {
         var move: [Int]? = nil
         var level: Int? = nil
         var index: Int? = nil
+        var rules: String? = nil
     }
 
     private func call<Value: Decodable>(_ request: Request, as type: Value.Type) throws -> Value {
@@ -95,15 +101,15 @@ actor Engine {
     func catalog() throws -> Catalog { try call(Request(op: "catalog"), as: Catalog.self) }
 
     func position(_ match: Match) throws -> Position {
-        try call(Request(op: "position", game: match.game, moves: match.moves), as: Position.self)
+        try call(Request(op: "position", game: match.game, moves: match.moves, rules: match.rules), as: Position.self)
     }
 
     func apply(_ move: [Int], to match: Match) throws -> Position {
-        try call(Request(op: "apply", game: match.game, moves: match.moves, move: move), as: Position.self)
+        try call(Request(op: "apply", game: match.game, moves: match.moves, move: move, rules: match.rules), as: Position.self)
     }
 
     func ai(_ match: Match) throws -> [Int]? {
-        try call(Request(op: "ai", game: match.game, moves: match.moves, level: match.level), as: [Int]?.self)
+        try call(Request(op: "ai", game: match.game, moves: match.moves, level: match.level, rules: match.rules), as: [Int]?.self)
     }
 
     func lesson(_ game: Game, index: Int, move: [Int]? = nil) throws -> LessonAttempt {

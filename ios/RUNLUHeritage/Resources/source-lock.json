@@ -1,10 +1,17 @@
 {
   "revision": "4d2322ce933734d228960de37b51910c04b8711a",
+  "shared": [
+    "three-move-record.mjs",
+    "rhg006.mjs",
+    "tutorial.mjs",
+    "language.mjs"
+  ],
   "algorithm": "SHA-256",
   "assets": {
-    "heritage-games/rhg006.mjs": "8e298436f104967a7d38701c6a10975a744ccb092ca418ffa5b3a91f3df6fa08",
-    "heritage-games/tutorial.mjs": "8e80a8004df988dfca6cd2c85559af236243eaccaa8fb65ac05d0d70b390a52f",
-    "heritage-games/language.mjs": "9fe0e6eda2cbebd92a058544a1127f4f35cf86f54bb300460fa093616c382e62",
+    "heritage-games/three-move-record.mjs": "40a1471692add49a8bd543590ec90ea01a12f418c9e5ec9a6db9be793a2550c1",
+    "heritage-games/rhg006.mjs": "faf12b1f91b3e14c69a69a723ae2ba3ad20aa913603a9100b14d116dd2a23dc5",
+    "heritage-games/tutorial.mjs": "c8da47b7c1e73c13d1b9d3792fb199248c8822c6d39b642bdf9e9af036f72f4f",
+    "heritage-games/language.mjs": "1a9ffe66d9d0b04345590bad3eff53a058734d33b0e66cbbe5157aaf128a18bc",
     "heritage-games/board.mjs": "ded449a7e3702fdb3b0426ecf9575869e0ce3f5ae96e8fc229573e74a3620243",
     "heritage-games/comeback-record.mjs": "115f0e5c44f017129a8bfd07eff66dd71f8d977ac89bc35b980c30b6fcef7a14",
     "heritage-games/COMEBACK-REPLAY.md": "b341976ccef34d581d25a9c6002f40a1db7aeb398ea39808cd7d17d24bd40586",
@@ -21,5 +28,5 @@
     "heritage-games/gomoku/integration.test.mjs": "a80fe23dda8997cb5a462356bebfc121c4d2ed1da99cb04efcdf9193484a1adb",
     "assets/runlu-rising-drop.svg": "d85875fc176f18c74d9c8983e244a6bf8826aaa89c0c5eb4c77eb76ecded11c3"
   },
-  "bundle": "1f356695ee3e223e0799be705b8e9dbaca37eb2a80061d951b8154f814b84725"
+  "bundle": "703045ace7846e45e808bceba220728c15640362c7c067d3e84f98a41616bb97"
 }

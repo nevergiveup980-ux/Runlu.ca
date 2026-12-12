@@ -1,4 +1,4 @@
-import {blockStart,herdStart,moves,apply,terminal} from './rhg006.mjs';
+import {blockStart,herdStart,HERD_THREE,moves,apply,terminal} from './rhg006.mjs';
 const pos=(blue,red,t=1)=>({b:Array.from({length:29},(_,i)=>blue.includes(i)?1:red.includes(i)?2:0),t});
 export const lessons={block:[{s:blockStart(),m:[0,2],zh:'选择左上蓝子，再点中央空位。',en:'Select the upper-left blue piece, then the center.'},{s:apply(blockStart(),[0,2]),m:[3,0],zh:'红方沿左边向上走一步。',en:'Move Red up the left edge.'}],herd:[{s:herdStart(),m:[0,5],zh:'选择左上蓝子，向下走一步。',en:'Move the upper-left blue piece down one point.'},{s:pos([0,7,15,20,21],[11,3,4,23,24]),m:[7,12],zh:'蓝子移到中央，与左侧蓝子形成夹子。',en:'Move Blue into the center to pinch Red between two blue pieces.'},{s:pos([7,0,1,20,21],[11,13,3,23,24]),m:[7,12],zh:'蓝子进入两红子之间，完成挑子。',en:'Move Blue between two red pieces to split them.'},{s:pos([0,1,2,3,4,5,25,26,14],[28]),m:[14,27],zh:'封锁牛蛋最后一个出口，完成围堵。',en:'Close the last exit of the pen to win.'}]};
 // Pinch fixture: blue at 10, red at 11, moving blue to 12.
@@ -88,3 +88,31 @@ lessons.herd.push(
     ],
   },
 );
+
+// The original course stays on the ruleset on which it was authored.
+export const threeMoveLessons = [
+  {
+    s: { ...pos([10, 16], [5, 24]), rules: HERD_THREE }, m: [16, 15],
+    title: ['The Push', '顶子基础', 'La poussée', 'El empuje'],
+    text: ['Move B4 to A4. The two blue pieces in a line convert the red piece at A2.',
+      '从 B4 走到 A4，沿 A 列与己方棋子相连，把 A2 的红子顶成蓝子。',
+      'Jouez de B4 à A4. Les deux pions bleus alignés convertissent le rouge en A2.',
+      'Mueve de B4 a A4. Las dos fichas azules alineadas convierten la roja de A2.'],
+  },
+  {
+    s: { ...pos([15, 24], [6, 10], 2), rules: HERD_THREE }, m: [6, 5],
+    title: ['Counter with a Push', '顶子反击', 'Riposter par une poussée', 'Contraataca con un empuje'],
+    text: ['Red moves B2 to A2 to strike back along the edge and convert A4.',
+      '红方从 B2 走到 A2，沿边线反击，转换 A4 的蓝子。',
+      'Les rouges jouent de B2 à A2 pour riposter le long du bord et convertir A4.',
+      'El rojo mueve de B2 a A2 para contraatacar por el borde y convertir A4.'],
+  },
+  {
+    s: { ...pos([7, 11, 14], [6, 10, 13, 18, 24]), rules: HERD_THREE }, m: [7, 12],
+    title: ['Three Moves Together', '三法组合', 'Les trois prises combinées', 'Combina las tres capturas'],
+    text: ['Move to the centre to push on the left, pinch on the right and split on the diagonal.',
+      '走到中央，向左顶子、向右夹子，同时在斜线上挑子。',
+      'Jouez au centre pour pousser à gauche, encadrer à droite et séparer sur la diagonale.',
+      'Ve al centro para empujar a la izquierda, aprisionar a la derecha y separar en diagonal.'],
+  },
+];

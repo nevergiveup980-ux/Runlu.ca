@@ -14,7 +14,7 @@ runInNewContext(readFileSync(new URL('../Resources/engine.js', import.meta.url),
 const call = (op, game, options = {}) => JSON.parse(namespace.runluHeritage(JSON.stringify({ op, game, ...options })));
 const catalog = call('catalog');
 assert.deepEqual(catalog.comeback, comeback);
-assert.deepEqual(Object.values(catalog.games).map(game => game.lessons.length), [2,8,6]);
+assert.deepEqual(Object.values(catalog.games).map(game => game.lessons.length), [2,11,6]);
 for (const [id, initial] of [['block', folk.blockStart()], ['herd', folk.herdStart()]]) {
   const actual = [...boardMarkup(initial, id === 'herd').matchAll(/class="hit" cx="(\d+)" cy="(\d+)"/g)]
     .map(match => match.slice(1).map(Number));

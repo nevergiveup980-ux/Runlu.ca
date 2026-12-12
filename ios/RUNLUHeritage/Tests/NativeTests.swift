@@ -6,10 +6,10 @@ final class NativeTests: XCTestCase {
     func testBundledRulesAIAndLessons() async throws {
         let engine = Engine()
         let catalog = try await engine.catalog()
-        XCTAssertEqual(Game.allCases.compactMap { catalog.games[$0.rawValue]?.lessons.count }, [2, 8, 6])
+        XCTAssertEqual(Game.allCases.compactMap { catalog.games[$0.rawValue]?.lessons.count }, [2, 11, 6])
         for game in Game.allCases {
             let definition = try XCTUnwrap(catalog.games[game.rawValue])
-            let match = Match(game: game, computer: true)
+            let match = Match(game: game, computer: true, rules: game == .herd ? Match.threeMoves : nil)
             let opening = try await engine.position(match)
             XCTAssertEqual(definition.points.count, opening.board.count)
             for level in 1...3 {
@@ -42,6 +42,7 @@ final class NativeTests: XCTestCase {
         XCTAssertNotNil(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
     }
 
+    @MainActor
     func testComebackAndGomokuWins() async throws {
         let engine = Engine()
         let catalog = try await engine.catalog()
@@ -58,6 +59,26 @@ final class NativeTests: XCTestCase {
         let won = try await engine.position(recorded)
         XCTAssertEqual(won.result, 1)
         XCTAssertEqual(won.board[28], 2)
+
+        let candidate = Match(game: .herd, moves: catalog.threeMoveComeback, rules: Match.threeMoves)
+        let candidateEnd = try await engine.position(candidate)
+        let store = Store()
+        let candidateRecord = Record(match: candidate, result: candidateEnd.result, date: .distantPast, favorite: false)
+        store.showReplay(candidateRecord, at: 14)
+        try await settle(store)
+        store.changeReplay(1)
+        try await settle(store)
+        XCTAssertEqual(store.replayIndex, 15)
+        XCTAssertEqual(store.position?.board.filter { $0 == 1 }.count, 3)
+        let oldArchive = try JSONEncoder().encode(recorded)
+        let decoded = try JSONDecoder().decode(Match.self, from: oldArchive)
+        XCTAssertNil(decoded.rules)
+        let legacyEnd = try await engine.position(decoded)
+        XCTAssertEqual(legacyEnd.result, 1)
+        XCTAssertTrue([1, 2].contains(candidateEnd.result ?? 0))
+        let push = try await engine.lesson(.herd, index: 8, move: [16, 15])
+        XCTAssertTrue(push.correct)
+        XCTAssertEqual(push.snapshot.board[5], 1)
 
         let gomoku = Match(game: .gomoku, moves: [[0],[15],[1],[17],[2],[19],[3],[21],[4]])
         let five = try await engine.position(gomoku)

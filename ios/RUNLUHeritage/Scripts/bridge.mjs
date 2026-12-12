@@ -1,6 +1,7 @@
 import * as folk from './web/rhg006.mjs';
-import { lessons as folkLessons } from './web/tutorial.mjs';
+import { lessons as folkLessons, threeMoveLessons } from './web/tutorial.mjs';
 import { copy as folkCopy } from './web/language.mjs';
+import { threeMoveComeback } from './web/three-move-record.mjs';
 import { comeback } from './web/comeback-record.mjs';
 import * as gomoku from './web/gomoku/engine.mjs';
 import { answers, assess, lessons as gomokuLessons, setup } from './web/gomoku/lessons.mjs';
@@ -14,9 +15,9 @@ const tiles = {
   gomoku: { points: pointGrid, edges: gridEdges, width: 320, height: 320, title: gomokuCopy.catalogTitle, rules: gomokuCopy.rules },
 };
 
-function start(kind) {
+function start(kind, rules) {
   return kind === 'gomoku' ? { board: gomoku.newBoard(), turn: 1, win: [], draw: false }
-    : kind === 'block' ? folk.blockStart() : folk.herdStart();
+    : kind === 'block' ? folk.blockStart() : folk.herdStart(rules);
 }
 
 function status(kind, history) {
@@ -31,8 +32,8 @@ function apply(kind, state, move) {
   return folk.apply(state, move, kind === 'herd');
 }
 
-function replay(kind, moves) {
-  const history = [start(kind)];
+function replay(kind, moves, rules) {
+  const history = [start(kind, rules)];
   for (const move of moves) {
     if (status(kind, history) !== null) throw Error('Move after terminal state');
     const next = apply(kind, history[history.length - 1], move);
@@ -66,7 +67,7 @@ function lesson(kind, index, move) {
     return { correct, hints: allowed, snapshot: snapshot(kind,
       [correct ? apply(kind, state, move) : state], correct ? move : null, correct ? [] : null) };
   }
-  const exercise = folkLessons[kind][index];
+  const exercise = folkLessons[kind][index] ?? (kind === 'herd' ? threeMoveLessons[index - folkLessons.herd.length] : undefined);
   const correct = move != null && exercise.m.every((v, i) => v === move[i]);
   return { correct, hints: [exercise.m], snapshot: snapshot(kind,
     correct ? [exercise.s, apply(kind, exercise.s, move)] : [exercise.s], correct ? move : null, correct ? [] : null) };
@@ -87,31 +88,32 @@ function catalog() {
   for (const [kind, tile] of Object.entries(tiles)) {
     tile.lessons = kind === 'gomoku'
       ? lessonTitles.map((title, i) => ({ title, prompt: lessonPrompts[i], feedback: gomokuCopy.correct }))
-      : folkLessons[kind].map((entry, i) => ({
+      : (kind === 'herd' ? [...folkLessons.herd, ...threeMoveLessons] : folkLessons[kind]).map((entry, i) => ({
         title: entry.title ?? (kind === 'block' ? fallbackTitles : herdTitles)[i],
         prompt: entry.text, feedback: entry.feedback ?? folkCopy.correct,
       }));
   }
   return {
-    games: tiles, comeback,
+    games: tiles, comeback, threeMoveComeback,
     heritage: [folkCopy.philosophy, folkCopy.philosophyLasting, folkCopy.philosophyPractice, folkCopy.philosophyWelcome],
     herdPhilosophy: [folkCopy.comebackLead, folkCopy.comebackOdds, folkCopy.comebackTurn, folkCopy.comebackClose],
     gomokuPhilosophy: [gomokuCopy.motto, gomokuCopy.philosophy1, gomokuCopy.philosophy2, gomokuCopy.philosophy3],
     experimental: folkCopy.experimental,
+    herdCandidate: [folkCopy.threeVersion, folkCopy.threeRules, folkCopy.threeSource],
     reliefSource: folkCopy.reliefSource,
   };
 }
 
 globalThis.runluHeritage = input => {
-  const { op, game, moves = [], move, level, index } = JSON.parse(input);
+  const { op, game, moves = [], move, level, index, rules } = JSON.parse(input);
   if (op === 'catalog') return JSON.stringify(catalog());
   if (!Object.prototype.hasOwnProperty.call(tiles, game)) throw Error('Unknown game');
   if (op === 'lesson') return JSON.stringify(lesson(game, index, move));
-  const history = replay(game, moves);
+  const history = replay(game, moves, rules);
   const state = history[history.length - 1];
   if (op === 'position') return JSON.stringify(snapshot(game, history, moves[moves.length - 1]));
   if (status(game, history) !== null) throw Error('Game is over');
-  if (op === 'apply') return JSON.stringify(snapshot(game, replay(game, moves.concat([move])), move));
+  if (op === 'apply') return JSON.stringify(snapshot(game, replay(game, moves.concat([move]), rules), move));
   if (op === 'ai') {
     const pick = game === 'gomoku' ? [gomoku.choose(state.board, state.turn, level)]
       : folk.choose(state, { herd: game === 'herd', level: ['easy','normal','master'][level - 1] });

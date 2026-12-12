@@ -2,7 +2,7 @@ name: RUNLU Heritage unsigned iOS
 
 on:
   push:
-    branches: [feature/rh-ios-001-heritage]
+    branches: [feature/rh-ios-001-heritage, feature/rhg-014-three-moves]
     paths:
       - 'ios/RUNLUHeritage/**'
       - '.github/workflows/runlu-heritage-ios.yml'

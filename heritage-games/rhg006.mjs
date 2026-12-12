@@ -8,7 +8,9 @@ const ha=adj(29,edges),ba=adj(5,[[0,1],[0,2],[0,3],[1,2],[2,3],[2,4],[3,4]]);
 const key=s=>s.b.join('')+':'+s.t+':'+!!s.first;
 const count=(b,t)=>b.filter(x=>x===t).length;
 export const blockStart=()=>({b:[1,1,0,2,2],t:1,first:true});
-export const herdStart=()=>({b:pts.map((_,i)=>i<5?1:i>=20&&i<25?2:0),t:1});
+export const HERD_THREE = 'rhg-014-three-moves';
+export const herdStart=(rules)=>({b:pts.map((_,i)=>i<5?1:i>=20&&i<25?2:0),t:1,
+  ...(rules === HERD_THREE ? { rules } : {})});
 export function herdChaser(s) {
   if (count(s.b, 1) === 1) return 2;
   if (count(s.b, 2) === 1) return 1;
@@ -28,6 +30,35 @@ function ordinaryMoves(s, herd = false) {
   return options;
 }
 function captures(b,i,t){const out=new Set(),o=3-t;for(const a of ha[i]){const dx=pts[a][0]-pts[i][0],dy=pts[a][1]-pts[i][1];if(b[a]!==o)continue;for(const c of ha[i])if(b[c]===o&&pts[c][0]===pts[i][0]-dx&&pts[c][1]===pts[i][1]-dy){out.add(a);out.add(c);}for(const c of ha[a])if(b[c]===t&&pts[c][0]===pts[a][0]+dx&&pts[c][1]===pts[a][1]+dy)out.add(a);}return [...out].sort((a,b)=>a-b);}
+// Only triples with two real links and one unchanged direction can convert.
+const pushLines = ha.map((neighbors, point) => {
+  const lines = [];
+  for (const ally of neighbors) {
+    const dx = pts[ally][0] - pts[point][0];
+    const dy = pts[ally][1] - pts[point][1];
+    for (const target of ha[ally]) {
+      if (pts[target][0] === pts[ally][0] + dx && pts[target][1] === pts[ally][1] + dy) {
+        lines.push([ally, target]);
+      }
+    }
+    for (const target of neighbors) {
+      if (pts[target][0] === pts[point][0] - dx && pts[target][1] === pts[point][1] - dy) {
+        lines.push([ally, target]);
+      }
+    }
+  }
+  return lines;
+});
+
+function conversions(b, point, player, rules) {
+  const targets = new Set(captures(b, point, player));
+  if (rules === HERD_THREE) {
+    for (const [ally, enemy] of pushLines[point]) {
+      if (b[ally] === player && b[enemy] === 3 - player) targets.add(enemy);
+    }
+  }
+  return [...targets].sort((a, b) => a - b);
+}
 // A vacancy slides towards a neighbor of the blocked piece on the unchanged graph.
 function relief(s, lone) {
   const distance = Array(ha.length).fill(Infinity);
@@ -68,12 +99,12 @@ function advance(s, m, player, herd) {
   b[m[1]] = player;
   if (herd) {
     const opponent = 3 - player;
-    const converted = captures(b, m[1], player);
+    const converted = conversions(b, m[1], player, s.rules);
     // The lowest indexed threatened piece survives an otherwise complete conversion.
     if (converted.length === count(b, opponent)) converted.shift();
     for (const point of converted) b[point] = player;
   }
-  return { b, t: 3 - player, first: false };
+  return { b, t: 3 - player, first: false, ...(s.rules === HERD_THREE ? { rules: s.rules } : {}) };
 }
 
 export function apply(s, m, herd = false) {
@@ -149,7 +180,19 @@ function search(s, depth, alpha, beta, side) {
 export function choose(s, { herd = false, level = 'normal', random = Math.random } = {}) {
   const turn = herd ? herdTurn(s) : { options: ordinaryMoves(s), actor: s.t };
   if (!turn.options.length) return null;
-  if (level === 'easy') return turn.options[Math.floor(random() * turn.options.length)];
+  if (level === 'easy') {
+    if (herd && s.rules === HERD_THREE) {
+      const size = count(s.b, turn.actor);
+      const options = turn.options.map(move => {
+        const next = advance(s, move, turn.actor, true);
+        return { move, value: count(next.b, turn.actor) - size - conversionThreat(next, 3 - turn.actor) };
+      });
+      const best = Math.max(...options.map(option => option.value));
+      const safe = options.filter(option => option.value === best);
+      return safe[Math.floor(random() * safe.length)].move;
+    }
+    return turn.options[Math.floor(random() * turn.options.length)];
+  }
   const ranked = turn.options.map(move => {
     const next = advance(s, move, turn.actor, herd);
     const value = herd
