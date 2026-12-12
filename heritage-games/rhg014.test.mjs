@@ -15,6 +15,7 @@ assert.equal(apply({ ...push.s, rules: undefined }, push.m, true).b[5], 2);
 const combined = apply(all.s, all.m, true);
 for (const target of [6, 10, 13, 18]) assert.equal(combined.b[target], 1);
 assert.equal(combined.b[24], 2);
+assert.equal(apply(position([6, 10, 13], [12, 24]), [6, 11], true).b.filter(x => x === 1).length, 4);
 assert.equal(apply(position([7, 18], [24, 4]), [7, 12], true).b[24], 1);
 assert.equal(apply(position([6, 16], [20, 4]), [6, 11], true).b[20], 2);
 assert.equal(apply(position([16, 10], [5]), push.m, true).b[5], 2);
