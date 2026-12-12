@@ -12,10 +12,14 @@ test("a single job retains identity and value through receiving, installation an
   const start = stock();
   run("advance");
   run("advance");
-  assert.throws(() => run("advance", {supplier: 99}), /invalid/);
+  assert.throws(() => run("advance", {sources: [99]}), /invalid/);
   assert.equal(stage(), 2);
-  run("advance", {supplier:1});
-  run("advance");
+  run("advance", {sources:[1]});
+  run("advance", {quantities:[5]});
+  assert.equal(stage(), 3);
+  assert.equal(stock(), start + 5);
+  assert.throws(() => run("advance", {quantities:[8]}), /invalid/);
+  run("advance", {quantities:[7]});
   assert.equal(stock(), start + 12);
   assert.throws(() => run("advance", {date:""}), /invalid/);
   run("advance", {date:"2026-12-20"});
@@ -43,4 +47,26 @@ test("all interface keys have a value in all five locales", () => {
       assert.notEqual(translate(key, locale), key);
     }
   }
+});
+
+test("a multi-line job supports two suppliers and existing stock", () => {
+  let state = initial();
+  const run = (type, values) => { state = apply(state, {type, id:1, values}); };
+  run("jobs", {customer:1, lines:[
+    {material:1, quantity:4, unit:1000, area:"Demo room"},
+    {material:2, quantity:2, unit:1500},
+    {material:1, quantity:1, unit:2000}
+  ]});
+  run("advance");
+  run("advance");
+  run("advance", {sources:[1,2,0]});
+  run("advance", {quantities:[2,2,0]});
+  assert.equal(state.jobs[0].stage, 3);
+  assert.deepEqual(state.materials.map(item => item.stock), [26,18]);
+  assert.throws(() => apply(state, {type:"materials", id:1, values:{name:"Demo plank", stock:2}}), /shortStock/);
+  run("advance", {quantities:[2,0,0]});
+  assert.equal(state.jobs[0].stage, 4);
+  run("advance", {date:"2026-12-20"});
+  assert.deepEqual(state.materials.map(item => item.stock), [23,16]);
+  assert.equal(total(state.jobs[0]), 9000);
 });

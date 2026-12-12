@@ -69,6 +69,21 @@
     guideStock: ["Create the purchase order, select a supplier, receive material and complete installation.","创建采购单、选择供应商、确认收货并完成安装。","建立採購單、選擇供應商、確認收貨並完成安裝。","Créez le bon d’achat, choisissez un fournisseur, réceptionnez le matériel et terminez la pose.","Crea la orden de compra, elige un proveedor, recibe el material y completa la instalación."],
     guidePayment: ["Issue the demo invoice and record a partial or full payment. Review the session in Management.","开出演示发票，登记部分或全额收款，并在管理模块查看会话记录。","開立示範發票，登記部分或全額收款，並在管理模組查看工作階段紀錄。","Émettez la facture démo et enregistrez un paiement partiel ou intégral. Consultez la session dans Gestion.","Emite la factura demo y registra un pago parcial o total. Revisa la sesión en Gestión."],
     closeGuide: ["Close quick start","收起入门指南","收合入門指南","Fermer le guide","Cerrar la guía"],
+    openJob: ["Open job","打开业务单","開啟業務單","Ouvrir le chantier","Abrir trabajo"],
+    attention: ["Jobs that need attention","待处理业务单","待處理業務單","Chantiers à traiter","Trabajos pendientes"],
+    lineItem: ["Material line","材料明细","材料明細","Ligne de matériau","Línea de material"],
+    addLine: ["Add material line","添加材料明细","新增材料明細","Ajouter une ligne","Añadir línea"],
+    removeLine: ["Remove line","移除明细","移除明細","Retirer la ligne","Quitar línea"],
+    area: ["Room or zone","房间或区域","房間或區域","Pièce ou zone","Habitación o zona"],
+    dimensions: ["Site dimensions","现场尺寸","現場尺寸","Dimensions sur place","Medidas del sitio"],
+    assessment: ["Site conditions and prep","现场条件与施工准备","現場條件與施工準備","État du site et préparation","Condiciones y preparación del sitio"],
+    availableStock: ["Use warehouse stock","使用仓库现货","使用倉庫現貨","Utiliser le stock disponible","Usar existencias del almacén"],
+    remaining: ["Remaining","未收","未收","Reste à recevoir","Pendiente"],
+    receivedUnits: ["Allocated or received","已分配或收货","已分配或收貨","Affecté ou reçu","Asignado o recibido"],
+    printDocument: ["Print / Save PDF","打印或保存 PDF","列印或儲存 PDF","Imprimer ou enregistrer en PDF","Imprimir o guardar PDF"],
+    estimateDocument: ["Estimate and site assessment","估价与现场评估","估價與現場評估","Devis et évaluation sur place","Presupuesto y evaluación del sitio"],
+    purchaseDocument: ["Purchase order","采购单","採購單","Bon de commande","Orden de compra"],
+    invoiceDocument: ["Demo invoice","演示发票","示範發票","Facture démo","Factura demo"],
     demoTitle: ["RUNLU FLOORING OS V1.0 Public Beta", "RUNLU FLOORING OS V1.0 Public Beta", "RUNLU FLOORING OS V1.0 Public Beta", "RUNLU FLOORING OS V1.0 Public Beta", "RUNLU FLOORING OS V1.0 Public Beta"]
   };
   const locales = ["en", "zh", "zh-Hant", "fr", "es"];

@@ -57,3 +57,20 @@ select,input{border:1px solid #84968b;color:var(--ink);background:white;padding:
   .metrics div{padding:.45rem}
   #modules button{padding-inline:.35rem}
 }
+.attention{margin:1rem 0}
+.attention ul,.job-lines{padding-inline-start:1.2rem}
+.attention ul{padding:0;list-style:none}
+.attention-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem 0;border-bottom:1px solid #c6d2c7}
+.attention-item span{overflow-wrap:anywhere}
+.job-lines{color:var(--muted);margin:.45rem 0 0}
+.quote-lines{display:grid;gap:.8rem;min-width:0}
+.quote-line{border:1px solid var(--line);border-radius:.55rem;min-width:0;display:grid;gap:.5rem}
+#editor #fields{min-width:0}
+#print-sheet{display:none}
+@media print{
+  body>*{display:none!important}
+  body>#print-sheet{display:block!important;color:#111;background:#fff;margin:0;padding:1.4rem;font-size:12pt}
+  #print-sheet h1{font:700 24pt system-ui;margin:.5rem 0}
+  #print-sheet .print-lines{padding-inline-start:1.8rem}
+  #print-sheet li{break-inside:avoid;margin:.4rem 0}
+}
