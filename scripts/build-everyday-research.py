@@ -8,11 +8,14 @@ import subprocess
 import everyday_research_archive as archive
 import everyday_research_expenses as expenses
 import everyday_research_energy as energy
+import everyday_research_repair as repair
 
 ROOT = Path(__file__).resolve().parents[1] / "everyday-research"
 ORIGIN = "https://runlu.ca/everyday-research/"
 LANGUAGES = {"en": "English", "zh": "中文", "fr": "Français", "es": "Español"}
 COPY = json.loads((ROOT / "copy.json").read_text(encoding="utf-8"))
+COPY["zh-Hant"] = {"section": "潤廬生活研究所", "home": "返回潤廬首頁", "language": "閱讀語言"}
+FIVE_LANGUAGES = {"en": "English", "zh": "简体中文", "zh-Hant": "繁體中文", "fr": "Français", "es": "Español"}
 MODEL = json.loads((ROOT / "research-data.json").read_text(encoding="utf-8"))
 MOTTO = "Ordinary Life. Extraordinary Insights."
 
@@ -20,7 +23,7 @@ MOTTO = "Ordinary Life. Extraordinary Insights."
 def filename(language, study):
     if language == "en":
         return f"{study}.html" if study else ""
-    return f"{study or 'index'}-{language}.html"
+    return f"{study or 'index'}-{language.lower()}.html"
 
 
 def calculator(labels):
@@ -59,8 +62,9 @@ def calculator(labels):
 </section>'''
 
 
-def entry(language, model, title, subtitle):
-    return f'''<a class="research-entry" href="./{filename(language, model["id"].lower())}">
+def entry(language, model, title, subtitle, fallback=False):
+    language_note = ' lang="zh-CN" hreflang="zh"' if fallback else ""
+    return f'''<a class="research-entry" href="./{filename(language, model["id"].lower())}"{language_note}>
 <span class="section-kicker">{model["id"]} · V{model.get("version", "1.0")}</span>
 <h2>{title}</h2>
 <p>{subtitle}</p>
@@ -71,17 +75,18 @@ def render(language, study, title, subtitle, manuscript, entries=""):
     labels = {key: html.escape(value) for key, value in COPY[language].items()}
     locale = "zh-CN" if language == "zh" else language
     page_title = f"{title} | {labels['section']}" if study else labels["section"]
-    description = subtitle if study else html.escape(f"{COPY[language]['section']}. {MOTTO} {energy.MODEL['id']} · {html.unescape(title)}")
+    description = subtitle if study else html.escape(f"{COPY[language]['section']}. {MOTTO} {repair.MODEL['id']} · {html.unescape(title)}")
     canonical = ORIGIN + filename(language, study)
+    languages = FIVE_LANGUAGES if study in (None, "er-005") else LANGUAGES
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{lang}" href="{ORIGIN}{filename(lang, study)}">'
-        for lang in LANGUAGES
+        for lang in languages
     )
     current = ' aria-current="page"'
     links = "\n".join(
         f'<a lang="{lang}" hreflang="{lang}" href="./{filename(lang, study)}"'
         f'{current if lang == language else ""}>{name}</a>'
-        for lang, name in LANGUAGES.items()
+        for lang, name in languages.items()
     )
     back = (f'<a href="./{filename(language, False)}">← {labels["section"]}</a>' if study
             else f'<a href="../">← {labels["home"]}</a>')
@@ -93,6 +98,7 @@ def render(language, study, title, subtitle, manuscript, entries=""):
     }
     assets["er-003"] = expenses.ASSETS
     assets["er-004"] = energy.ASSETS
+    assets["er-005"] = repair.ASSETS
     if study:
         content = f'''<article class="research-manuscript">
 {manuscript}
@@ -141,14 +147,19 @@ def render(language, study, title, subtitle, manuscript, entries=""):
 '''
 
 
-for language in LANGUAGES:
+for language in FIVE_LANGUAGES:
     entries = []
-    for model in (MODEL, archive.MODEL, expenses.MODEL, energy.MODEL):
+    for model in (MODEL, archive.MODEL, expenses.MODEL, energy.MODEL, repair.MODEL):
         study = model["id"].lower()
-        source = ROOT / "manuscripts" / f'{model["id"]}-{language.upper()}.md'
+        fallback = language == "zh-Hant" and study != "er-005"
+        edition = "zh" if fallback else language
+        source = ROOT / "manuscripts" / f'{model["id"]}-{edition.upper()}.md'
         lines = [line for line in source.read_text(encoding="utf-8").splitlines() if line.strip()]
         title = html.escape(lines[0].removeprefix("# "))
         subtitle = html.escape(lines[1].strip("*"))
+        if fallback:
+            entries.append(entry(edition, model, title, subtitle, fallback=True))
+            continue
         manuscript = subprocess.run(
             ["pandoc", "--from=gfm", "--to=html5", "--wrap=none", str(source)],
             check=True, capture_output=True, encoding="utf-8",
@@ -161,8 +172,10 @@ for language in LANGUAGES:
             manuscript = archive.insert_tools(manuscript, language)
         elif study == "er-003":
             manuscript = expenses.insert_tools(manuscript, language)
-        else:
+        elif study == "er-004":
             manuscript = energy.insert_tools(manuscript, language)
+        else:
+            manuscript = repair.insert_tools(manuscript, language)
         page = ROOT / filename(language, study)
         page.write_text(render(language, study, title, subtitle, manuscript), encoding="utf-8")
         entries.append(entry(language, model, title, subtitle))
