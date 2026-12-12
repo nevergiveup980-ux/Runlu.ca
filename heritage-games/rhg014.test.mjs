@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { apply, choose, herdStart, herdTurn, HERD_THREE, outcome } from './rhg006.mjs';
-import { threeMoveLessons } from './tutorial.mjs';
+import { lessons, threeMoveLessons } from './tutorial.mjs';
 import { comeback } from './comeback-record.mjs';
 import { threeMoveComeback } from './three-move-record.mjs';
 
@@ -29,6 +29,32 @@ for (const level of ['easy', 'normal', 'master']) {
       exercise.s.b.filter(x => x === side).length, level);
   }
 }
+
+const threatened = position([5, 24, 19, 21, 3], [16, 10, 4, 8, 23]);
+const risk = move => {
+  const next = apply(threatened, move, true);
+  const red = next.b.filter(x => x === 2).length;
+  return Math.max(0, ...herdTurn(next).options.map(reply =>
+    apply(next, reply, true).b.filter(x => x === 2).length - red));
+};
+assert.equal(risk([3, 2]), 2);
+for (const level of ['easy', 'normal', 'master']) {
+  assert.equal(risk(choose(threatened, { herd: true, level, random: () => 0 })), 1);
+}
+const direct = { ...lessons.herd[4].s, rules: HERD_THREE };
+assert.equal(herdTurn(direct).remaining, 1);
+assert.equal(herdTurn(apply(direct, lessons.herd[4].m, true)).actor, 1);
+const indirect = position([0], [1, 2, 3, 5, 6, 7, 10, 11, 12]);
+assert.equal(herdTurn(indirect).remaining, 2);
+for (const move of herdTurn(indirect).options) {
+  const after = apply(indirect, move, true);
+  assert.equal(herdTurn(after).remaining, 1);
+  for (const next of herdTurn(after).options) {
+    assert.equal(herdTurn(apply(after, next, true)).actor, 1);
+  }
+}
+assert.equal(outcome([direct, direct, direct], true), 0);
+assert.equal(outcome([position([28], [1, 2, 3, 4, 5, 6, 25, 26, 27])], true), 2);
 
 const old = [herdStart(HERD_THREE)];
 for (const m of comeback.slice(0, 15)) old.push(apply(old.at(-1), m, true));

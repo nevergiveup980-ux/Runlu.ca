@@ -91,7 +91,8 @@ struct Home: View {
                     }
                 case .threeMoveComeback:
                     if let catalog = store.catalog {
-                        let match = Match(game: .herd, moves: catalog.threeMoveComeback, rules: Match.threeMoves)
+                        let match = Match(id: UUID(uuidString: "00000000-0000-4000-8000-000000000214")!,
+                                          game: .herd, moves: catalog.threeMoveComeback, rules: Match.threeMoves)
                         ReplayScreen(record: Record(match: match, result: nil, date: .distantPast, favorite: false),
                                      title: store.names(catalog.herdCandidate[0]))
                     }
