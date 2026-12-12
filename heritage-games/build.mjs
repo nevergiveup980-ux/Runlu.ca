@@ -1,8 +1,9 @@
 import { copy as gomoku } from './gomoku/language.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { boardMarkup } from './board.mjs';
+import { threeMoveComeback } from './three-move-record.mjs';
 import { comeback } from './comeback-record.mjs';
-import { apply, blockStart, herdStart, herdTurn, outcome } from './rhg006.mjs';
+import { apply, blockStart, herdStart, herdTurn, outcome, HERD_THREE } from './rhg006.mjs';
 import { copy, locales } from './language.mjs';
 
 const css = readFileSync(new URL('style.css', import.meta.url), 'utf8');
@@ -133,15 +134,17 @@ ${tag('p', 'legal', 'id="guidance" hidden')}
 </div>
 <details>${tag('summary', 'rules', 'id="ruleTitle"')}${tag('p', id + 'Rules', 'id="rules"')}</details>
 ${tag('p', 'experimental', 'id="note"')}
-${id === 'herd' ? tag('p', 'reliefSource') : ''}
+${id === 'herd' ? tag('p', 'threeVersion') + tag('p', 'threeRules') +
+  '<p>' + tag('a', 'threeSource', 'href="https://shandong-chorography.org/database/cg2/section/1/article/755/"') + '</p>' +
+  tag('p', 'reliefSource') : ''}
 </section>`, id));
 }
 
 
-const history = [herdStart()];
 const pointName = point => point < 25 ? 'ABCDE'[point % 5] + (Math.floor(point / 5) + 1)
   : ['F2', 'F3', 'F4', 'G3'][point - 25];
-const rows = comeback.map((move, i) => {
+function replayRows(record, history) {
+  return record.map((move, i) => {
   if (outcome(history, true) !== null) throw new Error('Move after end of replay');
   const current = history[history.length - 1];
   const side = herdTurn(current).actor === 1 ? 'blue' : 'red';
@@ -149,7 +152,13 @@ const rows = comeback.map((move, i) => {
   history.push(next);
   const blue = next.b.filter(piece => piece === 1).length;
   return `<tr><th scope="row">${i + 1}</th>${tag('td', side)}<td>${move.map(pointName).join('→')}</td><td>${blue} : ${10 - blue}</td></tr>`;
-}).join('\n');
+  }).join('\n');
+}
+const history = [herdStart()];
+const rows = replayRows(comeback, history);
+const candidateHistory = [herdStart(HERD_THREE)];
+const candidateRows = replayRows(threeMoveComeback, candidateHistory);
+if (!outcome(candidateHistory, true)) throw new Error('Candidate replay must end in a win');
 if (outcome(history, true) !== 1) throw new Error('Unexpected replay winner');
 
 const milestones = [[51, 'replayCounter'], [67, 'replayReverse'], [99, 'replayWin']]
@@ -167,6 +176,17 @@ ${tag('p', 'replayCoordinates')}
 <thead><tr>${tag('th', 'moves', 'scope="col"')}${tag('th', 'side', 'scope="col"')}${tag('th', 'legalMove', 'scope="col"')}${tag('th', 'score', 'scope="col"')}</tr></thead>
 <tbody>
 ${rows}
+</tbody>
+</table>
+</details>
+<details class="replay-details">
+${tag('summary', 'threeVersion')}
+${tag('p', 'threeReplay')}
+${tag('p', 'replayCoordinates')}
+<table>
+<thead><tr>${tag('th', 'moves', 'scope="col"')}${tag('th', 'side', 'scope="col"')}${tag('th', 'legalMove', 'scope="col"')}${tag('th', 'score', 'scope="col"')}</tr></thead>
+<tbody>
+${candidateRows}
 </tbody>
 </table>
 </details>`));

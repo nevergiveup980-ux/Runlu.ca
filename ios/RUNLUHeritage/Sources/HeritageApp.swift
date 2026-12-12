@@ -19,7 +19,7 @@ struct HeritageApp: App {
 }
 
 private enum Route: Hashable {
-    case match(Game), library, about, replay(UUID), comeback
+    case match(Game), library, about, replay(UUID), comeback, threeMoveComeback
 }
 
 struct Home: View {
@@ -63,6 +63,7 @@ struct Home: View {
                             }
                         }
                         NavigationLink(store.text("comeback"), value: Route.comeback)
+                        NavigationLink(store.names(catalog.herdCandidate[0]), value: Route.threeMoveComeback)
                         NavigationLink(store.text("library"), value: Route.library)
                         NavigationLink(store.text("about"), value: Route.about)
                     } else {
@@ -87,6 +88,12 @@ struct Home: View {
                 case .replay(let id):
                     if let record = store.archive.records.first(where: { $0.id == id }) {
                         ReplayScreen(record: record, title: store.text("replay"))
+                    }
+                case .threeMoveComeback:
+                    if let catalog = store.catalog {
+                        let match = Match(game: .herd, moves: catalog.threeMoveComeback, rules: Match.threeMoves)
+                        ReplayScreen(record: Record(match: match, result: nil, date: .distantPast, favorite: false),
+                                     title: store.names(catalog.herdCandidate[0]))
                     }
                 case .comeback:
                     if let catalog = store.catalog {
@@ -134,7 +141,14 @@ struct MatchScreen: View {
                         positionSection(definition, position)
                         DisclosureGroup(store.text("rules")) {
                             Text(store.names(definition.rules)).frame(maxWidth: .infinity, alignment: .leading)
-                            if game == .herd { Text(store.names(catalog.reliefSource)).font(.footnote) }
+                            if game == .herd {
+                                if store.match?.rules == Match.threeMoves {
+                                    ForEach(catalog.herdCandidate.indices, id: \.self) { index in
+                                        Text(store.names(catalog.herdCandidate[index])).font(.footnote)
+                                    }
+                                }
+                                Text(store.names(catalog.reliefSource)).font(.footnote)
+                            }
                         }
                     } else {
                         ProgressView(store.text("loading"))

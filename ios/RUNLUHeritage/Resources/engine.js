@@ -16,7 +16,12 @@
   var key = (s) => s.b.join("") + ":" + s.t + ":" + !!s.first;
   var count = (b, t) => b.filter((x) => x === t).length;
   var blockStart = () => ({ b: [1, 1, 0, 2, 2], t: 1, first: true });
-  var herdStart = () => ({ b: pts.map((_, i) => i < 5 ? 1 : i >= 20 && i < 25 ? 2 : 0), t: 1 });
+  var HERD_THREE = "rhg-014-three-moves";
+  var herdStart = (rules) => ({
+    b: pts.map((_, i) => i < 5 ? 1 : i >= 20 && i < 25 ? 2 : 0),
+    t: 1,
+    ...rules === HERD_THREE ? { rules } : {}
+  });
   function herdChaser(s) {
     if (count(s.b, 1) === 1) return 2;
     if (count(s.b, 2) === 1) return 1;
@@ -46,6 +51,33 @@
       for (const c of ha[a]) if (b[c] === t && pts[c][0] === pts[a][0] + dx && pts[c][1] === pts[a][1] + dy) out.add(a);
     }
     return [...out].sort((a, b2) => a - b2);
+  }
+  var pushLines = ha.map((neighbors, point) => {
+    const lines = [];
+    for (const ally of neighbors) {
+      const dx = pts[ally][0] - pts[point][0];
+      const dy = pts[ally][1] - pts[point][1];
+      for (const target of ha[ally]) {
+        if (pts[target][0] === pts[ally][0] + dx && pts[target][1] === pts[ally][1] + dy) {
+          lines.push([ally, target]);
+        }
+      }
+      for (const target of neighbors) {
+        if (pts[target][0] === pts[point][0] - dx && pts[target][1] === pts[point][1] - dy) {
+          lines.push([ally, target]);
+        }
+      }
+    }
+    return lines;
+  });
+  function conversions(b, point, player, rules) {
+    const targets = new Set(captures(b, point, player));
+    if (rules === HERD_THREE) {
+      for (const [ally, enemy] of pushLines[point]) {
+        if (b[ally] === player && b[enemy] === 3 - player) targets.add(enemy);
+      }
+    }
+    return [...targets].sort((a, b2) => a - b2);
   }
   function relief(s, lone) {
     const distance = Array(ha.length).fill(Infinity);
@@ -78,11 +110,11 @@
     b[m[1]] = player;
     if (herd) {
       const opponent = 3 - player;
-      const converted = captures(b, m[1], player);
+      const converted = conversions(b, m[1], player, s.rules);
       if (converted.length === count(b, opponent)) converted.shift();
       for (const point of converted) b[point] = player;
     }
-    return { b, t: 3 - player, first: false };
+    return { b, t: 3 - player, first: false, ...s.rules === HERD_THREE ? { rules: s.rules } : {} };
   }
   function apply(s, m, herd = false) {
     const turn = herd ? herdTurn(s) : { options: ordinaryMoves(s), actor: s.t };
@@ -184,7 +216,19 @@
   function choose(s, { herd = false, level = "normal", random = Math.random } = {}) {
     const turn = herd ? herdTurn(s) : { options: ordinaryMoves(s), actor: s.t };
     if (!turn.options.length) return null;
-    if (level === "easy") return turn.options[Math.floor(random() * turn.options.length)];
+    if (level === "easy") {
+      if (herd && s.rules === HERD_THREE) {
+        const size = count(s.b, turn.actor);
+        const options = turn.options.map((move) => {
+          const next = advance(s, move, turn.actor, true);
+          return { move, value: count(next.b, turn.actor) - size - conversionThreat(next, 3 - turn.actor) };
+        });
+        const best = Math.max(...options.map((option) => option.value));
+        const safe = options.filter((option) => option.value === best);
+        return safe[Math.floor(random() * safe.length)].move;
+      }
+      return turn.options[Math.floor(random() * turn.options.length)];
+    }
     const ranked2 = turn.options.map((move) => {
       var _a;
       const next = advance(s, move, turn.actor, herd);
@@ -285,6 +329,41 @@
       ]
     }
   );
+  var threeMoveLessons = [
+    {
+      s: { ...pos([10, 16], [5, 24]), rules: HERD_THREE },
+      m: [16, 15],
+      title: ["The Push", "顶子基础", "La poussée", "El empuje"],
+      text: [
+        "Move B4 to A4. The two blue pieces in a line convert the red piece at A2.",
+        "从 B4 走到 A4，沿 A 列与己方棋子相连，把 A2 的红子顶成蓝子。",
+        "Jouez de B4 à A4. Les deux pions bleus alignés convertissent le rouge en A2.",
+        "Mueve de B4 a A4. Las dos fichas azules alineadas convierten la roja de A2."
+      ]
+    },
+    {
+      s: { ...pos([15, 24], [6, 10], 2), rules: HERD_THREE },
+      m: [6, 5],
+      title: ["Counter with a Push", "顶子反击", "Riposter par une poussée", "Contraataca con un empuje"],
+      text: [
+        "Red moves B2 to A2 to strike back along the edge and convert A4.",
+        "红方从 B2 走到 A2，沿边线反击，转换 A4 的蓝子。",
+        "Les rouges jouent de B2 à A2 pour riposter le long du bord et convertir A4.",
+        "El rojo mueve de B2 a A2 para contraatacar por el borde y convertir A4."
+      ]
+    },
+    {
+      s: { ...pos([7, 11, 14], [6, 10, 13, 18, 24]), rules: HERD_THREE },
+      m: [7, 12],
+      title: ["Three Moves Together", "三法组合", "Les trois prises combinées", "Combina las tres capturas"],
+      text: [
+        "Move to the centre to push on the left, pinch on the right and split on the diagonal.",
+        "走到中央，向左顶子、向右夹子，同时在斜线上挑子。",
+        "Jouez au centre pour pousser à gauche, encadrer à droite et séparer sur la diagonale.",
+        "Ve al centro para empujar a la izquierda, aprisionar a la derecha y separar en diagonal."
+      ]
+    }
+  ];
 
   // web/language.mjs
   var copy = {
@@ -428,6 +507,25 @@
       "La règle du passage s’inspire de souvenirs d’enfance et de jeux populaires apparentés. La variante du chemin le plus court est une proposition expérimentale.",
       "La regla de abrir paso se inspira en recuerdos de infancia y juegos populares afines. La variante del camino más corto es una propuesta experimental."
     ],
+    threeVersion: ["RHG-014 · Three-move candidate", "RHG-014 · 夹挑顶候选规则", "RHG-014 · Variante à trois prises", "RHG-014 · Variante de tres capturas"],
+    threeReplay: [
+      "RHG-014 comeback with the push rule. The original 99-ply record above uses the earlier pinch-and-split rules.",
+      "此逆转棋谱采用 RHG-014 顶子规则。上方原 99 手棋谱采用旧版夹挑规则。",
+      "Remontée RHG-014 avec la poussée. La partie en 99 coups ci-dessus suit les anciennes règles.",
+      "Remontada RHG-014 con empuje. La partida de 99 jugadas anterior sigue las reglas antiguas."
+    ],
+    threeRules: [
+      "Push: your moved piece and an adjacent ally must be consecutive in a straight line with an opposing piece at one end. Both links must be drawn. Check every direction from the moved piece, convert each target once and do not chain conversions.",
+      "顶子：刚移动的棋子和相邻己子必须连续，与位于一端的敌子共线；两段均须有实际棋线。一次检查各方向，每枚敌子只转换一次，不连锁。",
+      "Poussée : le pion déplacé et un allié adjacent doivent se suivre en ligne droite avec un adversaire à une extrémité. Les deux traits doivent être tracés. Vérifiez toutes les directions, convertissez chaque cible une seule fois et sans enchaînement.",
+      "Empuje: la ficha movida y una aliada adyacente deben quedar seguidas en línea recta con una rival en un extremo. Ambos tramos deben estar trazados. Revisa todas las direcciones y convierte cada objetivo una vez, sin reacciones en cadena."
+    ],
+    threeSource: [
+      "Related source: Tancheng County Gazetteer, §8. The candidate also draws on memories from Xiazhang, Tai’an; the digital details are experimental.",
+      "相似民间棋资料：《郯城县志》第八节。候选规则另参考泰安夏张童年记忆，数字版细节为实验复原。",
+      "Source apparentée : chronique du district de Tancheng, §8. La variante s’inspire aussi de souvenirs de Xiazhang (Tai’an) ; les détails numériques sont expérimentaux.",
+      "Fuente afín: crónica del distrito de Tancheng, §8. La variante también se inspira en recuerdos de Xiazhang (Tai’an); los detalles digitales son experimentales."
+    ],
     herdRules: [
       "Move along a line to an adjacent empty point. Pinch one opposing piece between two of yours or move between two opposing pieces to convert them. The last opposing piece is protected. The pen opens when either side has only one piece. Trap the last opposing piece at the far tip of the pen to win. If the last piece is blocked away from the tip, the stronger side must move along a line to free it in one move when possible. The experimental extension uses the shortest sequence of opening moves. The lone piece then plays normally and can counterattack. The chase ends when both sides again have several pieces. Other stalemates and threefold repetition are draws.",
       "沿线走到相邻空点。把一枚对方棋子夹在两枚己方棋子之间，或走到两枚对方棋子之间，可将其转换为己方棋子。对方最后一子受保护。任一方只剩一子时开放牛蛋。将对方最后一子困在牛蛋最外尖角即可获胜。最后一子若在尖角以外被堵，由优势方沿连线让路，优先一步打开。无法一步打开时，预览采用所需步数最少的连续让路，作为实验提案。打开后由单子方正常走棋，仍可夹挑反击。双方恢复多子时退出赶牛阶段。其他僵局或三次重复判和。",
@@ -435,6 +533,225 @@
       "Sigue una línea hasta un punto libre adyacente. Convierte una ficha rival al aprisionarla entre dos tuyas, o dos fichas rivales al situarte entre ellas. La última ficha rival está protegida. El corral se abre cuando un bando se queda con una sola ficha. Para ganar, atrapa la última ficha rival en la punta exterior del corral. Si la última ficha queda bloqueada fuera de la punta, el bando con más fichas debe abrirle paso por una línea, en una jugada si es posible. La variante experimental usa la secuencia de apertura más corta. Después, la ficha solitaria vuelve a jugar y puede contraatacar. La persecución termina cuando ambos bandos vuelven a tener varias fichas. Los demás bloqueos y la triple repetición producen un empate."
     ]
   };
+
+  // web/three-move-record.mjs
+  var threeMoveComeback = [
+    [0, 6],
+    [24, 19],
+    [6, 12],
+    [21, 16],
+    [1, 6],
+    [19, 18],
+    [3, 8],
+    [6, 7],
+    [8, 3],
+    [7, 8],
+    [2, 1],
+    [12, 13],
+    [1, 6],
+    [20, 21],
+    [6, 12],
+    [18, 14],
+    [8, 9],
+    [13, 8],
+    [14, 13],
+    [16, 11],
+    [9, 14],
+    [23, 24],
+    [14, 18],
+    [22, 23],
+    [12, 16],
+    [13, 12],
+    [11, 6],
+    [12, 11],
+    [6, 12],
+    [18, 13],
+    [16, 22],
+    [3, 2],
+    [22, 18],
+    [4, 3],
+    [18, 14],
+    [11, 16],
+    [23, 18],
+    [3, 4],
+    [21, 20],
+    [2, 7],
+    [8, 9],
+    [7, 8],
+    [14, 19],
+    [8, 14],
+    [16, 17],
+    [4, 8],
+    [24, 23],
+    [8, 7],
+    [23, 24],
+    [17, 22],
+    [20, 21],
+    [18, 23],
+    [19, 18],
+    [21, 20],
+    [12, 8],
+    [20, 16],
+    [8, 2],
+    [16, 21],
+    [2, 3],
+    [21, 16],
+    [14, 26],
+    [16, 17],
+    [18, 14],
+    [17, 18],
+    [7, 8],
+    [18, 19],
+    [8, 12],
+    [19, 18],
+    [26, 28],
+    [12, 8],
+    [28, 25],
+    [3, 4],
+    [25, 26],
+    [22, 16],
+    [26, 25],
+    [8, 2],
+    [25, 28],
+    [16, 12],
+    [28, 26],
+    [2, 1],
+    [26, 28],
+    [12, 6],
+    [28, 27],
+    [1, 2],
+    [27, 26],
+    [14, 27],
+    [26, 25],
+    [6, 0],
+    [25, 14],
+    [2, 3],
+    [14, 8],
+    [18, 14],
+    [3, 2],
+    [23, 18],
+    [2, 6],
+    [8, 12],
+    [6, 7],
+    [24, 19],
+    [7, 8],
+    [19, 24],
+    [4, 3],
+    [27, 26],
+    [3, 2],
+    [26, 25],
+    [2, 6],
+    [24, 23],
+    [6, 7],
+    [18, 19],
+    [12, 18],
+    [25, 26],
+    [7, 2],
+    [26, 28],
+    [23, 24],
+    [28, 26],
+    [2, 7],
+    [26, 27],
+    [0, 6],
+    [13, 12],
+    [8, 13],
+    [6, 11],
+    [12, 17],
+    [11, 12],
+    [13, 8],
+    [12, 13],
+    [7, 12],
+    [17, 16],
+    [24, 23],
+    [16, 11],
+    [19, 24],
+    [11, 16],
+    [27, 26],
+    [12, 17],
+    [13, 12],
+    [17, 22],
+    [26, 28],
+    [22, 17],
+    [23, 22],
+    [16, 21],
+    [18, 19],
+    [21, 16],
+    [19, 18],
+    [16, 20],
+    [18, 13],
+    [20, 15],
+    [22, 18],
+    [15, 16],
+    [28, 25],
+    [16, 11],
+    [9, 4],
+    [11, 6],
+    [18, 23],
+    [6, 1],
+    [14, 26],
+    [1, 6],
+    [12, 11],
+    [6, 12],
+    [17, 18],
+    [11, 10],
+    [8, 9],
+    [10, 5],
+    [18, 19],
+    [5, 6],
+    [26, 27],
+    [6, 2],
+    [4, 8],
+    [2, 3],
+    [24, 18],
+    [3, 2],
+    [27, 28],
+    [2, 3],
+    [9, 4],
+    [3, 2],
+    [18, 14],
+    [2, 1],
+    [19, 18],
+    [1, 0],
+    [14, 19],
+    [0, 1],
+    [4, 3],
+    [1, 6],
+    [25, 26],
+    [6, 0],
+    [12, 11],
+    [0, 5],
+    [26, 25],
+    [5, 6],
+    [3, 2],
+    [6, 12],
+    [19, 24],
+    [13, 14],
+    [8, 13],
+    [25, 26],
+    [13, 8],
+    [26, 25],
+    [24, 19],
+    [28, 27],
+    [18, 24],
+    [25, 26],
+    [8, 13],
+    [27, 28],
+    [2, 6],
+    [28, 27],
+    [14, 25],
+    [27, 14],
+    [12, 18],
+    [26, 28],
+    [6, 5],
+    [28, 27],
+    [5, 10],
+    [27, 28],
+    [14, 27],
+    [28, 26],
+    [19, 14],
+    [27, 28],
+    [14, 27]
+  ];
 
   // web/comeback-record.mjs
   var comeback = [
@@ -782,8 +1099,8 @@
     herd: { points: Array.from({ length: 25 }, (_, i) => [34 + i % 5 * 50, 60 + Math.floor(i / 5) * 50]).concat([[284, 110], [284, 160], [284, 210], [334, 160]]), edges, width: 380, height: 320, title: copy.herd, rules: copy.herdRules },
     gomoku: { points: pointGrid, edges: gridEdges, width: 320, height: 320, title: copy2.catalogTitle, rules: copy2.rules }
   };
-  function start(kind) {
-    return kind === "gomoku" ? { board: newBoard(), turn: 1, win: [], draw: false } : kind === "block" ? blockStart() : herdStart();
+  function start(kind, rules) {
+    return kind === "gomoku" ? { board: newBoard(), turn: 1, win: [], draw: false } : kind === "block" ? blockStart() : herdStart(rules);
   }
   function status(kind, history) {
     const state = history[history.length - 1];
@@ -795,8 +1112,8 @@
     if (!moves(state, kind === "herd").some((m) => m.length === move.length && m.every((v, i) => move[i] === v))) return null;
     return apply(state, move, kind === "herd");
   }
-  function replay(kind, moves2) {
-    const history = [start(kind)];
+  function replay(kind, moves2, rules) {
+    const history = [start(kind, rules)];
     for (const move of moves2) {
       if (status(kind, history) !== null) throw Error("Move after terminal state");
       const next = apply2(kind, history[history.length - 1], move);
@@ -824,6 +1141,7 @@
     };
   }
   function lesson(kind, index, move) {
+    var _a;
     if (kind === "gomoku") {
       const exercise2 = lessons2[index];
       const state = { ...start(kind), board: setup(exercise2) };
@@ -836,7 +1154,7 @@
         correct2 ? [] : null
       ) };
     }
-    const exercise = lessons[kind][index];
+    const exercise = (_a = lessons[kind][index]) != null ? _a : kind === "herd" ? threeMoveLessons[index - lessons.herd.length] : void 0;
     const correct = move != null && exercise.m.every((v, i) => v === move[i]);
     return { correct, hints: [exercise.m], snapshot: snapshot(
       kind,
@@ -857,7 +1175,7 @@
   ];
   function catalog() {
     for (const [kind, tile] of Object.entries(tiles)) {
-      tile.lessons = kind === "gomoku" ? lessonTitles.map((title, i) => ({ title, prompt: lessonPrompts[i], feedback: copy2.correct })) : lessons[kind].map((entry, i) => {
+      tile.lessons = kind === "gomoku" ? lessonTitles.map((title, i) => ({ title, prompt: lessonPrompts[i], feedback: copy2.correct })) : (kind === "herd" ? [...lessons.herd, ...threeMoveLessons] : lessons[kind]).map((entry, i) => {
         var _a, _b;
         return {
           title: (_a = entry.title) != null ? _a : (kind === "block" ? fallbackTitles : herdTitles)[i],
@@ -869,23 +1187,25 @@
     return {
       games: tiles,
       comeback,
+      threeMoveComeback,
       heritage: [copy.philosophy, copy.philosophyLasting, copy.philosophyPractice, copy.philosophyWelcome],
       herdPhilosophy: [copy.comebackLead, copy.comebackOdds, copy.comebackTurn, copy.comebackClose],
       gomokuPhilosophy: [copy2.motto, copy2.philosophy1, copy2.philosophy2, copy2.philosophy3],
       experimental: copy.experimental,
+      herdCandidate: [copy.threeVersion, copy.threeRules, copy.threeSource],
       reliefSource: copy.reliefSource
     };
   }
   globalThis.runluHeritage = (input) => {
-    const { op, game, moves: moves2 = [], move, level, index } = JSON.parse(input);
+    const { op, game, moves: moves2 = [], move, level, index, rules } = JSON.parse(input);
     if (op === "catalog") return JSON.stringify(catalog());
     if (!Object.prototype.hasOwnProperty.call(tiles, game)) throw Error("Unknown game");
     if (op === "lesson") return JSON.stringify(lesson(game, index, move));
-    const history = replay(game, moves2);
+    const history = replay(game, moves2, rules);
     const state = history[history.length - 1];
     if (op === "position") return JSON.stringify(snapshot(game, history, moves2[moves2.length - 1]));
     if (status(game, history) !== null) throw Error("Game is over");
-    if (op === "apply") return JSON.stringify(snapshot(game, replay(game, moves2.concat([move])), move));
+    if (op === "apply") return JSON.stringify(snapshot(game, replay(game, moves2.concat([move]), rules), move));
     if (op === "ai") {
       const pick = game === "gomoku" ? [choose2(state.board, state.turn, level)] : choose(state, { herd: game === "herd", level: ["easy", "normal", "master"][level - 1] });
       if (!pick || pick[0] < 0) return "null";

@@ -166,7 +166,7 @@ final class Store: ObservableObject {
 
     func open(_ game: Game) {
         run { ticket in
-            let match = self.archive.current[game.rawValue] ?? Match(game: game, computer: true)
+            let match = self.archive.current[game.rawValue] ?? Match(game: game, computer: true, rules: game == .herd ? Match.threeMoves : nil)
             let board = try await self.engine.position(match)
             guard self.generation == ticket else { return }
             self.replay = nil
@@ -181,7 +181,8 @@ final class Store: ObservableObject {
     func restart(computer: Bool? = nil, human: Int? = nil) {
         guard let match, !busy || thinking, lessonIndex == nil, replay == nil else { return }
         let fresh = Match(game: match.game, computer: computer ?? match.computer,
-                          human: human ?? match.human, level: match.level)
+                          human: human ?? match.human, level: match.level,
+                          rules: match.game == .herd ? Match.threeMoves : nil)
         run { ticket in
             let board = try await self.engine.position(fresh)
             guard self.generation == ticket else { return }
