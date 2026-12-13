@@ -20,7 +20,7 @@ Pourtant, certaines périodes servent moins à obtenir des résultats qu'à réu
 
 Le printemps possède ses propres critères de progrès. Il importe davantage de savoir si la graine convient au sol et si la jeune plante peut s'enraciner que de s'inquiéter de l'absence momentanée de fruits. Déterrer chaque jour une graine pour examiner son évolution risque de compromettre sa croissance.
 
-Cela ne signifie pas qu'il faille poursuivre indéfiniment tout effort qui ne donne aucun résultat. Il reste nécessaire de vérifier régulièrement l'efficacité de nos méthodes et de nous assurer que les moyens engagés ne dépassent pas nos possibilités. Mais une entreprise qui en est encore à ses débuts mérite d'être évaluée selon les critères de cette étape, plutôt que selon les bénéfices attendus à maturité.
+Cela ne signifie pas qu'il faille poursuivre indéfiniment tout effort qui ne donne aucun résultat. Il reste nécessaire de vérifier régulièrement l'efficacité de nos méthodes et de nous assurer que les moyens engagés ne dépassent pas nos possibilités. Mais un travail qui en est encore à ses débuts mérite d'être évaluée selon les critères de cette étape, plutôt que selon les bénéfices attendus à maturité.
 
 Parfois, le progrès le plus précieux réside dans le fait que nous disposons aujourd'hui de moyens qui nous manquaient hier, alors même que notre vie semble n'avoir guère changé.
 
@@ -42,7 +42,7 @@ En septembre, le jardinier récolta ses derniers haricots. Il en offrit une part
 
 Nous aussi, nous avons besoin de distinguer ce que nous avons accumulé au fil des années. Un revenu peut améliorer nos conditions de vie, une expérience professionnelle peut servir à ceux qui nous succèdent, de vieilles amitiés peuvent nous soutenir dans les moments difficiles. Tout cela ne se mesure pas à l'aide d'un même chiffre et ne doit pas nécessairement se transformer en nouvelles tâches.
 
-Un technicien qui approchait de la retraite retrouva, en classant ses dossiers, un carnet rempli de cas de réparation. Au lieu de se précipiter pour en faire une formation payante, il obtint les autorisations nécessaires, retira les renseignements susceptibles de porter atteinte à la vie privée des clients et organisa les connaissances qu'il pouvait transmettre à ses jeunes collègues.
+Un technicien qui approchait de la retraite retrouva, en classant ses dossiers, un carnet où il avait consigné de nombreuses interventions techniques. Au lieu de se précipiter pour en faire une formation payante, il obtint les autorisations nécessaires, retira les renseignements susceptibles de porter atteinte à la vie privée des clients et organisa les connaissances qu'il pouvait transmettre à ses jeunes collègues.
 
 Il pouvait encore choisir de travailler ou consacrer davantage de temps à sa famille. L'essentiel était qu'il ne considérait plus chaque acquis comme un capital qu'il fallait constamment faire fructifier. Certains fruits du travail peuvent être savourés, d'autres transmis, d'autres encore conservés pour servir de fondement à une nouvelle étape de l'existence.
 
