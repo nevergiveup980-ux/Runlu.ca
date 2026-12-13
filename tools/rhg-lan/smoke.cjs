@@ -10,8 +10,8 @@ const { webkit, devices } = require(process.env.PLAYWRIGHT_MODULE || 'playwright
     const color = n => point(n).getAttribute('aria-label');
     assert.match(await page.locator('#lesson').innerText(), /^9 \/ 11/);
     assert.match(await color(5), /Red$/);
-    await point(16).tap();
-    await point(15).tap();
+    await point(16).locator('.hit').tap();
+    await point(15).locator('.hit').tap();
     assert.match(await color(5), /Blue$/);
     assert.match(await color(24), /Red$/);
     await page.locator('#teach').tap();
