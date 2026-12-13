@@ -217,6 +217,23 @@ for (const file of pages) {
     }
     continue;
   }
+  // LM-001 has a fifth locale and a self-contained reader.
+  if (rel === 'notes/living-memories-lm001.html') {
+    if (/noindex/i.test(html) || !html.includes('href="https://runlu.ca/' + rel + '"')) {
+      failures.push(rel + ': published reader must be indexable with its canonical URL');
+    }
+    const options = html.match(/<select\b[^>]*id="lm-language"[^>]*>([\s\S]*?)<\/select>/i)?.[1] || '';
+    for (const lang of ['zh', 'zh-Hant', 'en', 'fr', 'es']) {
+      if (!new RegExp('<option\\b(?![^>]*disabled)[^>]*value="' + lang + '"').test(options)) {
+        failures.push(rel + ': missing enabled option ' + lang);
+      }
+      if (!html.includes('<article data-lm-copy="' + lang + '"')) failures.push(rel + ': missing article ' + lang);
+    }
+    if (!/select\.addEventListener\(['"]change['"][^}]*player\.pause\(\)[^}]*show\(select\.value\)/.test(html)) {
+      failures.push(rel + ': language switch must pause playback and show the selected article');
+    }
+    continue;
+  }
   // Self-contained four-language editorial pages use their own accessible button
   // selector and language-specific article blocks; they intentionally do not
   // load the global site selector. Validate their own contract instead.
