@@ -325,3 +325,41 @@
 /* Keep the complete mobile navigation reachable on short screens. */
 .mobile-menu{max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior-y:contain;padding-bottom:max(30px,env(safe-area-inset-bottom));box-sizing:border-box}
 .mobile-menu>a{flex-shrink:0}
+
+.runlu-home #mobileMenu {
+  gap: 4px;
+}
+.runlu-home #mobileMenu .mobile-destinations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.runlu-home #mobileMenu a,
+.runlu-home #mobileMenu summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 12px;
+}
+.runlu-home #mobileMenu a {
+  display: flex;
+  align-items: center;
+}
+.runlu-home #mobileMenu .mobile-destinations a {
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  opacity: 1;
+}
+.runlu-home #mobileMenu details {
+  border-bottom: 1px solid var(--line);
+}
+.runlu-home #mobileMenu summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.runlu-home #mobileMenu details a {
+  padding-inline-start: 28px;
+}
