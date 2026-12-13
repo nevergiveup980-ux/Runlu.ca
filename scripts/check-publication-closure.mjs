@@ -1,21 +1,11 @@
 import fs from 'node:fs';
+import entries from '../view-catalog.js';
 
 const LIVE = process.argv.includes('--live');
 const BASE = 'https://runlu.ca/';
 const fail = (m) => { throw new Error(m); };
 const read = (p) => fs.readFileSync(p, 'utf8');
 const requireText = (body, token, label) => { if (!body.includes(token)) fail(`${label}: missing ${token}`); };
-
-function viewEntries(source) {
-  const block = source.match(/const entries\s*=\s*\[([\s\S]*?)\];/)?.[1];
-  if (!block) fail('VIEW catalog array not found');
-  // Accept either quote style, reject any unparsed row instead of skipping it.
-  return block.trim().split(/\r?\n/).map(row => {
-    const fields = [...row.matchAll(/(?:^\s*\{|,)\s*(\w+):\s*(['"])((?:\\.|(?!\2).)*)\2/g)];
-    if (!/^\s*\{.*\},?\s*$/.test(row)) fail('Unexpected VIEW catalog row');
-    return Object.fromEntries(fields.map(([,key,,value]) => [key,value]));
-  });
-}
 
 function healthLanguages(page, label) {
   for (const lang of ['en','zh','fr','es']) {
@@ -26,8 +16,6 @@ function healthLanguages(page, label) {
 }
 
 function repoChecks() {
-  const catalog = read('view-catalog.js');
-  const entries = viewEntries(catalog);
   if (entries.length < 51) fail(`VIEW catalog unexpectedly short: ${entries.length}`);
   entries.forEach((e, i) => {
     const expected = String(i + 1).padStart(3, '0');
