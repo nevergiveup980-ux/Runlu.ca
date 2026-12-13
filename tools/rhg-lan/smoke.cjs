@@ -7,7 +7,7 @@ const { webkit, devices } = require(process.env.PLAYWRIGHT_MODULE || 'playwright
     await page.goto(process.env.RHG_URL || 'http://127.0.0.1:8765/');
     await page.getByRole('link', { name: /B4.*A4/ }).tap();
     const point = n => page.locator('#board [data-i="' + n + '"]');
-    const color = n => point(n).locator('..').getAttribute('aria-label');
+    const color = n => point(n).getAttribute('aria-label');
     assert.match(await page.locator('#lesson').innerText(), /^9 \/ 11/);
     assert.match(await color(5), /Red$/);
     await point(16).tap();
