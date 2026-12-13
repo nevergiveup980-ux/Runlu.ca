@@ -13,6 +13,8 @@ on:
       - 'sitemap.xml'
       - 'scripts/check-publication-closure.mjs'
       - 'scripts/export-public-catalog.py'
+      - 'scripts/update-home-editorial.py'
+      - 'index.html'
       - '.github/workflows/runlu-publication-qa.yml'
   pull_request:
     branches: [main]
@@ -25,6 +27,8 @@ on:
       - 'sitemap.xml'
       - 'scripts/check-publication-closure.mjs'
       - 'scripts/export-public-catalog.py'
+      - 'scripts/update-home-editorial.py'
+      - 'index.html'
   schedule:
     - cron: '17 18 * * *'
   workflow_dispatch:
@@ -44,6 +48,8 @@ jobs:
       - name: Check editorial publication closure
         run: node scripts/check-publication-closure.mjs
 
+      - name: Verify homepage editorial cards
+        run: python3 scripts/update-home-editorial.py --check
       - name: Export the public VIEW and HEALTH VIEW catalog
         run: python3 scripts/export-public-catalog.py > public-catalog.json
       - uses: actions/upload-artifact@v4
