@@ -1,4 +1,4 @@
-name: FOS-005A live smoke
+name: Flooring Workspaces live smoke
 on: workflow_dispatch
 permissions:
   contents: read
@@ -55,6 +55,28 @@ jobs:
                   assert.equal(await page.locator('#heading').innerText(), label);
                 }
               }
+              await page.locator('#language').selectOption('en');
+              await page.getByRole('button', {name:/Materials pending ·/}).click();
+              await page.getByRole('button', {name:/All open jobs ·/}).click();
+              await page.locator('#modules').getByRole('button', {name:'Quotes',exact:true}).click();
+              const job = page.locator('[data-job="1"]');
+              const action = name => job.getByRole('button', {name,exact:true}).click();
+              await page.evaluate(() => { window.print = () => {}; });
+              await action('Print / Save PDF');
+              assert.equal(await page.locator('#print-sheet tbody tr').count(), 1);
+              await action('Convert to order');
+              await action('Create purchase order');
+              await action('Send to receiving');
+              await page.locator('#editor').getByRole('button', {name:'Save',exact:true}).click();
+              await action('Receive materials');
+              await page.locator('[name="receipt0"]').fill('5');
+              await page.locator('#editor').getByRole('button', {name:'Save',exact:true}).click();
+              assert.match(await job.innerText(), /5\/12/);
+              await action('Receive materials');
+              await page.locator('#editor').getByRole('button', {name:'Save',exact:true}).click();
+              await page.getByRole('button', {name:/Ready for installation · 1/}).click();
+              assert.match(await page.locator('#attention-list').innerText(), /DEMO-1/);
+              console.log('PASS live work queue, original print table, partial receiving, and ready-to-install transition');
               const sitemap = await page.request.get(root + '/sitemap.xml');
               assert.equal(sitemap.status(), 200);
               assert.match(await sitemap.text(), /https:\/\/runlu\.ca\/flooring-demo\//);
