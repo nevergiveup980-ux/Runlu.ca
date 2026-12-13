@@ -18,7 +18,7 @@
 <article data-lm-copy="zh" lang="zh-CN">
 <h1>你已远去，温暖依旧</h1>
 <p>——关于生命、陪伴与记忆的思考</p>
-<figure><figcaption>原始影像待上传并核验；此预览不提供失效播放器。</figcaption></figure>
+<figure data-lm-media><div data-lm-video-slot></div><figcaption data-lm-ready hidden>原始生活影像 · 保留原声</figcaption><figcaption data-lm-pending>原始影像待上传并核验；此预览不提供失效播放器。</figcaption></figure>
 <p>偶然翻看过去的视频，又看到了那个熟悉的小家伙。</p>
 <p>屏幕里的她，依然是记忆中的模样。小小的身躯，灵动的眼睛，俏皮的冠羽，一举一动，仿佛时光从未走远。</p>
 <p>我静静地看着，舍不得划过。</p>
@@ -98,7 +98,7 @@
 <article data-lm-copy="en" lang="en" hidden>
 <h1>Though You Are Gone, the Warmth Remains</h1>
 <p>Reflections on Life, Companionship, and Memory</p>
-<figure><figcaption>Original footage awaiting upload and verification.</figcaption></figure>
+<figure data-lm-media><div data-lm-video-slot></div><figcaption data-lm-ready hidden>Original footage · original sound</figcaption><figcaption data-lm-pending>Original footage awaiting upload and verification.</figcaption></figure>
 <p>While looking through some old videos, I came across that familiar little companion once again.</p>
 <p>There she was, just as I remembered her. Her tiny figure, bright eyes, and playful crest made it seem as though time had never moved on.</p>
 <p>I watched quietly, reluctant to scroll past.</p>
@@ -180,7 +180,7 @@ The warmth you left still lingers in the room.</p></blockquote>
 <article data-lm-copy="zh-Hant" lang="zh-Hant" hidden>
 <h1>你已遠去，溫暖依舊</h1>
 <p>——關於生命、陪伴與記憶的思考</p>
-<figure><figcaption>原始影像待上傳並核驗；此預覽不提供失效播放器。</figcaption></figure>
+<figure data-lm-media><div data-lm-video-slot></div><figcaption data-lm-ready hidden>原始生活影像 · 保留原聲</figcaption><figcaption data-lm-pending>原始影像待上傳並核驗；此預覽不提供失效播放器。</figcaption></figure>
 <p>偶然翻看過去的影片，又看到了那個熟悉的小傢伙。</p>
 <p>螢幕裡的她，依然是記憶中的模樣。小小的身軀，靈動的眼睛，俏皮的冠羽，一舉一動，彷彿時光從未走遠。</p>
 <p>我靜靜地看著，捨不得滑過。</p>
@@ -260,7 +260,7 @@ The warmth you left still lingers in the room.</p></blockquote>
 <article data-lm-copy="fr" lang="fr" hidden>
 <h1>Tu n’es plus là, mais la douceur demeure</h1>
 <p>Réflexions sur la vie, la présence et la mémoire</p>
-<figure><figcaption>Images originales en attente de transfert et de vérification.</figcaption></figure>
+<figure data-lm-media><div data-lm-video-slot></div><figcaption data-lm-ready hidden>Images originales · son d’origine</figcaption><figcaption data-lm-pending>Images originales en attente de transfert et de vérification.</figcaption></figure>
 <p>En parcourant par hasard d’anciennes vidéos, j’ai retrouvé cette petite présence si familière.</p>
 <p>À l’écran, elle était exactement comme dans mes souvenirs. Sa petite silhouette, ses yeux pétillants, sa huppe espiègle et chacun de ses mouvements semblaient défier le passage du temps.</p>
 <p>Je la regardais en silence, sans vouloir passer à l’image suivante.</p>
@@ -344,7 +344,7 @@ Tes ailes ne sont plus, mais ta douceur est restée.</p></blockquote>
 <article data-lm-copy="es" lang="es" hidden>
 <h1>Ya no estás, pero tu calidez permanece</h1>
 <p>Reflexiones sobre la vida, la compañía y la memoria</p>
-<figure><figcaption>Grabación original pendiente de carga y verificación.</figcaption></figure>
+<figure data-lm-media><div data-lm-video-slot></div><figcaption data-lm-ready hidden>Grabación original · sonido original</figcaption><figcaption data-lm-pending>Grabación original pendiente de carga y verificación.</figcaption></figure>
 <p>Mientras revisaba algunos vídeos antiguos, volví a encontrarme con aquella pequeña compañera tan familiar.</p>
 <p>En la pantalla seguía siendo exactamente como la recordaba. Su diminuta figura, sus ojos vivaces, su graciosa cresta y cada uno de sus movimientos parecían desafiar el paso del tiempo.</p>
 <p>La contemplé en silencio, sin querer pasar al siguiente vídeo.</p>
@@ -427,6 +427,6 @@ Tus alas se han ido, tu calor aún me acompaña.</p></blockquote>
 </article>
 </main>
 <script>
-(()=>{const select=document.getElementById('lm-language');const copies=[...document.querySelectorAll('[data-lm-copy]')];function show(lang){const active=copies.find(el=>el.dataset.lmCopy===lang);if(!active)return;copies.forEach(el=>{el.hidden=el!==active});document.documentElement.lang=active.lang;select.value=lang;}select.addEventListener('change',()=>show(select.value));show('zh');})();
+(()=>{const select=document.getElementById('lm-language');const copies=[...document.querySelectorAll('[data-lm-copy]')];function show(lang){const active=copies.find(el=>el.dataset.lmCopy===lang);if(!active)return;copies.forEach(el=>{el.hidden=el!==active});document.documentElement.lang=active.lang;select.value=lang;}const mediaUrl='../assets/living-memories/lm-001/memory.mp4';const player=document.createElement('video');player.controls=true;player.playsInline=true;player.preload='metadata';player.setAttribute('aria-label','LM-001 original footage');let ready=false;let failed=false;function placePlayer(){const active=copies.find(el=>!el.hidden);if(!active||!ready||failed)return;player.pause();active.querySelector('[data-lm-video-slot]').append(player);active.querySelector('[data-lm-ready]').hidden=false;active.querySelector('[data-lm-pending]').hidden=true;}player.addEventListener('loadedmetadata',()=>{ready=true;placePlayer();});player.addEventListener('error',()=>{failed=true;player.remove();copies.forEach(el=>{el.querySelector('[data-lm-ready]').hidden=true;el.querySelector('[data-lm-pending]').hidden=false;});});select.addEventListener('change',()=>{player.pause();show(select.value);placePlayer();});show('zh');player.src=mediaUrl;})();
 </script>
 </body></html>
