@@ -12,6 +12,7 @@ on:
       - 'view-catalog.js'
       - 'sitemap.xml'
       - 'scripts/check-publication-closure.mjs'
+      - 'scripts/export-public-catalog.py'
       - '.github/workflows/runlu-publication-qa.yml'
   pull_request:
     branches: [main]
@@ -23,6 +24,7 @@ on:
       - 'view-catalog.js'
       - 'sitemap.xml'
       - 'scripts/check-publication-closure.mjs'
+      - 'scripts/export-public-catalog.py'
   schedule:
     - cron: '17 18 * * *'
   workflow_dispatch:
@@ -41,6 +43,14 @@ jobs:
           node-version: '22'
       - name: Check editorial publication closure
         run: node scripts/check-publication-closure.mjs
+
+      - name: Export the public VIEW and HEALTH VIEW catalog
+        run: python3 scripts/export-public-catalog.py > public-catalog.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-editorial-catalog
+          path: public-catalog.json
+          retention-days: 7
 
   public-closure:
     name: Public CDN publication closure
