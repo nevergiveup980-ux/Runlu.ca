@@ -22,7 +22,7 @@ Spring has its own measures of progress. Whether a seed is suited to the soil an
 
 This does not mean that every effort deserves to continue indefinitely without results. We still need to examine whether our methods are effective and whether the resources we are committing exceed what we can afford. But work that is still laying foundations should be judged by standards appropriate to that stage, rather than by the rewards expected of mature work.
 
-Sometimes the progress most worth appreciating is that we possess something we lacked yesterday, even though our circumstances today appear much the same.
+Sometimes the progress most worth appreciating is that we have gained capacities we lacked yesterday, even though our circumstances today appear much the same.
 
 ## 3. Midsummer and the Limits of Our Strength
 
@@ -34,7 +34,7 @@ Someone promises to help a friend move on Saturday, plans to accompany a child t
 
 What is needed then is not a more crowded calendar, but a clearer understanding of which deadlines cannot move, which arrangements can be negotiated and which responsibilities can be shared. Saying in good time what we cannot do may be more responsible than reluctantly agreeing to everything.
 
-The wisdom of midsummer lies in recognising that our strength has limits. We may have many things worth cherishing without requiring every one of them to flourish at its fullest at the same moment.
+The wisdom of midsummer lies in recognising that our strength has limits. We may have many things worth cherishing without requiring every one of them to be in full bloom at the same moment.
 
 ## 4. Autumn and the Uses of a Harvest
 
