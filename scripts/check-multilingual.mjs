@@ -72,6 +72,32 @@ for (const file of pages) {
     if (!edition.includes('src="./language.js"')) failures.push(`${rel}: standalone language catalog is not loaded`);
     continue;
   }
+  // RSF-004 owns five independent editorial-preview editions.
+  const fiction004 = rel.match(/^short-fiction\/if-it-hadnt-rained-that-day(?:\.(zh|zh-Hant|fr|es))?\.html$/);
+  if (fiction004) {
+    const edition = fs.readFileSync(file, 'utf8');
+    const stem = 'if-it-hadnt-rained-that-day';
+    const variants = [['en',''],['zh-CN','.zh'],['zh-Hant','.zh-Hant'],['fr','.fr'],['es','.es']];
+    const locale = fiction004[1] === 'zh' ? 'zh-CN' : (fiction004[1] || 'en');
+    const nav = edition.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
+    const article = edition.match(/<article>([\s\S]*?)<\/article>/)?.[1] || '';
+    if (!edition.includes('<html lang="' + locale + '">')) failures.push(rel + ': wrong document language');
+    if (!edition.includes('name="robots" content="noindex,nofollow"')) failures.push(rel + ': editorial preview must remain noindex,nofollow');
+    for (const [lang,suffix] of variants) {
+      const target = stem + suffix + '.html';
+      if (!fs.existsSync(path.join(root,'short-fiction',target))) failures.push(rel + ': missing edition ' + target);
+      const expected = 'href="' + target + '" hreflang="' + lang + '"' + (lang === locale ? ' aria-current="page"' : '');
+      if (!nav.includes(expected + '>')) failures.push(rel + ': invalid edition navigation ' + lang);
+    }
+    if ((nav.match(/aria-current="page"/g)||[]).length !== 1) failures.push(rel + ': expected one active edition');
+    if ((article.match(/<h2 id="chapter-\d+">/g)||[]).length !== 8) failures.push(rel + ': expected eight chapters');
+    for (let i=1;i<=8;i++) {
+      if (!article.includes('<h2 id="chapter-' + i + '">') || !edition.includes('href="#chapter-' + i + '"')) failures.push(rel + ': missing chapter or contents link ' + i);
+    }
+    if (!article.includes('JOHN ZHANG') || !article.includes('RUNLU PUBLISHING')) failures.push(rel + ': missing author or publisher');
+    if ((edition.match(/href="\.\.\/short-fiction\.html"/g)||[]).length !== 2) failures.push(rel + ': missing shelf return links');
+    continue;
+  }
   // Research serves complete, independently indexable language editions.
   const research = rel.match(/^everyday-research\/(index|er-00[12345])(?:-(zh-hant|zh|fr|es))?\.html$/);
   if (research) {
