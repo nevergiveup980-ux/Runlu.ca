@@ -1,0 +1,68 @@
+name: Runlu bilingual duets
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_paid:
+        description: Authorize one potentially billable request
+        required: true
+        type: choice
+        default: 'NO'
+        options: ['NO', 'YES']
+      track:
+        description: Generate one track (potentially billable)
+        type: choice
+        required: true
+        options: [1-zh, 1-en, 2-zh, 2-en]
+permissions:
+  contents: read
+jobs:
+  song:
+    if: inputs.confirm_paid == 'YES' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f1dda51d96a4524bdc2c148b751c45df994d5665
+          persist-credentials: false
+      - name: Decrypt selected song
+        env:
+          TRACK: ${{ inputs.track }}
+          ALBUM_KEY: ${{ secrets.RUNLU_DUET_KEY }}
+        run: |
+          /usr/bin/python3 - <<'PYSONG'
+          import os, base64, pathlib
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          tracks = {"1-en": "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", "2-zh": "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", "2-en": "MrGLftXbeYbzTI2llmed02n7o3n1Xn5U+8TNJb75lNjPoakQMDI0DDHbXKBhCXBxABJx1+U03qCJREK4Ape2lDQxdAaxmLqExXSuMnS3SddrXRwqIfThV5eM5dLHH99pwuq18tlNr2kniTdllFQYk2DEbLAjFdsO0dQWG7ZueVYo0nNARyA9iWzBlZ+XoozIdo7oJB8IqjZ9P5w5k3cTZApKOMODVzZcw77Kr0jvd/1WGKZQfA2vcohswqeC50RNKP0UOdYc4szgCcqHrsmS+DvLScPqBuj9tH/8i2mX+mnsMqRwUAqTrngTAtLxJ/hj7ap94Qz32Ri5zLVHe1vQFkiLJHlObFupFyBwbHxhaqSyp192N0LyDQ9v5erfk/w0ieE6AoseP3jB77EkYka4pj770DZ0Zap4tlm1512city+PQQfl/PpLoWvYPJhIYfl0i1CneGh9dXsuoraloIaHGFyNqkT32pXdxLRa6D35mgqXIIOoRJNAvujyT/nCxX4W5+5KpgIUmSgb0padZtNLkzT7X7WYRuE6luk3TTFDM6U1WaqefRkco+9GCsP5Qihv2UQqzq+njZ/Ie+FSlHn1DKjhcZIZDYN4VRuv2DVnum7mOwa9lezDvOunilAwDJd8cDp8m5BhAhB+VWYl/gpCnttdMK3DC+nHBhNTYa/8CSemP4NqElJX3l/l5UKzSGx8TyNl4A/eb2D1frAio3jRUImO/1VEJrdNDLIY0gOdSEg5Mg6Ce3nYVlfIwj8UMFOqAEEXr12CMxUY/glhnArfrYlc/RyCOvQXpg0I9w5Y1QDwONkb4yTYS7BVaLKCP3K0tPtUSH4uO7T3PP7PlrFObVxmhS8rlSsa622SpI+/EN0zL+mqum+94YjSMWcyKuod1QkJ+cSH/8E2nWeZlOTjbOmve8qMGvUcriW/O01KogNxL/3CqtX9GnYuN6OsRDXEi9z7r4prbxnKXx/aV4AiiToD/mRyq3CI8rhu9ttF8bjVnqcBhct1lv429+fbUKGMWKXhWkv2sRCaH+Bq4VDD6W5l9n4PCC8ocDy2t7wUlXGtPo7cAKSymMvi9C1FQazJL+gWZ7yl2EDTXytD6Rd0Y26O7koPw8VPrI/DANHXIUrWMOmM+CCDkrvK82Ea9HsCPcT03l7l3TvZeRqYYDxcosCHJHvvKq6NLm1zKm3ncmeZY2MpFaa/GfXYXaJY9UEjlULLJrF+h5u1dYTeKVVCn9qRk9feWzuQqh1NRW9TpQFzVEdfjLiQ66uwMzuUX5jv7UaxmpKnYRJmi+xw49ZeHtH+FSnj7jsvCQkrH6vwktdz/Cc+hLlSSKGvzMTldIf4M3+mdMW0/P1B/NrVRAJcDVmv9aVm1lmxYqo7xDapjq9w76HzF9ZlWpFEk0bzfRFVdoh2Bd61G8JeAtZVOywGWvgxXwmL5JfLaPnpu77YGbwZtgKdLP/X9mX4QdKYpDhD0/jZpj34LHmWRggOgERMZolViF50XcfotLX7neHzFozhNqnFmlQytZBd1DDhVEb/NyZ7ImDL5GkekxCjF5mX6VqkdX9TBH6wQebaDGJLPWpJXer+TSbmAR4mRjmeAXfT1urUtSNu3TYfbhs8R343+aJstO/Qa0XaMd3fQp8uMOR271tlrICxckPjmrRIwIECge4AEkI4uc/DEEadfrkr2pY2R60wHvB0tWMaOqfCryQ40PNthQafhtH3jSUtUksAcriORZ1SlNl+zlC4xuZ5qhRPltt45jsJlCaXTB7DDN+t0JyTfA2khflQ0hOibTw4lcKeD5+qQ1gdEUD88WOKjdcR5NKTC/EvAh8O1iNlHmhOsh8xVZ4OIm22iL75lUE6DuHXh7zYvSYgqiVXNrhDU8KPmJBzOsXTgnHD+L4gQLnTqjHHH+1NIDQxj5DuNbjB+1iLRdNSyqM273z6T2Jnfn0Png8gWfH0VyUhWY5NwU1W8OEXAqsWDs3DbWcODD3jVsDT3hW8bblUZuNjxNTD4TKCZ6J2If2oX/aTkYBmD9rfbcxoT7AHDBu8WFnmWRszLfVsPD95VyLtX7gTtX9zYUI4V//WTmmmjLlTFr0TjOq8NM1aJr/yv9GmcpN5nRpMOXJqkiqcMou1y2n/4zU9d4aSkX9lPQvqqjJ/OjXWbDGBsLw4GXxgo9rAa2MM9LyOyZFyjMNW8hgSKr0LkEC1iACFAk3pPM2RjM7npWsmd44VjF1QIlpD1BThH3KJLI9YQaaOF6/sC6dICFfcmgU686QCCyAJCM8uOkYbd8ds5YBDWwduWhUylGHBti8JO0opU4IAM+UKCbnysiNjKRhUgil7M67H6EF35liJvLWmpF6/szIEV2Ztnggq0TZw2eMg/rQHweSRWlhyVwMiLYNKpv2tAgES1N2xRZu7OvFflnmNwu35FCiTPqJGH6PpsXoflpYK42/pL8Z2hJXglKmaKKjmG0NIB+w79RqRiKDKMNoCh8P2m3tasUQI3beilueGZdOWzVgLmSuVzctOpDlYwZkHqMmeQUY/XXQGnsYYUcEM6LQKimYbgGjCGeppOyUYfjV/Qe4ZJ9D2njUUbPCesn7Ozck28uM7lx42Q7b4dg6pf/WtSBT5CmszlJnobj6u2WefUPmDYvaKZsKDf4YNJVnN8cw2ZJKXIpScmjRpsh2o87AUmnaYQwTPIgbpE/B5hKQZ2qZJoGPKvyUFQHo5JFAMFIuupgyITi9IBNpWGZnbPVlslA33abSqYiaFn4gHqZ3C3UOWcSchpZo1d5dkO3RRYmIohuq68zzNAr7upTfO9nU4HBHfWGdcL5jOvfB3CEJirdapWHffFXfYkPuj5KyjUs+b2dXGwkvw0ldeBzH7IHW067lMOAGkwWm9Zc1hItN71oXTQapQlTQfGXN6w==", "1-zh": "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"}
+          track = os.environ['TRACK']
+          blob = base64.b64decode(tracks[track])
+          cipher = AESGCM(base64.b64decode(os.environ['ALBUM_KEY']))
+          pathlib.Path(track+'.json').write_bytes(cipher.decrypt(blob[:12],blob[12:],track.encode()))
+          PYSONG
+      - name: Generate once
+        env:
+          RUNLU_MUSIC_GEMINI_API_KEY: ${{ secrets.RUNLU_MUSIC_GEMINI_API_KEY }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          case "$TRACK" in 1-zh|1-en|2-zh|2-en) ;; *) exit 1 ;; esac
+          mkdir -p output
+          python3 music-studio-tools/generate_full_song.py --project "$TRACK.json" --output "output/$TRACK.mp3" --confirm-paid
+      - name: Encrypt recording
+        env:
+          TRACK: ${{ inputs.track }}
+          ALBUM_KEY: ${{ secrets.RUNLU_DUET_KEY }}
+        run: |
+          /usr/bin/python3 - <<'PYSONG'
+          import os, base64, pathlib
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          p = pathlib.Path('output',os.environ['TRACK']+'.mp3')
+          cipher = AESGCM(base64.b64decode(os.environ['ALBUM_KEY']))
+          nonce = os.urandom(12)
+          p.with_suffix('.enc').write_bytes(nonce+cipher.encrypt(nonce,p.read_bytes(),p.name.encode()))
+          PYSONG
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duet-${{ inputs.track }}
+          path: 'output/*.enc'
+          if-no-files-found: error
+          retention-days: 1
