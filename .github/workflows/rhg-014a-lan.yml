@@ -1,0 +1,33 @@
+name: RHG-014A Mac LAN test package
+on:
+  push:
+    branches: [feature/rhg-014a-lan]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Package and test the one-click launcher and B4 fixture
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/RHG-014A-Mac-LAN"
+          bash tools/rhg-lan/package.sh "$package"
+          npm install --prefix "$RUNNER_TEMP/rhg" --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/rhg/node_modules/.bin/playwright" install --with-deps webkit
+          "$package/启动赶牛蛋.command" > "$RUNNER_TEMP/rhg-lan.log" 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 6 --retry-connrefused --fail --silent http://127.0.0.1:8765/ > /dev/null
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/rhg/node_modules/playwright" node tools/rhg-lan/smoke.cjs
+          cd "$RUNNER_TEMP"
+          zip -qr RHG-014A-Mac-LAN.zip RHG-014A-Mac-LAN
+          unzip -tq RHG-014A-Mac-LAN.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RHG-014A-Mac-LAN
+          path: ${{ runner.temp }}/RHG-014A-Mac-LAN.zip
+          retention-days: 30

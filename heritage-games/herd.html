@@ -988,6 +988,11 @@
     el("teach").disabled = false;
     el("reset").disabled = false;
     el("boot").hidden = true;
+    if (herd && window.location.hash === "#push-a2") {
+      saved = history;
+      loadLesson(lessons.herd.length);
+      board.scrollIntoView({ block: "nearest" });
+    }
   }
   try {
     init();
