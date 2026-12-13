@@ -192,9 +192,9 @@ for (const file of pages) {
     continue;
   }
   // LM-001 has a fifth locale and a self-contained reader.
-  if (rel === 'drafts/living-memories-lm001-preview.html') {
-    if (!/<meta\s+name="robots"\s+content="noindex,nofollow"/i.test(html)) {
-      failures.push(rel + ': unpublished preview must remain noindex,nofollow');
+  if (rel === 'notes/living-memories-lm001.html') {
+    if (/noindex/i.test(html) || !html.includes('href="https://runlu.ca/' + rel + '"')) {
+      failures.push(rel + ': published reader must be indexable with its canonical URL');
     }
     const options = html.match(/<select\b[^>]*id="lm-language"[^>]*>([\s\S]*?)<\/select>/i)?.[1] || '';
     for (const lang of ['zh', 'zh-Hant', 'en', 'fr', 'es']) {
