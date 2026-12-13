@@ -42,7 +42,7 @@ En septiembre, el jardinero recogió las últimas judías. Regaló una parte a l
 
 También nosotros necesitamos distinguir aquello que hemos acumulado a lo largo de los años. Los ingresos pueden mejorar nuestras condiciones de vida; la experiencia profesional puede ayudar a quienes vienen detrás; las amistades de siempre pueden sostenernos en momentos difíciles. No todo puede medirse con una misma cifra, ni tiene por qué convertirse en nuevas tareas.
 
-Un técnico próximo a jubilarse encontró, mientras ordenaba sus archivos, un cuaderno lleno de casos de reparación. En lugar de apresurarse a convertirlo en un curso de pago, obtuvo los permisos necesarios, retiró la información que pudiera comprometer la privacidad de los clientes y organizó los conocimientos que podía compartir con sus compañeros más jóvenes.
+Un técnico próximo a jubilarse encontró, mientras ordenaba sus archivos, un cuaderno en el que había registrado numerosas reparaciones. En lugar de apresurarse a convertirlo en un curso de pago, obtuvo los permisos necesarios, retiró la información que pudiera comprometer la privacidad de los clientes y organizó los conocimientos que podía compartir con sus compañeros más jóvenes.
 
 Todavía podía elegir seguir trabajando o dedicar más tiempo a su familia. Lo importante era que ya no consideraba cada recurso acumulado como un capital que debía aumentar constantemente. Algunos frutos del trabajo pueden disfrutarse, otros pueden transmitirse y otros pueden conservarse como fundamento de una nueva etapa de la vida.
 
@@ -50,9 +50,9 @@ Cosechar no consiste únicamente en llenar nuestro propio granero. Saber qué he
 
 ## 5. En invierno, descansar también tiene valor
 
-Después de la primera gran nevada, unas cuantas traviesas oscuras de los soportes de madera sobresalían en el jardín. Al anciano no le inquietaba ver los bancales vacíos. Secó sus herramientas, comprobó si tenían piezas dañadas y volvió a guardarlas en el cobertizo.
+Después de la primera gran nevada, unos cuantos travesaños oscuros de las estructuras de madera sobresalían en el jardín. Al anciano no le inquietaba ver los bancales vacíos. Secó sus herramientas, comprobó si tenían piezas dañadas y volvió a guardarlas en el cobertizo.
 
-A veces miramos el descanso con una extraña desconfianza. Cuando por fin tenemos una tarde libre, buscamos algo que demuestre que esas horas no se han desperdiciado. Hasta un paseo debe producir un resultado medible y una lectura debe alcanzar un número determinado de páginas, como si el tiempo perdiera su valor cuando no deja un resultado visible.
+A veces miramos el descanso con una extraña desconfianza. Cuando por fin tenemos una noche libre, buscamos algo que demuestre que esas horas no se han desperdiciado. Hasta un paseo debe producir un resultado medible y una lectura debe alcanzar un número determinado de páginas, como si el tiempo perdiera su valor cuando no deja un resultado visible.
 
 Sin embargo, la vida no siempre necesita una tarea más. A veces necesitamos aliviar una carga excesiva, recuperar una rutina regular, atender pequeños asuntos que llevamos mucho tiempo posponiendo o concedernos un rato en el que no tengamos que tomar decisiones.
 
