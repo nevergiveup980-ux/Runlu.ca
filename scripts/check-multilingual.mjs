@@ -72,7 +72,7 @@ for (const file of pages) {
     if (!edition.includes('src="./language.js"')) failures.push(`${rel}: standalone language catalog is not loaded`);
     continue;
   }
-  // RSF-004 owns five independent editorial-preview editions.
+  // RSF-004 owns five independent reading editions.
   const fiction004 = rel.match(/^short-fiction\/if-it-hadnt-rained-that-day(?:\.(zh|zh-Hant|fr|es))?\.html$/);
   if (fiction004) {
     const edition = fs.readFileSync(file, 'utf8');
@@ -82,7 +82,7 @@ for (const file of pages) {
     const nav = edition.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
     const article = edition.match(/<article>([\s\S]*?)<\/article>/)?.[1] || '';
     if (!edition.includes('<html lang="' + locale + '">')) failures.push(rel + ': wrong document language');
-    if (!edition.includes('name="robots" content="noindex,nofollow"')) failures.push(rel + ': editorial preview must remain noindex,nofollow');
+    if (!edition.includes('name="robots" content="index,follow"')) failures.push(rel + ': published edition must be indexable');
     for (const [lang,suffix] of variants) {
       const target = stem + suffix + '.html';
       if (!fs.existsSync(path.join(root,'short-fiction',target))) failures.push(rel + ': missing edition ' + target);
