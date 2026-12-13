@@ -57,6 +57,11 @@ const options = process.env.FOS_CHROMIUM ? {executablePath: process.env.FOS_CHRO
       await step("Print / Save PDF");
       assert.equal(await page.evaluate(() => window.printCalled), true);
       assert.match(await page.locator("#print-sheet").textContent(), /Demo kitchen.*Fictional subfloor preparation/s);
+      assert.equal(await page.locator("#print-sheet tbody tr").count(), 2);
+      if (name === "desktop") {
+        const pdf = await page.pdf({format:"A4"});
+        assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
+      }
       await page.locator("#attention-list li").filter({hasText:"Edited Fictional Client"}).getByRole("button").click();
       assert.equal(await page.getByRole("heading", {name:"Quotes",exact:true}).count(), 1);
       await step("Convert to order");
@@ -69,8 +74,17 @@ const options = process.env.FOS_CHROMIUM ? {executablePath: process.env.FOS_CHRO
       await page.locator('[name="receipt1"]').fill("0");
       await click("Save");
       assert.match(await job.innerText(), /1\/2/);
+      await page.getByRole("button", {name:/Materials pending · 1/}).click();
+      assert.match(await page.locator("#attention-list").innerText(), /Edited Fictional Client/);
+      await click("Purchasing");
+      await step("Print / Save PDF");
+      assert.match(await page.locator("#print-sheet").textContent(), /Supplier.*Pending|Supplier.*Remaining/s);
+      assert.doesNotMatch(await page.locator("#print-sheet").textContent(), /34\.25/);
+      await click("Inventory");
       await step("Receive materials");
       await click("Save");
+      await page.getByRole("button", {name:/Ready for installation · 1/}).click();
+      assert.match(await page.locator("#attention-list").innerText(), /Edited Fictional Client/);
       await step("Complete installation");
       await field("Installation date").fill("2026-12-21");
       await click("Save");
@@ -80,6 +94,8 @@ const options = process.env.FOS_CHROMIUM ? {executablePath: process.env.FOS_CHRO
       await click("Save");
       assert.match(await job.innerText(), /53\.50/);
       assert.match(await page.locator("#metrics").innerText(), /Invoiced balance\s+[^\n]*53\.50/);
+      await page.getByRole("button", {name:/Awaiting payment · 1/}).click();
+      assert.match(await page.locator("#attention-list").innerText(), /Edited Fictional Client/);
       await step("Record payment");
       await click("Save");
       assert.match(await job.innerText(), /Paid.*0\.00/s);

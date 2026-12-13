@@ -10,6 +10,8 @@
   const requested = new URLSearchParams(location.search).get("lang");
   let locale = locales.includes(requested) ? requested : "en";
   let active = "customers";
+  let attentionFilter = "allOpen";
+  const attentionStages = {needsMaterial: [2, 3], readyForInstall: [4], awaitingPayment: [6]};
   let state = initial();
   let onSubmit;
   try {
@@ -202,23 +204,51 @@
     const labels = {quotes: "estimateDocument", purchase: "purchaseDocument", invoices: "invoiceDocument"};
     const customer = state.customers.find(item => item.id === row.customer);
     const sheet = $("print-sheet");
-    const detail = element("ol", "", "print-lines");
-    linesFor(row).forEach((line, index) => {
+    const purchase = section === "purchase";
+    const table = element("table", "", "print-lines");
+    const header = table.createTHead().insertRow();
+    const columns = ["material", "quantity", ...(purchase ? ["supplier", "remaining"] : ["unit", "lineTotal"])];
+    for (const key of columns) {
+      const cell = element("th", t(key));
+      cell.scope = "col";
+      header.append(cell);
+    }
+    const body = table.createTBody();
+    for (const [index, line] of linesFor(row).entries()) {
       const source = line.supplier === 0 ? t("availableStock") : state.suppliers.find(item => item.id === line.supplier)?.name;
-      detail.append(element("li", [lineTitle(line, index), line.area, line.dimensions, line.quantity + " × " + money(line.unit),
-        section === "purchase" ? source : ""].filter(Boolean).join(" · ")));
-    });
+      const material = [lineTitle(line, index), line.area, line.dimensions].filter(Boolean).join(" · ");
+      const amounts = purchase
+        ? [source || "—", String(line.quantity - (line.received || 0))]
+        : [money(line.unit), money(line.quantity * line.unit)];
+      const detail = body.insertRow();
+      for (const value of [material, String(line.quantity), ...amounts]) detail.insertCell().textContent = value;
+    }
     sheet.replaceChildren(
       element("p", "RUNLU FLOORING OS · DEMO MODE"), element("h1", t(labels[section])),
       element("p", "DEMO-" + row.id + " · " + customer?.name),
-      element("p", t("guideIntro")), detail, element("p", t("assessment") + " · " + (row.assessment || "—")),
-      element("strong", money(total(row)))
+      table
     );
+    if (section === "quotes" && row.assessment) sheet.append(element("p", t("assessment") + " · " + row.assessment));
+    if (!purchase) sheet.append(element("strong", t("documentTotal") + " · " + money(total(row))));
+    if (section === "invoices") sheet.append(element("p", t("balance") + " · " + money(total(row) - (row.received || 0))));
     window.print();
   }
   function renderQueue() {
     const queue = $("attention-list");
-    const jobs = state.jobs.filter(job => job.stage < stages.length);
+    const open = state.jobs.filter(job => job.stage < stages.length);
+    const filters = Object.keys(attentionStages);
+    const counts = Object.fromEntries(filters.map(key => [key, open.filter(job => attentionStages[key].includes(job.stage)).length]));
+    const jobs = attentionFilter === "allOpen" ? open : open.filter(job => attentionStages[attentionFilter].includes(job.stage));
+    $("attention-filters").replaceChildren(...["allOpen", ...filters].map(key => {
+      const control = button(key, () => {
+        attentionFilter = key;
+        renderQueue();
+        $("attention-filters").querySelector('[aria-pressed="true"]').focus();
+      }, true);
+      control.textContent += " · " + (counts[key] ?? open.length);
+      control.setAttribute("aria-pressed", String(key === attentionFilter));
+      return control;
+    }));
     queue.replaceChildren(...jobs.map(job => {
       const row = element("li", "", "attention-item");
       const customer = state.customers.find(item => item.id === job.customer);
@@ -278,6 +308,7 @@
     if (!confirm(t("resetConfirm"))) return;
     setState(initial());
     active = "customers";
+    attentionFilter = "allOpen";
     $("guide").open = true;
     render();
   });

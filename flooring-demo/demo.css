@@ -58,7 +58,9 @@ select,input{border:1px solid #84968b;color:var(--ink);background:white;padding:
   #modules button{padding-inline:.35rem}
 }
 .attention{margin:1rem 0}
-.attention ul,.job-lines{padding-inline-start:1.2rem}
+.job-lines{padding-inline-start:1.2rem}
+#attention-filters{margin:.65rem 0}
+#attention-filters [aria-pressed="true"]{background:var(--green);color:white}
 .attention ul{padding:0;list-style:none}
 .attention-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem 0;border-bottom:1px solid #c6d2c7}
 .attention-item span{overflow-wrap:anywhere}
@@ -71,6 +73,8 @@ select,input{border:1px solid #84968b;color:var(--ink);background:white;padding:
   body>*{display:none!important}
   body>#print-sheet{display:block!important;color:#111;background:#fff;margin:0;padding:1.4rem;font-size:12pt}
   #print-sheet h1{font:700 24pt system-ui;margin:.5rem 0}
-  #print-sheet .print-lines{padding-inline-start:1.8rem}
-  #print-sheet li{break-inside:avoid;margin:.4rem 0}
+  #print-sheet .print-lines{width:100%;border-collapse:collapse;margin:1rem 0}
+  #print-sheet th,#print-sheet td{text-align:start;border-bottom:1px solid #aaa;padding:.45rem;overflow-wrap:anywhere}
+  #print-sheet thead{display:table-header-group}
+  #print-sheet tr{break-inside:avoid}
 }
