@@ -15,6 +15,8 @@ on:
       - 'sitemap.xml'
       - 'scripts/check-publication-closure.mjs'
       - 'scripts/export-public-catalog.py'
+      - 'scripts/build-editorial-search.py'
+      - 'scripts/editorial-search.html.in'
       - 'scripts/update-home-editorial.py'
       - 'index.html'
       - '.github/workflows/runlu-publication-qa.yml'
@@ -31,6 +33,8 @@ on:
       - 'sitemap.xml'
       - 'scripts/check-publication-closure.mjs'
       - 'scripts/export-public-catalog.py'
+      - 'scripts/build-editorial-search.py'
+      - 'scripts/editorial-search.html.in'
       - 'scripts/update-home-editorial.py'
       - 'index.html'
   schedule:
@@ -56,6 +60,13 @@ jobs:
         run: python3 scripts/update-home-editorial.py --check
       - name: Export the public VIEW and HEALTH VIEW catalog
         run: python3 scripts/export-public-catalog.py > public-catalog.json
+      - name: Build portable editorial search preview
+        run: python3 scripts/build-editorial-search.py < public-catalog.json > RUNLU-Search.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editorial-search-preview
+          path: RUNLU-Search.html
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: public-editorial-catalog
