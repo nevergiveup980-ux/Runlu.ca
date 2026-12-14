@@ -363,3 +363,13 @@
 .runlu-home #mobileMenu details a {
   padding-inline-start: 28px;
 }
+
+/* Reserve space for the open menu above the homepage landscape. */
+.runlu-home #mobileMenu {
+  position: static;
+  padding-block: 6px;
+  gap: 0;
+}
+.runlu-home #mobileMenu .mobile-destinations {
+  margin-bottom: 0;
+}

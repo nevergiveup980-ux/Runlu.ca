@@ -103,8 +103,17 @@ correctMadeGoodsStatuses();
 addBluePoloGoodsItem();
 
 if(menuButton&&mobileMenu){
+  const homeMenu = document.body.classList.contains('runlu-home');
+  let returnScroll = 0;
   menuButton.addEventListener('click',()=>{
+    const previousScroll = window.scrollY;
     const open=mobileMenu.classList.toggle('open');
+    if (homeMenu && open) {
+      returnScroll = previousScroll;
+      window.scrollTo({top: 0, behavior: 'instant'});
+    } else if (homeMenu) {
+      window.scrollTo({top: returnScroll, behavior: 'instant'});
+    }
     menuButton.setAttribute('aria-expanded',String(open));
   });
   document.querySelectorAll('#mobileMenu a').forEach(link=>link.addEventListener('click',()=>{
