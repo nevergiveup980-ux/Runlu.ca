@@ -1,0 +1,11 @@
+{
+  // Independent candidate only. No routes, no workers.dev, no preview URLs.
+  // Do not deploy until owner approves and exact-host Access is verified.
+  "name": "runlu-ti001-preview",
+  "main": "src/traffic-worker.mjs",
+  "compatibility_date": "2026-08-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {"TI_PREVIEW_HOST": "ti-preview.runlu.ca"}
+}

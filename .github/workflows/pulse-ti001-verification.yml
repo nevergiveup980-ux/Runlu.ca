@@ -1,0 +1,55 @@
+name: PULSE TI-001 independent verification
+on:
+  pull_request:
+    branches:
+      - feature/runlu-pulse-v0.1
+    paths:
+      - 'pulse/src/traffic-*.mjs'
+      - 'pulse/test/traffic-*.test.mjs'
+      - 'pulse/test/build-traffic-preview.mjs'
+      - 'pulse/wrangler.ti-preview.jsonc'
+      - 'pulse/package.json'
+      - '.github/workflows/pulse-ti001-verification.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          for f in pulse/src/traffic-*.mjs pulse/test/traffic-*.test.mjs pulse/test/build-traffic-preview.mjs; do node --check "$f" || exit 1; done
+      - name: Independent regression suite
+        run: node --test pulse/test/traffic-*.test.mjs
+      - name: Generate and verify five synthetic local pages
+        shell: bash
+        run: |
+          dir="$(node pulse/test/build-traffic-preview.mjs)"
+          test -d "$dir"
+          for locale in en zh-Hans zh-Hant fr es; do
+            test -s "$dir/$locale.html"
+            grep -Fq "lang=\"$locale\"" "$dir/$locale.html"
+            grep -Fq 'noindex,nofollow' "$dir/$locale.html"
+          done
+          test "$(find "$dir" -maxdepth 1 -type f -name '*.html' | wc -l)" -eq 5
+      - name: Validate isolated Worker configuration
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const c=JSON.parse(fs.readFileSync("pulse/wrangler.ti-preview.jsonc","utf8").replace(/^\s*\/\/.*$/gm,"")); if(c.name!=="runlu-ti001-preview"||c.main!=="src/traffic-worker.mjs"||c.workers_dev!==false||c.preview_urls!==false||c.route||c.routes||c.triggers||c.env)process.exit(1)'
+      - name: Install existing Worker build dependency
+        working-directory: pulse
+        run: npm install --no-audit --no-fund --package-lock=false
+      - name: Bundle independent Worker without deployment
+        working-directory: pulse
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          dir="$(mktemp -d)"
+          npx --no-install wrangler deploy --dry-run --config wrangler.ti-preview.jsonc --outdir "$dir"
+          test -n "$(find "$dir" -type f -name '*.js' -print -quit)"

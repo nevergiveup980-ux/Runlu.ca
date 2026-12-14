@@ -1,0 +1,16 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {summarizeSecurityEvents as summarize} from '../src/traffic-security.mjs';
+const scope={host:'fixture.example',start:'2026-12-14T00:00:00Z',end:'2026-12-15T00:00:00Z',coverage:'sampled'};
+const row=(extra={})=>({host:scope.host,time:'2026-12-14T08:57:40Z',eventId:'event-1',requestId:'request-1',action:'block',source:'custom_rule',...extra});
+test('sampled events do not imply total request count',()=>{const r=summarize([row()],scope);assert.equal(r.eventCount,1);assert.equal(r.totalUniqueRequests,null);assert.equal(r.attackConfirmed,null);assert.equal(r.breachConfirmed,null)});
+test('multiple rule matches on one request remain distinct events',()=>{const r=summarize([row(),row({eventId:'event-2',source:'managed_rule'})],scope);assert.equal(r.eventCount,2);assert.equal(r.observedDistinctRequestIds,1)});
+test('identical duplicate rows are counted once',()=>{const r=summarize([row(),row()],scope);assert.equal(r.eventCount,1);assert.equal(r.duplicateRows,1)});
+test('conflicting duplicate fails closed',()=>assert.equal(summarize([row(),row({action:'log'})],scope).reason,'CONFLICTING_EVENT_ID'));
+test('missing request identifier does not imply zero unique requests',()=>{const r=summarize([row({requestId:null})],{...scope,coverage:'complete'});assert.equal(r.eventsWithoutRequestId,1);assert.equal(r.totalUniqueRequests,null)});
+test('complete scope permits distinct request count',()=>assert.equal(summarize([row(),row({eventId:'event-2'})],{...scope,coverage:'complete'}).totalUniqueRequests,1));
+test('host and half-open time window enforced',()=>{for(const x of [{host:'other.example'},{time:scope.end},{time:'invalid'}])assert.equal(summarize([row(x)],scope).status,'unavailable')});
+test('invalid action, source or event identifier rejected',()=>{for(const x of [{action:'fake'},{source:'fake'},{eventId:''}])assert.equal(summarize([row(x)],scope).status,'unavailable')});
+test('empty complete and empty sampled have different semantics',()=>{assert.equal(summarize([],{...scope,coverage:'complete'}).totalUniqueRequests,0);assert.equal(summarize([],scope).totalUniqueRequests,null)});
+test('invalid scope fails closed',()=>assert.equal(summarize([],{}).eventCount,null));
+test('output does not expose raw identifiers',()=>{const r=JSON.stringify(summarize([row()],scope));assert(!r.includes('request-1'));assert(!r.includes('event-1'))});

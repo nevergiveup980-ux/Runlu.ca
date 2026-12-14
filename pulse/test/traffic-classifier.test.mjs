@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {classifyTraffic as classify} from '../src/traffic-classifier.mjs';
+const evidence = fields => ({source:'HTTP_REQUEST',...fields});
+test('RUM is not HTTP evidence',()=>assert.equal(classify({source:'RUM',verifiedIdentity:'SEARCH-BOT'}).category,'UNKNOWN'));
+test('verified search bot',()=>assert.equal(classify(evidence({verifiedIdentity:'SEARCH-BOT'})).category,'SEARCH-BOT'));
+test('verified AI bot',()=>assert.equal(classify(evidence({verifiedIdentity:'AI-BOT'})).category,'AI-BOT'));
+test('verified internal',()=>assert.equal(classify(evidence({verifiedInternal:true})).category,'INTERNAL'));
+test('conflicting attestations fail closed',()=>assert.equal(classify(evidence({verifiedInternal:true,verifiedIdentity:'AI-BOT'})).category,'UNKNOWN'));
+test('curl alone is not malicious',()=>assert.equal(classify(evidence({clientKind:'curl'})).category,'UNKNOWN'));
+test('custom block alone is not malicious',()=>assert.equal(classify(evidence({securityAction:'block'})).category,'UNKNOWN'));
+test('corroborated security signal',()=>assert.equal(classify(evidence({verifiedSuspiciousBehavior:true})).category,'SUSPICIOUS'));
+test('browser label and network ownership do not establish identity',()=>assert.equal(classify(evidence({clientKind:'browser',network:'Google',userAgent:'Googlebot'})).category,'UNKNOWN'));
+test('interaction evidence is human-likely, not verified human',()=>assert.equal(classify(evidence({clientKind:'browser',browserInteractionEvidence:true,securityAction:'none',automationSignal:false})).category,'HUMAN-LIKELY'));
+test('missing automation evidence cannot establish human-likely',()=>assert.equal(classify(evidence({clientKind:'browser',browserInteractionEvidence:true,securityAction:'none'})).category,'UNKNOWN'));
+test('automation flag precludes human-likely',()=>assert.equal(classify(evidence({clientKind:'browser',browserInteractionEvidence:true,securityAction:'none',automationSignal:true})).category,'UNKNOWN'));
+test('null and unrecognized identities remain unknown',()=>{assert.equal(classify(null).category,'UNKNOWN');assert.equal(classify(evidence({verifiedIdentity:'other'})).category,'UNKNOWN')});

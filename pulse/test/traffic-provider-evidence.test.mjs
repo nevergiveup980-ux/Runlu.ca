@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {assessProviderRow as assess} from '../src/traffic-provider-evidence.mjs';
+const row=(fields={})=>({host:'fixture.example',source:'HTTP_REQUEST',count:12,...fields});
+const opts={expectedHost:'fixture.example'};
+test('raw identity and internal claims are ignored',()=>{const r=assess(row({verifiedIdentity:'AI-BOT',verifiedInternal:true}),opts);assert.equal(r.category,'UNKNOWN');assert.equal(r.count,12)});
+test('raw human and risk claims are ignored',()=>{const r=assess(row({clientKind:'browser',browserInteractionEvidence:true,automationSignal:false,verifiedSuspiciousBehavior:true,securityAction:'none'}),opts);assert.equal(r.category,'UNKNOWN');assert.equal(r.risk,'unknown')});
+test('curl is observed but not malicious',()=>{const r=assess(row({clientKind:'curl'}),opts);assert(r.reasons.includes('AUTOMATION_SIGNAL'));assert.equal(r.risk,'unknown')});
+test('block is independent of identity and risk',()=>{const r=assess(row({securityAction:'block'}),opts);assert.equal(r.securityAction,'block');assert.equal(r.category,'UNKNOWN');assert.equal(r.risk,'unknown')});
+test('host and dataset mismatch fail closed',()=>{for(const x of [row({host:'other.example'}),row({source:'RUM'})])assert.equal(assess(x,opts).count,null)});
+test('invalid count and absent scope fail closed',()=>{for(const n of [-1,1.5,NaN,'12',Number.MAX_SAFE_INTEGER+1])assert.equal(assess(row({count:n}),opts).status,'unavailable');assert.equal(assess(row()).status,'unavailable')});
+test('zero is distinct from unavailable',()=>assert.equal(assess(row({count:0}),opts).count,0));
