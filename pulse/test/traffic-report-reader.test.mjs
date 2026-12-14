@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readTrafficReport as read} from '../src/traffic-report-reader.mjs';
+const fixture=()=>({meta:{host:'runlu.ca',source:'Cloudflare Web Analytics / RUM',botsExcluded:true,days:7,timeZone:'America/Edmonton',readOnly:true,start:'2026-01-01T07:00:00Z',end:'2026-01-07T15:00:00Z'},summary:{rawPageViews:120,internalPageViews:20,pageViews:100,visits:80},trend:[{views:96}],pages:[{name:'private-fixture-path',views:100}],internalPages:[{views:20}]});
+test('authorized reader is called once and only aggregate RUM metrics returned',async()=>{let calls=0;const r=await read({readAnalytics:async days=>{calls++;assert.equal(days,7);return fixture()}});assert.equal(calls,1);assert.equal(r.status,'observed');assert.equal(r.audit.metrics.trendDifference,4);assert.equal(r.http,null);assert.equal(r.security,null);assert.equal(r.humanVisitors,null);assert(!JSON.stringify(r).includes('private-fixture-path'))});
+test('unsupported range makes no reader call',async()=>{let calls=0;const r=await read({days:90,readAnalytics:async()=>{calls++}});assert.equal(calls,0);assert.equal(r.status,'unavailable')});
+test('missing reader fails closed',async()=>assert.equal((await read()).status,'unavailable'));
+test('scope mismatch fails closed',async()=>{for(const meta of [{days:30},{timeZone:'UTC'},{readOnly:false},{host:'other.example'},{botsExcluded:false}]){const x=fixture();Object.assign(x.meta,meta);assert.equal((await read({readAnalytics:async()=>x})).status,'unavailable')}});
+test('upstream failure is sanitized, not represented as zero',async()=>{const r=await read({readAnalytics:async()=>{throw Error('fixture-secret')}});assert.equal(r.audit,null);assert.equal(r.reason,'READER_UNAVAILABLE');assert(!JSON.stringify(r).includes('fixture-secret'))});
+test('supported alternate ranges are passed through',async()=>{for(const days of [1,30]){const x=fixture();x.meta.days=days;const r=await read({days,readAnalytics:async n=>{assert.equal(n,days);return x}});assert.equal(r.days,days)}});
