@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {auditTraffic} from '../src/traffic-integrity-audit.mjs';
+const fixture=()=>({meta:{host:'runlu.ca',source:'Cloudflare Web Analytics / RUM',botsExcluded:true,start:'2026-01-01T00:00:00Z',end:'2026-01-02T00:00:00Z'},summary:{rawPageViews:120,internalPageViews:20,pageViews:100,visits:80},trend:[{views:100}],pages:[{views:100}],internalPages:[{views:20}]});
+test('reconciled data still does not prove human or public-only visits',()=>{const r=auditTraffic(fixture());assert.equal(r.metrics.trendDifference,0);assert.equal(r.metrics.publicPagesPerVisit,null);assert.equal(r.scope.humanVisitors,null);assert.equal(r.status,'review');assert(r.issues.includes('MIXED_VISIT_SCOPE'));});
+test('four-view trend discrepancy stays visible',()=>{const x=fixture();x.trend=[{views:96}];const r=auditTraffic(x);assert.equal(r.metrics.trendDifference,4);assert(r.issues.includes('TREND_MISMATCH'));});
+test('invalid scope fails closed',()=>{const x=fixture();x.meta.host='other.example';assert.equal(auditTraffic(x).status,'unavailable');});
+test('missing and invalid metrics are not zero',()=>{const x=fixture();delete x.summary.visits;assert.equal(auditTraffic(x).metrics,null);x.summary.visits=-1;assert.equal(auditTraffic(x).status,'unavailable');});
+test('partition mismatch and incomplete detail flagged independently',()=>{const x=fixture();x.summary.pageViews=110;x.pages=[];const r=auditTraffic(x);assert(r.issues.includes('TOTAL_PARTITION_MISMATCH'));assert(r.issues.includes('PAGE_DETAIL_NOT_RECONCILED'));});
+test('missing trend not fabricated',()=>{const x=fixture();delete x.trend;assert.equal(auditTraffic(x).metrics.trendViews,null);});
+test('window must be ordered',()=>{const x=fixture();x.meta.end=x.meta.start;assert.equal(auditTraffic(x).status,'unavailable');});
