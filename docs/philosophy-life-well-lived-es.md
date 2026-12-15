@@ -24,17 +24,17 @@ Podemos lamentar un deseo incumplido sin apresurarnos a buscar un beneficio en c
 
 Tal vez la plenitud no consista en marcar como cumplidos todos los puntos de nuestra antigua lista, sino en no convertir los que quedaron pendientes en una razón para descalificar nuestra vida entera.
 
-## 3. El esfuerzo que pasó inadvertido
+## 3. Lo que nos dieron nuestros esfuerzos y lo que nos costaron
 
 ¿Por qué había tenido que cambiar tantas veces la correa de aquel reloj? El hombre recordó los años en que tomaba el autobús temprano cada mañana. En invierno salía de casa antes del amanecer y, al regresar, a veces su hija ya dormía. Las cifras de sus recibos de sueldo podían contabilizarse; tantas mañanas de cansancio no habían dejado constancia alguna.
 
-Buena parte del trabajo cotidiano no tiene un final definitivo. La comida preparada hoy dará paso a la de mañana. Un niño enfermo necesita cuidados y, cuando se recupera, aparecen otras tareas. Una máquina reparada vuelve a funcionar y a menudo nadie recuerda a quien la arregló.
+Recordó un año en que su hija había participado en una actuación escolar. No había podido asistir, pero las horas extras de aquel mes le habían permitido pagar una factura urgente del hogar. Al recordarlo, se alegraba de haber resuelto aquella dificultad económica y lamentaba no haber estado sentado entre el público.
 
-Estos esfuerzos merecen reconocimiento, no porque el sufrimiento sea noble por sí mismo, sino porque sostienen la vida de otras personas y resuelven necesidades concretas. Una familia puede atravesar una época difícil gracias a una multitud de labores tan corrientes como estas.
+Ninguno de esos sentimientos tenía que imponerse al otro. Pagar la factura había sido un beneficio real; perderse la actuación de su hija había sido una pérdida igualmente real. Una cosa no podía sustituir a la otra, ni la pérdida privaba al beneficio de su importancia.
 
-Sin embargo, el sacrificio no convierte automáticamente todas las decisiones en decisiones razonables. Quien lleva mucho tiempo asumiendo responsabilidades que superan sus fuerzas quizá necesite un reparto más justo de las tareas y ayuda concreta, en lugar de otro elogio. No hace falta ser siempre la última persona en descansar para demostrar nuestro valor.
+Si su hija recordaba sobre todo aquel asiento vacío, su padre no tenía por qué mostrarle sus recibos de sueldo para corregir su recuerdo. Los mismos años pueden tener un peso distinto para cada persona. Reconocer esa diferencia no significa negar las responsabilidades que él había asumido.
 
-Al mirar atrás, podemos reconocer el trabajo al que antes no concedíamos importancia. Al mirar hacia delante, también podemos identificar las cargas que sería posible repartir de otra manera. Honrar lo que hemos dado en el pasado es compatible con cuidar la vida que aún tenemos por delante.
+Al mirar atrás, podemos anotar por separado lo que ganamos y lo que perdimos, en lugar de apresurarnos a calcular un saldo. Solo reconociendo el coste real de nuestros esfuerzos podremos organizar los años venideros teniendo más en cuenta las necesidades de todos.
 
 ## 4. Cuidar de los demás sin olvidarnos de nosotros mismos
 
@@ -52,13 +52,13 @@ A veces no necesitamos un viaje lejano, sino un rato cuya utilidad no tengamos q
 
 Con los años, guardamos recuerdos a los que preferiríamos no volver demasiado a menudo: una conversación en la que nos faltó paciencia, una cita olvidada por descuido o unas palabras que no pronunciamos en un momento importante.
 
-Ante aquello que lamentamos, conviene distinguir primero de qué se trata. Si hemos hecho daño a alguien y esa persona sigue dispuesta a dialogar, podemos intentar disculparnos, reparar el daño o cambiar nuestra conducta. No tenemos derecho a exigir el perdón, pero todavía podemos elegir asumir nuestra responsabilidad.
+Con facilidad extendemos un juicio sobre un hecho a la persona entera. Incumplir una promesa puede llevarnos a creer que nunca hemos sido dignos de confianza; perder una oportunidad puede empañar en nuestra memoria décadas de esfuerzo. Sin embargo, los hechos de un episodio concreto y la totalidad de una existencia no son el mismo objeto de juicio.
 
-Si lamentamos una oportunidad perdida, podemos preguntarnos si esa oportunidad existe aún de otra forma. Quizá aquello que soñábamos hacer con alguien ya no pueda realizarse tal como lo imaginamos. Podemos conservar el recuerdo de aquel deseo sin empeñarnos en sustituirlo por un proyecto nuevo.
+A la inversa, las buenas acciones del pasado no pueden servir de crédito para borrar un daño concreto. Si hemos perjudicado a alguien, debemos respetar sus sentimientos y asumir nuestra responsabilidad de manera concreta cuando sea posible y apropiado. Nuestros otros logros no pueden saldar esa deuda por nosotros.
 
-Hay pérdidas y arrepentimientos que no admiten remedio práctico. Quienes han fallecido no volverán, y ningún día pasado comenzará de nuevo. Ante estas realidades, el dolor merece su propio tiempo. No es necesario apresurarlo para convertirlo en una lección de vida.
+Hay, en cambio, cosas que lamentamos sin que nadie haya cometido una falta. Una cita cancelada por enfermedad o un reencuentro que ya no puede producirse pueden ser simplemente vacíos que deja la vida. No hace falta confundir el dolor con la culpa por buscar a alguien a quien responsabilizar.
 
-Lo que lamentamos puede recordarnos aquello que valoramos, pero no tiene por qué definir por sí solo quiénes somos. Podemos reconocer un error cometido en el pasado sin entregar a ese único error todo lo que nos queda de vida.
+Al valorar el pasado, procuremos limitar nuestro juicio al asunto que estamos examinando. No debemos minimizar nuestros errores ni atribuirnos responsabilidades que no nos corresponden. Podemos juzgar con seriedad un hecho concreto sin dictar sentencia sobre toda una vida.
 
 ## 6. Valorar nuestras decisiones a la luz de nuestros valores
 
