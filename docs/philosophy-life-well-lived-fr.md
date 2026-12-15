@@ -24,17 +24,17 @@ Nous pouvons regretter un souhait inaccompli sans chercher aussitôt un avantage
 
 L’accomplissement ne consiste peut-être pas à cocher toutes les cases de la liste que nous avions dressée. Il consiste plutôt à ne pas faire de celles qui restent vides un motif de condamnation de notre existence entière.
 
-## 3. Les efforts que personne n’a remarqués
+## 3. Ce que nos efforts nous ont apporté et ce qu’ils nous ont coûté
 
 Pourquoi avait-il fallu remplacer plusieurs fois le bracelet de cette montre ? L’homme se rappela les années où il prenait chaque matin le premier autobus. En hiver, il quittait la maison avant le lever du jour ; à son retour, sa fille dormait parfois déjà. Les chiffres de ses bulletins de salaire étaient vérifiables, mais tant de matins de fatigue n’avaient laissé aucune trace.
 
-Une grande partie du travail quotidien ne connaît pas de terme définitif. Le repas préparé aujourd’hui sera suivi de celui de demain. Un enfant malade réclame des soins, puis, une fois guéri, d’autres tâches nous attendent. Une machine réparée reprend son service, et l’on oublie souvent la personne qui l’a remise en état.
+Il se souvenait d’une année où sa fille avait participé à un spectacle à l’école. Il n’avait pas pu y assister, mais ses heures supplémentaires du mois lui avaient permis de régler une facture urgente du foyer. En y repensant, il se réjouissait d’avoir surmonté cette difficulté financière et regrettait de ne pas avoir été assis dans le public.
 
-Ces efforts méritent d’être reconnus, non parce que la peine serait noble en elle-même, mais parce qu’ils soutiennent concrètement la vie d’autrui et répondent à des besoins précis. Si une famille traverse une période difficile sans perdre son équilibre, c’est parfois grâce à une multitude de ces travaux ordinaires.
+Ces deux sentiments n’avaient pas à l’emporter l’un sur l’autre. Régler la facture avait été un bien réel ; manquer le spectacle de sa fille avait été une perte tout aussi réelle. L’un ne pouvait remplacer l’autre, et cette perte n’enlevait rien à l’importance de la facture réglée.
 
-Pour autant, le dévouement ne suffit pas à rendre tous les choix raisonnables. Une personne qui assume depuis longtemps des responsabilités au-delà de ses forces a peut-être besoin d’un partage plus équitable des tâches et d’une aide concrète plutôt que d’un compliment. Nul n’a besoin d’être toujours le dernier à se reposer pour prouver sa valeur.
+Si sa fille se souvenait surtout de la place restée vide, son père n’avait pas à lui présenter ses bulletins de salaire pour rectifier son souvenir. Les mêmes années peuvent avoir un poids différent pour chacun. Reconnaître cette différence ne revient pas à nier les responsabilités qu’il avait assumées.
 
-En regardant derrière nous, nous pouvons reconnaître le travail auquel nous n’avions pas accordé assez d’importance. En regardant devant nous, nous pouvons aussi déterminer quelles charges pourraient être réparties autrement. Honorer les efforts du passé n’empêche nullement de préserver la vie qui nous reste.
+En considérant notre existence, nous pouvons noter séparément ce que nous avons gagné et ce que nous avons perdu, plutôt que de chercher aussitôt à établir un solde. C’est en reconnaissant le coût réel de nos efforts que nous pourrons mieux tenir compte des besoins de chacun dans les années à venir.
 
 ## 4. Prendre soin des autres sans s’oublier
 
@@ -52,13 +52,13 @@ Parfois, nous n’avons pas besoin d’un grand voyage, mais d’un moment dont 
 
 Avec les années, notre mémoire conserve des scènes auxquelles nous préférerions ne pas revenir trop souvent : une conversation menée sans patience, un rendez-vous manqué par négligence, des paroles que nous n’avons pas prononcées à un moment important.
 
-Face au regret, il convient d’abord d’en reconnaître la nature. Si nous avons blessé quelqu’un et que cette personne accepte encore le dialogue, nous pouvons essayer de présenter nos excuses, de réparer le tort causé ou de modifier notre comportement. Nous ne sommes pas en droit d’exiger le pardon ; nous pouvons néanmoins choisir d’assumer notre responsabilité.
+Nous étendons facilement un jugement sur un événement à la personne tout entière. Une promesse non tenue peut nous persuader que nous n’avons jamais été dignes de confiance ; une occasion manquée peut ternir dans notre mémoire des décennies d’efforts. Pourtant, les faits d’un événement particulier et l’ensemble d’une existence ne constituent pas le même objet de jugement.
 
-Si le regret vient d’une occasion manquée, nous pouvons nous demander si cette occasion existe encore sous une autre forme. Ce que nous avions rêvé de faire avec quelqu’un ne pourra peut-être jamais se réaliser tel que nous l’avions imaginé. Nous pouvons en garder le souvenir sans chercher à tout prix à le remplacer par un nouveau projet.
+Inversement, les bonnes actions du passé ne peuvent servir de crédit pour effacer un tort précis. Si nous avons fait du mal à quelqu’un, nous devons respecter ses sentiments et assumer concrètement notre responsabilité lorsque cela est possible et approprié. Nos autres réussites ne peuvent acquitter cette dette à notre place.
 
-Certains regrets ne se prêtent à aucune réparation concrète. Les personnes disparues ne reviendront pas, et aucune journée passée ne recommencera. Devant de telles réalités, la peine a droit à son propre temps. Il n’est pas nécessaire de la transformer au plus vite en leçon de vie.
+Certains regrets, en revanche, n’impliquent aucune faute. Un rendez-vous annulé pour cause de maladie, des retrouvailles devenues impossibles peuvent simplement être des absences laissées par la vie. À chercher un responsable, nous risquons de confondre la peine avec la culpabilité.
 
-Le regret peut nous rappeler ce qui nous est cher, mais il ne saurait définir à lui seul qui nous sommes. Nous pouvons reconnaître une faute ancienne sans abandonner à cette seule faute tout le reste de notre existence.
+Lorsque nous jugeons le passé, essayons de limiter notre jugement à ce sur quoi il porte. Ne minimisons pas nos propres fautes, mais ne nous attribuons pas non plus des responsabilités qui ne sont pas les nôtres. Nous pouvons juger un événement avec sérieux sans prononcer de sentence sur toute une existence.
 
 ## 6. Juger nos choix à la lumière de nos valeurs
 
