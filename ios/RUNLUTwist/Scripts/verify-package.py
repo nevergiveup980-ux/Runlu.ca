@@ -1,5 +1,5 @@
 from pathlib import Path
-import json,plistlib,re,sys
+import json,plistlib,re,sys,runpy
 r=Path(__file__).resolve().parents[1]
 s=(r/'RUNLUTwist/Web/twist.html').read_text()
 assert 'connect-src' not in s and "default-src 'none'" in s
@@ -19,6 +19,22 @@ native_bridge=(r/'Scripts/native-storage.js').read_text()
 swift=(r/'RUNLUTwist/GameWebView.swift').read_text()
 for key in ['runlu-twist-node001-v6','twist-verified-pilot-v1','twist-ordering-v1','twist-route-order-v1']:
     assert all(('"' + key + '"') in item for item in (native_bridge,swift,s)), f'Native storage bridge missing {key}'
+season_path = r/'RUNLUTwist/Web/season01.html'
+season = season_path.read_text(encoding='utf-8')
+package_season = runpy.run_path(str(r/'Scripts/sync-game.py'))['packaged_season']
+assert season == package_season(r/'Scripts'), 'Season 01 is stale: run sync-game.py'
+assert "default-src 'none'" in season and 'viewport-fit=cover' in season
+assert not re.search(r'<(?:script|link|img)[^>]+(?:src|href)=', season)
+assert not re.search(r'\b(?:fetch|XMLHttpRequest|WebSocket)\s*\(', season)
+assert (r/'Scripts/qa-suite.js').read_bytes() == (r/'RUNLUTwist/Web/qa-suite.js').read_bytes()
+assert '"twist.native.season01.snapshot.v1"' in swift
+assert '"twist.native.snapshot.v1"' in swift
+assert 'type == "season-save", source.lastPathComponent == "season01.html"' in swift
+assert 'type == "save", source.lastPathComponent == "twist.html"' in swift
+settings = (r/'project.yml').read_text()
+pbx = (r/'RUNLUTwist.xcodeproj/project.pbxproj').read_text()
+build = re.search(r"CURRENT_PROJECT_VERSION: '([0-9]+)'", settings)[1]
+assert set(re.findall(r'CURRENT_PROJECT_VERSION = (\d+);', pbx)) == {build}
 for p in [r/'RUNLUTwist/Info.plist',r/'RUNLUTwist/PrivacyInfo.xcprivacy']:
     plistlib.loads(p.read_bytes())
 d=json.loads((r/'Release/app-store-metadata.json').read_text())
@@ -34,6 +50,6 @@ if len(sys.argv)>1:
     assert info['UIDeviceFamily']==[1], 'Release archive must target iPhone only'
     assert info['CFBundleIdentifier']==d['bundleId']
     assert info['CFBundleShortVersionString']==d['version']
-    assert info['CFBundleVersion']==d['build']
+    assert info['CFBundleVersion']==build
     print('Actual archive device family, Bundle ID, version and build validated.')
 print('Package, property lists, offline dependencies and metadata lengths validated.')

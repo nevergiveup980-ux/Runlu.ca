@@ -12,6 +12,11 @@ struct GameWebView: UIViewControllerRepresentable {
 final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private var webView: WKWebView!
     private let storageKey = "twist.native.snapshot.v1"
+    private let seasonStorageKey = "twist.native.season01.snapshot.v1"
+    private let modeKey = "twist.native.lastMode.v1"
+    private var modeButton: UIButton!
+    private var showingSeason = false
+    private var appIsActive = false
     private var recoveryCount = 0
     private let logger = Logger(subsystem: "ca.runlu.twist", category: "Startup")
     private weak var errorLabel: UILabel?
@@ -32,20 +37,11 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         #endif
         let content = WKUserContentController()
         content.add(self, name: "twist")
-        content.addUserScript(WKUserScript(source: Self.diagnostics, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-twist-qa-suite") {
             UserDefaults.standard.removeObject(forKey: storageKey)
         }
         #endif
-        var snapshot = UserDefaults.standard.string(forKey: storageKey) ?? "{}"
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-twist-qa-corrupt") {
-            snapshot = #"{"twist-reasoning-v1":"7","twist-reflections-v1":"[]","twist-studio-v1":"{broken","runlu-twist-node001-v1":"null","twist-lang":"en"}"#
-        }
-        #endif
-        let bootstrap = "window.__twistNativeSnapshot = \(snapshot);"
-        content.addUserScript(WKUserScript(source: bootstrap, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let config = WKWebViewConfiguration()
         config.userContentController = content
         config.websiteDataStore = .default()
@@ -57,20 +53,119 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         webView.scrollView.backgroundColor = .systemBackground
         webView.overrideUserInterfaceStyle = overrideUserInterfaceStyle
         webView.translatesAutoresizingMaskIntoConstraints = false
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        var modeConfig = UIButton.Configuration.plain()
+        modeConfig.titleAlignment = .center
+        modeButton = UIButton(configuration: modeConfig)
+        modeButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        modeButton.accessibilityIdentifier = "twist-mode-switch"
+        modeButton.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            self.showingSeason.toggle()
+            UserDefaults.standard.set(self.showingSeason, forKey: self.modeKey)
+            self.loadGame()
+        }, for: .touchUpInside)
+        modeButton.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(modeButton)
         view.addSubview(webView)
         NSLayoutConstraint.activate([
-            webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            modeButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            modeButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            modeButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            modeButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            webView.topAnchor.constraint(equalTo: modeButton.bottomAnchor),
             webView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
             webView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
         ])
-        if let url = Bundle.main.url(forResource: "twist", withExtension: "html", subdirectory: "Web") {
+        appIsActive = UIApplication.shared.applicationState == .active
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(willResignActive(_:)), name: UIApplication.willResignActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(didBecomeActive(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
+        showingSeason = UserDefaults.standard.bool(forKey: modeKey)
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-twist-classic") { showingSeason = false }
+        if args.contains("-twist-season") { showingSeason = true }
+        #endif
+        loadGame()
+    }
+
+    private func loadGame() {
+        let title = showingSeason ? "Classic / 经典版" : "Season 01 / 第一季"
+        modeButton.configuration?.title = title
+        errorLabel?.removeFromSuperview()
+        recoveryCount = 0
+        webView.stopLoading()
+        refreshBootstrap()
+        let entry = showingSeason ? "season01" : "twist"
+        if let url = Bundle.main.url(forResource: entry, withExtension: "html", subdirectory: "Web") {
             let canonicalURL = url.resolvingSymlinksInPath()
             logger.info("Loading bundled game: \(canonicalURL.path, privacy: .public)")
             webView.loadFileURL(canonicalURL, allowingReadAccessTo: canonicalURL.deletingLastPathComponent())
         } else {
             showError("Offline game resources are missing. Please reinstall the app. / 离线资源缺失，请重新安装。")
         }
+    }
+
+    @objc private func willResignActive(_ notification: Notification) {
+        appIsActive = false
+        refreshBootstrap()
+        notifySeasonActivity()
+    }
+
+    @objc private func didBecomeActive(_ notification: Notification) {
+        appIsActive = true
+        refreshBootstrap()
+        notifySeasonActivity()
+    }
+
+    private func notifySeasonActivity() {
+        if webView.url?.lastPathComponent == "season01.html" {
+            webView.evaluateJavaScript("window.dispatchEvent(new CustomEvent('twist-native-active', {detail: \(appIsActive)}));")
+        }
+    }
+
+    private func refreshBootstrap() {
+        let content = webView.configuration.userContentController
+        content.removeAllUserScripts()
+        content.addUserScript(WKUserScript(source: Self.diagnostics, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        var classic = UserDefaults.standard.string(forKey: storageKey) ?? "{}"
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-twist-qa-corrupt") {
+            classic = #"{"twist-reasoning-v1":"7","twist-reflections-v1":"[]","twist-studio-v1":"{broken","runlu-twist-node001-v1":"null","twist-lang":"en"}"#
+        }
+        #endif
+        let season = UserDefaults.standard.string(forKey: seasonStorageKey) ?? "{}"
+        let script = """
+        if (location.pathname.endsWith('/twist.html')) window.__twistNativeSnapshot = \(classic);
+        if (location.pathname.endsWith('/season01.html')) {
+            window.__twistSeasonSnapshot = \(season);
+            window.__twistSeasonInitiallyActive = \(appIsActive);
+        }
+        """
+        content.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+
+    private func saveSeason(_ body: [String: Any]) {
+        let ids = (1...8).map { String(format: "TW-%02d", $0) }
+        guard let progress = body["progress"] as? String, progress.utf8.count < 256,
+              let language = body["language"] as? String, ["en", "zh"].contains(language),
+              let submitted = try? JSONDecoder().decode([String].self, from: Data(progress.utf8)),
+              Array(ids.prefix(submitted.count)) == submitted else { return }
+        // History is monotonic within this namespace; a stale page cannot erase wins.
+        let saved: [String: String]
+        if let json = UserDefaults.standard.string(forKey: seasonStorageKey),
+           let snapshot = try? JSONDecoder().decode([String: String].self, from: Data(json.utf8)) {
+            saved = snapshot
+        } else { saved = [:] }
+        let oldProgress = saved["progress"] ?? "[]"
+        let previous = (try? JSONDecoder().decode([String].self, from: Data(oldProgress.utf8))) ?? []
+        let retained = previous.count > submitted.count && Array(ids.prefix(previous.count)) == previous ? oldProgress : progress
+        guard let data = try? JSONEncoder().encode(["progress": retained, "language": language]),
+              let record = String(data: data, encoding: .utf8) else { return }
+        UserDefaults.standard.set(record, forKey: seasonStorageKey)
+        refreshBootstrap()
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -95,18 +190,17 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         if type == "error", let detail = body["message"] as? String {
             logger.error("JavaScript startup error: \(detail, privacy: .public)")
             showError("Game startup failed. Please reopen the app. / 游戏启动失败，请重新打开。")
-        } else if type == "save", let values = body["values"] as? [String: String],
+        } else if type == "season-save", source.lastPathComponent == "season01.html" {
+            saveSeason(body)
+        } else if type == "save", source.lastPathComponent == "twist.html", let values = body["values"] as? [String: String],
            Set(values.keys).isSubset(of: ["runlu-twist-node001-v1", "runlu-twist-node001-v6", "twist-lang", "twist-reasoning-v1", "twist-reflections-v1", "twist-studio-v1", "twist-verified-pilot-v1", "twist-ordering-v1", "twist-route-order-v1", "twist-classic-content-v6-migrated"]),
            JSONSerialization.isValidJSONObject(values),
            let data = try? JSONSerialization.data(withJSONObject: values), data.count < 65536,
            let string = String(data: data, encoding: .utf8) {
             UserDefaults.standard.set(string, forKey: storageKey)
-            // Subsequent bundled privacy/support navigation must restore the latest snapshot.
-            let content = webView.configuration.userContentController
-            content.removeAllUserScripts()
-            content.addUserScript(WKUserScript(source: Self.diagnostics, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-            content.addUserScript(WKUserScript(source: "window.__twistNativeSnapshot = \(string);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        } else if type == "share", let text = body["text"] as? String, text.count < 2000,
+            refreshBootstrap()
+        } else if type == "share", source.lastPathComponent == "twist.html",
+                  let text = body["text"] as? String, text.count < 2000,
                   presentedViewController == nil {
             // Share text only: never leak the local file:// bundle path or an unpublished preview URL.
             let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
@@ -136,6 +230,14 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         guard presentedViewController == nil else { completionHandler(false); return }
+        if frame.request.url?.lastPathComponent == "season01.html" {
+            let chinese = message.hasPrefix("切换语言")
+            let alert = UIAlertController(title: chinese ? "切换语言" : "Switch language", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: chinese ? "取消" : "Cancel", style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: chinese ? "继续" : "Continue", style: .default) { _ in completionHandler(true) })
+            present(alert, animated: true)
+            return
+        }
         let chinese = message.contains("确定") || message.contains("重置")
         let alert = UIAlertController(title: chinese ? "重置进度" : "Reset progress", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: chinese ? "取消" : "Cancel", style: .cancel) { _ in completionHandler(false) })
@@ -169,8 +271,12 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
             }
         }
         #endif
-        guard let url = webView.url, url.lastPathComponent == "twist.html" else { return }
-        webView.evaluateJavaScript("document.getElementById('question')?.textContent?.trim().length > 0") { [weak self] result, error in
+        guard let entry = webView.url?.lastPathComponent, ["twist.html", "season01.html"].contains(entry) else { return }
+        let readiness = entry == "season01.html"
+            ? "typeof window.__twistSeason !== 'undefined' && !!document.querySelector('#scene h2')"
+            : "document.getElementById('question')?.textContent?.trim().length > 0"
+        if entry == "season01.html" { notifySeasonActivity() }
+        webView.evaluateJavaScript(readiness) { [weak self] result, error in
             guard let self else { return }
             if let error {
                 self.logger.error("JavaScript readiness check failed: \(error.localizedDescription, privacy: .public)")
@@ -192,6 +298,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
     }
 
     private func navigationFailed(_ error: Error) {
+        if (error as NSError).code == NSURLErrorCancelled { return }
         logger.error("Bundled navigation failed: \(error.localizedDescription, privacy: .public)")
         showError("Unable to load the offline game. Please reopen the app. / 离线游戏加载失败，请重新打开。")
     }

@@ -63,7 +63,7 @@ module.exports={createSession};
 define('./season01-scenes.js',function(module,exports,require){
 'use strict';
 // Browser scene adapter. Requires a session and its matching level data.
-function mountScene(root,level,session,lang,onWin){
+function mountScene(root,level,session,lang,onWin,lifecycle){
  const zh=lang==='zh',c=level.config;
  const el=(tag,text,parent=root)=>{const n=document.createElement(tag);if(text)n.textContent=text;parent.append(n);return n;};
  const button=(label,fn,parent=root)=>{const b=el('button',label,parent);b.type='button';b.addEventListener('click',fn);return b;};
@@ -84,9 +84,9 @@ function mountScene(root,level,session,lang,onWin){
  const slider=el('input','',scene);slider.type='range';slider.min=20;slider.max=280;slider.value=140;slider.setAttribute('aria-label',zh?'光源位置':'Light position');
  function move(x){x=Math.max(20,Math.min(280,x));lamp.setAttribute('cx',x);shadow.setAttribute('cx',140+(140-x)*.8);slider.value=x;submit({lamp:x});}
  slider.addEventListener('input',()=>move(Number(slider.value)));
- let pointer=null;lamp.addEventListener('pointerdown',e=>{pointer=e.pointerId;lamp.setPointerCapture(pointer);});
+ let pointer=null;lamp.addEventListener('pointerdown',e=>{if(pointer!==null||!e.isPrimary)return;pointer=e.pointerId;lamp.setPointerCapture(pointer);});
  lamp.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();if(m)move(p.matrixTransform(m.inverse()).x);});
- for(const event of ['pointerup','pointercancel','lostpointercapture'])lamp.addEventListener(event,()=>{pointer=null;});break;}
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])lamp.addEventListener(event,e=>{if(e.pointerId===pointer)pointer=null;});break;}
  case 'proof':{
  const ids=new Set();for(const [i,s] of c.suspects.entries()){const label=el('label','',scene),box=el('input','',label);box.type='checkbox';label.append(document.createTextNode(zh?s+' 是窃贼时本人说谎':s+' would lie if guilty'));box.addEventListener('change',()=>box.checked?ids.add(i):ids.delete(i));}
  button(zh?'提交矛盾证明':'Submit contradiction',()=>submit({ids:[...ids]}),scene);break;}
@@ -113,11 +113,15 @@ function mountScene(root,level,session,lang,onWin){
  const execute=button(zh?'执行指令':'Execute command',()=>{execute.disabled=true;if(submit({deletions:[deleted]})){lamp.textContent='⚫';lamp.setAttribute('aria-label',zh?'灯灭':'Light off');}},scene);execute.disabled=true;break;}
  case 'timer':{
  const toolbar=el('div','',scene),display=el('p','00:30',scene);display.setAttribute('role','timer');
- const start=performance.now();session.timerEvent('start',start);let interval=null,finished=false;
- const controls=[];function finish(action){if(finished)return;const now=performance.now(),state=session.timerEvent(action,now);display.textContent='00:'+String(Math.max(0,Math.ceil((c.durationMs-(now-start))/1000))).padStart(2,'0');if(state==='running')return;finished=true;clearInterval(interval);controls.forEach(b=>b.disabled=true);feedback.textContent=state==='won'?(zh?'挑战完成！':'Challenge complete!'):(zh?'挑战失败。':'Challenge failed.');if(state==='won')onWin();}
+ const start=performance.now(), wallStart=Date.now();session.timerEvent('start',start);let interval=null,finished=false;
+ const controls=[];function finish(action){if(finished)return;const now=performance.now();
+ const interrupted=action==='inactive'||(lifecycle&&!lifecycle.isActive());
+ if(interrupted||(lifecycle&&Date.now()-wallStart>=c.durationMs)) action='red';
+ const state=session.timerEvent(action,now);display.textContent='00:'+String(Math.max(0,Math.ceil((c.durationMs-(now-start))/1000))).padStart(2,'0');if(state==='running')return;finished=true;clearInterval(interval);controls.forEach(b=>b.disabled=true);feedback.textContent=state==='won'?(zh?'挑战完成！':'Challenge complete!'):interrupted?(zh?'计时已中断，请重新挑战。':'Timer interrupted. Restart the challenge.'):(zh?'挑战失败。':'Challenge failed.');if(state==='won')onWin();}
  const pause=button('Ⅱ',()=>finish('pause'),toolbar);pause.setAttribute('aria-label',zh?'暂停':'Pause');controls.push(pause);
  for(const name of (zh?['停止','保持','冻结']:['STOP','HOLD','FREEZE'])){const b=button(name,()=>finish('red'),scene);b.style.background='#a33';b.style.color='white';controls.push(b);}
- interval=setInterval(()=>{if(!root.contains(display)){clearInterval(interval);return;}finish('tick');},100);return ()=>{finished=true;clearInterval(interval);};}
+ const unsubscribe=lifecycle?.onInactive(()=>finish('inactive'));
+ if(!finished)interval=setInterval(()=>{if(!root.contains(display)){clearInterval(interval);return;}finish('tick');},100);return ()=>{finished=true;clearInterval(interval);unsubscribe?.();};}
  default:el('p',zh?'场景尚未接入。':'Scene not integrated yet.',scene);
  }
 }
@@ -126,11 +130,13 @@ if(typeof module!=='undefined')module.exports={mountScene};
 });
 const data=modules['./season01-levels.json'],{createSession}=modules['./season01-session.cjs'],{mountScene}=modules['./season01-scenes.js'];
 const $=id=>document.getElementById(id);let lang='en',index=0,session,cleanup,completed=new Set(),actual=0,showingFinale=false;
-try{const saved=JSON.parse(localStorage.getItem(data.storageKey)||'[]');if(Array.isArray(saved)){for(let i=0;i<data.levels.length&&saved.includes(data.levels[i].id);i++)completed.add(data.levels[i].id);}}catch{}
-function save(){try{localStorage.setItem(data.storageKey,JSON.stringify([...completed]));}catch{}}
+const nativeSeason=window.__twistSeason;
+if(nativeSeason?.language==='zh')lang='zh';
+try{const saved=JSON.parse((nativeSeason?nativeSeason.progress():localStorage.getItem(data.storageKey))||'[]');if(Array.isArray(saved)){for(let i=0;i<data.levels.length&&saved.includes(data.levels[i].id);i++)completed.add(data.levels[i].id);}}catch{}
+function save(){try{const records=JSON.stringify([...completed]);if(nativeSeason)nativeSeason.save(records,lang);else localStorage.setItem(data.storageKey,records);}catch{}}
 function chrome(){const zh=lang==='zh';document.documentElement.lang=lang;document.title=zh?'RUNLU TWIST · 实验赛季 01':'RUNLU TWIST — Experimental Season 01';$('language').textContent=zh?'English':'中文';$('season-label').textContent=zh?'实验赛季 · 第一季':'EXPERIMENTAL · SEASON 01';$('levels').setAttribute('aria-label',zh?'关卡':'Levels');$('actions').hidden=showingFinale;}
 function nav(){ $('levels').replaceChildren();data.levels.forEach((l,i)=>{const b=document.createElement('button');b.textContent=(completed.has(l.id)?'✓ ':'')+(i+1);b.disabled=i>0&&!completed.has(data.levels[i-1].id);b.setAttribute('aria-current',!showingFinale&&i===index?'step':'false');b.onclick=()=>open(i);$('levels').append(b);});if(completed.size===data.levels.length){const b=document.createElement('button');b.textContent=lang==='zh'?'荣誉':'Honors';b.setAttribute('aria-current',showingFinale?'page':'false');b.onclick=finale;$('levels').append(b);}}
 function finale(){showingFinale=true;chrome();if(typeof cleanup==='function')cleanup();cleanup=null;const root=$('scene');root.replaceChildren();const medal=document.createElement('div');medal.setAttribute('aria-hidden','true');medal.textContent='★';Object.assign(medal.style,{color:'#E4D0A8',background:'#203448',border:'3px solid #B49A68',borderRadius:'50%',width:'100px',height:'100px',display:'grid',placeItems:'center',fontSize:'64px',margin:'16px auto'});root.append(medal);const h=document.createElement('h2');h.textContent='TWIST MASTER';root.append(h);const msg=document.createElement('p');msg.textContent=lang==='zh'?'思维破局者 · 八关全部完成':'All eight challenges completed';root.append(msg);const motto=document.createElement('p');motto.textContent=lang==='zh'?'游戏之内，享受思考的乐趣；游戏之外，收获思考的智慧。':'Play for joy. Think beyond the game.';root.append(motto);$('next').disabled=true;$('hint').disabled=true;$('reset').disabled=true;$('note').textContent='';nav();}
-function open(i){if(i<0||i>=data.levels.length||(i>0&&!completed.has(data.levels[i-1].id)))return;showingFinale=false;$('hint').disabled=false;$('reset').disabled=false;if(typeof cleanup==='function')cleanup();index=i;actual=Math.floor(Math.random()*4);session=createSession(i,actual);chrome();$('reset').textContent=lang==='zh'?'重新挑战':'Restart';$('hint').textContent=lang==='zh'?'提示':'Hint';$('next').textContent=lang==='zh'?'下一关':'Next';$('next').disabled=true;$('note').textContent='';nav();cleanup=mountScene($('scene'),data.levels[i],session,lang,()=>{completed.add(data.levels[i].id);save();$('next').disabled=!session.nextEnabled;$('note').textContent=session.text(lang).explanation;nav();if(completed.size===data.levels.length&&i===data.levels.length-1){$('next').textContent=lang==='zh'?'赛季收官':'Season complete';$('next').disabled=false;}});}
-$('reset').onclick=()=>open(index);$('hint').onclick=()=>{$('note').textContent=session.text(lang).hint;};$('next').onclick=()=>{if(session.nextEnabled)open(index+1);else if(session.completed&&completed.size===data.levels.length)finale();};$('language').onclick=()=>{if(showingFinale){lang=lang==='zh'?'en':'zh';finale();return;}if(!confirm(lang==='zh'?'切换语言会重新开始本关，已通关记录保留。继续？':'Switching language restarts this attempt but keeps completed levels. Continue?'))return;lang=lang==='zh'?'en':'zh';open(index);};if(completed.size===data.levels.length)finale();else open(completed.size);
+function open(i){if(i<0||i>=data.levels.length||(i>0&&!completed.has(data.levels[i-1].id)))return;showingFinale=false;$('hint').disabled=false;$('reset').disabled=false;if(typeof cleanup==='function')cleanup();index=i;actual=Math.floor(Math.random()*4);session=createSession(i,actual);chrome();$('reset').textContent=lang==='zh'?'重新挑战':'Restart';$('hint').textContent=lang==='zh'?'提示':'Hint';$('next').textContent=lang==='zh'?'下一关':'Next';$('next').disabled=true;$('note').textContent='';nav();cleanup=mountScene($('scene'),data.levels[i],session,lang,()=>{completed.add(data.levels[i].id);save();$('next').disabled=!session.nextEnabled;$('note').textContent=session.text(lang).explanation;nav();if(completed.size===data.levels.length&&i===data.levels.length-1){$('next').textContent=lang==='zh'?'赛季收官':'Season complete';$('next').disabled=false;}},nativeSeason);}
+$('reset').onclick=()=>open(index);$('hint').onclick=()=>{$('note').textContent=session.text(lang).hint;};$('next').onclick=()=>{if(session.nextEnabled)open(index+1);else if(session.completed&&completed.size===data.levels.length)finale();};$('language').onclick=()=>{if(showingFinale){lang=lang==='zh'?'en':'zh';if(nativeSeason)save();finale();return;}if(!confirm(lang==='zh'?'切换语言会重新开始本关，已通关记录保留。继续？':'Switching language restarts this attempt but keeps completed levels. Continue?'))return;lang=lang==='zh'?'en':'zh';if(nativeSeason)save();open(index);};if(completed.size===data.levels.length)finale();else open(completed.size);
 </script></html>

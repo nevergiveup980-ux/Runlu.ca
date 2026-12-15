@@ -2,6 +2,12 @@ import XCTest
 import UIKit
 
 final class TwistUITests: XCTestCase {
+    private func classicApp() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-twist-classic"]
+        return app
+    }
+
     override func setUpWithError() throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
@@ -11,7 +17,7 @@ final class TwistUITests: XCTestCase {
     }
 
     func testOfflineGameplayPersistenceAndShare() throws {
-        let app = XCUIApplication()
+        let app = classicApp()
         app.launch()
         let english = app.buttons["Reveal answer"]
         let chinese = app.buttons["揭晓答案"]
@@ -42,7 +48,7 @@ extension TwistUITests {
     }
 
     func testLanguageResetAndScreenshots() throws {
-        let app = XCUIApplication()
+        let app = classicApp()
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["Puzzle language"].waitForExistence(timeout: 20) || app.descendants(matching: .any)["题目语言"].waitForExistence(timeout: 5))
         var language = app.descendants(matching: .any)["Puzzle language"].exists ? app.descendants(matching: .any)["Puzzle language"] : app.descendants(matching: .any)["题目语言"]
@@ -105,7 +111,7 @@ extension TwistUITests {
 
 extension TwistUITests {
     func testPrivacyRoundTripPreservesProgress() throws {
-        let app = XCUIApplication()
+        let app = classicApp()
         app.launch()
         XCTAssertTrue(app.buttons["Reveal answer"].waitForExistence(timeout: 15) || app.buttons["揭晓答案"].waitForExistence(timeout: 5))
         let answer = app.buttons["Reveal answer"].exists ? app.buttons["Reveal answer"] : app.buttons["揭晓答案"]
@@ -125,8 +131,8 @@ extension TwistUITests {
 
 extension TwistUITests {
     func testDarkAppearanceScreenshot() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-twist-dark"]
+        let app = classicApp()
+        app.launchArguments += ["-twist-dark"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["Puzzle language"].waitForExistence(timeout: 20) || app.descendants(matching: .any)["题目语言"].waitForExistence(timeout: 5))
         let darkReady = NSPredicate { _, _ in
@@ -159,8 +165,8 @@ final class RemediationUITests: XCTestCase {
     }
 
     func testActualWKFullGameplayAndNativeRecovery() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-twist-qa-suite"]
+        let app = classicApp()
+        app.launchArguments += ["-twist-qa-suite"]
         app.launch()
         let result = app.staticTexts["twist-qa-result"]
         XCTAssertTrue(result.waitForExistence(timeout: 40))
@@ -168,7 +174,7 @@ final class RemediationUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["twist-startup-error"].exists)
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "TWIST-11-actual-WK-suite"; shot.lifetime = .keepAlways; add(shot)
         app.terminate()
-        app.launchArguments = []
+        app.launchArguments = ["-twist-classic"]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["Puzzle language"].waitForExistence(timeout: 20))
         let reflection = app.switches["I settled on my first guess too quickly"]
@@ -190,8 +196,8 @@ final class RemediationUITests: XCTestCase {
     }
 
     func testTouchReasoningReflectionStudioAndLandscape() throws {
-        let app = XCUIApplication(); app.launchArguments=["-twist-qa-suite"];app.launch()
-        XCTAssertTrue(app.staticTexts["twist-qa-result"].waitForExistence(timeout: 40));app.terminate();app.launchArguments=[];app.launch()
+        let app = classicApp(); app.launchArguments += ["-twist-qa-suite"];app.launch()
+        XCTAssertTrue(app.staticTexts["twist-qa-result"].waitForExistence(timeout: 40));app.terminate();app.launchArguments=["-twist-classic"];app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["Puzzle language"].waitForExistence(timeout: 20) || app.descendants(matching: .any)["题目语言"].waitForExistence(timeout: 3))
         // Fresh fixture from the full WK suite is English and has a revealed classic.
         let lens = app.switches["Word meaning"]
@@ -235,7 +241,7 @@ final class RemediationUITests: XCTestCase {
 
 extension RemediationUITests {
     func testCorruptedNativeSaveLaunchesAndAcceptsNewChoices() throws {
-        let app=XCUIApplication();app.launchArguments=["-twist-qa-corrupt"];app.launch()
+        let app=classicApp();app.launchArguments += ["-twist-qa-corrupt"];app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["Puzzle language"].waitForExistence(timeout: 20))
         let lens=app.switches["Hidden assumption"]
         for _ in 0..<7 where !lens.isHittable {app.swipeUp()}
@@ -257,11 +263,11 @@ final class AccessibilityUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
     func testEnglishAndChineseAccessibilityAudit() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-twist-qa-suite"]
+        let app = classicApp()
+        app.launchArguments += ["-twist-qa-suite"]
         app.launch()
         XCTAssertTrue(app.staticTexts["twist-qa-result"].waitForExistence(timeout: 40))
-        app.terminate(); app.launchArguments = []; app.launch()
+        app.terminate(); app.launchArguments = ["-twist-classic"]; app.launch()
         let language = app.descendants(matching: .any)["Puzzle language"]
         XCTAssertTrue(language.waitForExistence(timeout: 20))
         let checks: XCUIAccessibilityAuditType = [.contrast, .hitRegion, .sufficientElementDescription, .dynamicType, .textClipped, .trait]
@@ -310,8 +316,8 @@ final class AccessibilityUITests: XCTestCase {
 
 extension AccessibilityUITests {
     func testLargestDynamicTypeHasNoHorizontalOverflow() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-UIPreferredContentSizeCategoryName", UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue, "-twist-qa-large-type"]
+        let app = classicApp()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue, "-twist-qa-large-type"]
         app.launch()
         let layout = app.staticTexts["twist-qa-result"]
         XCTAssertTrue(layout.waitForExistence(timeout: 30))
@@ -320,5 +326,51 @@ extension AccessibilityUITests {
         XCTAssertTrue(language.exists)
         let shot = XCTAttachment(screenshot: app.screenshot());shot.name="Build4-largest-Dynamic-Type";shot.lifetime = .keepAlways;add(shot)
         XCTAssertFalse(app.staticTexts["twist-startup-error"].exists)
+    }
+}
+
+extension TwistUITests {
+    // Use a disposable install or test simulator: exercises real WKWebView and native persistence.
+    func testSeasonOfflineLanguageRelaunchAndClassicRecord() throws {
+        let app = classicApp()
+        app.launch()
+        let mode = app.buttons["twist-mode-switch"]
+        XCTAssertTrue(mode.waitForExistence(timeout: 20))
+        func classicCounter() -> XCUIElement {
+            app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "(Puzzle |第 )[0-9]{2} / 20( 题)?")).firstMatch
+        }
+        let prior = classicCounter()
+        for _ in 0..<5 where !prior.exists { app.swipeDown() }
+        XCTAssertTrue(prior.waitForExistence(timeout: 10))
+        let priorCounter = prior.label
+        mode.tap()
+        let first = app.buttons.matching(NSPredicate(format: "label == '1' OR label == '✓ 1'")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 15))
+        first.tap()
+        if app.buttons["English"].exists {
+            app.buttons["English"].tap()
+            app.alerts.buttons["继续"].tap()
+        }
+        let correct = app.buttons["The door was already open before today"]
+        XCTAssertTrue(correct.waitForExistence(timeout: 10))
+        if !correct.isHittable { app.swipeUp() }
+        correct.tap()
+        let next = app.buttons["Next"]
+        for _ in 0..<5 where !next.isHittable { app.swipeUp() }
+        XCTAssertTrue(next.isEnabled)
+        next.tap()
+        XCTAssertTrue(app.staticTexts["THE REBELLIOUS SHADOW"].waitForExistence(timeout: 10))
+        for _ in 0..<5 where !app.buttons["中文"].isHittable { app.swipeDown() }
+        app.buttons["中文"].tap()
+        app.alerts.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["不听话的影子"].waitForExistence(timeout: 10))
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(app.buttons["English"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["✓ 1"].exists)
+        mode.tap()
+        XCTAssertTrue(classicCounter().waitForExistence(timeout: 15))
+        XCTAssertEqual(classicCounter().label, priorCounter)
     }
 }

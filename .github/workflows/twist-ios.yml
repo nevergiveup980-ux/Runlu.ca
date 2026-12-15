@@ -1,8 +1,13 @@
 name: TWIST iOS package
 on:
+  push:
+    branches: ['feature/twist-build6-engine']
+    paths: ['ios/RUNLUTwist/**', '.github/workflows/twist-ios.yml']
   pull_request:
     paths: ['ios/RUNLUTwist/**', '.github/workflows/twist-ios.yml']
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   offline-package:
     runs-on: ubuntu-latest
@@ -13,6 +18,8 @@ jobs:
           node-version: '22'
       - run: python3 ios/RUNLUTwist/Scripts/verify-package.py
       - run: node ios/RUNLUTwist/Scripts/test-game-logic.cjs
+      - run: node ios/RUNLUTwist/Scripts/test-season01-all.cjs
+      - run: node ios/RUNLUTwist/Scripts/test-native-season.cjs
       - run: npm install --no-save --no-package-lock @playwright/test
       - run: npx playwright install --with-deps chromium webkit
       - name: Serve bundled iOS game
@@ -28,4 +35,9 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - run: xcodebuild -project ios/RUNLUTwist/RUNLUTwist.xcodeproj -scheme RUNLUTwist -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Build unsigned iPhone Release app
+        run: |
+          set -o pipefail
+          xcodebuild -version | tee xcode-build.log
+          xcodebuild -project ios/RUNLUTwist/RUNLUTwist.xcodeproj -scheme RUNLUTwist -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/twist-build" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a xcode-build.log
+          python3 ios/RUNLUTwist/Scripts/verify-candidate.py "$RUNNER_TEMP/twist-build/Build/Products/Release-iphoneos/RUNLUTwist.app" | tee candidate-verification.json

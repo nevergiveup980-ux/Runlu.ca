@@ -1,6 +1,6 @@
 'use strict';
 // Browser scene adapter. Requires a session and its matching level data.
-function mountScene(root,level,session,lang,onWin){
+function mountScene(root,level,session,lang,onWin,lifecycle){
  const zh=lang==='zh',c=level.config;
  const el=(tag,text,parent=root)=>{const n=document.createElement(tag);if(text)n.textContent=text;parent.append(n);return n;};
  const button=(label,fn,parent=root)=>{const b=el('button',label,parent);b.type='button';b.addEventListener('click',fn);return b;};
@@ -21,9 +21,9 @@ function mountScene(root,level,session,lang,onWin){
  const slider=el('input','',scene);slider.type='range';slider.min=20;slider.max=280;slider.value=140;slider.setAttribute('aria-label',zh?'光源位置':'Light position');
  function move(x){x=Math.max(20,Math.min(280,x));lamp.setAttribute('cx',x);shadow.setAttribute('cx',140+(140-x)*.8);slider.value=x;submit({lamp:x});}
  slider.addEventListener('input',()=>move(Number(slider.value)));
- let pointer=null;lamp.addEventListener('pointerdown',e=>{pointer=e.pointerId;lamp.setPointerCapture(pointer);});
+ let pointer=null;lamp.addEventListener('pointerdown',e=>{if(pointer!==null||!e.isPrimary)return;pointer=e.pointerId;lamp.setPointerCapture(pointer);});
  lamp.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();if(m)move(p.matrixTransform(m.inverse()).x);});
- for(const event of ['pointerup','pointercancel','lostpointercapture'])lamp.addEventListener(event,()=>{pointer=null;});break;}
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])lamp.addEventListener(event,e=>{if(e.pointerId===pointer)pointer=null;});break;}
  case 'proof':{
  const ids=new Set();for(const [i,s] of c.suspects.entries()){const label=el('label','',scene),box=el('input','',label);box.type='checkbox';label.append(document.createTextNode(zh?s+' 是窃贼时本人说谎':s+' would lie if guilty'));box.addEventListener('change',()=>box.checked?ids.add(i):ids.delete(i));}
  button(zh?'提交矛盾证明':'Submit contradiction',()=>submit({ids:[...ids]}),scene);break;}
@@ -50,11 +50,15 @@ function mountScene(root,level,session,lang,onWin){
  const execute=button(zh?'执行指令':'Execute command',()=>{execute.disabled=true;if(submit({deletions:[deleted]})){lamp.textContent='⚫';lamp.setAttribute('aria-label',zh?'灯灭':'Light off');}},scene);execute.disabled=true;break;}
  case 'timer':{
  const toolbar=el('div','',scene),display=el('p','00:30',scene);display.setAttribute('role','timer');
- const start=performance.now();session.timerEvent('start',start);let interval=null,finished=false;
- const controls=[];function finish(action){if(finished)return;const now=performance.now(),state=session.timerEvent(action,now);display.textContent='00:'+String(Math.max(0,Math.ceil((c.durationMs-(now-start))/1000))).padStart(2,'0');if(state==='running')return;finished=true;clearInterval(interval);controls.forEach(b=>b.disabled=true);feedback.textContent=state==='won'?(zh?'挑战完成！':'Challenge complete!'):(zh?'挑战失败。':'Challenge failed.');if(state==='won')onWin();}
+ const start=performance.now(), wallStart=Date.now();session.timerEvent('start',start);let interval=null,finished=false;
+ const controls=[];function finish(action){if(finished)return;const now=performance.now();
+ const interrupted=action==='inactive'||(lifecycle&&!lifecycle.isActive());
+ if(interrupted||(lifecycle&&Date.now()-wallStart>=c.durationMs)) action='red';
+ const state=session.timerEvent(action,now);display.textContent='00:'+String(Math.max(0,Math.ceil((c.durationMs-(now-start))/1000))).padStart(2,'0');if(state==='running')return;finished=true;clearInterval(interval);controls.forEach(b=>b.disabled=true);feedback.textContent=state==='won'?(zh?'挑战完成！':'Challenge complete!'):interrupted?(zh?'计时已中断，请重新挑战。':'Timer interrupted. Restart the challenge.'):(zh?'挑战失败。':'Challenge failed.');if(state==='won')onWin();}
  const pause=button('Ⅱ',()=>finish('pause'),toolbar);pause.setAttribute('aria-label',zh?'暂停':'Pause');controls.push(pause);
  for(const name of (zh?['停止','保持','冻结']:['STOP','HOLD','FREEZE'])){const b=button(name,()=>finish('red'),scene);b.style.background='#a33';b.style.color='white';controls.push(b);}
- interval=setInterval(()=>{if(!root.contains(display)){clearInterval(interval);return;}finish('tick');},100);return ()=>{finished=true;clearInterval(interval);};}
+ const unsubscribe=lifecycle?.onInactive(()=>finish('inactive'));
+ if(!finished)interval=setInterval(()=>{if(!root.contains(display)){clearInterval(interval);return;}finish('tick');},100);return ()=>{finished=true;clearInterval(interval);unsubscribe?.();};}
  default:el('p',zh?'场景尚未接入。':'Scene not integrated yet.',scene);
  }
 }
