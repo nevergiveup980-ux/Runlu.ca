@@ -53,7 +53,7 @@ function mountScene(root,level,session,lang,onWin){
  const start=performance.now();session.timerEvent('start',start);let interval=null,finished=false;
  const controls=[];function finish(action){if(finished)return;const now=performance.now(),state=session.timerEvent(action,now);display.textContent='00:'+String(Math.max(0,Math.ceil((c.durationMs-(now-start))/1000))).padStart(2,'0');if(state==='running')return;finished=true;clearInterval(interval);controls.forEach(b=>b.disabled=true);feedback.textContent=state==='won'?(zh?'挑战完成！':'Challenge complete!'):(zh?'挑战失败。':'Challenge failed.');if(state==='won')onWin();}
  const pause=button('Ⅱ',()=>finish('pause'),toolbar);pause.setAttribute('aria-label',zh?'暂停':'Pause');controls.push(pause);
- for(const name of ['STOP','HOLD','FREEZE']){const b=button(name,()=>finish('red'),scene);b.style.background='#a33';b.style.color='white';controls.push(b);}
+ for(const name of (zh?['停止','保持','冻结']:['STOP','HOLD','FREEZE'])){const b=button(name,()=>finish('red'),scene);b.style.background='#a33';b.style.color='white';controls.push(b);}
  interval=setInterval(()=>{if(!root.contains(display)){clearInterval(interval);return;}finish('tick');},100);return ()=>{finished=true;clearInterval(interval);};}
  default:el('p',zh?'场景尚未接入。':'Scene not integrated yet.',scene);
  }

@@ -346,8 +346,8 @@
         "en": "Pause the challenge timer before it expires without touching any red button."
       },
       "hint": {
-        "zh": "观察挑战区域之外的界面。",
-        "en": "Look beyond the challenge area."
+        "zh": "注意计时器上方的工具栏。",
+        "en": "Look at the toolbar above the timer."
       },
       "explanation": {
         "zh": "使用工具栏的非红色暂停按钮。",
