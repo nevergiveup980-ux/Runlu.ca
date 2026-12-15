@@ -1,13 +1,13 @@
 import XCTest
 import UIKit
 
-final class TwistUITests: XCTestCase {
-    private func classicApp() -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-twist-classic"]
-        return app
-    }
+private func classicApp() -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchArguments = ["-twist-classic"]
+    return app
+}
 
+final class TwistUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
