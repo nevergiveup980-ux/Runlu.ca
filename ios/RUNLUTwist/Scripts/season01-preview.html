@@ -69,7 +69,7 @@ function mountScene(root,level,session,lang,onWin,lifecycle){
  const button=(label,fn,parent=root)=>{const b=el('button',label,parent);b.type='button';b.addEventListener('click',fn);return b;};
  root.replaceChildren();el('h2',level.title[lang]);el('p',level.story[lang]);
  const scene=el('section','');const feedback=el('p','');feedback.setAttribute('role','status');
- function submit(input){const ok=session.submit(input);feedback.textContent=ok?(zh?'挑战完成！':'Challenge complete!'):(zh?'继续探索。':'Keep exploring.');if(ok)onWin();return ok;}
+ function submit(input,why){const ok=session.submit(input);feedback.textContent=ok?(zh?'挑战完成！':'Challenge complete!'):(why?.()??(zh?'继续探索。':'Keep exploring.'));if(ok)onWin();return ok;}
  switch(level.engine){
  case 'choice':{
  const choices=[['closed','箱门一直关闭','The door remained closed'],['already-open','箱门在今天开始前已打开','The door was already open before today'],['deleted','日志被删除','The log was deleted']];
@@ -88,13 +88,42 @@ function mountScene(root,level,session,lang,onWin,lifecycle){
  lamp.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();if(m)move(p.matrixTransform(m.inverse()).x);});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])lamp.addEventListener(event,e=>{if(e.pointerId===pointer)pointer=null;});break;}
  case 'proof':{
- const ids=new Set();for(const [i,s] of c.suspects.entries()){const label=el('label','',scene),box=el('input','',label);box.type='checkbox';label.append(document.createTextNode(zh?s+' 是窃贼时本人说谎':s+' would lie if guilty'));box.addEventListener('change',()=>box.checked?ids.add(i):ids.delete(i));}
- button(zh?'提交矛盾证明':'Submit contradiction',()=>submit({ids:[...ids]}),scene);break;}
+ el('p',zh?'一次只假设一人是窃贼。只判断那个人自己的话：如果与假设矛盾，就勾选该项。这里不是让你选出窃贼。':'Assume one person at a time is the thief. Check only that person’s own statement. Tick the box if it contradicts the assumption. You are not choosing a culprit.',scene);
+ const ids=new Set();for(const [i,s] of c.suspects.entries()){const label=el('label','',scene),box=el('input','',label);box.type='checkbox';label.append(document.createTextNode(zh?s+' 是窃贼时本人说谎':s+' would lie if guilty'));box.addEventListener('change',()=>{box.checked?ids.add(i):ids.delete(i);if(!session.completed)feedback.textContent='';});}
+ button(zh?'提交矛盾证明':'Submit contradiction',()=>submit({ids:[...ids]},()=>zh?'证明还不完整。请逐个核对假设与该人自己的陈述。':'The proof is incomplete. Check each assumption against that person’s own statement.'),scene);scene.append(feedback);break;}
  case 'evidence':{
- const ids=new Set(),excluded=new Set();let spent=0;const balance=el('p','',scene);const update=()=>balance.textContent=(zh?'剩余预算：':'Credits left: ')+(c.budget-spent);update();
- for(const r of c.records){const b=button(r[lang]+' · '+r.cost,()=>{if(ids.has(r.id)||spent+r.cost>c.budget)return;ids.add(r.id);spent+=r.cost;b.disabled=true;el('p',r[lang]+': '+r.people.map(i=>c.suspects[i]).join(', '),scene);update();},scene);}
- for(const [i,name] of c.suspects.entries()){const label=el('label','',scene),box=el('input','',label);box.type='checkbox';label.append(document.createTextNode((zh?'排除 ':'Exclude ')+name));box.addEventListener('change',()=>box.checked?excluded.add(i):excluded.delete(i));}
- button(zh?'提交证据':'Submit evidence',()=>submit({ids:[...ids],excluded:[...excluded]}),scene);break;}
+ const ids=new Set(),excluded=new Set(),buttons=new Map();let spent=0;const balance=el('p','',scene);
+ const files=el('div','',scene);
+ const records=el('ul','',scene);records.hidden=true;
+ function update(){
+  const left=c.budget-spent;
+  balance.textContent=(zh?'剩余预算：':'Credits left: ')+left;
+  for(const r of c.records){
+   const b=buttons.get(r.id),bought=ids.has(r.id),tooExpensive=r.cost>left;
+   b.disabled=bought||tooExpensive;
+   b.textContent=r[lang]+' · '+r.cost+(bought?(zh?' · 已购买':' · Purchased'):tooExpensive?(zh?' · 预算不足':' · Not enough credits'):'');
+   b.style.opacity=b.disabled?'.8':'';
+  }
+ }
+ for(const r of c.records){buttons.set(r.id,button(r[lang]+' · '+r.cost,()=>{
+  if(ids.has(r.id)||spent+r.cost>c.budget)return;
+  ids.add(r.id);spent+=r.cost;records.hidden=false;
+  el('li',r[lang]+': '+r.people.map(i=>c.suspects[i]).join(', '),records);
+  if(!session.completed)feedback.textContent='';update();
+ },files));}update();
+ el('p',zh?'只排除至少有一份已购档案未列出的人。':'Exclude someone only if at least one purchased record does not list them.',scene);
+ for(const [i,name] of c.suspects.entries()){const label=el('label','',scene),box=el('input','',label);box.type='checkbox';label.append(document.createTextNode((zh?'排除 ':'Exclude ')+name));box.addEventListener('change',()=>{box.checked?excluded.add(i):excluded.delete(i);if(!session.completed)feedback.textContent='';});}
+ function explain(){
+  if(!ids.size)return zh?'请先购买档案，再提交排除项。':'Purchase a record before submitting exclusions.';
+  const unsupported=[...excluded].filter(i=>c.records.every(r=>!ids.has(r.id)||r.people.includes(i)));
+  const names=unsupported.map(i=>c.suspects[i]).join(zh?'、':', ');
+  if(unsupported.length){
+   const reset=spent===c.budget?(zh?'预算已用完，可点「重新挑战」换一组档案。':'You’re out of credits. Use Restart to try a different set of records.'):'';
+   return zh?'现有档案还不能排除：'+names+'。'+reset:'The records you bought don’t rule out: '+names+'.'+(reset?' '+reset:'');
+  }
+  return zh?'请依据已购档案排除四人，再提交。':'Use the purchased records to rule out four people, then submit.';
+ }
+ button(zh?'提交证据':'Submit evidence',()=>submit({ids:[...ids],excluded:[...excluded]},explain),scene);scene.append(feedback);break;}
  case 'experiment':{
  const ids=[];let guess=-1;const remaining=el('p','',scene);const buttons=[],choices=[];const update=()=>{remaining.textContent=(zh?'剩余实验：':'Tests left: ')+(c.budget-ids.length);if(ids.length>=c.budget)buttons.forEach(b=>b.disabled=true);};
  for(const [i,[gold,shapes]] of c.cards.entries()){const b=button((gold?'🟨 ':'⬜ ')+shapes.replace(/C/g,'●').replace(/T/g,'▲'),()=>{if(ids.includes(i)||ids.length>=c.budget)return;ids.push(i);b.disabled=true;b.textContent+=' · '+(session.testCard(i)?(zh?'接收':'Accepted'):(zh?'拒绝':'Rejected'));update();},scene);buttons.push(b);}
