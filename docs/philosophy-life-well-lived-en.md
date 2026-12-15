@@ -24,17 +24,17 @@ We can regret an unfulfilled wish without immediately searching for the benefit 
 
 Perhaps fulfilment does not mean ticking every box on the list we once made for ourselves. It means refusing to let the unfinished items become a reason to dismiss the whole of our lives.
 
-## 3. The Work That Went Unnoticed
+## 3. What Our Efforts Gave Us, and What They Cost
 
 Why had the strap of his watch needed replacing so many times? The man remembered the years of catching the early bus. In winter, he would leave before daylight, and sometimes his daughter was asleep by the time he returned. The figures on his pay slips could be tallied; the many weary mornings had left no such record.
 
-Much of the work of living has no definite finishing point. A meal prepared today must be prepared again tomorrow. A sick child needs care, and when the child recovers there are other things to attend to. A repaired machine continues to run, and the person who repaired it is often forgotten.
+He remembered a year when his daughter performed at school. He had missed the performance, but the overtime he worked that month had enabled him to pay an urgent household bill. Looking back, he was glad to have met that expense and sorry not to have been sitting in the audience.
 
-Such efforts deserve recognition not because hardship is inherently noble, but because they sustain people's lives and address particular needs. A household may come through a difficult period safely because of a great deal of this ordinary labour.
+Neither feeling needed to prevail over the other. Paying the bill had been a genuine benefit; missing his daughter's performance had been a genuine loss. One could not replace the other, nor could the loss deprive the benefit of its significance.
 
-Yet sacrifice alone cannot establish that every decision was reasonable. Someone who has long carried more responsibility than they can manage may need a fairer division of work and practical assistance rather than another word of praise. We need not always be the last person to rest in order to establish our worth.
+If what his daughter remembered was the empty seat, her father need not produce his pay slips to correct her memory. The same years can carry different weight for different people. Acknowledging that difference does not mean denying the responsibilities he once carried.
 
-Looking back, we might recognise the labour we once overlooked. Looking ahead, we might identify the burdens that can be shared differently. Honouring what we have given in the past is entirely compatible with protecting the life we have yet to live.
+In looking back on a life, we might record what was gained and what was lost separately, rather than rushing to calculate a balance. Only by recognising the real costs of our efforts can we make more considerate arrangements for the years ahead.
 
 ## 4. Remembering Ourselves While Caring for Others
 
@@ -52,13 +52,13 @@ Sometimes what we need is not a distant journey but a stretch of time whose usef
 
 As the years accumulate, most of us carry memories we would rather not revisit too often: an impatient conversation, a meeting missed through carelessness, or words left unspoken at an important moment.
 
-When confronted with regret, it helps first to distinguish what kind of regret it is. If we have hurt someone and that person remains open to communication, we can try to apologise, make amends or change our behaviour. Forgiveness is not something we are entitled to demand; taking responsibility is still a choice we can make.
+We readily extend a judgement about an event into a judgement about a person. Breaking one promise may persuade us that we have never been reliable; missing one opportunity may drain the colour from decades of effort in our memories. Yet the facts of a particular event and the entirety of a person's experience are not the same subject of judgement.
 
-When regret arises from a missed opportunity, we can consider whether that opportunity exists in another form. Something we once hoped to do with another person may no longer be possible as we imagined it. We can cherish the memory of that hope without insisting that something new must take its place.
+Conversely, a record of good deeds cannot serve as credit against a particular harm. If we have wronged someone, we should respect their feelings and take concrete responsibility when doing so is possible and appropriate. Our other accomplishments cannot discharge that debt for us.
 
-Some regrets admit of no practical remedy. Those who have died will not return, and a day that has passed cannot be lived again. In the face of such realities, grief deserves its own time. It need not be hurried into becoming a lesson about life.
+Some regrets, however, do not imply that anyone did anything wrong. An appointment cancelled because of illness or a reunion that can no longer take place may simply be a gap left by life. We need not mistake grief for guilt in our search for someone to blame.
 
-Regret can remind us of what we cherish, but it has no right to determine, all by itself, who we are. We can acknowledge something we once did wrong without surrendering the remainder of our lives to that single mistake.
+When assessing the past, we can keep our judgement within the bounds of the matter it concerns. We need not minimise a mistake that is ours, nor enlarge a responsibility that is not. We can judge a particular event seriously without passing sentence on an entire life.
 
 ## 6. Judging Our Choices by What We Value
 
