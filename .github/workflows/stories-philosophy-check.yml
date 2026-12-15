@@ -37,6 +37,9 @@ on:
       - 'notes/the-wisdom-of-living-in-season.html'
       - 'docs/philosophy-living-in-season-*.md'
       - 'scripts/check-stories-philosophy-11.mjs'
+      - 'notes/the-fulfilment-of-a-life-well-lived.html'
+      - 'docs/philosophy-life-well-lived-*.md'
+      - 'scripts/check-stories-philosophy-12.mjs'
       - 'sitemap.xml'
       - '.github/workflows/stories-philosophy-check.yml'
   workflow_dispatch:
@@ -68,3 +71,4 @@ jobs:
           node scripts/check-stories-philosophy-09.mjs
           node scripts/check-stories-philosophy-10.mjs
           node scripts/check-stories-philosophy-11.mjs
+          node scripts/check-stories-philosophy-12.mjs
