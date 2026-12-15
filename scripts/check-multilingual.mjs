@@ -99,7 +99,7 @@ for (const file of pages) {
     continue;
   }
   // Research serves complete, independently indexable language editions.
-  const research = rel.match(/^everyday-research\/(index|er-00[12345])(?:-(zh-hant|zh|fr|es))?\.html$/);
+  const research = rel.match(/^everyday-research\/(index|er-00[123457])(?:-(zh-hant|zh|fr|es))?\.html$/);
   if (research) {
     const [, page, slug = 'en'] = research;
     const locale = slug === 'zh-hant' ? 'zh-Hant' : slug;
@@ -107,7 +107,7 @@ for (const file of pages) {
     const nav = edition.match(/<nav class="research-languages"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
     if (!edition.includes(`<html lang="${locale === 'zh' ? 'zh-CN' : locale}">`)) failures.push(`${rel}: incorrect document language`);
     const languages = ['en', 'zh', 'fr', 'es', 'x-default'];
-    if (page === 'index' || page === 'er-005') languages.push('zh-Hant');
+    if (['index', 'er-005', 'er-007'].includes(page)) languages.push('zh-Hant');
     for (const lang of languages) {
       const route = lang === 'en' || lang === 'x-default'
         ? (page === 'index' ? '' : `${page}.html`)

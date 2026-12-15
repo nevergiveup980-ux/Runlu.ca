@@ -1,0 +1,184 @@
+{
+  "id": "ER-007",
+  "version": "1.0",
+  "currency": "CAD",
+  "hypothetical": true,
+  "defaults": {
+    "a": 2000,
+    "o": 200,
+    "h": 2500,
+    "s": 100,
+    "m": 60,
+    "t": 30,
+    "r": 25,
+    "f": 100,
+    "c": 150,
+    "p": 200,
+    "ds": 100,
+    "dm": 30,
+    "dt": 15,
+    "y": 5
+  },
+  "cases": [
+    {
+      "output": "ratio",
+      "overrides": {},
+      "expected": 0.1
+    },
+    {
+      "output": "original",
+      "overrides": {},
+      "expected": 3000
+    },
+    {
+      "output": "allocation",
+      "overrides": {},
+      "expected": 1500
+    },
+    {
+      "output": "cash",
+      "overrides": {},
+      "expected": 1230
+    },
+    {
+      "output": "net",
+      "overrides": {},
+      "expected": 6200
+    },
+    {
+      "output": "space",
+      "overrides": {},
+      "expected": 7500
+    },
+    {
+      "output": "hours",
+      "overrides": {},
+      "expected": 13
+    },
+    {
+      "output": "totalhours",
+      "overrides": {},
+      "expected": 65
+    },
+    {
+      "output": "timevalue",
+      "overrides": {},
+      "expected": 1625
+    },
+    {
+      "output": "payback",
+      "overrides": {},
+      "expected": 0
+    },
+    {
+      "output": "remaining",
+      "overrides": {},
+      "expected": 100
+    },
+    {
+      "output": "housing_cash",
+      "overrides": {},
+      "expected": 0
+    },
+    {
+      "output": "cash",
+      "overrides": {
+        "ds": 0,
+        "dm": 0
+      },
+      "expected": 0
+    },
+    {
+      "output": "net",
+      "overrides": {
+        "ds": 0,
+        "dm": 0,
+        "p": 0
+      },
+      "expected": -150
+    },
+    {
+      "output": "payback",
+      "overrides": {
+        "ds": 0,
+        "dm": 0,
+        "p": 0
+      },
+      "expected": null
+    },
+    {
+      "output": "payback",
+      "overrides": {
+        "p": 0,
+        "c": 1230
+      },
+      "expected": 12
+    },
+    {
+      "output": "space",
+      "overrides": {
+        "f": 0
+      },
+      "expected": 0
+    },
+    {
+      "output": "space",
+      "overrides": {
+        "f": 200
+      },
+      "expected": 15000
+    },
+    {
+      "output": "timevalue",
+      "overrides": {
+        "r": 0
+      },
+      "expected": 0
+    },
+    {
+      "output": "net",
+      "overrides": {
+        "y": 1
+      },
+      "expected": 1280
+    }
+  ],
+  "invalid_cases": [
+    {
+      "a": 0
+    },
+    {
+      "o": 2001
+    },
+    {
+      "f": 201
+    },
+    {
+      "ds": 101
+    },
+    {
+      "dm": 61
+    },
+    {
+      "dt": 31
+    },
+    {
+      "c": -1
+    },
+    {
+      "a": ""
+    },
+    {
+      "y": 0
+    },
+    {
+      "y": 21
+    },
+    {
+      "y": 1.5
+    },
+    {
+      "h": "NaN"
+    }
+  ]
+}
