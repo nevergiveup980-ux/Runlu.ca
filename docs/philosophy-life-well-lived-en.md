@@ -26,7 +26,7 @@ Perhaps fulfilment does not mean ticking every box on the list we once made for 
 
 ## 3. The Work That Went Unnoticed
 
-Why had the strap of his watch needed replacing so many times? The man remembered the years of catching the early bus. In winter, he would leave before daylight, and sometimes the children were asleep by the time he returned. His pay slips could be counted; the many weary mornings had left no such record.
+Why had the strap of his watch needed replacing so many times? The man remembered the years of catching the early bus. In winter, he would leave before daylight, and sometimes his daughter was asleep by the time he returned. The figures on his pay slips could be tallied; the many weary mornings had left no such record.
 
 Much of the work of living has no definite finishing point. A meal prepared today must be prepared again tomorrow. A sick child needs care, and when the child recovers there are other things to attend to. A repaired machine continues to run, and the person who repaired it is often forgotten.
 
@@ -50,7 +50,7 @@ Sometimes what we need is not a distant journey but a stretch of time whose usef
 
 ## 5. Regret Is Not a Verdict on a Life
 
-As the years accumulate, most of us carry memories we would rather not revisit too often: an impatient conversation, an appointment missed through carelessness, or words left unspoken at an important moment.
+As the years accumulate, most of us carry memories we would rather not revisit too often: an impatient conversation, a meeting missed through carelessness, or words left unspoken at an important moment.
 
 When confronted with regret, it helps first to distinguish what kind of regret it is. If we have hurt someone and that person remains open to communication, we can try to apologise, make amends or change our behaviour. Forgiveness is not something we are entitled to demand; taking responsibility is still a choice we can make.
 
