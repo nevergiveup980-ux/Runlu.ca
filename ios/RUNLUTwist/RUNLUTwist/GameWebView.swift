@@ -53,11 +53,13 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
         webView.scrollView.backgroundColor = .systemBackground
         webView.overrideUserInterfaceStyle = overrideUserInterfaceStyle
         webView.translatesAutoresizingMaskIntoConstraints = false
-        webView.scrollView.contentInsetAdjustmentBehavior = .never
-        var modeConfig = UIButton.Configuration.plain()
-        modeConfig.titleAlignment = .center
-        modeButton = UIButton(configuration: modeConfig)
+        modeButton = UIButton(type: .system)
+        modeButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
         modeButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        modeButton.titleLabel?.numberOfLines = 0
+        modeButton.titleLabel?.lineBreakMode = .byWordWrapping
+        modeButton.titleLabel?.textAlignment = .center
+        modeButton.setContentCompressionResistancePriority(.required, for: .vertical)
         modeButton.accessibilityIdentifier = "twist-mode-switch"
         modeButton.addAction(UIAction { [weak self] _ in
             guard let self else { return }
@@ -93,7 +95,8 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKUIDele
 
     private func loadGame() {
         let title = showingSeason ? "Classic / 经典版" : "Season 01 / 第一季"
-        modeButton.configuration?.title = title
+        modeButton.setTitle(title, for: .normal)
+        webView.scrollView.contentInsetAdjustmentBehavior = showingSeason ? .never : .automatic
         errorLabel?.removeFromSuperview()
         recoveryCount = 0
         webView.stopLoading()
