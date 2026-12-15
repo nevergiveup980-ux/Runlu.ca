@@ -2,7 +2,7 @@
 
 ## 1. Un cajón sin trofeos
 
-Una tarde de domingo, un hombre jubilado decidió ordenar el último cajón de su escritorio. Estaba algo atascado y tuvo que tirar de él con ambas manos. Dentro no había medallas ni objetos de gran valor económico: solo un reloj al que había cambiado la correa, unas fotografías antiguas y un cuaderno escrito a medias.
+Una tarde de domingo, un hombre jubilado decidió ordenar el cajón inferior de su escritorio. Estaba algo atascado y tuvo que tirar de él con ambas manos. Dentro no había medallas ni objetos de gran valor económico: solo un reloj al que había cambiado la correa, unas fotografías antiguas y un cuaderno escrito a medias.
 
 En una hoja doblada, una niña había dibujado con ceras a tres personas. Las tres se daban la mano bajo un sol desproporcionadamente grande. Su hija había hecho aquel dibujo cuando era pequeña, aunque él ya no recordaba en qué ocasión se lo había regalado.
 
@@ -26,7 +26,7 @@ Tal vez la plenitud no consista en marcar como cumplidos todos los puntos de nue
 
 ## 3. El esfuerzo que pasó inadvertido
 
-¿Por qué había tenido que cambiar tantas veces la correa de aquel reloj? El hombre recordó los años en que tomaba el autobús temprano cada mañana. En invierno salía de casa antes del amanecer y, al regresar, a veces los niños ya dormían. Las cifras de sus recibos de sueldo podían contabilizarse; tantas mañanas de cansancio no habían dejado constancia alguna.
+¿Por qué había tenido que cambiar tantas veces la correa de aquel reloj? El hombre recordó los años en que tomaba el autobús temprano cada mañana. En invierno salía de casa antes del amanecer y, al regresar, a veces su hija ya dormía. Las cifras de sus recibos de sueldo podían contabilizarse; tantas mañanas de cansancio no habían dejado constancia alguna.
 
 Buena parte del trabajo cotidiano no tiene un final definitivo. La comida preparada hoy dará paso a la de mañana. Un niño enfermo necesita cuidados y, cuando se recupera, aparecen otras tareas. Una máquina reparada vuelve a funcionar y a menudo nadie recuerda a quien la arregló.
 
@@ -44,7 +44,7 @@ A menudo sabemos explicar con facilidad qué necesita nuestra familia y qué exi
 
 Cuidarnos no significa situar nuestros deseos por encima de cualquier responsabilidad. Las decisiones que afectan a los ingresos compartidos, a la seguridad de otras personas o a compromisos ya adquiridos deben hablarse con quienes estén implicados. Más allá de esas obligaciones, nuestro tiempo y nuestra energía no tienen por qué depender enteramente de las decisiones ajenas.
 
-Cuando cada miembro de una familia puede expresar sus necesidades y está dispuesto a escuchar las de los demás, algunos deseos antes considerados egoístas pueden convertirse en cuestiones de organización que todos pueden conversar y resolver juntos.
+Cuando cada miembro de una familia puede expresar sus necesidades y está dispuesto a escuchar las de los demás, algunos deseos antes considerados egoístas pueden convertirse en cuestiones de organización que todos pueden discutir y resolver juntos.
 
 A veces no necesitamos un viaje lejano, sino un rato cuya utilidad no tengamos que justificar ante nadie. Leer unas páginas, caminar junto a un río o terminar una comida sin prisa son maneras de vivir que no necesitan convertirse en logros.
 
@@ -90,7 +90,7 @@ El hombre volvió a doblar el comprobante de la reserva cancelada y lo guardó. 
 
 Colocó el dibujo de su hija en una carpeta limpia y tomó de nuevo el cuaderno inacabado. En una página en blanco escribió la fecha y anotó una observación sencilla: el árbol del patio había perdido todas sus hojas y la luz de la tarde penetraba más adentro del despacho que unos días antes.
 
-Después le envió un mensaje a su hija para preguntarle si tenía tiempo de comer juntos el fin de semana. No mencionó las dificultades de otros años ni le pidió que comprendiera las decisiones que había tomado. Era simplemente la invitación de un padre que deseaba volver a ver a su hija.
+Después le envió un mensaje a su hija para preguntarle si podían comer juntos el fin de semana. No mencionó las dificultades de otros años ni le pidió que comprendiera las decisiones que había tomado. Era simplemente la invitación de un padre que deseaba volver a ver a su hija.
 
 El cajón estaba por fin ordenado. El hombre no había encontrado en él una respuesta capaz de resumir su existencia. Cada objeto conservaba un fragmento de tiempo, con sus alegrías, sus decepciones y muchas cosas que no admitían una clasificación sencilla.
 
