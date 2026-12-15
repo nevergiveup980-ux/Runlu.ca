@@ -1,0 +1,374 @@
+[
+  {
+    "i": 1,
+    "slug": "life-is-a-quiet-struggle-against-disorder",
+    "sha": "7c98e942f63326378c2870e913454f8a866d75d4",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "Life Is a Quiet Struggle Against Disorder",
+        "sections": 8,
+        "p": 62
+      },
+      {
+        "lang": "zh",
+        "title": "人生是一场与无序的温柔较量",
+        "sections": 8,
+        "p": 58
+      },
+      {
+        "lang": "fr",
+        "title": "La vie, une douce lutte contre le désordre",
+        "sections": 8,
+        "p": 62
+      },
+      {
+        "lang": "es",
+        "title": "La vida es una lucha serena contra el desorden",
+        "sections": 8,
+        "p": 62
+      }
+    ]
+  },
+  {
+    "i": 2,
+    "slug": "true-wealth-is-the-freedom-to-choose",
+    "sha": "dcb86b17e6cd92ee08b96850b216c05e708bf418",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "True Wealth Is the Freedom to Choose",
+        "sections": 8,
+        "p": 58
+      },
+      {
+        "lang": "zh",
+        "title": "人生真正的富有，是拥有选择的自由",
+        "sections": 8,
+        "p": 58
+      },
+      {
+        "lang": "fr",
+        "title": "La véritable richesse, c’est la liberté de choisir",
+        "sections": 8,
+        "p": 58
+      },
+      {
+        "lang": "es",
+        "title": "La verdadera riqueza es la libertad de elegir",
+        "sections": 8,
+        "p": 58
+      }
+    ]
+  },
+  {
+    "i": 3,
+    "slug": "the-art-of-letting-go",
+    "sha": "22dc6b89bafc8a8886e84bb3120b16bf3362b832",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "The Art of Letting Go",
+        "sections": 8,
+        "p": 43
+      },
+      {
+        "lang": "zh",
+        "title": "人生最难的，不是得到，而是懂得放下",
+        "sections": 8,
+        "p": 43
+      },
+      {
+        "lang": "fr",
+        "title": "L’art de lâcher prise",
+        "sections": 8,
+        "p": 43
+      },
+      {
+        "lang": "es",
+        "title": "El arte de dejar ir",
+        "sections": 8,
+        "p": 43
+      }
+    ]
+  },
+  {
+    "i": 4,
+    "slug": "the-goodbyes-we-never-notice",
+    "sha": "3f07046349370d18a76b4855a33ed8726a56ebad",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "The Goodbyes We Never Notice",
+        "sections": 8,
+        "p": 49
+      },
+      {
+        "lang": "zh",
+        "title": "我们以为来日方长，其实人生处处都是告别",
+        "sections": 8,
+        "p": 49
+      },
+      {
+        "lang": "fr",
+        "title": "Les adieux que nous ne remarquons pas",
+        "sections": 8,
+        "p": 49
+      },
+      {
+        "lang": "es",
+        "title": "Las despedidas que no advertimos",
+        "sections": 8,
+        "p": 49
+      }
+    ]
+  },
+  {
+    "i": 5,
+    "slug": "an-ordinary-life-is-not-a-failed-life",
+    "sha": "da33c6592fae62746f3bbd29a6cbd99a4e63c06e",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "An Ordinary Life Is Not a Failed Life",
+        "sections": 8,
+        "p": 53
+      },
+      {
+        "lang": "zh",
+        "title": "平凡不是失败，认真生活就是一种成就",
+        "sections": 8,
+        "p": 53
+      },
+      {
+        "lang": "fr",
+        "title": "Une vie ordinaire n’est pas une vie ratée",
+        "sections": 8,
+        "p": 53
+      },
+      {
+        "lang": "es",
+        "title": "Una vida corriente no es una vida fracasada",
+        "sections": 8,
+        "p": 53
+      }
+    ]
+  },
+  {
+    "i": 6,
+    "slug": "something-to-love-something-to-live-for",
+    "sha": "932081faaae7618fc8070729323c628016493d09",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "Something to Love, Something to Live For",
+        "sections": 8,
+        "p": 47
+      },
+      {
+        "lang": "zh",
+        "title": "人生最好的状态，是心有所爱，事有所为",
+        "sections": 8,
+        "p": 47
+      },
+      {
+        "lang": "fr",
+        "title": "Quelque chose à aimer, une raison de vivre",
+        "sections": 8,
+        "p": 47
+      },
+      {
+        "lang": "es",
+        "title": "Algo que amar, algo por lo que vivir",
+        "sections": 8,
+        "p": 47
+      }
+    ]
+  },
+  {
+    "i": 7,
+    "slug": "close-yet-free",
+    "sha": "f6d67a978141adfaad4a080c4a56c93898b04703",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "Close, Yet Free to Be Ourselves",
+        "sections": 8,
+        "p": 43
+      },
+      {
+        "lang": "zh",
+        "title": "人与人之间最舒服的关系，是亲近而不失分寸",
+        "sections": 8,
+        "p": 43
+      },
+      {
+        "lang": "fr",
+        "title": "Proches, sans cesser d’être soi-même",
+        "sections": 8,
+        "p": 43
+      },
+      {
+        "lang": "es",
+        "title": "Cerca, sin dejar de ser nosotros mismos",
+        "sections": 8,
+        "p": 43
+      }
+    ]
+  },
+  {
+    "i": 8,
+    "slug": "making-peace-with-imperfection",
+    "sha": "9b0e37164cd9226533c735d62a0b67f658564b77",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "True Maturity Is Making Peace with Imperfection",
+        "sections": 8,
+        "p": 39
+      },
+      {
+        "lang": "zh",
+        "title": "真正的成熟，是允许生活有不完美",
+        "sections": 8,
+        "p": 39
+      },
+      {
+        "lang": "fr",
+        "title": "La vraie maturité, c’est accepter l’imperfection de la vie",
+        "sections": 8,
+        "p": 39
+      },
+      {
+        "lang": "es",
+        "title": "La verdadera madurez es aceptar la imperfección de la vida",
+        "sections": 8,
+        "p": 39
+      }
+    ]
+  },
+  {
+    "i": 9,
+    "slug": "stop-trying-to-prove-ourselves",
+    "sha": "b68c411153005c0e219efa61e31aa2423571044d",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "True Peace Begins When We Stop Trying to Prove Ourselves",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "zh",
+        "title": "人生的从容，是不再急于向别人证明自己",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "fr",
+        "title": "La sérénité commence quand nous cessons de vouloir faire nos preuves",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "es",
+        "title": "La serenidad comienza cuando dejamos de intentar demostrar nuestro valor",
+        "sections": 8,
+        "p": 41
+      }
+    ]
+  },
+  {
+    "i": 10,
+    "slug": "the-courage-to-begin-again",
+    "sha": "3029f2dced6aa66e51f0c955fda065a22d65ce94",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "The Courage to Begin Again",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "zh",
+        "title": "人生下半场，最珍贵的是重新开始的勇气",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "fr",
+        "title": "Le courage de recommencer",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "es",
+        "title": "El valor de volver a empezar",
+        "sections": 8,
+        "p": 41
+      }
+    ]
+  },
+  {
+    "i": 11,
+    "slug": "the-wisdom-of-living-in-season",
+    "sha": "efc452c03150587ab4cccfbfacf01c8fa87cd88d",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "The Wisdom of Living in Season",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "zh",
+        "title": "人生真正的智慧，是懂得在不同的季节做不同的事",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "fr",
+        "title": "La sagesse de vivre au rythme des saisons",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "es",
+        "title": "La sabiduría de vivir al ritmo de las estaciones",
+        "sections": 8,
+        "p": 41
+      }
+    ]
+  },
+  {
+    "i": 12,
+    "slug": "the-fulfilment-of-a-life-well-lived",
+    "sha": "85a4d6f11b36287aaa051d3fc7743e679befcff0",
+    "editions": [
+      {
+        "lang": "en",
+        "title": "The Fulfilment of a Life Well Lived",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "zh",
+        "title": "人生最大的圆满，是不辜负自己的这一生",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "fr",
+        "title": "L’accomplissement d’une vie pleinement vécue",
+        "sections": 8,
+        "p": 41
+      },
+      {
+        "lang": "es",
+        "title": "La plenitud de una vida bien vivida",
+        "sections": 8,
+        "p": 41
+      }
+    ]
+  }
+]
