@@ -2,7 +2,7 @@
 
 ## 1. Un tiroir sans trophées
 
-Un dimanche après-midi, un homme à la retraite décida de ranger le dernier tiroir de son bureau. Le bois résistait un peu ; il dut tirer des deux mains. À l’intérieur, ni médaille ni objet de grande valeur : une montre dont le bracelet avait été remplacé, quelques photographies anciennes et un carnet à moitié rempli.
+Un dimanche après-midi, un homme à la retraite décida de ranger le tiroir du bas de son bureau. Le bois résistait un peu ; il dut tirer des deux mains. À l’intérieur, ni médaille ni objet de grande valeur : une montre dont le bracelet avait été remplacé, quelques photographies anciennes et un carnet à moitié rempli.
 
 Sur une feuille pliée, un enfant avait dessiné trois personnages au crayon de cire. Ils se tenaient par la main sous un soleil démesurément grand. Sa fille avait fait ce dessin lorsqu’elle était petite. Il ne se souvenait plus du jour où elle le lui avait offert.
 
@@ -26,7 +26,7 @@ L’accomplissement ne consiste peut-être pas à cocher toutes les cases de la 
 
 ## 3. Les efforts que personne n’a remarqués
 
-Pourquoi avait-il fallu remplacer plusieurs fois le bracelet de cette montre ? L’homme se rappela les années où il prenait chaque matin le premier autobus. En hiver, il quittait la maison avant le lever du jour ; à son retour, les enfants dormaient parfois déjà. Les chiffres de ses bulletins de salaire étaient vérifiables, mais tant de matins de fatigue n’avaient laissé aucune trace.
+Pourquoi avait-il fallu remplacer plusieurs fois le bracelet de cette montre ? L’homme se rappela les années où il prenait chaque matin le premier autobus. En hiver, il quittait la maison avant le lever du jour ; à son retour, sa fille dormait parfois déjà. Les chiffres de ses bulletins de salaire étaient vérifiables, mais tant de matins de fatigue n’avaient laissé aucune trace.
 
 Une grande partie du travail quotidien ne connaît pas de terme définitif. Le repas préparé aujourd’hui sera suivi de celui de demain. Un enfant malade réclame des soins, puis, une fois guéri, d’autres tâches nous attendent. Une machine réparée reprend son service, et l’on oublie souvent la personne qui l’a remise en état.
 
@@ -66,7 +66,7 @@ Lorsque nous regardons en arrière, nous disposons d’informations que nous n�
 
 Mais la personne que nous étions ne bénéficiait pas du recul dont nous disposons aujourd’hui. Elle devait décider en fonction de ses revenus, de ses connaissances, de sa situation familiale et de sa compréhension nécessairement limitée de l’avenir. Pour apprécier une décision ancienne, il faut considérer ses conséquences autant que les possibilités réellement accessibles au moment du choix.
 
-Il ne s’agit pas de trouver des excuses à toutes nos erreurs. Si nous savions qu’une décision risquait de causer à autrui un tort évitable et que nous l’avons néanmoins prise, notre prospérité ultérieure ne suffit pas à en démontrer la justesse.
+Il ne s’agit pas de trouver des excuses à toutes nos erreurs. Si nous savions qu’une décision causerait à autrui un tort évitable et que nous l’avons néanmoins prise, notre prospérité ultérieure ne suffit pas à en démontrer la justesse.
 
 À l’inverse, une décision mûrement réfléchie, soucieuse de concilier différentes responsabilités, peut aboutir à un résultat malheureux à cause d’un événement imprévu. Les conséquences méritent d’être examinées et les responsabilités d’être clarifiées, mais la chance n’est pas toujours un indice de la valeur morale d’une personne.
 
