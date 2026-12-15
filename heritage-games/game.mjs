@@ -1,5 +1,5 @@
-import { lessons } from './tutorial.mjs';
-import { blockStart, herdStart, moves, apply, choose, outcome, actor, herdTurn, herdChaser } from './rhg006.mjs';
+import { lessons, threeMoveLessons } from './tutorial.mjs';
+import { blockStart, herdStart, moves, apply, choose, outcome, actor, herdTurn, herdChaser, HERD_THREE } from './rhg006.mjs';
 import { boardMarkup } from './board.mjs';
 import { copy, locales, translate } from './language.mjs';
 
@@ -34,8 +34,8 @@ function useFallbackLocale() {
 
 function init() {
   const herd = document.body.dataset.game === 'herd';
-  const start = herd ? herdStart : blockStart;
-  const course = lessons[herd ? 'herd' : 'block'];
+  const start = herd ? () => herdStart(HERD_THREE) : blockStart;
+  const course = herd ? [...lessons.herd, ...threeMoveLessons] : lessons.block;
   const el = id => document.getElementById(id);
   const board = el('board');
   let history = [start()];
