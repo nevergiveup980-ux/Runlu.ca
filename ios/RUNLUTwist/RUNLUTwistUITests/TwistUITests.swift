@@ -65,7 +65,7 @@ extension TwistUITests {
             XCTAssertTrue(app.descendants(matching: .any)["Puzzle language"].waitForExistence(timeout: 10))
             language = app.descendants(matching: .any)["Puzzle language"]
         }
-        XCTAssertTrue(app.staticTexts["Think first. Reveal the answer. See if you got it right. Twenty puzzles, free to play—no account needed."].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Try reasoning first, reveal the answer, then record whether you solved it. Twenty puzzles, free to play—no account needed."].waitForExistence(timeout: 10))
         XCTAssertEqual(app.textFields.count, 0)
         app.swipeDown()
         capture(app, "01-actual-game-English")
@@ -79,7 +79,7 @@ extension TwistUITests {
             app.buttons["简体中文"].tap()
         }
         XCTAssertTrue(app.buttons["揭晓答案"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["先想一想，再揭晓答案，看看自己是否答对。共20道脑洞题，免费游玩，无需注册。"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["先尝试推理，再揭晓答案，并自行记录是否想对。共20道题，免费游玩，无需注册。"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.textFields.count, 0)
         capture(app, "02-actual-game-Chinese")
         app.terminate()
@@ -214,24 +214,25 @@ final class RemediationUITests: XCTestCase {
         XCTAssertTrue(blue.exists);blue.tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format:"label BEGINSWITH %@", "Correct deduction.")).firstMatch.waitForExistence(timeout: 5))
         XCUIDevice.shared.orientation = .landscapeLeft
-        // Wait for the rotated frame, then perform a gesture to settle accessibility geometry.
-        expectation(for: NSPredicate { _, _ in app.frame.width > app.frame.height }, evaluatedWith: nil)
+        // Wait for the app and WebView to rotate. Scroll toward the actual button,
+        // not unconditionally toward the footer; WebKit preserves the pre-rotation position.
+        let web = app.webViews.firstMatch
+        expectation(for: NSPredicate { _, _ in
+            app.frame.width > app.frame.height && web.frame.width > web.frame.height
+        }, evaluatedWith: nil)
         waitForExpectations(timeout: 10)
-        app.swipeUp()
-        // Exercise a control after rotation so screenshots cannot capture the animation.
-        let before = XCTAttachment(screenshot: app.screenshot()); before.name="TWIST-11-stable-landscape-before-navigation"; before.lifetime = .keepAlways; add(before)
         let next = app.buttons["Next challenge →"]
-        // iOS 26.5 WebKit can report an invalid AX activation point after rotation.
-        // Use its actual frame, scroll it into the visible window, and verify the resulting navigation.
-        let bounds = app.frame
-        for _ in 0..<7 {
-            let frame = next.frame
-            if bounds.contains(frame) && frame.width > 0 && frame.height > 0 { break }
-            app.swipeUp()
+        XCTAssertTrue(next.waitForExistence(timeout: 10))
+        for attempt in 0..<10 where !next.isHittable {
+            let f = next.frame
+            let viewport = web.frame.intersection(app.frame)
+            if !f.isEmpty && f.midY < viewport.midY { web.swipeDown(velocity: .slow) }
+            else if !f.isEmpty && f.midY >= viewport.midY { web.swipeUp(velocity: .slow) }
+            else if attempt < 5 { web.swipeUp(velocity: .slow) }
+            else { web.swipeDown(velocity: .slow) }
         }
-        let frame = next.frame
-        // AX may expose a partially clipped frame after rotation; the navigation assertion below is authoritative.
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX-bounds.minX, dy: frame.midY-bounds.minY)).tap()
+        XCTAssertTrue(next.isEnabled && next.isHittable, "Next challenge must be accessible in landscape")
+        next.tap()
         XCTAssertTrue(app.staticTexts["Challenge 2 / 10"].waitForExistence(timeout: 10))
         app.swipeDown()
         let shot = XCTAttachment(screenshot: app.screenshot());shot.name="TWIST-11-landscape-Studio";shot.lifetime = .keepAlways;add(shot)

@@ -1,5 +1,6 @@
 from pathlib import Path
-import json,plistlib,re,sys,runpy
+import argparse
+import json,plistlib,re,runpy
 r=Path(__file__).resolve().parents[1]
 s=(r/'RUNLUTwist/Web/twist.html').read_text()
 assert 'connect-src' not in s and "default-src 'none'" in s
@@ -37,13 +38,20 @@ build = re.search(r"CURRENT_PROJECT_VERSION: '([0-9]+)'", settings)[1]
 assert set(re.findall(r'CURRENT_PROJECT_VERSION = (\d+);', pbx)) == {build}
 for p in [r/'RUNLUTwist/Info.plist',r/'RUNLUTwist/PrivacyInfo.xcprivacy']:
     plistlib.loads(p.read_bytes())
-d=json.loads((r/'Release/app-store-metadata.json').read_text())
+parser = argparse.ArgumentParser(description="Validate bundled TWIST resources and optional archive.")
+parser.add_argument("archive", type=Path, nargs="?")
+parser.add_argument("--metadata", type=Path, default=r/'Release/app-store-metadata.json',
+                    help="Explicit versioned listing file for the candidate (historical metadata stays unchanged).")
+args = parser.parse_args()
+d=json.loads(args.metadata.read_text())
+if args.archive:
+    assert d["build"] == build, f'Listing build {d["build"]} does not match project build {build}'
 for locale,v in d['localizations'].items():
     for field,limit in [('name',30),('subtitle',30),('promotionalText',170),('description',4000),('keywords',100)]:
         assert len(v[field])<=limit,(locale,field)
 assert (r/'RUNLUTwist/Assets.xcassets/AppIcon.appiconset/AppIcon.png').exists()
-if len(sys.argv)>1:
-    archive=Path(sys.argv[1])
+if args.archive:
+    archive=args.archive
     apps=list((archive/'Products/Applications').glob('*.app/Info.plist'))
     assert len(apps)==1,'Expected one application in archive'
     info=plistlib.loads(apps[0].read_bytes())

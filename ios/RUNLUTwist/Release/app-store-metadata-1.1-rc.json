@@ -1,0 +1,39 @@
+{
+  "bundleId": "ca.runlu.twist",
+  "sku": "RUNLU-TWIST-IOS-001",
+  "primaryCategory": "GAMES",
+  "secondaryCategory": "ENTERTAINMENT",
+  "copyright": "2026 RUNLU",
+  "supportURL": "https://runlu.ca/support.html",
+  "privacyURL": "https://runlu.ca/twist-privacy.html",
+  "appleID": "6826695667",
+  "privacyLabelProposal": "Data Not Collected",
+  "tracking": false,
+  "advertising": false,
+  "loginRequired": false,
+  "inAppPurchases": false,
+  "exportComplianceProposal": "No non-exempt encryption; only Apple system frameworks",
+  "version": "1.1",
+  "build": "6",
+  "draftOnly": true,
+  "releaseMode": "Manual",
+  "localizations": {
+    "en-US": {
+      "name": "RUNLU TWIST",
+      "subtitle": "Bilingual Logic Puzzles",
+      "promotionalText": "Solve eight interactive puzzles, then revisit the classic collection. Play offline in English or Simplified Chinese.",
+      "description": "Explore a logic puzzle in more than one way. Season 01 offers eight interactive challenges with answers checked by the game. Shift a light to guide its shadow, compare clues within a budget, and deduce a machine’s hidden rule. Correct solutions unlock the next challenge.\n\nThe classic collection is still included. Try a clue, reveal the explanation and record whether you thought of the answer. Classic exploration points reflect participation, not verified correctness.\n\nPlay offline in English or Simplified Chinese. Season and classic progress are saved separately on your iPhone. No account, ads or in-app purchases are required.",
+      "keywords": "logic,puzzle,deduction,riddle,brain teaser,offline,bilingual,Chinese",
+      "whatsNew": "Season 01 introduces eight interactive logic challenges with checked solutions and sequential unlocks. The classic collection remains available with its own local progress."
+    },
+    "zh-Hans": {
+      "name": "RUNLU TWIST 润庐脑洞",
+      "subtitle": "中英双语 · 离线逻辑谜题",
+      "promotionalText": "八道互动逻辑挑战，还有经典题库。支持简体中文和英文，离线可玩。",
+      "description": "换个思路，再解一道谜题。第一季提供八道由系统判分的互动挑战：移动光源引导影子，在有限预算内核对线索，或找出机器背后的隐藏规则。答对即可解锁下一关。\n\n经典题库仍保留。先想一想，查看提示或揭晓解析，再记录自己的判断。经典版的探索积分反映参与进度，不代表答对。\n\n支持简体中文与英文。所有题目均可离线游玩，两套进度分别保存在 iPhone 上。无需注册，没有广告或内购。",
+      "keywords": "推理,谜题,脑筋急转弯,益智,离线,双语,简体中文,英语",
+      "whatsNew": "第一季新增八道互动逻辑题，系统判分，答对解锁下一关。经典题库与旧进度独立保留。"
+    }
+  },
+  "reviewNotes": "No account is required. Choose Season 01 at the top of the Classic screen. In the first puzzle, a correct deduction unlocks the next challenge. On the shadow puzzle, drag the yellow light or use the accessible slider until the entire shadow fits in the gold zone. Later challenges include budgeting clue purchases, testing competing rules, and using a timer control without pressing red buttons. Use Classic to return to the existing collection. All gameplay works offline; Season 01 and Classic progress are stored separately."
+}

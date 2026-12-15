@@ -270,8 +270,8 @@
         "en": "THE LAST TICKET"
       },
       "story": {
-        "zh": "打开三道门，每道门消耗一张有效的对应颜色通行证。完成后至少保留一张未使用的有效通行证。",
-        "en": "Unlock all three doors. Each consumes one valid matching ticket. Finish with at least one valid unused ticket."
+        "zh": "打开三道门，每道门消耗一张可用于该门的有效通行证。完成后至少保留一张未使用的有效通行证。",
+        "en": "Unlock all three doors. Each consumes one valid ticket that can open that door. Finish with at least one valid unused ticket."
       },
       "hint": {
         "zh": "检查场景中尚未打开的物品。",
