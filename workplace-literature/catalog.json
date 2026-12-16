@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "series": "RUNLU WORKPLACE LITERATURE",
+  "editions": [
+    "en",
+    "zh",
+    "zh-Hant",
+    "fr",
+    "es"
+  ],
+  "articles": [
+    {
+      "id": "RWL-001",
+      "status": "publication-candidate",
+      "slug": "rwl-001",
+      "titles": {
+        "en": "I Still Need My Job, but I No Longer Fear Losing It",
+        "zh": "我依然需要工作，却不再害怕失去工作",
+        "zh-Hant": "我依然需要工作，卻不再害怕失去工作",
+        "fr": "J’ai toujours besoin de travailler, mais je ne crains plus de perdre mon emploi",
+        "es": "Sigo necesitando mi trabajo, pero ya no temo perderlo"
+      }
+    }
+  ]
+}
