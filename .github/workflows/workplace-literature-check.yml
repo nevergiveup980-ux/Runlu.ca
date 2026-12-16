@@ -7,6 +7,7 @@ on:
       - 'notes.html'
       - 'sitemap.xml'
       - 'scripts/check-workplace-literature.mjs'
+      - 'scripts/build-workplace-literature-index.mjs'
       - '.github/workflows/workplace-literature-check.yml'
   workflow_dispatch:
 permissions:
@@ -19,4 +20,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node scripts/build-workplace-literature-index.mjs --check
       - run: node scripts/check-workplace-literature.mjs
