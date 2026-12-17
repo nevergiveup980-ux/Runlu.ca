@@ -1,0 +1,40 @@
+// Release requires verified public media URLs AND explicit approval. Never put secrets here.
+export const release = Object.freeze({
+  streamingApproved: false,
+  downloadApproved: false,
+  video: null,
+  poster: null,
+  videoDownload: null,
+  audioDownload: null
+});
+export function publicMedia(value) {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.origin === "https://media.runlu.ca" && !url.username && !url.password &&
+      /^\/(videos|audio|images|downloads)\/2026\/[a-z0-9][a-z0-9.-]*\.(mp4|mp3|jpg|webp)$/.test(url.pathname) &&
+      !url.search && !url.hash;
+  } catch { return false; }
+}
+const ready = release.streamingApproved === true && publicMedia(release.video);
+const entry = document.querySelector("#music-video-entry");
+if (entry) entry.hidden = !ready;
+const player = document.querySelector("#mv-player");
+if (player && ready) {
+  const video = document.querySelector("#mv-video");
+  if (publicMedia(release.poster)) video.poster = release.poster;
+  video.src = release.video;
+  video.addEventListener("error", () => { document.querySelector("#mv-error").hidden = false; });
+  player.hidden = false;
+  document.querySelector("#mv-pending").hidden = true;
+  // Download objects must have server-side Content-Disposition: attachment.
+  if (release.downloadApproved === true) {
+    for (const [id, url] of [["mv-download-video", release.videoDownload], ["mv-download-audio", release.audioDownload]]) {
+      if (!publicMedia(url)) continue;
+      const a = document.getElementById(id);
+      a.href = url;
+      a.hidden = false;
+      document.getElementById("mv-downloads").hidden = false;
+    }
+  }
+}
