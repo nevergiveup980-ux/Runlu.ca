@@ -98,6 +98,26 @@ for (const file of pages) {
     if ((edition.match(/href="\.\.\/short-fiction\.html"/g)||[]).length !== 2) failures.push(rel + ': missing shelf return links');
     continue;
   }
+  // Workplace Literature uses complete independent editions, including Traditional Chinese.
+  const workplace = rel.match(/^(workplace-literature(?:\/rwl-\d{3})?)(?:-(zh-Hant|zh|fr|es))?\.html$/);
+  if (workplace) {
+    const [, stem, locale = 'en'] = workplace;
+    const edition = fs.readFileSync(file, 'utf8');
+    const nav = edition.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
+    if (!edition.includes('<html lang="' + locale + '">')) failures.push(rel + ': incorrect document language');
+    for (const lang of ['en','zh','zh-Hant','fr','es']) {
+      const target = stem + (lang === 'en' ? '' : '-' + lang) + '.html';
+      const filename = path.basename(target);
+      if (!fs.existsSync(path.join(root,target))) failures.push(rel + ': missing edition ' + target);
+      if (!edition.includes('rel="alternate" hreflang="' + lang + '" href="https://runlu.ca/' + target + '"')) failures.push(rel + ': missing alternate ' + lang);
+      const links = [...nav.matchAll(/<a\b[^>]*>/g)].map(m=>m[0]).filter(tag=>tag.includes('hreflang="' + lang + '"') && tag.includes('href="' + filename + '"'));
+      if (links.length !== 1 || links[0]?.includes('aria-current="page"') !== (lang === locale)) failures.push(rel + ': incorrect edition link ' + lang);
+    }
+    if ((nav.match(/aria-current="page"/g)||[]).length !== 1) failures.push(rel + ': expected one active edition');
+    if (!edition.includes('rel="canonical" href="https://runlu.ca/' + rel + '"')) failures.push(rel + ': missing self canonical');
+    if (/noindex/i.test(edition)) failures.push(rel + ': edition must be indexable');
+    continue;
+  }
   // Research serves complete, independently indexable language editions.
   const research = rel.match(/^everyday-research\/(index|er-00[12345])(?:-(zh-hant|zh|fr|es))?\.html$/);
   if (research) {
