@@ -1,8 +1,9 @@
 // Release requires verified public media URLs AND explicit approval. Never put secrets here.
 export const release = Object.freeze({
-  streamingApproved: false,
+  streamingApproved: true,
   downloadApproved: false,
-  video: null,
+  video: "https://media.runlu.ca/videos/2026/half-a-life-of-storms-lyric-mv-v1-1.mp4",
+  audio: "https://media.runlu.ca/videos/2026/half-a-life-of-storms.mp3",
   poster: null,
   videoDownload: null,
   audioDownload: null
@@ -27,6 +28,13 @@ if (player && ready) {
   video.addEventListener("error", () => { document.querySelector("#mv-error").hidden = false; });
   player.hidden = false;
   document.querySelector("#mv-pending").hidden = true;
+  const videoOpen = document.getElementById("mv-open-video");
+  const audioOpen = document.getElementById("mv-open-audio");
+  videoOpen.href = release.video;
+  if (publicMedia(release.audio)) {
+    audioOpen.href = release.audio;
+    audioOpen.hidden = false;
+  }
   // Download objects must have server-side Content-Disposition: attachment.
   if (release.downloadApproved === true) {
     for (const [id, url] of [["mv-download-video", release.videoDownload], ["mv-download-audio", release.audioDownload]]) {
