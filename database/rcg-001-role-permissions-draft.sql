@@ -4,6 +4,8 @@ create role rcg_runtime nologin nobypassrls;
 create role rcg_moderator nologin nobypassrls;
 grant usage on schema rcg_private to rcg_runtime,rcg_moderator;
 grant select on rcg_private.rcg_rooms to rcg_runtime;
+-- FOR SHARE requires UPDATE privilege on at least one column. No UPDATE RLS policy is granted.
+grant update (closed) on rcg_private.rcg_rooms to rcg_runtime;
 grant select,insert,update on rcg_private.rcg_identities,rcg_private.rcg_messages,rcg_private.rcg_issuance_quota to rcg_runtime;
 grant select,insert,delete on rcg_private.rcg_reactions to rcg_runtime;
 grant select,insert on rcg_private.rcg_reports to rcg_runtime;
