@@ -1,0 +1,40 @@
+name: RCG PostgreSQL Integration
+on:
+  push:
+    branches: [rcg-001-chat-garden]
+    paths: ['database/rcg-001-*.sql', '.github/workflows/rcg-db-tests.yml']
+  pull_request:
+    paths: ['database/rcg-001-*.sql', '.github/workflows/rcg-db-tests.yml']
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable_test_only
+          POSTGRES_DB: rcg_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rcg_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: disposable_test_only
+      PGDATABASE: rcg_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize disposable roles
+        run: psql -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;'
+      - name: Apply candidate SQL in dependency order
+        run: |
+          set -e
+          for f in schema message-operations identity-issuance community-operations moderation; do
+            psql -v ON_ERROR_STOP=1 -f "database/rcg-001-${f}-draft.sql"
+          done
+      - name: Execute integration assertions
+        run: psql -v ON_ERROR_STOP=1 -f database/rcg-001-integration-test.sql
