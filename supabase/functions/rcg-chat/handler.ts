@@ -1,0 +1,56 @@
+// Candidate handler only; no deployment entrypoint or database credentials.
+import { credentialHash, issueCredential, messageBody, nickname, uuid } from "./validation.ts";
+type HistoryRow = {id:string; nickname:string|null; body:string|null; reply_to:string|null; created_at:string; deleted:boolean};
+export interface ChatStore {
+  // Must atomically enforce issuance quota using a trusted server-derived abuse key.
+  issue(hash:string, name:string, abuseKey:string):Promise<void>;
+  history(room:string, before:{time:string;id:string}|null):Promise<HistoryRow[]>;
+  publish(hash:string, room:string, body:string, reply:string|null):Promise<string>;
+  remove(hash:string, message:string):Promise<boolean>;
+}
+export function makeHandler(store:ChatStore, origins:ReadonlySet<string>, abuseKey:(req:Request)=>Promise<string>) {
+ return async (req:Request):Promise<Response> => {
+  const origin=req.headers.get("origin") || "";
+  const headers=new Headers({"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin","X-Content-Type-Options":"nosniff"});
+  const respond=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers});
+  if (!origins.has(origin)) return respond(403,{error:"origin_denied"});
+  headers.set("Access-Control-Allow-Origin",origin);
+  headers.set("Access-Control-Allow-Methods","POST, OPTIONS");
+  headers.set("Access-Control-Allow-Headers","Content-Type, Authorization");
+  if(req.method==="OPTIONS") return new Response(null,{status:204,headers});
+  if(req.method!=="POST") return respond(405,{error:"method_not_allowed"});
+  if(!/^application\/json(?:;|$)/i.test(req.headers.get("content-type")||"")) return respond(415,{error:"unsupported_media"});
+  try {
+   const reader=req.body?.getReader();
+   if(!reader) return respond(400,{error:"invalid_request"});
+   const decoder=new TextDecoder("utf-8",{fatal:true}); let raw="",size=0;
+   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16384){await reader.cancel();return respond(413,{error:"too_large"});}raw+=decoder.decode(value,{stream:true});}
+   raw+=decoder.decode();
+   let b;try{b=JSON.parse(raw);}catch{return respond(400,{error:"invalid_json"});}
+   if(!b||typeof b!=="object"||Array.isArray(b))return respond(400,{error:"invalid_request"});
+   if(b.action==="history"){
+    const room=uuid(b.room);let cursor=null;
+    if(b.before!=null){if(typeof b.before.time!=="string"||!Number.isFinite(Date.parse(b.before.time)))throw new Error("invalid_cursor");cursor={time:b.before.time,id:uuid(b.before.id)};}
+    const rows=await store.history(room,cursor);
+    return respond(200,{messages:rows.slice(0,30).map(r=>({id:r.id,nickname:r.nickname,body:r.body,reply_to:r.reply_to,created_at:r.created_at,deleted:r.deleted}))});
+   }
+   if(b.action==="issue"){
+    const name=nickname(b.nickname),token=issueCredential();
+    await store.issue(await credentialHash(token),name,await abuseKey(req));
+    return respond(201,{token});
+   }
+   if(b.action!=="publish"&&b.action!=="delete")return respond(400,{error:"invalid_action"});
+   const auth=req.headers.get("authorization")||"";
+   if(!/^Bearer [a-f0-9]{64}$/.test(auth))return respond(401,{error:"invalid_credential"});
+   const hash=await credentialHash(auth.slice(7));
+   if(b.action==="publish")return respond(201,{id:await store.publish(hash,uuid(b.room),messageBody(b.body),b.reply_to==null?null:uuid(b.reply_to))});
+   return (await store.remove(hash,uuid(b.message)))?respond(200,{deleted:true}):respond(404,{error:"not_found"});
+  }catch(e){
+   const code=e instanceof Error?e.message:"";
+   if(code==="rate_limited")return respond(429,{error:code});
+   if(code==="invalid_credential")return respond(401,{error:code});
+   if(["invalid_id","invalid_message","invalid_nickname","invalid_cursor","invalid_reply","room_unavailable"].includes(code))return respond(400,{error:code});
+   return respond(500,{error:"internal_error"});
+  }
+ };
+}
