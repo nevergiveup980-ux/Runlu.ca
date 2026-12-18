@@ -1,12 +1,12 @@
 // Release requires verified public media URLs AND explicit approval. Never put secrets here.
 export const release = Object.freeze({
   streamingApproved: true,
-  downloadApproved: false,
+  downloadApproved: true,
   video: "https://media.runlu.ca/videos/2026/half-a-life-of-storms-lyric-mv-v1-1.mp4",
   audio: "https://media.runlu.ca/videos/2026/half-a-life-of-storms.mp3",
   poster: null,
-  videoDownload: null,
-  audioDownload: null
+  videoDownload: "https://media.runlu.ca/videos/2026/half-a-life-of-storms-lyric-mv-v1-1.mp4?download=1",
+  audioDownload: "https://media.runlu.ca/videos/2026/half-a-life-of-storms.mp3?download=1"
 });
 export function publicMedia(value) {
   if (typeof value !== "string") return false;
@@ -16,6 +16,12 @@ export function publicMedia(value) {
       /^\/(videos|audio|images|downloads)\/2026\/[a-z0-9][a-z0-9.-]*\.(mp4|mp3|jpg|webp)$/.test(url.pathname) &&
       !url.search && !url.hash;
   } catch { return false; }
+}
+export function publicDownload(value) {
+  if (typeof value !== "string") return false;
+  return [release.video, release.audio].some(source =>
+    publicMedia(source) && value === source + "?download=1"
+  );
 }
 const ready = release.streamingApproved === true && publicMedia(release.video);
 const entry = document.querySelector("#music-video-entry");
@@ -38,7 +44,7 @@ if (player && ready) {
   // Download objects must have server-side Content-Disposition: attachment.
   if (release.downloadApproved === true) {
     for (const [id, url] of [["mv-download-video", release.videoDownload], ["mv-download-audio", release.audioDownload]]) {
-      if (!publicMedia(url)) continue;
+      if (!publicDownload(url)) continue;
       const a = document.getElementById(id);
       a.href = url;
       a.hidden = false;
