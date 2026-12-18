@@ -6,6 +6,12 @@ declare h bytea:=decode(repeat('ab',32),'hex'); m uuid; r uuid:='11111111-1111-4
 begin
  if has_function_privilege(current_user,'rcg_private.resolve_report(uuid,uuid,text,text)','EXECUTE') then raise exception 'runtime can moderate'; end if;
  if has_table_privilege(current_user,'rcg_private.rcg_moderation_audit','SELECT') then raise exception 'audit exposed'; end if;
+ begin
+  update rcg_private.rcg_rooms set closed=true where id=r;
+  if found then raise exception 'runtime changed room'; end if;
+ exception when insufficient_privilege then null;
+ end;
+ if exists(select 1 from rcg_private.rcg_rooms where id=r and closed) then raise exception 'room unexpectedly closed'; end if;
  perform rcg_private.issue_identity(h,'Role test',repeat('b',64));
  m:=rcg_private.publish_message(h,r,'Role test',null);
  if not exists(select 1 from rcg_private.read_history(r) where id=m) then raise exception 'runtime history failed'; end if;
