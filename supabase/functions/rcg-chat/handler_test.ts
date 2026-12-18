@@ -8,6 +8,8 @@ function fixture(){
  async issue(h){hash=h;},
  async history(){return body?[{id,nickname:"Guest",body,reply_to:null,created_at:"2026-12-17T00:00:00Z",deleted:false}]:[];},
  async publish(h,_room,b){if(h!==hash)throw new Error("invalid_credential");body=b;return id;},
+ async react(h,_message,active){if(h!==hash)throw new Error('invalid_credential');return active;},
+ async report(h){if(h!==hash)throw new Error('invalid_credential');return true;},
  async remove(h){if(h!==hash)return false;body="";return true;}
  };
  const handler=makeHandler(store,new Set([origin]),async()=>"test-only");
@@ -32,4 +34,20 @@ Deno.test("reject invalid input and foreign origin",async()=>{
  assert((await send({action:"publish",room:id,body:"Hello"})).status===401);
  assert((await send({action:"issue",nickname:"x".repeat(41)})).status===400);
  assert((await send({action:"issue",nickname:"x".repeat(20000)})).status===413);
+});
+
+Deno.test("authenticated community actions and input rejection",async()=>{
+ const {send}=fixture();
+ const {token}=await (await send({action:"issue",nickname:"Guest"})).json();
+ const a=await send({action:"react",message:id,active:true},token);
+ assert(a.status===200 && (await a.json()).active===true);
+ const b=await send({action:"react",message:id,active:false},token);
+ assert(b.status===200 && (await b.json()).active===false);
+ const c=await send({action:"report",message:id,reason:"spam"},token);
+ assert(c.status===200 && (await c.json()).reported===true);
+ assert((await send({action:"react",message:id,active:"true"},token)).status===400);
+ assert((await send({action:"report",message:id,reason:"unknown"},token)).status===400);
+ assert((await send({action:"report",message:id,reason:"spam"})).status===401);
+ assert((await send({action:"react",message:id,active:true},"0".repeat(64))).status===401);
+ assert((await send({action:"report",message:"bad",reason:"spam"},token)).status===400);
 });
