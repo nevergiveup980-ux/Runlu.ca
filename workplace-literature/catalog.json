@@ -32,6 +32,18 @@
         "fr": "J’attendais la retraite avec impatience. Aujourd’hui, je veux recommencer.",
         "es": "Antes contaba los días para jubilarme. Ahora quiero volver a empezar."
       }
+    },
+    {
+      "id": "RWL-003",
+      "slug": "rwl-003",
+      "status": "published",
+      "titles": {
+        "en": "Does Composure Come with the Years, or Do We Earn It?",
+        "zh": "人生的从容，是岁月给的，还是自己挣来的？",
+        "zh-Hant": "人生的從容，是歲月給的，還是自己掙來的？",
+        "fr": "La sérénité vient-elle avec les années, ou se construit-elle ?",
+        "es": "La serenidad, ¿nos la dan los años o la construimos nosotros?"
+      }
     }
   ]
 }
