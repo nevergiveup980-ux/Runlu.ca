@@ -38,3 +38,8 @@ jobs:
           done
       - name: Execute integration assertions
         run: psql -v ON_ERROR_STOP=1 -f database/rcg-001-integration-test.sql
+
+      - name: Apply dedicated roles and test isolation
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-role-permissions-draft.sql
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-role-test.sql
