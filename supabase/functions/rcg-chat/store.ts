@@ -17,6 +17,14 @@ export function createStore(db:QueryExecutor):ChatStore {
   if(!rows[0]?.id)throw new Error("internal_error");
   return rows[0].id;
  },
+ async react(hash,message,active){
+  const rows=await db.query<{active:boolean}>("select rcg_private.set_reaction($1::bytea,$2::uuid,$3::boolean) as active",[hash,message,active]);
+  return rows[0]?.active===true;
+ },
+ async report(hash,message,reason){
+  const rows=await db.query<{reported:boolean}>("select rcg_private.report_message($1::bytea,$2::uuid,$3::text) as reported",[hash,message,reason]);
+  return rows[0]?.reported===true;
+ },
  async remove(hash,message){
   const rows=await db.query<{deleted:boolean}>("select rcg_private.delete_message($1::bytea,$2::uuid) as deleted",[hash,message]);
   return rows[0]?.deleted===true;
