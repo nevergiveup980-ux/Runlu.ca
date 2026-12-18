@@ -7,6 +7,8 @@ export interface ChatStore {
   history(room:string, before:{time:string;id:string}|null):Promise<HistoryRow[]>;
   publish(hash:string, room:string, body:string, reply:string|null):Promise<string>;
   remove(hash:string, message:string):Promise<boolean>;
+  react?(hash:string,message:string,active:boolean):Promise<boolean>;
+  report?(hash:string,message:string,reason:string):Promise<boolean>;
 }
 export function makeHandler(store:ChatStore, origins:ReadonlySet<string>, abuseKey:(req:Request)=>Promise<string>) {
  return async (req:Request):Promise<Response> => {
@@ -39,14 +41,25 @@ export function makeHandler(store:ChatStore, origins:ReadonlySet<string>, abuseK
     await store.issue(await credentialHash(token),name,await abuseKey(req));
     return respond(201,{token});
    }
-   if(b.action!=="publish"&&b.action!=="delete")return respond(400,{error:"invalid_action"});
+   if(!["publish","delete","react","report"].includes(b.action))return respond(400,{error:"invalid_action"});
    const auth=req.headers.get("authorization")||"";
    if(!/^Bearer [a-f0-9]{64}$/.test(auth))return respond(401,{error:"invalid_credential"});
    const hash=await credentialHash(auth.slice(7));
    if(b.action==="publish")return respond(201,{id:await store.publish(hash,uuid(b.room),messageBody(b.body),b.reply_to==null?null:uuid(b.reply_to))});
+   if(b.action==="react"){
+    if(typeof b.active!=="boolean")return respond(400,{error:"invalid_reaction"});
+    if(!store.react)return respond(503,{error:"unavailable"});
+    return respond(200,{active:await store.react(hash,uuid(b.message),b.active)});
+   }
+   if(b.action==="report"){
+    if(!["spam","harassment","privacy","unsafe","other"].includes(b.reason))return respond(400,{error:"invalid_reason"});
+    if(!store.report)return respond(503,{error:"unavailable"});
+    return respond(200,{reported:await store.report(hash,uuid(b.message),b.reason)});
+   }
    return (await store.remove(hash,uuid(b.message)))?respond(200,{deleted:true}):respond(404,{error:"not_found"});
   }catch(e){
    const code=e instanceof Error?e.message:"";
+   if(code==="not_found")return respond(404,{error:code});
    if(code==="rate_limited")return respond(429,{error:code});
    if(code==="invalid_credential")return respond(401,{error:code});
    if(["invalid_id","invalid_message","invalid_nickname","invalid_cursor","invalid_reply","room_unavailable"].includes(code))return respond(400,{error:code});
