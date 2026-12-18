@@ -5,7 +5,7 @@ create role rcg_moderator nologin nobypassrls;
 grant usage on schema rcg_private to rcg_runtime,rcg_moderator;
 grant select on rcg_private.rcg_rooms to rcg_runtime;
 -- PostgreSQL row locks require UPDATE privilege on at least one column.
--- No UPDATE RLS policy is granted for rooms, so direct updates remain denied.
+-- UPDATE policy below allows locking but rejects changed rows.
 grant update (closed) on rcg_private.rcg_rooms to rcg_runtime;
 -- FOR SHARE requires UPDATE privilege on at least one column. No UPDATE RLS policy is granted.
 grant update (closed) on rcg_private.rcg_rooms to rcg_runtime;
@@ -14,6 +14,8 @@ grant select,insert,delete on rcg_private.rcg_reactions to rcg_runtime;
 grant select,insert on rcg_private.rcg_reports to rcg_runtime;
 -- Trusted server roles only; never assign to browser roles.
 create policy runtime_rooms on rcg_private.rcg_rooms for select to rcg_runtime using(true);
+-- Permit row visibility for locking, but reject any actual updated row.
+create policy runtime_room_lock on rcg_private.rcg_rooms for update to rcg_runtime using(true) with check(false);
 create policy runtime_identities on rcg_private.rcg_identities to rcg_runtime using(true) with check(true);
 create policy runtime_messages on rcg_private.rcg_messages to rcg_runtime using(true) with check(true);
 create policy runtime_quota on rcg_private.rcg_issuance_quota to rcg_runtime using(true) with check(true);
