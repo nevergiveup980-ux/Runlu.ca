@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "assetId": "identity-runlu",
+      "category": "IDENTITY",
+      "schemaType": "Organization",
+      "titles": {
+        "en": "RUNLU"
+      },
+      "canonicalUrl": "https://runlu.ca/about-runlu.html",
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "identity-author",
+      "category": "IDENTITY",
+      "schemaType": "Person",
+      "titles": {
+        "en": "John Zhang"
+      },
+      "canonicalUrl": "https://runlu.ca/john-zhang.html",
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "publishing-jackpot",
+      "category": "PUBLISHING",
+      "schemaType": "Book",
+      "titles": {
+        "en": "IF I HAD WON THAT NIGHT"
+      },
+      "canonicalUrl": "https://runlu.ca/book/if-i-had-won-that-night.html",
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "software-warehouse",
+      "category": "SOFTWARE",
+      "schemaType": "SoftwareApplication",
+      "titles": {
+        "en": "RUNLU Warehouse OS"
+      },
+      "canonicalUrl": "https://runlu.ca/warehouse.html",
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "identity-asset-map",
+      "category": "IDENTITY",
+      "schemaType": "CollectionPage",
+      "titles": {
+        "en": "RUNLU Digital Asset Map"
+      },
+      "canonicalUrl": "https://runlu.ca/asset-map.html",
+      "geoEligible": true,
+      "publicStatus": "public"
+    }
+  ]
+}
