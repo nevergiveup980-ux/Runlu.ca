@@ -96,7 +96,12 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.2.12
+      - name: Generate ephemeral loopback TLS certificate
+        run: |
+          mkdir -p .rcg-ci-tls
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout .rcg-ci-tls/key.pem -out .rcg-ci-tls/cert.pem
+          chmod 600 .rcg-ci-tls/key.pem
       - name: Exercise chat handler against disposable PostgreSQL
         env:
           RCG_CI_DATABASE_URL: postgresql://rcg_ci_runtime:disposable_runtime_only@127.0.0.1:5432/rcg_test
-        run: deno test --allow-env --allow-net=127.0.0.1 supabase/functions/rcg-chat/postgres_integration_test.ts
+        run: deno test --allow-env --allow-read=.rcg-ci-tls --allow-net=127.0.0.1 supabase/functions/rcg-chat/postgres_integration_test.ts
