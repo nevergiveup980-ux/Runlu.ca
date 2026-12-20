@@ -5,7 +5,7 @@ function mount(api){
  const status=document.createElement("p");status.setAttribute("role","status");form.before(status);
  let issued=false,sending=false,disposed=false,selected="5",checking=typeof api.status==="function";
  const forget=document.createElement("button");forget.type="button";forget.hidden=true;forget.textContent="Forget this device";form.after(forget);
- const reacted=new Set(),ownedIds=new Set();
+ const reacted=new Set(),ownedIds=new Set();let stateEpoch=0;let stateAbort=null;
  const labels={en:["Forget this device","Report reason: spam, harassment, privacy, unsafe, other","Sign in with a nickname first","Report submitted"],"zh-Hans":["退出匿名身份","举报原因（请输入 spam、harassment、privacy、unsafe 或 other）","请先使用昵称发表留言","举报已提交"],"zh-Hant":["退出匿名身分","舉報原因（請輸入 spam、harassment、privacy、unsafe 或 other）","請先使用暱稱發表留言","舉報已提交"],fr:["Oublier cet appareil","Motif : spam, harassment, privacy, unsafe, other","Publiez d’abord avec un pseudonyme","Signalement envoyé"],es:["Olvidar este dispositivo","Motivo: spam, harassment, privacy, unsafe, other","Publica primero con un apodo","Denuncia enviada"]};
  const words=()=>labels[language.value]||labels.en;
  const pending=new Set();
@@ -32,7 +32,7 @@ function mount(api){
   let reason;
   if(kind==="report"){reason=await chooseReport();if(reason===null||disposed||checking||!issued||pending.has(id))return;}
   pending.add(id);
-  try{if(kind==="react"){const r=await api.react(id,!reacted.has(id));if(r.active===true)reacted.add(id);else if(r.active===false)reacted.delete(id);else throw Error("invalid_response");}else{const r=await api.report(id,reason);if(r.reported!==true)throw Error("invalid_response");if(!disposed)status.textContent=words()[3];}}
+  try{if(kind==="react"){const r=await api.react(id,!reacted.has(id));if(r.active===true)reacted.add(id);else if(r.active===false)reacted.delete(id);else throw Error("invalid_response");if(!disposed)renderState(controller.snapshot());}else{const r=await api.report(id,reason);if(r.reported!==true)throw Error("invalid_response");if(!disposed)status.textContent=words()[3];}}
   catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
   finally{pending.delete(id);}
  }
@@ -43,11 +43,28 @@ function mount(api){
   pending.add(id);
   try{const r=await api.remove(id);if(r.deleted!==true)throw Error('invalid_response');ownedIds.delete(id);if(!disposed)await controller.refresh();}catch(e){if(!disposed)status.textContent=e?.message||'request_failed';}finally{pending.delete(id);}
  }
- const communityActions={ownedIds,onDelete:typeof api.remove==='function'?removeOwn:undefined,onReact:typeof api.react==="function"?id=>community(id,"react"):undefined,onReport:typeof api.report==="function"?id=>community(id,"report"):undefined};
+ const communityActions={ownedIds,reacted,onDelete:typeof api.remove==='function'?removeOwn:undefined,onReact:typeof api.react==="function"?id=>community(id,"react"):undefined,onReport:typeof api.report==="function"?id=>community(id,"report"):undefined};
+ function renderState(state){
+  window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,hasMore:state.more,onOlder:()=>controller.older(),onReply:id=>{controller.setReply(id);message.focus();}});
+ }
+ async function restoreStates(state){
+  const epoch=++stateEpoch;stateAbort?.abort();stateAbort=null;
+  if(disposed||checking||!issued||typeof api.messageState!=="function")return;
+  const ids=state.rows.filter(r=>!r.deleted).map(r=>r.id);
+  const abort=new AbortController();stateAbort=abort;
+  try{
+   const rows=[];
+   for(let i=0;i<ids.length;i+=30){const result=await api.messageState(ids.slice(i,i+30),abort.signal);if(!Array.isArray(result.states))throw Error("invalid_response");rows.push(...result.states);}
+   if(disposed||checking||!issued||epoch!==stateEpoch)return;
+   for(const id of ids){ownedIds.delete(id);reacted.delete(id);}
+   for(const row of rows){if(!ids.includes(row.message_id)||pending.has(row.message_id))continue;if(row.owned===true)ownedIds.add(row.message_id);if(row.reacted===true)reacted.add(row.message_id);}
+   renderState(controller.snapshot());
+  }catch(e){if(!abort.signal.aborted&&!disposed&&epoch===stateEpoch)status.textContent=e?.message||"request_failed";}
+ }
  const controller=window.RunluChatController.create(api,state=>{
   if(disposed)return;
   status.textContent=state.error||"";
-  window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,hasMore:state.more,onOlder:()=>controller.older(),onReply:id=>{controller.setReply(id);message.focus();}});
+  renderState(state);if(!state.busy)void restoreStates(state);
  });
  const select=key=>{selected=key;const room=window.RunluChatRooms.get(key);if(room)return controller.selectRoom(room.id);};
  const listeners=[];
@@ -72,18 +89,18 @@ function mount(api){
  async function restore(){
   try{const s=await api.status();if(disposed)return;if(s.valid===true&&typeof s.nickname==="string"){issued=true;nickname.value=s.nickname;nickname.readOnly=true;forget.hidden=typeof api.revoke!=="function";}else if(s.valid!==false)throw Error("invalid_response");}
   catch(e){if(!disposed){status.textContent=e?.message||"request_failed";return;}}
-  if(!disposed){checking=false;post.disabled=false;}
+  if(!disposed){checking=false;post.disabled=false;void restoreStates(controller.snapshot());}
  }
  listen(forget,"click",async()=>{
   if(disposed||sending||checking)return;
   checking=true;post.disabled=true;forget.disabled=true;
-  try{const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;reacted.clear();ownedIds.clear();nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
+  try{const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;++stateEpoch;stateAbort?.abort();reacted.clear();ownedIds.clear();renderState(controller.snapshot());nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
   catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
   finally{checking=false;if(!disposed){post.disabled=false;forget.disabled=false;}}
  });
  if(checking)void restore();
  select(buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.room||"5");
- return Object.freeze({dispose(){disposed=true;closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;status.remove();forget.remove();}});
+ return Object.freeze({dispose(){disposed=true;++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;status.remove();forget.remove();}});
 }
 window.RunluChatRuntime=Object.freeze({mount});
 })();
