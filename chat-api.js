@@ -16,7 +16,7 @@ function create({endpoint="/api/rcg-chat",cookieSession=false}={}){
  return Object.freeze({
   async issue(nickname){const r=await request("issue",{nickname});if(cookieSession){if(r.created!==true)throw new Error("invalid_response");return;}if(!/^[a-f0-9]{64}$/.test(r.token))throw new Error("invalid_credential");token=r.token;},
   clearIdentity(){token=null;},
-  ...(cookieSession?{status:()=>request("status"),revoke:()=>request("revoke")} : {}),
+  ...(cookieSession?{status:()=>request("status"),revoke:()=>request("revoke"),messageState:(ids,signal)=>request("message_state",{ids},true,signal)} : {}),
   history(room,before=null,signal){return request("history",{room,before},false,signal);},
   async publish(room,body,reply_to=null){if(publishing)throw new Error("publish_pending");publishing=true;try{return await request("publish",{room,body,reply_to},true);}finally{publishing=false;}},
   react(message,active){return request("react",{message,active},true);},
