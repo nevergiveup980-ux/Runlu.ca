@@ -19,18 +19,24 @@ export function makeGateway({origin,upstream,ingressSecret,clientKey,fetcher=fet
    const action=body.action;
    const writes=["publish","delete","react","report"];
    const isWrite=writes.includes(action);
-   if(action!=="history"&&(!sessionCookies||(!["issue","status","revoke"].includes(action)&&!(enableWrites&&isWrite))))return reply(503,{error:"session_not_enabled"});
+   if(action!=="history"&&(!sessionCookies||(!["issue","status","revoke","message_state"].includes(action)&&!(enableWrites&&isWrite))))return reply(503,{error:"session_not_enabled"});
    const token=sessionCookies?.readSessionCookie(req.headers.get("cookie"))??null;
-   if(isWrite&&!token)return reply(401,{error:"invalid_credential"});
+   if((isWrite||action==="message_state")&&!token)return reply(401,{error:"invalid_credential"});
    if(action==="issue"&&token)return reply(409,{error:"session_exists"});
    if(action==="status"&&!token)return reply(200,{valid:false,nickname:null});
    if(action==="revoke"&&!token){headers["Set-Cookie"]=sessionCookies.clearSessionCookie();return reply(200,{revoked:true});}
    const key=await clientKey(req);
    if(typeof key!=="string"||!key||key.length>256)return reply(403,{error:"invalid_ingress"});
    const upstreamHeaders={"Content-Type":"application/json","Origin":origin,"x-rcg-ingress":ingressSecret,"x-rcg-client-key":key};
-   if(token&&(["status","revoke"].includes(action)||isWrite))upstreamHeaders.Authorization="Bearer "+token;
-   const payload=action==="history"?{action,room:body.room,before:body.before??null}:action==="issue"?{action,nickname:body.nickname}:action==="publish"?{action,room:body.room,body:body.body,reply_to:body.reply_to??null}:action==="react"?{action,message:body.message,active:body.active}:action==="report"?{action,message:body.message,reason:body.reason}:action==="delete"?{action,message:body.message}:{action};
+   if(token&&(["status","revoke","message_state"].includes(action)||isWrite))upstreamHeaders.Authorization="Bearer "+token;
+   if(action==="message_state"&&(!Array.isArray(body.ids)||body.ids.length>30||body.ids.some(id=>typeof id!=="string"||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))))return reply(400,{error:"invalid_request"});
+   const payload=action==="message_state"?{action,ids:[...new Set(body.ids)]}:action==="history"?{action,room:body.room,before:body.before??null}:action==="issue"?{action,nickname:body.nickname}:action==="publish"?{action,room:body.room,body:body.body,reply_to:body.reply_to??null}:action==="react"?{action,message:body.message,active:body.active}:action==="report"?{action,message:body.message,reason:body.reason}:action==="delete"?{action,message:body.message}:{action};
    const result=await fetcher(target,{method:"POST",redirect:"error",headers:upstreamHeaders,body:JSON.stringify(payload)});
+   if(action==="message_state"){
+    if(!result.ok)return reply([400,401,429].includes(result.status)?result.status:503,{error:result.status===401?"invalid_credential":"request_failed"});
+    const data=await result.json();if(!Array.isArray(data.states))return reply(502,{error:"invalid_response"});
+    return reply(200,{states:data.states.filter(r=>r&&payload.ids.includes(r.message_id)&&typeof r.owned==="boolean"&&typeof r.reacted==="boolean").slice(0,30).map(r=>({message_id:r.message_id,owned:r.owned,reacted:r.reacted}))});
+   }
    if(isWrite){
     if(!result.ok){
      const status=[400,401,404,429].includes(result.status)?result.status:503;
