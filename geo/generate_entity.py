@@ -23,6 +23,10 @@ def build_graph(data):
         key = (source, predicate)
         if source not in by_asset or target not in by_asset or source == target or key in seen:
             raise ValueError("Invalid or duplicate relationship")
+        if predicate == "author" and by_asset[source]["@type"] == "Book" and by_asset[target]["@type"] == "Person":
+            seen.add(key)
+            by_asset[source][predicate] = {"@id": by_asset[target]["@id"]}
+            continue
         if predicate != "isPartOf" or any(by_asset[a]["@type"] != "CollectionPage" for a in (source, target)):
             raise ValueError("Unsupported relationship")
         seen.add(key)
@@ -34,7 +38,7 @@ def build_graph(data):
             if current in visited:
                 raise ValueError("Cyclic collection relationship")
             visited.add(current)
-            current = next((r["target"] for r in data.get("relationships", []) if r["source"] == current), None)
+            current = next((r["target"] for r in data.get("relationships", []) if r["source"] == current and r["predicate"] == "isPartOf"), None)
     nodes.append({"@id": "https://runlu.ca/#website", "@type": "WebSite",
                   "name": "RUNLU", "url": "https://runlu.ca/",
                   "publisher": {"@id": ORG}})
