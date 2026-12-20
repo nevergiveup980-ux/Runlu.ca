@@ -77,6 +77,61 @@
       },
       "geoEligible": true,
       "publicStatus": "public"
+    },
+    {
+      "assetId": "publishing-glass-throne",
+      "category": "PUBLISHING",
+      "schemaType": "Book",
+      "titles": {
+        "en": "THE GLASS THRONE"
+      },
+      "canonicalUrl": "https://runlu.ca/book/the-glass-throne.html",
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "publishing-lost-meridian",
+      "category": "PUBLISHING",
+      "schemaType": "Book",
+      "titles": {
+        "en": "The Lost Meridian"
+      },
+      "canonicalUrl": "https://runlu.ca/book/lost-meridian/",
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "publishing-lie-closest",
+      "category": "PUBLISHING",
+      "schemaType": "Book",
+      "titles": {
+        "en": "The Lie Closest to You"
+      },
+      "canonicalUrl": "https://runlu.ca/book/the-lie-closest-to-you.html",
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "music-studio",
+      "category": "MUSIC",
+      "schemaType": "CollectionPage",
+      "titles": {
+        "en": "RUNLU MUSIC STUDIO"
+      },
+      "canonicalUrl": "https://runlu.ca/music/",
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "music-videos",
+      "category": "MUSIC",
+      "schemaType": "CollectionPage",
+      "titles": {
+        "en": "Original Music Videos"
+      },
+      "canonicalUrl": "https://runlu.ca/music/videos/",
+      "geoEligible": true,
+      "publicStatus": "public"
     }
   ]
 }
