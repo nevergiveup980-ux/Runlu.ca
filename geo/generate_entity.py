@@ -16,6 +16,25 @@ def build_graph(data):
         if kind == "CollectionPage":
             node["isPartOf"] = {"@id": "https://runlu.ca/#website"}
         nodes.append(node)
+    by_asset = dict(zip((a["assetId"] for a in sorted(data["assets"], key=lambda a: a["assetId"])), nodes))
+    seen = set()
+    for rel in data.get("relationships", []):
+        source, predicate, target = rel["source"], rel["predicate"], rel["target"]
+        key = (source, predicate)
+        if source not in by_asset or target not in by_asset or source == target or key in seen:
+            raise ValueError("Invalid or duplicate relationship")
+        if predicate != "isPartOf" or any(by_asset[a]["@type"] != "CollectionPage" for a in (source, target)):
+            raise ValueError("Unsupported relationship")
+        seen.add(key)
+        by_asset[source][predicate] = [{"@id": "https://runlu.ca/#website"}, {"@id": by_asset[target]["@id"]}]
+    for start in by_asset:
+        visited = set()
+        current = start
+        while current is not None:
+            if current in visited:
+                raise ValueError("Cyclic collection relationship")
+            visited.add(current)
+            current = next((r["target"] for r in data.get("relationships", []) if r["source"] == current), None)
     nodes.append({"@id": "https://runlu.ca/#website", "@type": "WebSite",
                   "name": "RUNLU", "url": "https://runlu.ca/",
                   "publisher": {"@id": ORG}})
