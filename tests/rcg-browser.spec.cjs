@@ -29,3 +29,15 @@ test("mobile layout fits viewport",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("homepage preserves forum and adds chat entries",async({page})=>{
+ await page.goto(pathToFileURL(path.resolve("index.html")).href);
+ for(const nav of [".desktop-nav","#mobileMenu"]){
+  await expect(page.locator(nav+' a[href="forum.html"]')).toHaveCount(1);
+  await expect(page.locator(nav+' a[href="chat.html"]')).toHaveCount(1);
+ }
+ await expect(page.locator('.rcg-home-entry a[href="chat.html"]')).toHaveCount(1);
+ expect(await page.evaluate(()=>!!(document.querySelector(".hero").compareDocumentPosition(document.querySelector(".rcg-home-entry")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+ await page.locator(".rcg-home-entry a").click();
+ await expect(page).toHaveURL(/chat\.html$/);
+});
