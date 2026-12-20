@@ -17,7 +17,7 @@ begin
  return v_id;
 end $$;
 create or replace function rcg_private.delete_message(p_hash bytea,p_message uuid)
-returns boolean language plpgsql security invoker set search_path=pg_catalog,rcg_private as $
+returns boolean language plpgsql security invoker set search_path=pg_catalog,rcg_private as $$
 declare v_author uuid;
 begin
  select id into v_author from rcg_private.rcg_identities where token_hash=p_hash and not blocked and revoked_at is null and expires_at>clock_timestamp() for update;
