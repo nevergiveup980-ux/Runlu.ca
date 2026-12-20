@@ -15,6 +15,7 @@ jobs:
       - name: Validate and generate review candidates
         run: |
           python3 geo/test_privacy.py
+          python3 geo/test_relationships.py
           python3 geo/audit_migration.py
           python3 geo/migrate_knowledge.py
           python3 geo/validate.py
