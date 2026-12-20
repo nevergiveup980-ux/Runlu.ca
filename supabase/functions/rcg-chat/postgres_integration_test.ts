@@ -65,6 +65,23 @@ Deno.test("disposable PostgreSQL chat lifecycle",async()=>{
    check(allowed.status===200,"network history failed");
    check((await allowed.json()).messages.some((x:{id:string})=>x.id===gatewayId),"network persistence missing");
   }finally{await server.shutdown();}
+  const cert=await Deno.readTextFile(".rcg-ci-tls/cert.pem");
+  const key=await Deno.readTextFile(".rcg-ci-tls/key.pem");
+  const tlsServer=Deno.serve({hostname:"127.0.0.1",port:0,cert,key,onListen:()=>{}},req=>{
+   if(req.headers.get("x-rcg-ingress")!=="ci-only")return new Response(null,{status:403});
+   return handler(req);
+  });
+  const client=Deno.createHttpClient({caCerts:[cert]});
+  try{
+   const target="https://127.0.0.1:"+(tlsServer.addr as Deno.NetAddr).port+"/chat";
+   const secureGateway=makeGateway({origin,upstream:target,ingressSecret:"ci-only",clientKey:async()=> "trusted-ci",sessionCookies,enableWrites:true,fetcher:(input:URL|RequestInfo,init?:RequestInit)=>fetch(input,{...init,client})});
+   const response=await secureGateway(new Request(origin+"/api/rcg-chat",{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({action:"history",room})}));
+   check(response.status===200,"TLS gateway history failed");
+   check((await response.json()).messages.some((x:{id:string})=>x.id===gatewayId),"TLS history missing");
+   let rejected=false;
+   try{const untrusted=await fetch(target);await untrusted.text();}catch{rejected=true;}
+   check(rejected,"untrusted certificate accepted");
+  }finally{client.close();await tlsServer.shutdown();}
   await send({action:"revoke"},a);
   check(!(await send({action:"status"},a)).valid,"revocation failed");
  }finally{await sql.end();}
