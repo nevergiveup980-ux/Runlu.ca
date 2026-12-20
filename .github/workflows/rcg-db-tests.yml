@@ -61,3 +61,8 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-message-state-draft.sql
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-message-state-test.sql
+
+      - name: Verify private capacity monitoring
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-draft.sql
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-test.sql
