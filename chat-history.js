@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const words={en:["Deleted message","Reply","Resonate","Report","Load older messages","Reply to"],"zh-Hans":["留言已删除","回复","共鸣","举报","加载更早留言","回复"],"zh-Hant":["留言已刪除","回覆","共鳴","舉報","載入更早留言","回覆"],fr:["Message supprimé","Répondre","Réagir","Signaler","Messages plus anciens","Réponse à"],es:["Mensaje eliminado","Responder","Reaccionar","Denunciar","Cargar mensajes anteriores","Respuesta a"]};
 function el(tag,text,cls){const node=document.createElement(tag);if(text!=null)node.textContent=String(text);if(cls)node.className=cls;return node;}
-function render(container,rows,{lang="en",onReply,onReact,onReport,onDelete,ownedIds,onOlder,hasMore=false}={}){
+function render(container,rows,{lang="en",onReply,onReact,onReport,onDelete,ownedIds,reacted,onOlder,hasMore=false}={}){
  const w=words[lang]||words.en;const fragment=document.createDocumentFragment();
  const byId=new Map(rows.map(r=>[r.id,r]));
  for(const row of rows){
@@ -13,7 +13,7 @@ function render(container,rows,{lang="en",onReply,onReact,onReport,onDelete,owne
   if(row.reply_to){const parent=byId.get(row.reply_to);card.append(el("p",w[5]+(parent&&!parent.deleted&&parent.nickname?" · "+parent.nickname:""),"reply-context"));}
   card.append(el("p",row.body||"","message-body"));
   const actions=el("div",null,"message-actions");
-  for(const [label,callback] of [[w[1],onReply],[w[2],onReact],[w[3],onReport]]){const b=el("button",label);b.type="button";b.disabled=typeof callback!=="function";if(!b.disabled)b.addEventListener("click",()=>callback(row.id));actions.append(b);}
+  for(const [label,callback] of [[w[1],onReply],[w[2],onReact],[w[3],onReport]]){const b=el("button",label);b.type="button";if(label===w[2])b.setAttribute("aria-pressed",String(reacted?.has(row.id)===true));b.disabled=typeof callback!=="function";if(!b.disabled)b.addEventListener("click",()=>callback(row.id));actions.append(b);}
   if(typeof onDelete==="function"&&ownedIds?.has(row.id)){
    const labels={en:"Delete", "zh-Hans":"删除","zh-Hant":"刪除",fr:"Supprimer",es:"Eliminar"};
    const b=el("button",labels[lang]||labels.en);b.type="button";b.addEventListener("click",()=>onDelete(row.id));actions.append(b);
