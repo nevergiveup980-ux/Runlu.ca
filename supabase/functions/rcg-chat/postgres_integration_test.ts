@@ -71,10 +71,10 @@ Deno.test("disposable PostgreSQL chat lifecycle",async()=>{
    if(req.headers.get("x-rcg-ingress")!=="ci-only")return new Response(null,{status:403});
    return handler(req);
   });
-  const client=Deno.createHttpClient({caCerts:[cert]});
+  const client=Deno.createHttpClient({caCerts:[await Deno.readTextFile(".rcg-ci-tls/ca.pem")]});
   try{
    const target="https://127.0.0.1:"+(tlsServer.addr as Deno.NetAddr).port+"/chat";
-   const secureGateway=makeGateway({origin,upstream:target,ingressSecret:"ci-only",clientKey:async()=> "trusted-ci",sessionCookies,enableWrites:true,fetcher:(input:URL|RequestInfo,init?:RequestInit)=>fetch(input,{...init,client})});
+   const secureGateway=makeGateway({origin,upstream:target,ingressSecret:"ci-only",clientKey:async()=> "trusted-ci",sessionCookies,enableWrites:true,fetcher:(input:URL|RequestInfo,init?:RequestInit)=>fetch(input,{...init,client}).catch(error=>{console.error("CI TLS transport:",String(error));throw error;})});
    const response=await secureGateway(new Request(origin+"/api/rcg-chat",{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({action:"history",room})}));
    check(response.status===200,"TLS gateway history failed");
    check((await response.json()).messages.some((x:{id:string})=>x.id===gatewayId),"TLS history missing");
