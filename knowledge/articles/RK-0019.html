@@ -12,5 +12,14 @@ const $=id=>document.getElementById(id);
 function renderSections(root,sections){root.replaceChildren();for(const [heading,paragraph] of sections){let h=document.createElement('h2'),p=document.createElement('p');h.textContent=heading;p.textContent=paragraph;root.append(h,p)}}
 function cycle(){const x=D[$('lang').value]||D.en,a=Number($('use-range').value),b=Number($('times-range').value);$('use-value').value=a+'%';$('times-value').value=b;$('cycle-result').textContent=x.result+': '+(a*b/100).toLocaleString($('lang').value,{maximumFractionDigits:2})}
 function render(){const l=$('lang').value,x=D[l]||D.en;document.documentElement.lang=l==='zh'?'zh-Hans':l;document.title='RK-0019 · '+x.title+' · RUNLU KNOWLEDGE';$('page-description').content=x.summary;$('title').textContent=x.title;renderSections($('intro'),x.sections.slice(0,1));renderSections($('body'),x.sections.slice(1));$('shot').alt=x.alt;$('caption').textContent=x.caption;for(const key of ['tool','toolnote','use','times','refs','back'])$(key).textContent=x[key];$('back').href='../?lang='+encodeURIComponent(l);const u=new URL(location.href);u.searchParams.set('lang',l);history.replaceState(null,'',u);cycle()}
-const requested=new URLSearchParams(location.search).get('lang');$('lang').value=Object.hasOwn(D,requested)?requested:'en';$('lang').addEventListener('change',render);for(const id of ['use-range','times-range'])$(id).addEventListener('input',cycle);render();
-</script><script src="../../runlu-language.js?v=2.2"></script></body></html>
+const requested=new URLSearchParams(location.search).get('lang');
+$('lang').addEventListener('change',render);
+for(const id of ['use-range','times-range'])$(id).addEventListener('input',cycle);
+window.addEventListener('runlu:languagechange',event=>{const l=event.detail?.language;if(Object.hasOwn(D,l)){$('lang').value=l;render()}});
+function initLanguage(){
+ const validRequest=Object.hasOwn(D,requested),saved=window.RUNLULanguage?.get(),l=validRequest?requested:(Object.hasOwn(D,saved)?saved:'en');
+ $('lang').value=l;
+ if(validRequest&&window.RUNLULanguage?.set){try{window.RUNLULanguage.set(l)}catch{}}
+ $('lang').value=l;render();
+}
+</script><script src="../../runlu-language.js?v=2.2"></script><script>if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initLanguage,{once:true});else initLanguage();</script></body></html>
