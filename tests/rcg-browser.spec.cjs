@@ -117,3 +117,27 @@ test("restored session reports using localized choices and can revoke",async({pa
  await expect(page.locator("#nickname")).toHaveValue("");
  await expect(page.locator("#history .message-body")).toHaveText("Other visitor");
 });
+
+test("restores private ownership and reaction, then clears on revoke",async({page})=>{
+ await page.evaluate(()=>{
+  window.stateCalls=[];
+  window.RunluChatRuntime.mount({
+   async status(){return {valid:true,nickname:"Same name"};},
+   async history(){return {messages:[{id:"mine",nickname:"Same name",body:"My historical message",created_at:"2026-12-20T00:00:00Z"},{id:"other",nickname:"Same name",body:"Other historical message",created_at:"2026-12-20T00:00:00Z"}]};},
+   async messageState(ids){return {states:ids.map(id=>({message_id:id,owned:id==="mine",reacted:id==="other"}))};},
+   async react(id,active){window.stateCalls.push([id,active]);return {active};},
+   async remove(){return {deleted:true};},async revoke(){return {revoked:true};},clearIdentity(){}
+  });
+ });
+ const mine=page.locator(".garden-message").filter({hasText:"My historical message"});
+ const other=page.locator(".garden-message").filter({hasText:"Other historical message"});
+ await expect(mine.getByRole("button",{name:"Delete",exact:true})).toHaveCount(1);
+ await expect(other.getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
+ await expect(other.getByRole("button",{name:"Resonate",exact:true})).toHaveAttribute("aria-pressed","true");
+ await other.getByRole("button",{name:"Resonate",exact:true}).click();
+ await expect(other.getByRole("button",{name:"Resonate",exact:true})).toHaveAttribute("aria-pressed","false");
+ expect(await page.evaluate(()=>window.stateCalls)).toEqual([["other",false]]);
+ await page.getByRole("button",{name:"Forget this device",exact:true}).click();
+ await expect(mine.getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
+ await expect(page.locator(".message-body")).toHaveCount(2);
+});
