@@ -56,3 +56,8 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-session-lifecycle-draft.sql
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-session-test.sql
+
+      - name: Verify private message state
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-message-state-draft.sql
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-message-state-test.sql
