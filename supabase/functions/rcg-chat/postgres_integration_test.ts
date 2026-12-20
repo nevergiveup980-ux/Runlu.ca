@@ -50,6 +50,21 @@ Deno.test("disposable PostgreSQL chat lifecycle",async()=>{
   const revoked=await via({action:"revoke"},cookie);
   check(revoked.headers.get("set-cookie")?.includes("Max-Age=0"),"cookie not cleared");
   await via({action:"publish",room,body:"Revoked"},cookie,401);
+  // Actual loopback network transport; TLS and browser cookie handling are separate gates.
+  const server=Deno.serve({hostname:"127.0.0.1",port:0,onListen:()=>{}},req=>{
+   if(req.headers.get("x-rcg-ingress")!=="ci-only")return new Response(null,{status:403});
+   return handler(req);
+  });
+  try{
+   const addr=server.addr as Deno.NetAddr;
+   const local="http://127.0.0.1:"+addr.port+"/chat";
+   const denied=await fetch(local,{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({action:"history",room})});
+   check(denied.status===403,"direct ingress accepted");
+   await denied.text();
+   const allowed=await fetch(local,{method:"POST",headers:{origin,"content-type":"application/json","x-rcg-ingress":"ci-only"},body:JSON.stringify({action:"history",room})});
+   check(allowed.status===200,"network history failed");
+   check((await allowed.json()).messages.some((x:{id:string})=>x.id===gatewayId),"network persistence missing");
+  }finally{await server.shutdown();}
   await send({action:"revoke"},a);
   check(!(await send({action:"status"},a)).valid,"revocation failed");
  }finally{await sql.end();}
