@@ -27,3 +27,21 @@ jobs:
           python3 -m json.tool geo/preview/runlu-entity.candidate.json > /dev/null
           python3 -m json.tool geo/preview/translations.candidate.json > /dev/null
           python3 -c "from xml.etree import ElementTree as E; E.parse('geo/preview/sitemap-ai.candidate.xml')"
+      - name: Verify migration outputs and publish counts only
+        run: |
+          python3 -m json.tool geo/preview/entity.migration.candidate.json > /dev/null
+          python3 -c "from xml.etree import ElementTree as E; E.parse('geo/preview/sitemap-ai.migration.candidate.xml')"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path('geo/preview')
+          r = json.loads((p / 'migration-report.json').read_text())
+          assert r['removedCount'] == 0
+          assert r['candidateCount'] == r['legacyCount'] + r['addedCount']
+          assert r['releaseApproved'] is False
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('## GEO review — not approved for release\n')
+              for k in ('legacyCount', 'addedCount', 'removedCount', 'candidateCount'):
+                  f.write(f'- {k}: {r[k]}\n')
+              f.write('- Historical privacy review: pending\n')
+          PY
