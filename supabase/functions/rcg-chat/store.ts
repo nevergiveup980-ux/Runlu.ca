@@ -9,6 +9,9 @@ export function createStore(db:QueryExecutor):ChatStore {
  async issue(hash,name,abuseKey){
   await db.query("select rcg_private.issue_identity($1::bytea,$2::text,$3::text)",[hash,name,abuseKey]);
  },
+ async messageState(hash,ids){
+  return await db.query<{message_id:string;owned:boolean;reacted:boolean}>("select * from rcg_private.message_state($1::bytea,$2::uuid[])",[hash,ids]);
+ },
  async status(hash){
   const rows=await db.query<{nickname:string|null}>("select rcg_private.session_status($1::bytea) as nickname",[hash]);
   return rows[0]?.nickname??null;
