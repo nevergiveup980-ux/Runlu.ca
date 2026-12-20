@@ -71,3 +71,8 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-history-draft.sql
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-history-test.sql
+
+      - name: Verify private history query windows
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-query-draft.sql
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-query-test.sql
