@@ -22,7 +22,7 @@ def main():
     assert graph["@graph"][0]["@id"] == "https://runlu.ca/#organization"
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     urls = lambda p: {n.text for n in ET.parse(p).findall("s:url/s:loc", ns)}
-    assert urls(ROOT / "sitemap-ai.xml") <= urls(dst / "sitemap-ai.xml")
+    assert urls(ROOT / "geo/baseline/sitemap-ai.xml") <= urls(dst / "sitemap-ai.xml")
     assert len(urls(dst / "sitemap-ai.xml")) == report["candidateCount"]
     (dst / "REVIEW.txt").write_text("Review only; runtime privacy and release approval pending.\n")
     (dst / "SHA256SUMS").write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name + "\n" for p in sorted(dst.iterdir()) if p.name != "SHA256SUMS"))
