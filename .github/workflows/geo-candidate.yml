@@ -74,3 +74,24 @@ jobs:
               print(f'{path}: {reason}')
           print('Static scan only; manual privacy and runtime review remain required.')
           PY
+      - name: Package public review candidates
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, shutil
+          from pathlib import Path
+          src = Path('geo/preview')
+          dst = Path('geo-review-package')
+          dst.mkdir(exist_ok=True)
+          names = ['llms.migration.candidate.txt', 'entity.migration.candidate.json', 'sitemap-ai.migration.candidate.xml', 'migration-report.json', 'translations.candidate.json']
+          for name in names:
+              shutil.copyfile(src / name, dst / name)
+          (dst / 'README.txt').write_text('Review only. Not approved for release. Historical content privacy review remains pending. No production files changed.\n')
+          (dst / 'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest() + '  ' + p.name + '\n' for p in sorted(dst.iterdir())))
+          PY
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: runlu-geo-review
+          path: geo-review-package/
+          retention-days: 3
+          if-no-files-found: error
