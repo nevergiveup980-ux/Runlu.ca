@@ -76,3 +76,9 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-query-draft.sql
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-query-test.sql
+
+      - name: Verify moderation queue and audited blocking
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-moderation-queue-draft.sql
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-moderation-block-draft.sql
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-moderation-block-test.sql
