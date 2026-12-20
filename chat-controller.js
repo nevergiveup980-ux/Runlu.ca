@@ -4,8 +4,8 @@ function create(api,notify){
  let room=null,rows=[],more=false,busy=false,epoch=0,request=null,reply=null;
  const snapshot=()=>({room,rows:rows.slice(),more,busy,reply});
  const emit=(error=null)=>notify({...snapshot(),error});
- async function load(older=false){
-  if(!room||busy||(older&&!more))return;
+ async function load(older=false,poll=false){
+  if(!room||busy||(older&&!more)||(poll&&rows.length>30))return;
   const current=epoch;const target=room;const abort=new AbortController();request=abort;
   const last=older?rows.at(-1):null;busy=true;emit();
   try{
@@ -15,8 +15,8 @@ function create(api,notify){
    const page=result.messages;
    const unique=new Map((older?rows.concat(page):page).map(r=>[r.id,r]));
    rows=[...unique.values()];more=page.length===30;
-   busy=false;emit();
-  }catch(e){if(current===epoch&&!abort.signal.aborted){busy=false;emit(e && typeof e.message==="string"?e.message:"request_failed");}}
+   busy=false;emit();return true;
+  }catch(e){if(current===epoch&&!abort.signal.aborted){busy=false;emit(e && typeof e.message==="string"?e.message:"request_failed");return false;}}
   finally{if(request===abort)request=null;}
  }
  function selectRoom(id){
@@ -29,7 +29,7 @@ function create(api,notify){
   if(current===epoch){reply=null;request?.abort();epoch++;busy=false;await load();}
   return result;
  }
- return Object.freeze({selectRoom,older:()=>load(true),refresh:()=>load(),publish,
+ return Object.freeze({selectRoom,older:()=>load(true),refresh:()=>load(),poll:()=>load(false,true),publish,
   setReply(id){reply=id;emit();},
   dispose(){request?.abort();epoch++;room=null;rows=[];busy=false;more=false;reply=null;},
   snapshot});
