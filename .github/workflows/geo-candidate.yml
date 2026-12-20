@@ -105,3 +105,18 @@ jobs:
           path: geo/preview/release/
           retention-days: 3
           if-no-files-found: error
+
+      - name: Verify integrated public files match release candidates
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          p = Path('geo/preview/release')
+          assert Path('llms.txt').read_bytes() == (p / 'llms.txt').read_bytes()
+          assert json.loads(Path('runlu-entity.json').read_text()) == json.loads((p / 'runlu-entity.json').read_text())
+          def tree(node):
+              return (node.tag, sorted(node.attrib.items()), (node.text or '').strip(), [tree(c) for c in node])
+          assert tree(ET.parse('sitemap-ai.xml').getroot()) == tree(ET.parse(p / 'sitemap-ai.xml').getroot())
+          print('All three integrated public files match generated release candidates.')
+          PY
