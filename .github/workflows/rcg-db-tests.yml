@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   postgres:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:
@@ -124,7 +124,7 @@ jobs:
         run: |
           mkdir -p "$HOME/.pki/nssdb"
           command -v certutil >/dev/null || sudo apt-get install -y libnss3-tools
-          certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
+          if [ ! -f "$HOME/.pki/nssdb/cert9.db" ]; then certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"; fi
           certutil -A -d "sql:$HOME/.pki/nssdb" -n "RCG CI Root" -t "C,," -i .rcg-ci-tls/ca.pem
           deno run --allow-env --allow-read=.rcg-ci-tls --allow-net=127.0.0.1 supabase/functions/rcg-chat/browser_ci_server.ts > /tmp/rcg-browser-server.log 2>&1 &
           pid=$!
