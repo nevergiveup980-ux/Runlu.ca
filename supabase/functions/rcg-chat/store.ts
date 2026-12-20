@@ -9,6 +9,14 @@ export function createStore(db:QueryExecutor):ChatStore {
  async issue(hash,name,abuseKey){
   await db.query("select rcg_private.issue_identity($1::bytea,$2::text,$3::text)",[hash,name,abuseKey]);
  },
+ async status(hash){
+  const rows=await db.query<{nickname:string|null}>("select rcg_private.session_status($1::bytea) as nickname",[hash]);
+  return rows[0]?.nickname??null;
+ },
+ async revoke(hash){
+  const rows=await db.query<{revoked:boolean}>("select rcg_private.revoke_session($1::bytea) as revoked",[hash]);
+  return rows[0]?.revoked===true;
+ },
  async history(room,before){
   return await db.query<Awaited<ReturnType<ChatStore["history"]>>[number]>("select * from rcg_private.read_history($1::uuid,$2::timestamptz,$3::uuid)",[room,before?.time??null,before?.id??null]);
  },
