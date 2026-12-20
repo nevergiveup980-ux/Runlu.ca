@@ -9,5 +9,10 @@ language sql security invoker set search_path=pg_catalog,rcg_private as $$
  from rcg_private.rcg_messages m;
 $$;
 revoke all on function rcg_private.capacity_snapshot() from public,anon,authenticated,rcg_runtime,rcg_moderator;
--- Dedicated monitoring role and private PULSE integration require separate review.
+create role rcg_monitor nologin nobypassrls;
+grant usage on schema rcg_private to rcg_monitor;
+grant select (created_at) on rcg_private.rcg_messages to rcg_monitor;
+create policy monitor_message_count on rcg_private.rcg_messages for select to rcg_monitor using(true);
+grant execute on function rcg_private.capacity_snapshot() to rcg_monitor;
+-- No role membership or login provisioned; no access to message body or identity tables.
 commit;
