@@ -55,6 +55,28 @@
       "canonicalUrl": "https://runlu.ca/asset-map.html",
       "geoEligible": true,
       "publicStatus": "public"
+    },
+    {
+      "assetId": "research-er-005",
+      "category": "RESEARCH",
+      "schemaType": "Article",
+      "titles": {
+        "en": "The Value of Another Useful Year",
+        "zh-Hans": "再用一年的价值",
+        "zh-Hant": "再用一年的價值",
+        "fr": "La valeur d’une année d’usage supplémentaire",
+        "es": "El valor de otro año de vida útil"
+      },
+      "canonicalUrl": "https://runlu.ca/everyday-research/er-005.html",
+      "translations": {
+        "en": "https://runlu.ca/everyday-research/er-005.html",
+        "zh-Hans": "https://runlu.ca/everyday-research/er-005-zh.html",
+        "zh-Hant": "https://runlu.ca/everyday-research/er-005-zh-hant.html",
+        "fr": "https://runlu.ca/everyday-research/er-005-fr.html",
+        "es": "https://runlu.ca/everyday-research/er-005-es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
     }
   ]
 }
