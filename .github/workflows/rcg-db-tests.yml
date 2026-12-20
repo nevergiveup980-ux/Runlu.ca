@@ -2,9 +2,9 @@ name: RCG PostgreSQL Integration
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
   pull_request:
-    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
 permissions:
   contents: read
 jobs:
