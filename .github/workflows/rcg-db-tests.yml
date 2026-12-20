@@ -66,3 +66,8 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-draft.sql
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-test.sql
+
+      - name: Verify daily capacity history
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-history-draft.sql
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-capacity-history-test.sql
