@@ -93,3 +93,27 @@ test("runtime preserves failed draft and disables posting on dispose",async({pag
  await expect(page.locator("#garden-compose button")).toBeDisabled();
  expect(await page.evaluate(()=>window.testCalls.some(c=>c[0]==="clear"))).toBe(true);
 });
+
+test("restored session reports using localized choices and can revoke",async({page})=>{
+ await page.evaluate(()=>{
+  window.communityCalls=[];
+  window.RunluChatRuntime.mount({
+   async status(){return {valid:true,nickname:"Guest"};},
+   async history(){return {messages:[{id:"other",nickname:"Guest",body:"Other visitor",created_at:"2026-12-20T00:00:00Z"}]};},
+   async react(id,active){window.communityCalls.push(["react",id,active]);return {active};},
+   async report(id,reason){window.communityCalls.push(["report",id,reason]);return {reported:true};},
+   async revoke(){return {revoked:true};},async remove(){throw Error("not_owner");},clearIdentity(){}
+  });
+ });
+ await expect(page.locator("#nickname")).toHaveValue("Guest");
+ await expect(page.locator("#nickname")).toHaveAttribute("readonly","");
+ await expect(page.getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Resonate",exact:true}).click();
+ await page.getByRole("button",{name:"Report",exact:true}).click();
+ await page.locator("dialog select").selectOption("privacy");
+ await page.locator("dialog").getByRole("button",{name:"Submit",exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>window.communityCalls)).toEqual([["react","other",true],["report","other","privacy"]]);
+ await page.getByRole("button",{name:"Forget this device",exact:true}).click();
+ await expect(page.locator("#nickname")).toHaveValue("");
+ await expect(page.locator("#history .message-body")).toHaveText("Other visitor");
+});
