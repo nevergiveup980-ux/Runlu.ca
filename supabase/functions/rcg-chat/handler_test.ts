@@ -6,6 +6,8 @@ function fixture(){
  let hash="",body="";
  const store:ChatStore={
  async issue(h){hash=h;},
+ async status(h){return h===hash?"Guest":null;},
+ async revoke(h){if(h!==hash)return false;hash="";return true;},
  async history(){return body?[{id,nickname:"Guest",body,reply_to:null,created_at:"2026-12-17T00:00:00Z",deleted:false}]:[];},
  async publish(h,_room,b){if(h!==hash)throw new Error("invalid_credential");body=b;return id;},
  async react(h,_message,active){if(h!==hash)throw new Error('invalid_credential');return active;},
@@ -50,4 +52,24 @@ Deno.test("authenticated community actions and input rejection",async()=>{
  assert((await send({action:"report",message:id,reason:"spam"})).status===401);
  assert((await send({action:"react",message:id,active:true},"0".repeat(64))).status===401);
  assert((await send({action:"report",message:"bad",reason:"spam"},token)).status===400);
+});
+
+Deno.test("session status and idempotent revocation preserve history",async()=>{
+ const {send}=fixture();
+ const {token}=await (await send({action:"issue",nickname:"Guest"})).json();
+ assert((await send({action:"publish",room:id,body:"Keep this"},token)).status===201);
+ const status=await send({action:"status"},token);
+ assert(status.status===200);
+ const data=await status.json();
+ assert(data.valid===true && data.nickname==="Guest");
+ assert(Object.keys(data).sort().join(",")==="nickname,valid");
+ assert((await send({action:"status"})).status===401);
+ assert((await send({action:"revoke"},token,"https://other.example")).status===403);
+ assert((await send({action:"revoke"})).status===401);
+ assert((await (await send({action:"status"},"0".repeat(64))).json()).valid===false);
+ assert((await send({action:"revoke"},token)).status===200);
+ assert((await send({action:"revoke"},token)).status===200);
+ assert((await (await send({action:"status"},token)).json()).valid===false);
+ assert((await send({action:"publish",room:id,body:"Denied"},token)).status===401);
+ assert((await (await send({action:"history",room:id})).json()).messages[0].body==="Keep this");
 });
