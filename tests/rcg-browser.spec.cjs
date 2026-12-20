@@ -41,3 +41,55 @@ test("homepage preserves forum and adds chat entries",async({page})=>{
  await page.locator(".rcg-home-entry a").click();
  await expect(page).toHaveURL(/chat\.html$/);
 });
+
+async function mountTestRuntime(page){
+ await page.evaluate(()=>{
+  const rows=new Map();let seq=0;
+  window.testCalls=[];window.testFail=false;
+  window.testRuntime=window.RunluChatRuntime.mount({
+   async issue(name){window.testCalls.push(["issue",name]);},
+   async history(room){return {messages:(rows.get(room)||[]).slice()};},
+   async publish(room,body,reply){window.testCalls.push(["publish",room,body,reply]);if(window.testFail)throw Error("offline");const id="test-"+(++seq);rows.set(room,[{id,nickname:"Guest",body,reply_to:reply,created_at:"2026-12-20T00:00:00Z"},...(rows.get(room)||[])]);return {id};},
+   clearIdentity(){window.testCalls.push(["clear"]);}
+  });
+ });
+}
+test("runtime issues identity, posts and replies",async({page})=>{
+ await mountTestRuntime(page);
+ await page.locator("#nickname").fill("Guest");
+ await page.locator("#message").fill("First thought");
+ await page.locator("#garden-compose button").click();
+ await expect(page.locator("#history .message-body")).toHaveText("First thought");
+ await expect(page.locator("#message")).toHaveValue("");
+ await page.locator("#history .message-actions button").first().click();
+ await page.locator("#message").fill("A reply");
+ await page.locator("#garden-compose button").click();
+ await expect(page.locator("#history .message-body")).toHaveCount(2);
+ const calls=await page.evaluate(()=>window.testCalls);
+ expect(calls.filter(c=>c[0]==="issue")).toHaveLength(1);
+ expect(calls.filter(c=>c[0]==="publish")[1][3]).toBe("test-1");
+});
+test("runtime room history isolation and return",async({page})=>{
+ await mountTestRuntime(page);
+ await page.locator("#nickname").fill("Guest");
+ await page.locator("#message").fill("General only");
+ await page.locator("#garden-compose button").click();
+ await expect(page.locator("#history .message-body")).toHaveText("General only");
+ await page.locator('[data-room="8"]').click();
+ await expect(page.locator("#history .message-body")).toHaveCount(0);
+ await page.locator('[data-room="5"]').click();
+ await expect(page.locator("#history .message-body")).toHaveText("General only");
+});
+test("runtime preserves failed draft and disables posting on dispose",async({page})=>{
+ await mountTestRuntime(page);
+ await page.evaluate(()=>window.testFail=true);
+ await page.locator("#nickname").fill("Guest");
+ await page.locator("#message").fill("Keep this draft");
+ await page.locator("#garden-compose button").click();
+ await expect(page.locator("#garden-compose button")).toBeEnabled();
+ await expect(page.locator("#message")).toHaveValue("Keep this draft");
+ await expect(page.locator("#history .message-body")).toHaveCount(0);
+ await page.evaluate(()=>window.testRuntime.dispose());
+ await expect(page.locator("#garden-compose button")).toBeDisabled();
+ expect(await page.evaluate(()=>window.testCalls.some(c=>c[0]==="clear"))).toBe(true);
+});
