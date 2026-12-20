@@ -19,8 +19,8 @@ export function allocateFullWidthCuts({ rolls, rooms, allowMixedLots = false }) 
     seen.add(r.id);
     if (typeof r.dyeLot !== "string" || !r.dyeLot.trim()) throw new TypeError("dyeLot required");
     for (const k of ["usableWidthFt", "remainingLengthFt"]) {
-      if (typeof r[k] !== "number" || !Number.isFinite(r[k]) || r[k] <= 0) {
-        throw new RangeError(k + " must be positive");
+      if (typeof r[k] !== "number" || !Number.isFinite(r[k]) || (k === "remainingLengthFt" ? r[k] < 0 : r[k] <= 0)) {
+        throw new RangeError(k + (k === "remainingLengthFt" ? " must be nonnegative" : " must be positive"));
       }
     }
     return { ...r, remainingLengthFt: r.remainingLengthFt };
@@ -53,6 +53,7 @@ export function allocateFullWidthCuts({ rolls, rooms, allowMixedLots = false }) 
     }
     let match = null;
     for (const roll of available) {
+      if (roll.remainingLengthFt === 0) continue; // An exhausted roll cannot supply another cut.
       if (!allowMixedLots && selectedLot !== null && roll.dyeLot !== selectedLot) continue;
       const fit = checkSingleCut({
         usableWidthFt:roll.usableWidthFt, remainingLengthFt:roll.remainingLengthFt,

@@ -3,21 +3,11 @@ name: RUNLU Knowledge Publication Gate
 on:
   push:
     paths:
-      - "knowledge/data/**"
-      - "knowledge/editorial/**"
-      - "knowledge/reviews/**"
-      - "knowledge/validate-publication*.mjs"
-      - "knowledge/report-quality.mjs"
-      - "knowledge/preview/**"
+      - "knowledge/**"
       - ".github/workflows/knowledge-publication-gate.yml"
   pull_request:
     paths:
-      - "knowledge/data/**"
-      - "knowledge/editorial/**"
-      - "knowledge/reviews/**"
-      - "knowledge/validate-publication*.mjs"
-      - "knowledge/report-quality.mjs"
-      - "knowledge/preview/**"
+      - "knowledge/**"
       - ".github/workflows/knowledge-publication-gate.yml"
   workflow_dispatch:
 
@@ -34,11 +24,20 @@ jobs:
         with:
           node-version: "22"
       - name: Test publication eligibility rules
-        run: node --test knowledge/validate-publication.test.mjs
+        run: node --test knowledge/validate-publication.test.mjs knowledge/internal-review.test.mjs
       - name: Test four-language editorial preview
         run: node --test knowledge/preview/preview-smoke.test.mjs
       - name: Test live RK-0006 review preview localization
         run: node --test knowledge/preview/rk-0006-live.test.mjs
+      - name: Test registry and flooring prototypes
+        run: node --test knowledge/asset-registry.test.cjs knowledge/carpet-rules-prototype.test.mjs knowledge/carpet-multiroll-prototype.test.mjs
+      - name: Test isolated offline allocation and publication
+        run: |
+          node knowledge/scripts/test-allocate.cjs
+          node knowledge/scripts/test-archive.cjs
+          node knowledge/scripts/test-e2e.cjs
+      - name: Audit asset inventory
+        run: node knowledge/asset-registry.cjs > knowledge-asset-inventory.json
       - name: Audit draft and published knowledge records
         run: node knowledge/validate-publication.mjs
       - name: Generate editorial readiness report
@@ -52,6 +51,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: knowledge-editorial-quality-report
-          path: knowledge-quality-report.md
+          path: |
+            knowledge-quality-report.md
+            knowledge-asset-inventory.json
           if-no-files-found: warn
           retention-days: 30

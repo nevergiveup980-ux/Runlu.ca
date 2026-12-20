@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "taxonomy": {
+    "research": ["scholarly-metadata"],
+    "flooring": ["materials-products", "measurement", "cut-planning", "installation", "warehouse-operations", "sales-service"],
+    "small-business": ["cash-flow", "pricing", "capacity", "growth-risk", "operational-management", "customer-relationships"],
+    "work-life": ["decision-making", "efficiency", "attention"],
+    "technology": ["battery-care"]
+  },
+  "topics": {
+    "RK-0001": ["research", "scholarly-metadata"],
+    "RK-0002": ["flooring", "measurement"],
+    "RK-0003": ["flooring", "cut-planning"],
+    "RK-0004": ["flooring", "installation"],
+    "RK-0005": ["flooring", "warehouse-operations"],
+    "RK-0006": ["flooring", "warehouse-operations"],
+    "RK-0007": ["small-business", "cash-flow"],
+    "RK-0008": ["small-business", "pricing"],
+    "RK-0009": ["small-business", "capacity"],
+    "RK-0010": ["small-business", "customer-relationships"],
+    "RK-0011": ["small-business", "capacity"],
+    "RK-0012": ["small-business", "growth-risk"],
+    "RK-0013": ["small-business", "operational-management"],
+    "RK-0014": ["small-business", "operational-management"],
+    "RK-0015": ["small-business", "pricing"],
+    "RK-0016": ["work-life", "decision-making"],
+    "RK-0017": ["work-life", "efficiency"],
+    "RK-0018": ["work-life", "attention"],
+    "RK-0019": ["technology", "battery-care"]
+  },
+  "children": [
+    {"rk_id":"RK-0005","type":"template","key":"six-checkpoints","title":"Warehouse six checkpoints","state":"editorial_draft","evidence_files":["editorial/RK-0005-INVENTORY-FULFILLMENT.md"]},
+    {"rk_id":"RK-0005","type":"template","key":"fulfillment-matrix","title":"Inventory fulfillment decision matrix","state":"editorial_draft","evidence_files":["editorial/RK-0005-INVENTORY-FULFILLMENT.md"]},
+    {"rk_id":"RK-0009","type":"template","key":"seven-day-ledger","title":"Seven-day owner workload ledger","state":"article_embedded","evidence_files":["articles/RK-0009.html"]},
+    {"rk_id":"RK-0017","type":"template","key":"time-dividend-worksheet","title":"Time dividend worksheet","state":"article_embedded","evidence_files":["articles/RK-0017.html"]},
+    {"rk_id":"RK-0003","type":"tool","key":"single-cut-prototype","title":"Single-cut geometric feasibility","state":"prototype","evidence_files":["carpet-rules-prototype.mjs"]},
+    {"rk_id":"RK-0003","type":"tool","key":"multiroll-prototype","title":"Full-width multi-roll allocation","state":"prototype","evidence_files":["carpet-multiroll-prototype.mjs","carpet-rules-prototype.mjs"]},
+    {"rk_id":"RK-0018","type":"tool","key":"attention-cost","title":"Attention cost calculator","state":"article_embedded","evidence_files":["articles/RK-0018.html","articles/rk-0018-ui.mjs","articles/rk-0018-tools.mjs"]},
+    {"rk_id":"RK-0018","type":"tool","key":"information-value","title":"Information value matrix","state":"article_embedded","evidence_files":["articles/RK-0018.html","articles/rk-0018-ui.mjs","articles/rk-0018-tools.mjs"]},
+    {"rk_id":"RK-0018","type":"tool","key":"seven-day-journal","title":"Seven-day observation journal","state":"article_embedded","evidence_files":["articles/RK-0018.html","articles/rk-0018-ui.mjs","articles/rk-0018-tools.mjs"]}
+  ]
+}

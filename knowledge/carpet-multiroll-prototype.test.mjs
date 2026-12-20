@@ -51,3 +51,16 @@ test("reject duplicate IDs and invalid dimensions",()=>{
   assert.throws(()=>allocateFullWidthCuts({rolls:[roll("A","D1",12,10),roll("A","D1",12,10)],rooms:[room("1",10,5)]}),TypeError);
   assert.throws(()=>allocateFullWidthCuts({rolls:[roll("A","D1",12,10)],rooms:[room("1",-1,5)]}),RangeError);
 });
+
+test("zero-length stock is skipped without changing dye-lot selection",()=>{
+  const r=allocateFullWidthCuts({rolls:[roll("empty","D0",12,0),roll("B","D1",12,10)],rooms:[room("1",11,10)]});
+  assert.equal(r.complete,true);
+  assert.equal(r.assigned[0].rollId,"B");
+  assert.equal(r.rolls[0].remainingLengthFt,0);
+});
+test("all exhausted rolls produce a normal unassigned result",()=>{
+  const r=allocateFullWidthCuts({rolls:[roll("A","D1",12,0)],rooms:[room("1",11,10)]});
+  assert.equal(r.complete,false);
+  assert.equal(r.unassigned.length,1);
+  assert.equal(r.assigned.length,0);
+});
