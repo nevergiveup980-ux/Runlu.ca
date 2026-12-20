@@ -16,7 +16,7 @@ function create(api,notify){
    const unique=new Map((older?rows.concat(page):page).map(r=>[r.id,r]));
    rows=[...unique.values()];more=page.length===30;
    busy=false;emit();
-  }catch(e){if(current===epoch&&!abort.signal.aborted){busy=false;emit(e instanceof Error?e.message:"request_failed");}}
+  }catch(e){if(current===epoch&&!abort.signal.aborted){busy=false;emit(e && typeof e.message==="string"?e.message:"request_failed");}}
   finally{if(request===abort)request=null;}
  }
  function selectRoom(id){
