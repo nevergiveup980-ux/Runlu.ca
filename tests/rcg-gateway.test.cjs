@@ -2,10 +2,10 @@ const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const origin="https://preview.example";
-async function setup(fetcher){
+async function setup(fetcher,sessionCookies=null){
  const source=fs.readFileSync("core/rcg-session-gateway.js","utf8");
  const {makeGateway}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
- return makeGateway({origin,upstream:"https://backend.example/chat",ingressSecret:"test-only",clientKey:async()=>"trusted-key",fetcher});
+ return makeGateway({origin,upstream:"https://backend.example/chat",ingressSecret:"test-only",clientKey:async()=>"trusted-key",fetcher,sessionCookies});
 }
 function req(body,headers={},method="POST"){return new Request(origin+"/api/rcg-chat",{method,headers:{"Origin":origin,"Content-Type":"application/json",...headers},...(method==="POST"?{body:JSON.stringify(body)}:{})});}
 test("reject foreign origin, non-POST and non-JSON",async()=>{
@@ -38,4 +38,31 @@ test("oversized request and upstream failure fail closed",async()=>{
  assert.equal((await g(req({action:"history",room:"x".repeat(17000)}))).status,413);
  const r=await g(req({action:"history",room:"room"}));
  assert.equal(r.status,503);assert.deepEqual(await r.json(),{error:"gateway_unavailable"});
+});
+
+const token="ab".repeat(32),cookie="__Host-rcg_session="+token;
+async function cookies(){return import("data:text/javascript;base64,"+Buffer.from(fs.readFileSync("core/rcg-session-cookie.js")).toString("base64"));}
+test("issue keeps token out of response body and refuses replacement",async()=>{
+ let calls=0;
+ const g=await setup(async(_,opt)=>{calls++;assert.deepEqual(JSON.parse(opt.body),{action:"issue",nickname:"Guest"});assert.equal(opt.headers.Authorization,undefined);return Response.json({token},{status:201});},await cookies());
+ const r=await g(req({action:"issue",nickname:"Guest",token:"spoof"},{Authorization:"Bearer spoof"}));
+ assert.equal(r.status,201);assert.deepEqual(await r.json(),{created:true});assert.equal(r.headers.get("set-cookie"),cookie+"; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=7689600");
+ assert.equal((await g(req({action:"issue",nickname:"Other"},{Cookie:cookie}))).status,409);assert.equal(calls,1);
+});
+test("status uses cookie only and strips private fields",async()=>{
+ let calls=0;
+ const g=await setup(async(_,opt)=>{calls++;assert.equal(opt.headers.Authorization,"Bearer "+token);assert.deepEqual(JSON.parse(opt.body),{action:"status"});return Response.json({valid:true,nickname:"Guest",token,author_id:"private"});},await cookies());
+ assert.deepEqual(await (await g(req({action:"status"},{Authorization:"Bearer "+token}))).json(),{valid:false,nickname:null});
+ assert.deepEqual(await (await g(req({action:"status"},{Cookie:cookie,Authorization:"Bearer spoof"}))).json(),{valid:true,nickname:"Guest"});assert.equal(calls,1);
+});
+test("invalid session clears cookie; successful revoke clears only after confirmation",async()=>{
+ const g=await setup(async(_,opt)=>Response.json(JSON.parse(opt.body).action==="status"?{valid:false}:{revoked:true}),await cookies());
+ for(const action of ["status","revoke"]){const r=await g(req({action},{Cookie:cookie}));assert.equal(r.status,200);assert.match(r.headers.get("set-cookie"),/Max-Age=0$/);}
+ const fail=await setup(async()=>Response.json({error:"failure"},{status:503}),await cookies());
+ const r=await fail(req({action:"revoke"},{Cookie:cookie}));assert.equal(r.status,503);assert.equal(r.headers.get("set-cookie"),null);
+});
+test("enabled session gateway rejects cross-origin and unimplemented writes",async()=>{
+ const g=await setup(()=>{throw Error("unexpected upstream");},await cookies());
+ assert.equal((await g(req({action:"issue"},{Origin:"https://evil.example"}))).status,403);
+ for(const action of ["publish","delete","react","report"])assert.equal((await g(req({action},{Cookie:cookie}))).status,503);
 });
