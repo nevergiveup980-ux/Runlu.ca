@@ -2,15 +2,15 @@ name: RCG PostgreSQL Integration
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['database/rcg-001-*.sql', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', '.github/workflows/rcg-db-tests.yml']
   pull_request:
-    paths: ['database/rcg-001-*.sql', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', '.github/workflows/rcg-db-tests.yml']
 permissions:
   contents: read
 jobs:
   postgres:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:16
@@ -92,3 +92,11 @@ jobs:
           test "$(PGUSER=rcg_ci_monitor PGPASSWORD=disposable_monitor_only psql -Atc 'select current_user')" = rcg_monitor
           test "$(PGUSER=rcg_ci_runtime PGPASSWORD=disposable_runtime_only psql -Atc "select pg_has_role(session_user,'rcg_moderator','MEMBER')")" = f
           test "$(PGUSER=rcg_ci_monitor PGPASSWORD=disposable_monitor_only psql -Atc "select has_column_privilege(current_user,'rcg_private.rcg_messages','body','SELECT')")" = f
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.2.12
+      - name: Exercise chat handler against disposable PostgreSQL
+        env:
+          RCG_CI_DATABASE_URL: postgresql://rcg_ci_runtime:disposable_runtime_only@127.0.0.1:5432/rcg_test
+        run: deno test --allow-env --allow-net=127.0.0.1:5432 supabase/functions/rcg-chat/postgres_integration_test.ts
