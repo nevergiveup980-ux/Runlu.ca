@@ -126,7 +126,7 @@ jobs:
           command -v certutil >/dev/null || sudo apt-get install -y libnss3-tools
           if [ ! -f "$HOME/.pki/nssdb/cert9.db" ]; then certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"; fi
           certutil -A -d "sql:$HOME/.pki/nssdb" -n "RCG CI Root" -t "C,," -i .rcg-ci-tls/ca.pem
-          deno run --allow-env --allow-read=.rcg-ci-tls --allow-net=127.0.0.1 supabase/functions/rcg-chat/browser_ci_server.ts > /tmp/rcg-browser-server.log 2>&1 &
+          deno run --allow-env --allow-read=.rcg-ci-tls,chat.html,chat.css,chat-i18n.js,chat-history.js,chat-api.js,chat-rooms.js,chat-controller.js,chat.js,chat-runtime.js --allow-net=127.0.0.1 supabase/functions/rcg-chat/browser_ci_server.ts > /tmp/rcg-browser-server.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; cat /tmp/rcg-browser-server.log' EXIT
           for i in $(seq 1 30); do
