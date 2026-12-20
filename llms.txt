@@ -73,6 +73,9 @@ Last reviewed: 2026-10-21
 
 ## Additional registered public assets
 - [RUNLU Digital Asset Map](https://runlu.ca/asset-map.html)
+- [Original Music Videos](https://runlu.ca/music/videos/)
+- [THE GLASS THRONE](https://runlu.ca/book/the-glass-throne.html)
+- [RUNLU EVERYDAY RESEARCH](https://runlu.ca/everyday-research/)
 - [The Value of Another Useful Year](https://runlu.ca/everyday-research/er-005.html)
 - research-er-005 (es): https://runlu.ca/everyday-research/er-005-es.html
 - research-er-005 (fr): https://runlu.ca/everyday-research/er-005-fr.html
