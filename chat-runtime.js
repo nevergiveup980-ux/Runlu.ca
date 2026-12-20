@@ -1,6 +1,6 @@
 (()=>{"use strict";
 // Explicit activation only; static preview never invokes this module.
-function mount(api){
+function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  const form=document.querySelector("#garden-compose"),message=document.querySelector("#message"),nickname=document.querySelector("#nickname"),post=form.querySelector("button"),history=document.querySelector("#history"),buttons=[...document.querySelectorAll(".room-choice")],language=document.querySelector("#garden-language");
  const status=document.createElement("p");status.setAttribute("role","status");form.before(status);
  let issued=false,sending=false,disposed=false,selected="5",checking=typeof api.status==="function";
@@ -100,7 +100,8 @@ function mount(api){
  });
  if(checking)void restore();
  select(buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.room||"5");
- return Object.freeze({dispose(){disposed=true;++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;status.remove();forget.remove();}});
+ const refresh=autoRefresh?window.RunluChatRefresh.start(()=>sending||checking||pending.size||closeReport?undefined:controller.poll(),{interval:refreshInterval}):null;
+ return Object.freeze({dispose(){disposed=true;refresh?.dispose();++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;status.remove();forget.remove();}});
 }
 window.RunluChatRuntime=Object.freeze({mount});
 })();
