@@ -16,6 +16,7 @@ jobs:
         run: |
           python3 geo/test_privacy.py
           python3 geo/audit_migration.py
+          python3 geo/migrate_knowledge.py
           python3 geo/validate.py
           python3 geo/validate_translations.py
           python3 geo/generate.py
