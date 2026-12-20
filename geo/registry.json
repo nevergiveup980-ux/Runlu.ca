@@ -133,5 +133,12 @@
       "geoEligible": true,
       "publicStatus": "public"
     }
+  ],
+  "relationships": [
+    {
+      "source": "music-videos",
+      "predicate": "isPartOf",
+      "target": "music-studio"
+    }
   ]
 }
