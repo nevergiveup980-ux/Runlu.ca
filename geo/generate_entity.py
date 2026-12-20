@@ -27,7 +27,7 @@ def build_graph(data):
             seen.add(key)
             by_asset[source][predicate] = {"@id": by_asset[target]["@id"]}
             continue
-        if predicate != "isPartOf" or any(by_asset[a]["@type"] != "CollectionPage" for a in (source, target)):
+        if predicate != "isPartOf" or by_asset[source]["@type"] not in {"CollectionPage", "Book", "Article"} or by_asset[target]["@type"] != "CollectionPage":
             raise ValueError("Unsupported relationship")
         seen.add(key)
         by_asset[source][predicate] = [{"@id": "https://runlu.ca/#website"}, {"@id": by_asset[target]["@id"]}]
