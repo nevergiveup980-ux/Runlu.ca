@@ -1,3 +1,5 @@
+import {makeGateway} from "../../../core/rcg-session-gateway.js";
+import * as sessionCookies from "../../../core/rcg-session-cookie.js";
 import postgres from "npm:postgres@3.4.7";
 import {makeHandler} from "./handler.ts";
 import {createStore} from "./store.ts";
@@ -30,6 +32,24 @@ Deno.test("disposable PostgreSQL chat lifecycle",async()=>{
   await send({action:"delete",message:m},b,404);
   await send({action:"delete",message:m},a);
   check((await send({action:"history",room})).messages.some((x:{id:string;body:null;deleted:boolean})=>x.id===m&&x.body===null&&x.deleted),"redaction failed");
+  const gateway=makeGateway({origin,upstream:"https://backend.example.com/chat",ingressSecret:"ci-only",clientKey:async()=> "trusted-ci",sessionCookies,enableWrites:true,fetcher:async(target:URL,init:RequestInit)=>handler(new Request(target,init))});
+  async function via(data:Record<string,unknown>,cookie?:string,status=200){
+   const r=await gateway(new Request(origin+"/api/rcg-chat",{method:"POST",headers:{origin,"content-type":"application/json",...(cookie?{cookie}:{})},body:JSON.stringify(data)}));
+   check(r.status===status,"gateway status "+r.status);return r;
+  }
+  const issued=await via({action:"issue",nickname:"Gateway C"},undefined,201);
+  const cookieHeader=issued.headers.get("set-cookie")??"";
+  check(cookieHeader.includes("HttpOnly")&&cookieHeader.includes("Secure")&&cookieHeader.includes("SameSite=Strict"),"cookie flags missing");
+  check(JSON.stringify(await issued.json())==='{"created":true}',"token exposed");
+  const cookie=cookieHeader.split(";")[0];
+  const posted=await via({action:"publish",room,body:"Gateway persistent message"},cookie,201);
+  const gatewayId=(await posted.json()).id;
+  check((await (await via({action:"history",room})).json()).messages.some((x:{id:string})=>x.id===gatewayId),"gateway history missing");
+  check((await (await via({action:"status"},cookie)).json()).valid,"gateway session missing");
+  await via({action:"publish",room,body:"Unauthorized"},undefined,401);
+  const revoked=await via({action:"revoke"},cookie);
+  check(revoked.headers.get("set-cookie")?.includes("Max-Age=0"),"cookie not cleared");
+  await via({action:"publish",room,body:"Revoked"},cookie,401);
   await send({action:"revoke"},a);
   check(!(await send({action:"status"},a)).valid,"revocation failed");
  }finally{await sql.end();}
