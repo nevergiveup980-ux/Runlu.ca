@@ -16,10 +16,18 @@ const handler=makeHandler(store,new Set([origin]),async()=> "e".repeat(64));
 const backend=Deno.serve({hostname:"127.0.0.1",port:8444,cert,key},req=>req.headers.get("x-rcg-ingress")==="browser-ci-only"?handler(req):new Response(null,{status:403}));
 const client=Deno.createHttpClient({caCerts:[await Deno.readTextFile(".rcg-ci-tls/ca.pem")]});
 const gateway=makeGateway({origin,upstream:"https://127.0.0.1:8444/chat",ingressSecret:"browser-ci-only",clientKey:()=> "browser-ci",sessionCookies,enableWrites:true,fetcher:(input:URL|RequestInfo,init?:RequestInit)=>fetch(input,{...init,client})});
-const frontend=Deno.serve({hostname:"127.0.0.1",port:8443,cert,key},req=>{
+const assets=new Set(["chat.html","chat.css","chat-i18n.js","chat-history.js","chat-api.js","chat-rooms.js","chat-controller.js","chat.js","chat-runtime.js"]);
+const frontend=Deno.serve({hostname:"127.0.0.1",port:8443,cert,key},async req=>{
  const path=new URL(req.url).pathname;
  if(path==="/api/rcg-chat")return gateway(req);
  if(path==="/"&&req.method==="GET")return new Response("<!doctype html><title>RCG disposable browser fixture</title>",{headers:{"content-type":"text/html","cache-control":"no-store"}});
+ if(req.method==="GET"&&assets.has(path.slice(1))){
+  const name=path.slice(1);
+  let body=await Deno.readTextFile(name);
+  if(name==="chat.html")body=body.replace("</body>",'<script src="/ci-mount.js" defer></script></body>');
+  return new Response(body,{headers:{"content-type":name.endsWith(".html")?"text/html; charset=utf-8":name.endsWith(".css")?"text/css":"text/javascript","cache-control":"no-store"}});
+ }
+ if(req.method==="GET"&&path==="/ci-mount.js")return new Response('window.RunluChatRuntime.mount(window.RunluChatAPI.create({cookieSession:true}));',{headers:{"content-type":"text/javascript","cache-control":"no-store"}});
  return new Response(null,{status:404});
 });
 try{await frontend.finished;}finally{await backend.shutdown();client.close();await sql.end();}
