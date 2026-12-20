@@ -2,9 +2,9 @@ name: RCG Frontend Tests
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['chat*.js', 'chat.html', 'chat.css', 'tests/rcg-controller.test.cjs', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
+    paths: ['chat*.js', 'chat.html', 'chat.css', 'chat-entry.css', 'index.html', 'tests/rcg-controller.test.cjs', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
   pull_request:
-    paths: ['chat*.js', 'chat.html', 'chat.css', 'tests/rcg-controller.test.cjs', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
+    paths: ['chat*.js', 'chat.html', 'chat.css', 'chat-entry.css', 'index.html', 'tests/rcg-controller.test.cjs', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
 permissions:
   contents: read
 jobs:
