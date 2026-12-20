@@ -1,6 +1,6 @@
 // Candidate only. Not wired to any production route.
-// Persistent cookies deliberately disabled until server expiry/revocation exists.
-export function makeGateway({origin,upstream,ingressSecret,clientKey,fetcher=fetch}){
+// Session support is opt-in; production route remains unconfigured.
+export function makeGateway({origin,upstream,ingressSecret,clientKey,fetcher=fetch,sessionCookies=null}){
  const target=new URL(upstream);
  if(target.protocol!=="https:"||target.username||target.password||target.search||target.hash)throw Error("invalid_upstream");
  if(new URL(origin).origin!==origin||!origin.startsWith("https://")||!ingressSecret)throw Error("invalid_config");
@@ -15,11 +15,37 @@ export function makeGateway({origin,upstream,ingressSecret,clientKey,fetcher=fet
    let size=0;const decoder=new TextDecoder("utf-8",{fatal:true});let raw="";
    while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16384){await reader.cancel();return reply(413,{error:"too_large"});}raw+=decoder.decode(value,{stream:true});}
    raw+=decoder.decode();let body;try{body=JSON.parse(raw);}catch{return reply(400,{error:"invalid_json"});}
-   // Read-only until credential lifecycle and CSRF integration are verified.
-   if(!body||body.action!=="history")return reply(503,{error:"session_not_enabled"});
+   if(!body||typeof body!=="object"||Array.isArray(body))return reply(400,{error:"invalid_request"});
+   const action=body.action;
+   if(action!=="history"&&(!sessionCookies||!["issue","status","revoke"].includes(action)))return reply(503,{error:"session_not_enabled"});
+   const token=sessionCookies?.readSessionCookie(req.headers.get("cookie"))??null;
+   if(action==="issue"&&token)return reply(409,{error:"session_exists"});
+   if(action==="status"&&!token)return reply(200,{valid:false,nickname:null});
+   if(action==="revoke"&&!token){headers["Set-Cookie"]=sessionCookies.clearSessionCookie();return reply(200,{revoked:true});}
    const key=await clientKey(req);
    if(typeof key!=="string"||!key||key.length>256)return reply(403,{error:"invalid_ingress"});
-   const result=await fetcher(target,{method:"POST",redirect:"error",headers:{"Content-Type":"application/json","Origin":origin,"x-rcg-ingress":ingressSecret,"x-rcg-client-key":key},body:JSON.stringify({action:"history",room:body.room,before:body.before??null})});
+   const upstreamHeaders={"Content-Type":"application/json","Origin":origin,"x-rcg-ingress":ingressSecret,"x-rcg-client-key":key};
+   if(token&&["status","revoke"].includes(action))upstreamHeaders.Authorization="Bearer "+token;
+   const payload=action==="history"?{action,room:body.room,before:body.before??null}:action==="issue"?{action,nickname:body.nickname}:{action};
+   const result=await fetcher(target,{method:"POST",redirect:"error",headers:upstreamHeaders,body:JSON.stringify(payload)});
+   if(action!=="history"){
+    if(!result.ok)return reply(result.status===429?429:result.status>=500?503:400,{error:"session_unavailable"});
+    const data=await result.json();
+    if(action==="issue"){
+     if(typeof data.token!=="string"||!/^[a-f0-9]{64}$/.test(data.token))return reply(502,{error:"invalid_response"});
+     // Browser lifetime is conservative; database remains authoritative.
+     headers["Set-Cookie"]=sessionCookies.issueSessionCookie(data.token,89*86400);
+     return reply(201,{created:true});
+    }
+    if(action==="status"){
+     if(data.valid===false){headers["Set-Cookie"]=sessionCookies.clearSessionCookie();return reply(200,{valid:false,nickname:null});}
+     if(data.valid!==true||typeof data.nickname!=="string")return reply(502,{error:"invalid_response"});
+     return reply(200,{valid:true,nickname:data.nickname});
+    }
+    if(data.revoked!==true)return reply(502,{error:"invalid_response"});
+    headers["Set-Cookie"]=sessionCookies.clearSessionCookie();
+    return reply(200,{revoked:true});
+   }
    if(!result.ok)return reply(result.status>=500?503:400,{error:"history_unavailable"});
    const data=await result.json();
    if(!Array.isArray(data.messages))return reply(502,{error:"invalid_response"});
