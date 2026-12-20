@@ -95,3 +95,13 @@ jobs:
           path: geo-review-package/
           retention-days: 3
           if-no-files-found: error
+
+      - name: Stage release-named files
+        run: python3 geo/stage_release.py
+      - name: Upload release review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: runlu-geo-release-review
+          path: geo/preview/release/
+          retention-days: 3
+          if-no-files-found: error
