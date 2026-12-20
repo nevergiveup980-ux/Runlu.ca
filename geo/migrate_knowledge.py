@@ -8,8 +8,8 @@ def main():
     data = json.loads((ROOT / "geo/registry.json").read_text(encoding="utf-8"))
     validate(data)
     groups = build(data)
-    legacy = (ROOT / "llms.txt").read_text(encoding="utf-8")
-    entity = json.loads((ROOT / "runlu-entity.json").read_text(encoding="utf-8"))
+    legacy = (ROOT / "geo/baseline/llms.txt").read_text(encoding="utf-8")
+    entity = json.loads((ROOT / "geo/baseline/runlu-entity.json").read_text(encoding="utf-8"))
     if entity.get("@id") != ORG or entity.get("@context") != "https://schema.org":
         raise ValueError("Legacy identity requires review")
     graph = build_graph(data)
