@@ -32,3 +32,34 @@ test("two isolated browser contexts exchange persistent messages over HTTPS",asy
   expect((await send(pb,{action:"status"})).data.valid).toBe(true);
  }finally{await a.close();await b.close();}
 });
+
+test("actual chat interface publishes, replies and restores identity",async({browser})=>{
+ const base=process.env.RCG_BROWSER_TEST_URL;
+ if(!base||!/^https:\/\/127\.0\.0\.1:\d+$/.test(base))throw Error("disposable loopback HTTPS required");
+ const a=await browser.newContext(),b=await browser.newContext();
+ try{
+  const pa=await a.newPage(),pb=await b.newPage();
+  await Promise.all([pa.goto(base+"/chat.html"),pb.goto(base+"/chat.html")]);
+  await pa.locator("#nickname").fill("UI Visitor A");
+  await pa.locator("#message").fill("Actual interface message A");
+  await pa.locator("#garden-compose button").click();
+  await expect(pa.locator("#history")).toContainText("Actual interface message A");
+  await pb.reload();
+  const first=pb.locator(".garden-message").filter({hasText:"Actual interface message A"});
+  await expect(first).toBeVisible();
+  await pb.locator("#nickname").fill("UI Visitor B");
+  await first.getByRole("button",{name:"Reply",exact:true}).click();
+  await pb.locator("#message").fill("Actual interface reply B");
+  await pb.locator("#garden-compose button").click();
+  const reply=pb.locator(".garden-message").filter({hasText:"Actual interface reply B"});
+  await expect(reply.locator(".reply-context")).toContainText("UI Visitor A");
+  await pa.reload();
+  await expect(pa.locator("#nickname")).toHaveValue("UI Visitor A");
+  await expect(pa.locator("#nickname")).toHaveJSProperty("readOnly",true);
+  await expect(pa.locator("#history")).toContainText("Actual interface reply B");
+  await expect(pa.locator(".garden-message").filter({hasText:"Actual interface message A"}).getByRole("button",{name:"Delete",exact:true})).toBeVisible();
+  await expect(pa.locator(".garden-message").filter({hasText:"Actual interface reply B"}).getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
+  await pa.getByRole("button",{name:"Forget this device",exact:true}).click();
+  await expect(pa.locator("#nickname")).toHaveValue("");
+ }finally{await a.close();await b.close();}
+});
