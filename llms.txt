@@ -69,3 +69,14 @@
 - Email: hello@runlu.ca
 
 Last reviewed: 2026-10-21
+
+
+## Additional registered public assets
+- [RUNLU Digital Asset Map](https://runlu.ca/asset-map.html)
+- [The Value of Another Useful Year](https://runlu.ca/everyday-research/er-005.html)
+- research-er-005 (es): https://runlu.ca/everyday-research/er-005-es.html
+- research-er-005 (fr): https://runlu.ca/everyday-research/er-005-fr.html
+- research-er-005 (zh-Hans): https://runlu.ca/everyday-research/er-005-zh.html
+- research-er-005 (zh-Hant): https://runlu.ca/everyday-research/er-005-zh-hant.html
+
+Historical product status statements refer to their stated dates, not necessarily current availability.
