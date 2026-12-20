@@ -1,0 +1,26 @@
+name: GEO candidate checks
+on:
+  pull_request:
+    paths:
+      - 'geo/**'
+      - '.github/workflows/geo-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and generate review candidates
+        run: |
+          python3 geo/validate.py
+          python3 geo/validate_translations.py
+          python3 geo/generate.py
+          python3 geo/generate_entity.py
+          git diff --exit-code
+      - name: Verify candidate formats
+        run: |
+          python3 -m json.tool geo/preview/runlu-entity.candidate.json > /dev/null
+          python3 -m json.tool geo/preview/translations.candidate.json > /dev/null
+          python3 -c "from xml.etree import ElementTree as E; E.parse('geo/preview/sitemap-ai.candidate.xml')"
