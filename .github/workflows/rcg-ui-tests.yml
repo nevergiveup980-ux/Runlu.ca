@@ -2,9 +2,9 @@ name: RCG Frontend Tests
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['chat*.js', 'chat.html', 'chat.css', 'chat-entry.css', 'index.html', 'tests/rcg-controller.test.cjs', 'tests/rcg-api.test.cjs', 'tests/rcg-gateway.test.cjs', 'core/rcg-session-gateway.js', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
+    paths: ['chat*.js', 'chat.html', 'chat.css', 'chat-entry.css', 'index.html', 'tests/rcg-controller.test.cjs', 'tests/rcg-api.test.cjs', 'tests/rcg-gateway.test.cjs', 'tests/rcg-cookie.test.cjs', 'core/rcg-session-cookie.js', 'core/rcg-session-gateway.js', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
   pull_request:
-    paths: ['chat*.js', 'chat.html', 'chat.css', 'chat-entry.css', 'index.html', 'tests/rcg-controller.test.cjs', 'tests/rcg-api.test.cjs', 'tests/rcg-gateway.test.cjs', 'core/rcg-session-gateway.js', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
+    paths: ['chat*.js', 'chat.html', 'chat.css', 'chat-entry.css', 'index.html', 'tests/rcg-controller.test.cjs', 'tests/rcg-api.test.cjs', 'tests/rcg-gateway.test.cjs', 'tests/rcg-cookie.test.cjs', 'core/rcg-session-cookie.js', 'core/rcg-session-gateway.js', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: for f in chat*.js; do node --check "$f" || exit 1; done
-      - run: node --test tests/rcg-controller.test.cjs tests/rcg-api.test.cjs tests/rcg-gateway.test.cjs
+      - run: node --test tests/rcg-controller.test.cjs tests/rcg-api.test.cjs tests/rcg-gateway.test.cjs tests/rcg-cookie.test.cjs
       - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test tests/rcg-browser.spec.cjs --workers=1
