@@ -67,7 +67,7 @@ jobs:
               body = target.read_text(encoding='utf-8')
               if re.search(r'<meta[^>]*noindex', body, re.I):
                   flags.append((path, 'noindex marker'))
-              if re.search(r'supabase\\.auth|signInWithPassword|getSession\\(', body, re.I):
+              if any(marker.lower() in body.lower() for marker in ('supabase.auth', 'signInWithPassword', 'getSession(')):
                   flags.append((path, 'authentication marker requires review'))
           print(f'Historical targets scanned: {len(urls)}; flagged: {len(flags)}')
           for path, reason in flags:
