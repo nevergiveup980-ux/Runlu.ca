@@ -11,13 +11,19 @@ create table rcg_private.rcg_block_audit (
 );
 alter table rcg_private.rcg_block_audit enable row level security;
 revoke all on rcg_private.rcg_block_audit from public,anon,authenticated,rcg_runtime,rcg_monitor,rcg_pulse_reader;
-grant insert on rcg_private.rcg_block_audit to rcg_moderator;
-create policy moderator_block_audit_insert on rcg_private.rcg_block_audit for insert to rcg_moderator with check(true);
-grant select(id,blocked),update(blocked) on rcg_private.rcg_identities to rcg_moderator;
-create policy moderator_identity_read on rcg_private.rcg_identities for select to rcg_moderator using(true);
-create policy moderator_identity_block on rcg_private.rcg_identities for update to rcg_moderator using(true) with check(true);
+create role rcg_block_executor nologin nobypassrls;
+grant usage,create on schema rcg_private to rcg_block_executor;
+grant select(id,author_id) on rcg_private.rcg_messages to rcg_block_executor;
+grant select(message_id) on rcg_private.rcg_reports to rcg_block_executor;
+create policy block_executor_messages on rcg_private.rcg_messages for select to rcg_block_executor using(true);
+create policy block_executor_reports on rcg_private.rcg_reports for select to rcg_block_executor using(true);
+grant insert on rcg_private.rcg_block_audit to rcg_block_executor;
+create policy moderator_block_audit_insert on rcg_private.rcg_block_audit for insert to rcg_block_executor with check(true);
+grant select(id,blocked),update(blocked) on rcg_private.rcg_identities to rcg_block_executor;
+create policy moderator_identity_read on rcg_private.rcg_identities for select to rcg_block_executor using(true);
+create policy moderator_identity_block on rcg_private.rcg_identities for update to rcg_block_executor using(true) with check(true);
 create function rcg_private.set_identity_block(p_moderator uuid,p_message uuid,p_blocked boolean,p_reason text)
-returns boolean language plpgsql security invoker set search_path=pg_catalog,rcg_private as $$
+returns boolean language plpgsql security definer set search_path=pg_catalog,rcg_private as $$
 declare v_identity uuid;
 begin
  if p_moderator is null or p_message is null or p_blocked is null or p_reason is null or char_length(btrim(p_reason)) not between 1 and 500 then raise exception 'invalid_block_request'; end if;
@@ -29,5 +35,7 @@ begin
  return true;
 end $$;
 revoke all on function rcg_private.set_identity_block(uuid,uuid,boolean,text) from public,anon,authenticated,rcg_runtime,rcg_monitor,rcg_pulse_reader;
+alter function rcg_private.set_identity_block(uuid,uuid,boolean,text) owner to rcg_block_executor;
+revoke create on schema rcg_private from rcg_block_executor;
 grant execute on function rcg_private.set_identity_block(uuid,uuid,boolean,text) to rcg_moderator;
 commit;
