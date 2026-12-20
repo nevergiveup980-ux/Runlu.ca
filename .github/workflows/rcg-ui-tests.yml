@@ -2,15 +2,15 @@ name: RCG Frontend Tests
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['chat*.js', 'chat.html', 'chat.css', 'tests/rcg-controller.test.cjs', '.github/workflows/rcg-ui-tests.yml']
+    paths: ['chat*.js', 'chat.html', 'chat.css', 'tests/rcg-controller.test.cjs', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
   pull_request:
-    paths: ['chat*.js', 'chat.html', 'chat.css', 'tests/rcg-controller.test.cjs', '.github/workflows/rcg-ui-tests.yml']
+    paths: ['chat*.js', 'chat.html', 'chat.css', 'tests/rcg-controller.test.cjs', 'tests/rcg-browser.spec.cjs', '.github/workflows/rcg-ui-tests.yml']
 permissions:
   contents: read
 jobs:
   frontend:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,3 +18,6 @@ jobs:
           node-version: '22'
       - run: for f in chat*.js; do node --check "$f" || exit 1; done
       - run: node --test tests/rcg-controller.test.cjs
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/rcg-browser.spec.cjs --workers=1
