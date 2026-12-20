@@ -7,6 +7,7 @@ export interface ChatStore {
   history(room:string, before:{time:string;id:string}|null):Promise<HistoryRow[]>;
   publish(hash:string, room:string, body:string, reply:string|null):Promise<string>;
   remove(hash:string, message:string):Promise<boolean>;
+  messageState?(hash:string,ids:string[]):Promise<{message_id:string;owned:boolean;reacted:boolean}[]>;
   status?(hash:string):Promise<string|null>;
   revoke?(hash:string):Promise<boolean>;
   react?(hash:string,message:string,active:boolean):Promise<boolean>;
@@ -43,10 +44,17 @@ export function makeHandler(store:ChatStore, origins:ReadonlySet<string>, abuseK
     await store.issue(await credentialHash(token),name,await abuseKey(req));
     return respond(201,{token});
    }
-   if(!["publish","delete","react","report","status","revoke"].includes(b.action))return respond(400,{error:"invalid_action"});
+   if(!["publish","delete","react","report","status","revoke","message_state"].includes(b.action))return respond(400,{error:"invalid_action"});
    const auth=req.headers.get("authorization")||"";
    if(!/^Bearer [a-f0-9]{64}$/.test(auth))return respond(401,{error:"invalid_credential"});
    const hash=await credentialHash(auth.slice(7));
+   if(b.action==="message_state"){
+    if(!Array.isArray(b.ids)||b.ids.length>30)return respond(400,{error:"invalid_request"});
+    const ids=[...new Set<string>(b.ids.map((id:unknown)=>uuid(id)))];
+    if(!store.messageState)return respond(503,{error:"unavailable"});
+    const rows=await store.messageState(hash,ids);
+    return respond(200,{states:rows.filter(r=>ids.includes(r.message_id)).slice(0,30).map(r=>({message_id:r.message_id,owned:r.owned===true,reacted:r.reacted===true}))});
+   }
    if(b.action==="status"){
     if(!store.status)return respond(503,{error:"unavailable"});
     const name=await store.status(hash);
@@ -74,7 +82,7 @@ export function makeHandler(store:ChatStore, origins:ReadonlySet<string>, abuseK
    if(code==="not_found")return respond(404,{error:code});
    if(code==="rate_limited")return respond(429,{error:code});
    if(code==="invalid_credential")return respond(401,{error:code});
-   if(["invalid_id","invalid_message","invalid_nickname","invalid_cursor","invalid_reply","room_unavailable"].includes(code))return respond(400,{error:code});
+   if(["invalid_request","invalid_id","invalid_message","invalid_nickname","invalid_cursor","invalid_reply","room_unavailable"].includes(code))return respond(400,{error:code});
    return respond(500,{error:"internal_error"});
   }
  };
