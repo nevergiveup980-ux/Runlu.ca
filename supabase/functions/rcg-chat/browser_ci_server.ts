@@ -12,10 +12,10 @@ if(identity[0].db!=="rcg_test"||identity[0].role!=="rcg_runtime")throw Error("un
 const cert=await Deno.readTextFile(".rcg-ci-tls/cert.pem"),key=await Deno.readTextFile(".rcg-ci-tls/key.pem");
 const origin="https://127.0.0.1:8443";
 const store=createStore({async query<T>(statement:string,params:unknown[]):Promise<T[]>{return await sql.unsafe(statement,params as never[]) as unknown as T[];}});
-const handler=makeHandler(store,new Set([origin]),async()=> "e".repeat(64));
+const handler=makeHandler(store,new Set([origin]),async(req)=>req.headers.get("x-rcg-client-key")==="browser-ui-ci"?"f".repeat(64):"e".repeat(64));
 const backend=Deno.serve({hostname:"127.0.0.1",port:8444,cert,key},req=>req.headers.get("x-rcg-ingress")==="browser-ci-only"?handler(req):new Response(null,{status:403}));
 const client=Deno.createHttpClient({caCerts:[await Deno.readTextFile(".rcg-ci-tls/ca.pem")]});
-const gateway=makeGateway({origin,upstream:"https://127.0.0.1:8444/chat",ingressSecret:"browser-ci-only",clientKey:()=> "browser-ci",sessionCookies,enableWrites:true,fetcher:(input:URL|RequestInfo,init?:RequestInit)=>fetch(input,{...init,client})});
+const gateway=makeGateway({origin,upstream:"https://127.0.0.1:8444/chat",ingressSecret:"browser-ci-only",clientKey:req=>req.headers.get("referer")?.endsWith("/chat.html")?"browser-ui-ci":"browser-ci",sessionCookies,enableWrites:true,fetcher:(input:URL|RequestInfo,init?:RequestInit)=>fetch(input,{...init,client})});
 const assets=new Set(["chat.html","chat.css","chat-i18n.js","chat-history.js","chat-api.js","chat-rooms.js","chat-controller.js","chat.js","chat-runtime.js"]);
 const frontend=Deno.serve({hostname:"127.0.0.1",port:8443,cert,key},async req=>{
  const path=new URL(req.url).pathname;
