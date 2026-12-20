@@ -72,6 +72,36 @@ for (const file of pages) {
     if (!edition.includes('src="./language.js"')) failures.push(`${rel}: standalone language catalog is not loaded`);
     continue;
   }
+  // RSF-005 owns five independent reading editions.
+  const fiction005 = rel.match(/^short-fiction\/the-last-key(?:\.(zh|zh-Hant|fr|es))?\.html$/);
+  if (fiction005) {
+    const edition = fs.readFileSync(file, 'utf8');
+    const locale = fiction005[1] === 'zh' ? 'zh-CN' : (fiction005[1] || 'en');
+    const variants = [['en',''],['zh-CN','.zh'],['zh-Hant','.zh-Hant'],['fr','.fr'],['es','.es']];
+    const navs = [...edition.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)].map(m => m[1]);
+    const self = 'https://runlu.ca/' + rel;
+    if (!edition.includes('<html lang="' + locale + '">')) failures.push(rel + ': wrong language');
+    if (!edition.includes('content="index,follow" name="robots"')) failures.push(rel + ': missing indexable robots');
+    if (!edition.includes('rel="canonical" href="' + self + '"')) failures.push(rel + ': wrong canonical');
+    if (navs.length !== 2) failures.push(rel + ': missing edition navigation');
+    for (const [lang,suffix] of variants) {
+      const target = 'the-last-key' + suffix + '.html';
+      if (!fs.existsSync(path.join(root,'short-fiction',target))) failures.push(rel + ': missing edition ' + target);
+      if (!edition.includes('rel="alternate" hreflang="' + lang + '" href="https://runlu.ca/short-fiction/' + target + '"')) failures.push(rel + ': missing alternate ' + lang);
+      for (const nav of navs) {
+        const tags = [...nav.matchAll(/<a\b[^>]*>/g)].map(m=>m[0]).filter(tag=>tag.includes('href="' + target + '"') && tag.includes('hreflang="' + lang + '"'));
+        if (tags.length !== 1 || tags[0].includes('aria-current="page"') !== (lang === locale)) failures.push(rel + ': incorrect edition link ' + lang);
+      }
+    }
+    for (let i=1;i<=8;i++) {
+      if (!edition.includes('<section id="s' + i + '">') || !edition.includes('href="#s' + i + '"')) failures.push(rel + ': missing section or contents link ' + i);
+    }
+    if ((edition.match(/<section id="s\d+">/g)||[]).length !== 8) failures.push(rel + ': expected eight sections');
+    if (!edition.includes('JOHN ZHANG') || !edition.includes('RUNLU PUBLISHING')) failures.push(rel + ': missing attribution');
+    if ((edition.match(/href="\.\.\/short-fiction\.html"/g)||[]).length !== 2) failures.push(rel + ': missing shelf returns');
+    if (!fs.existsSync(path.join(root,'short-fiction','the-last-key.jpg'))) failures.push(rel + ': missing cover');
+    continue;
+  }
   // RSF-004 owns five independent reading editions.
   const fiction004 = rel.match(/^short-fiction\/if-it-hadnt-rained-that-day(?:\.(zh|zh-Hant|fr|es))?\.html$/);
   if (fiction004) {
