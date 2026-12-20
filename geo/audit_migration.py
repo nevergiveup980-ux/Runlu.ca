@@ -21,7 +21,7 @@ def main():
     data = json.loads((ROOT / "geo/registry.json").read_text(encoding="utf-8"))
     validate(data)
     groups = build(data)
-    old = ET.parse(ROOT / "sitemap-ai.xml").getroot()
+    old = ET.parse(ROOT / "geo/baseline/sitemap-ai.xml").getroot()
     if old.tag != Q("urlset"):
         raise ValueError("Unexpected sitemap format")
     nodes = old.findall(Q("url"))
