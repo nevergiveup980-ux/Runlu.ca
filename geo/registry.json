@@ -139,6 +139,26 @@
       "source": "music-videos",
       "predicate": "isPartOf",
       "target": "music-studio"
+    },
+    {
+      "source": "publishing-glass-throne",
+      "predicate": "author",
+      "target": "identity-author"
+    },
+    {
+      "source": "publishing-lost-meridian",
+      "predicate": "author",
+      "target": "identity-author"
+    },
+    {
+      "source": "publishing-lie-closest",
+      "predicate": "author",
+      "target": "identity-author"
+    },
+    {
+      "source": "publishing-jackpot",
+      "predicate": "author",
+      "target": "identity-author"
     }
   ]
 }
