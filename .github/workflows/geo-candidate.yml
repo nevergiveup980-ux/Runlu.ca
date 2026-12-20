@@ -1,0 +1,97 @@
+name: GEO candidate checks
+on:
+  pull_request:
+    paths:
+      - 'geo/**'
+      - '.github/workflows/geo-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and generate review candidates
+        run: |
+          python3 geo/test_privacy.py
+          python3 geo/audit_migration.py
+          python3 geo/migrate_knowledge.py
+          python3 geo/validate.py
+          python3 geo/validate_translations.py
+          python3 geo/generate.py
+          python3 geo/generate_entity.py
+          git diff --exit-code
+      - name: Verify candidate formats
+        run: |
+          python3 -m json.tool geo/preview/runlu-entity.candidate.json > /dev/null
+          python3 -m json.tool geo/preview/translations.candidate.json > /dev/null
+          python3 -c "from xml.etree import ElementTree as E; E.parse('geo/preview/sitemap-ai.candidate.xml')"
+      - name: Verify migration outputs and publish counts only
+        run: |
+          python3 -m json.tool geo/preview/entity.migration.candidate.json > /dev/null
+          python3 -c "from xml.etree import ElementTree as E; E.parse('geo/preview/sitemap-ai.migration.candidate.xml')"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path('geo/preview')
+          r = json.loads((p / 'migration-report.json').read_text())
+          assert r['removedCount'] == 0
+          assert r['candidateCount'] == r['legacyCount'] + r['addedCount']
+          assert r['releaseApproved'] is False
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('## GEO review — not approved for release\n')
+              for k in ('legacyCount', 'addedCount', 'removedCount', 'candidateCount'):
+                  f.write(f'- {k}: {r[k]}\n')
+              f.write('- Historical privacy review: pending\n')
+          PY
+      - name: Scan historical sitemap targets
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from xml.etree import ElementTree as ET
+          root = Path.cwd().resolve()
+          ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          urls = ET.parse('sitemap-ai.xml').findall('s:url/s:loc', ns)
+          flags = []
+          for node in urls:
+              path = urlsplit(node.text).path
+              target = (root / path.lstrip('/')).resolve()
+              if target.is_dir():
+                  target = target / 'index.html'
+              if not target.is_relative_to(root) or not target.is_file():
+                  flags.append((path, 'missing or unsafe target'))
+                  continue
+              body = target.read_text(encoding='utf-8')
+              if re.search(r'<meta[^>]*noindex', body, re.I):
+                  flags.append((path, 'noindex marker'))
+              if any(marker.lower() in body.lower() for marker in ('supabase.auth', 'signInWithPassword', 'getSession(')):
+                  flags.append((path, 'authentication marker requires review'))
+          print(f'Historical targets scanned: {len(urls)}; flagged: {len(flags)}')
+          for path, reason in flags:
+              print(f'{path}: {reason}')
+          print('Static scan only; manual privacy and runtime review remain required.')
+          PY
+      - name: Package public review candidates
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, shutil
+          from pathlib import Path
+          src = Path('geo/preview')
+          dst = Path('geo-review-package')
+          dst.mkdir(exist_ok=True)
+          names = ['llms.migration.candidate.txt', 'entity.migration.candidate.json', 'sitemap-ai.migration.candidate.xml', 'migration-report.json', 'translations.candidate.json']
+          for name in names:
+              shutil.copyfile(src / name, dst / name)
+          (dst / 'README.txt').write_text('Review only. Not approved for release. Historical content privacy review remains pending. No production files changed.\n')
+          (dst / 'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest() + '  ' + p.name + '\n' for p in sorted(dst.iterdir())))
+          PY
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: runlu-geo-review
+          path: geo-review-package/
+          retention-days: 3
+          if-no-files-found: error
