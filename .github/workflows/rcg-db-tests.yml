@@ -82,3 +82,13 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-moderation-queue-draft.sql
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-moderation-block-draft.sql
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-moderation-block-test.sql
+
+      - name: Verify isolated real database logins
+        run: |
+          set -e
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-preview-logins-test.sql
+          test "$(PGUSER=rcg_ci_runtime PGPASSWORD=disposable_runtime_only psql -Atc 'select current_user')" = rcg_runtime
+          test "$(PGUSER=rcg_ci_moderator PGPASSWORD=disposable_moderator_only psql -Atc 'select current_user')" = rcg_moderator
+          test "$(PGUSER=rcg_ci_monitor PGPASSWORD=disposable_monitor_only psql -Atc 'select current_user')" = rcg_monitor
+          test "$(PGUSER=rcg_ci_runtime PGPASSWORD=disposable_runtime_only psql -Atc "select pg_has_role(session_user,'rcg_moderator','MEMBER')")" = f
+          test "$(PGUSER=rcg_ci_monitor PGPASSWORD=disposable_monitor_only psql -Atc "select has_column_privilege(current_user,'rcg_private.rcg_messages','body','SELECT')")" = f
