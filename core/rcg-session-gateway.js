@@ -1,5 +1,8 @@
 // Candidate only. Not wired to any production route.
 // Session support is opt-in; production route remains unconfigured.
+/**
+ * @param {{origin:string,upstream:string,ingressSecret:string,clientKey:(req:Request)=>Promise<string>|string,fetcher?:typeof fetch,sessionCookies?:typeof import("./rcg-session-cookie.js")|null,enableWrites?:boolean}} config
+ */
 export function makeGateway({origin,upstream,ingressSecret,clientKey,fetcher=fetch,sessionCookies=null,enableWrites=false}){
  const target=new URL(upstream);
  if(target.protocol!=="https:"||target.username||target.password||target.search||target.hash)throw Error("invalid_upstream");
