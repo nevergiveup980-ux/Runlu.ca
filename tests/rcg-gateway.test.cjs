@@ -2,10 +2,10 @@ const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const origin="https://preview.example";
-async function setup(fetcher,sessionCookies=null){
+async function setup(fetcher,sessionCookies=null,enableWrites=false){
  const source=fs.readFileSync("core/rcg-session-gateway.js","utf8");
  const {makeGateway}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
- return makeGateway({origin,upstream:"https://backend.example/chat",ingressSecret:"test-only",clientKey:async()=>"trusted-key",fetcher,sessionCookies});
+ return makeGateway({origin,upstream:"https://backend.example/chat",ingressSecret:"test-only",clientKey:async()=>"trusted-key",fetcher,sessionCookies,enableWrites});
 }
 function req(body,headers={},method="POST"){return new Request(origin+"/api/rcg-chat",{method,headers:{"Origin":origin,"Content-Type":"application/json",...headers},...(method==="POST"?{body:JSON.stringify(body)}:{})});}
 test("reject foreign origin, non-POST and non-JSON",async()=>{
@@ -65,4 +65,28 @@ test("enabled session gateway rejects cross-origin and unimplemented writes",asy
  const g=await setup(()=>{throw Error("unexpected upstream");},await cookies());
  assert.equal((await g(req({action:"issue"},{Origin:"https://evil.example"}))).status,403);
  for(const action of ["publish","delete","react","report"])assert.equal((await g(req({action},{Cookie:cookie}))).status,503);
+});
+
+test("enabled writes use cookie and allowlisted payloads and responses",async()=>{
+ const id="00000000-0000-4000-8000-000000000001";
+ const cases=[
+ [{action:"publish",room:id,body:"Hello",reply_to:null},{id},201],
+ [{action:"publish",room:id,body:"Reply",reply_to:id},{id},201],
+ [{action:"react",message:id,active:false},{active:false},200],
+ [{action:"report",message:id,reason:"spam"},{reported:true},200],
+ [{action:"delete",message:id},{deleted:true},200]
+ ];
+ for(const [payload,result,status] of cases){
+  let calls=0;
+  const g=await setup(async(_,opt)=>{calls++;assert.equal(opt.headers.Authorization,"Bearer "+token);assert.deepEqual(JSON.parse(opt.body),payload);return Response.json({...result,author_id:"private",token});},await cookies(),true);
+  assert.equal((await g(req(payload))).status,401);
+  const r=await g(req({...payload,author_id:"spoof",token:"spoof"},{Cookie:cookie,Authorization:"Bearer spoof"}));
+  assert.equal(r.status,status);assert.deepEqual(await r.json(),result);assert.equal(calls,1);
+ }
+});
+test("write failures sanitize backend errors and preserve rate limit",async()=>{
+ const g=await setup(async()=>Response.json({error:"rate_limited",secret:"private"},{status:429}),await cookies(),true);
+ const r=await g(req({action:"publish"},{Cookie:cookie}));assert.equal(r.status,429);assert.deepEqual(await r.json(),{error:"rate_limited"});
+ const bad=await setup(async()=>Response.json({error:"database secret"},{status:500}),await cookies(),true);
+ assert.deepEqual(await (await bad(req({action:"delete"},{Cookie:cookie}))).json(),{error:"request_failed"});
 });
