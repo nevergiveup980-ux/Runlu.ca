@@ -1,6 +1,6 @@
 // Candidate only. Not wired to any production route.
 // Session support is opt-in; production route remains unconfigured.
-export function makeGateway({origin,upstream,ingressSecret,clientKey,fetcher=fetch,sessionCookies=null}){
+export function makeGateway({origin,upstream,ingressSecret,clientKey,fetcher=fetch,sessionCookies=null,enableWrites=false}){
  const target=new URL(upstream);
  if(target.protocol!=="https:"||target.username||target.password||target.search||target.hash)throw Error("invalid_upstream");
  if(new URL(origin).origin!==origin||!origin.startsWith("https://")||!ingressSecret)throw Error("invalid_config");
@@ -17,17 +17,34 @@ export function makeGateway({origin,upstream,ingressSecret,clientKey,fetcher=fet
    raw+=decoder.decode();let body;try{body=JSON.parse(raw);}catch{return reply(400,{error:"invalid_json"});}
    if(!body||typeof body!=="object"||Array.isArray(body))return reply(400,{error:"invalid_request"});
    const action=body.action;
-   if(action!=="history"&&(!sessionCookies||!["issue","status","revoke"].includes(action)))return reply(503,{error:"session_not_enabled"});
+   const writes=["publish","delete","react","report"];
+   const isWrite=writes.includes(action);
+   if(action!=="history"&&(!sessionCookies||(!["issue","status","revoke"].includes(action)&&!(enableWrites&&isWrite))))return reply(503,{error:"session_not_enabled"});
    const token=sessionCookies?.readSessionCookie(req.headers.get("cookie"))??null;
+   if(isWrite&&!token)return reply(401,{error:"invalid_credential"});
    if(action==="issue"&&token)return reply(409,{error:"session_exists"});
    if(action==="status"&&!token)return reply(200,{valid:false,nickname:null});
    if(action==="revoke"&&!token){headers["Set-Cookie"]=sessionCookies.clearSessionCookie();return reply(200,{revoked:true});}
    const key=await clientKey(req);
    if(typeof key!=="string"||!key||key.length>256)return reply(403,{error:"invalid_ingress"});
    const upstreamHeaders={"Content-Type":"application/json","Origin":origin,"x-rcg-ingress":ingressSecret,"x-rcg-client-key":key};
-   if(token&&["status","revoke"].includes(action))upstreamHeaders.Authorization="Bearer "+token;
-   const payload=action==="history"?{action,room:body.room,before:body.before??null}:action==="issue"?{action,nickname:body.nickname}:{action};
+   if(token&&(["status","revoke"].includes(action)||isWrite))upstreamHeaders.Authorization="Bearer "+token;
+   const payload=action==="history"?{action,room:body.room,before:body.before??null}:action==="issue"?{action,nickname:body.nickname}:action==="publish"?{action,room:body.room,body:body.body,reply_to:body.reply_to??null}:action==="react"?{action,message:body.message,active:body.active}:action==="report"?{action,message:body.message,reason:body.reason}:action==="delete"?{action,message:body.message}:{action};
    const result=await fetcher(target,{method:"POST",redirect:"error",headers:upstreamHeaders,body:JSON.stringify(payload)});
+   if(isWrite){
+    if(!result.ok){
+     const status=[400,401,404,429].includes(result.status)?result.status:503;
+     const data=await result.json().catch(()=>({}));
+     const allowed=["invalid_credential","invalid_id","invalid_message","invalid_reply","room_unavailable","invalid_reaction","invalid_reason","not_found","rate_limited"];
+     return reply(status,{error:allowed.includes(data.error)?data.error:"request_failed"});
+    }
+    const data=await result.json();
+    if(action==="publish"&&typeof data.id==="string"&&/^[a-f0-9-]{36}$/i.test(data.id))return reply(201,{id:data.id});
+    if(action==="react"&&typeof data.active==="boolean")return reply(200,{active:data.active});
+    if(action==="report"&&data.reported===true)return reply(200,{reported:true});
+    if(action==="delete"&&data.deleted===true)return reply(200,{deleted:true});
+    return reply(502,{error:"invalid_response"});
+   }
    if(action!=="history"){
     if(!result.ok)return reply(result.status===429?429:result.status>=500?503:400,{error:"session_unavailable"});
     const data=await result.json();
