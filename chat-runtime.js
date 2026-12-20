@@ -9,11 +9,28 @@ function mount(api){
  const labels={en:["Forget this device","Report reason: spam, harassment, privacy, unsafe, other","Sign in with a nickname first","Report submitted"],"zh-Hans":["退出匿名身份","举报原因（请输入 spam、harassment、privacy、unsafe 或 other）","请先使用昵称发表留言","举报已提交"],"zh-Hant":["退出匿名身分","舉報原因（請輸入 spam、harassment、privacy、unsafe 或 other）","請先使用暱稱發表留言","舉報已提交"],fr:["Oublier cet appareil","Motif : spam, harassment, privacy, unsafe, other","Publiez d’abord avec un pseudonyme","Signalement envoyé"],es:["Olvidar este dispositivo","Motivo: spam, harassment, privacy, unsafe, other","Publica primero con un apodo","Denuncia enviada"]};
  const words=()=>labels[language.value]||labels.en;
  const pending=new Set();
+ const reportLabels={en:["Report message","Spam","Harassment","Privacy violation","Unsafe content","Other","Submit","Cancel"],"zh-Hans":["举报留言","垃圾信息","骚扰","侵犯隐私","不安全内容","其他","提交","取消"],"zh-Hant":["舉報留言","垃圾訊息","騷擾","侵犯隱私","不安全內容","其他","提交","取消"],fr:["Signaler le message","Spam","Harcèlement","Atteinte à la vie privée","Contenu dangereux","Autre","Envoyer","Annuler"],es:["Denunciar mensaje","Spam","Acoso","Violación de privacidad","Contenido peligroso","Otro","Enviar","Cancelar"]};
+ let closeReport=null;
+ function chooseReport(){
+  if(closeReport)return Promise.resolve(null);
+  return new Promise(resolve=>{
+   const w=reportLabels[language.value]||reportLabels.en;
+   const dialog=document.createElement("dialog"),heading=document.createElement("h2"),label=document.createElement("label"),select=document.createElement("select"),submit=document.createElement("button"),cancel=document.createElement("button");
+   heading.textContent=w[0];label.textContent=w[0];select.setAttribute("aria-label",w[0]);
+   ["spam","harassment","privacy","unsafe","other"].forEach((value,i)=>{const option=document.createElement("option");option.value=value;option.textContent=w[i+1];select.append(option);});
+   submit.type=cancel.type="button";submit.textContent=w[6];cancel.textContent=w[7];
+   label.append(select);dialog.append(heading,label,submit,cancel);document.body.append(dialog);
+   const finish=value=>{if(!closeReport)return;closeReport=null;dialog.remove();resolve(value);};
+   closeReport=()=>finish(null);
+   submit.addEventListener("click",()=>finish(select.value));cancel.addEventListener("click",()=>finish(null));dialog.addEventListener("cancel",e=>{e.preventDefault();finish(null);});
+   try{dialog.showModal();select.focus();}catch{finish(null);}
+  });
+ }
  async function community(id,kind){
   if(disposed||checking||pending.has(id))return;
   if(!issued){status.textContent=words()[2];nickname.focus();return;}
   let reason;
-  if(kind==="report"){reason=window.prompt(words()[1]);if(reason===null)return;if(!["spam","harassment","privacy","unsafe","other"].includes(reason))return;}
+  if(kind==="report"){reason=await chooseReport();if(reason===null||disposed||checking||!issued||pending.has(id))return;}
   pending.add(id);
   try{if(kind==="react"){const r=await api.react(id,!reacted.has(id));if(r.active===true)reacted.add(id);else if(r.active===false)reacted.delete(id);else throw Error("invalid_response");}else{const r=await api.report(id,reason);if(r.reported!==true)throw Error("invalid_response");if(!disposed)status.textContent=words()[3];}}
   catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
@@ -66,7 +83,7 @@ function mount(api){
  });
  if(checking)void restore();
  select(buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.room||"5");
- return Object.freeze({dispose(){disposed=true;controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;status.remove();forget.remove();}});
+ return Object.freeze({dispose(){disposed=true;closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;status.remove();forget.remove();}});
 }
 window.RunluChatRuntime=Object.freeze({mount});
 })();
