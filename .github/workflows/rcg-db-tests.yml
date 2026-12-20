@@ -10,7 +10,7 @@ permissions:
 jobs:
   postgres:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -109,3 +109,29 @@ jobs:
         env:
           RCG_CI_DATABASE_URL: postgresql://rcg_ci_runtime:disposable_runtime_only@127.0.0.1:5432/rcg_test
         run: deno test --allow-env --allow-read=.rcg-ci-tls --allow-net=127.0.0.1 supabase/functions/rcg-chat/postgres_integration_test.ts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false @playwright/test@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Exercise two independent browser sessions
+        env:
+          RCG_CI_DATABASE_URL: postgresql://rcg_ci_runtime:disposable_runtime_only@127.0.0.1:5432/rcg_test
+          RCG_BROWSER_TEST_URL: https://127.0.0.1:8443
+        run: |
+          mkdir -p "$HOME/.pki/nssdb"
+          command -v certutil >/dev/null || sudo apt-get install -y libnss3-tools
+          certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
+          certutil -A -d "sql:$HOME/.pki/nssdb" -n "RCG CI Root" -t "C,," -i .rcg-ci-tls/ca.pem
+          deno run --allow-env --allow-read=.rcg-ci-tls --allow-net=127.0.0.1 supabase/functions/rcg-chat/browser_ci_server.ts > /tmp/rcg-browser-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/rcg-browser-server.log' EXIT
+          for i in $(seq 1 30); do
+            if curl --silent --fail --cacert .rcg-ci-tls/ca.pem "$RCG_BROWSER_TEST_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail --cacert .rcg-ci-tls/ca.pem "$RCG_BROWSER_TEST_URL" >/dev/null
+          npx playwright test tests/rcg-real-browser.spec.cjs --workers=1
