@@ -7,6 +7,8 @@ export interface ChatStore {
   history(room:string, before:{time:string;id:string}|null):Promise<HistoryRow[]>;
   publish(hash:string, room:string, body:string, reply:string|null):Promise<string>;
   remove(hash:string, message:string):Promise<boolean>;
+  status?(hash:string):Promise<string|null>;
+  revoke?(hash:string):Promise<boolean>;
   react?(hash:string,message:string,active:boolean):Promise<boolean>;
   report?(hash:string,message:string,reason:string):Promise<boolean>;
 }
@@ -41,10 +43,20 @@ export function makeHandler(store:ChatStore, origins:ReadonlySet<string>, abuseK
     await store.issue(await credentialHash(token),name,await abuseKey(req));
     return respond(201,{token});
    }
-   if(!["publish","delete","react","report"].includes(b.action))return respond(400,{error:"invalid_action"});
+   if(!["publish","delete","react","report","status","revoke"].includes(b.action))return respond(400,{error:"invalid_action"});
    const auth=req.headers.get("authorization")||"";
    if(!/^Bearer [a-f0-9]{64}$/.test(auth))return respond(401,{error:"invalid_credential"});
    const hash=await credentialHash(auth.slice(7));
+   if(b.action==="status"){
+    if(!store.status)return respond(503,{error:"unavailable"});
+    const name=await store.status(hash);
+    return respond(200,{valid:name!==null,nickname:name});
+   }
+   if(b.action==="revoke"){
+    if(!store.revoke)return respond(503,{error:"unavailable"});
+    await store.revoke(hash);
+    return respond(200,{revoked:true});
+   }
    if(b.action==="publish")return respond(201,{id:await store.publish(hash,uuid(b.room),messageBody(b.body),b.reply_to==null?null:uuid(b.reply_to))});
    if(b.action==="react"){
     if(typeof b.active!=="boolean")return respond(400,{error:"invalid_reaction"});
