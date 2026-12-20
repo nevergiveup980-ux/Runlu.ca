@@ -1,0 +1,20 @@
+name: RCG Frontend Tests
+on:
+  push:
+    branches: [rcg-001-chat-garden]
+    paths: ['chat*.js', 'chat.html', 'chat.css', 'tests/rcg-controller.test.cjs', '.github/workflows/rcg-ui-tests.yml']
+  pull_request:
+    paths: ['chat*.js', 'chat.html', 'chat.css', 'tests/rcg-controller.test.cjs', '.github/workflows/rcg-ui-tests.yml']
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: for f in chat*.js; do node --check "$f" || exit 1; done
+      - run: node --test tests/rcg-controller.test.cjs
