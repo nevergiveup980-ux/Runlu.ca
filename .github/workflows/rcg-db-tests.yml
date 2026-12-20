@@ -99,8 +99,12 @@ jobs:
       - name: Generate ephemeral loopback TLS certificate
         run: |
           mkdir -p .rcg-ci-tls
-          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout .rcg-ci-tls/key.pem -out .rcg-ci-tls/cert.pem
-          chmod 600 .rcg-ci-tls/key.pem
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=RCG CI Root' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' -keyout .rcg-ci-tls/ca-key.pem -out .rcg-ci-tls/ca.pem
+          openssl req -new -newkey rsa:2048 -nodes -subj '/CN=127.0.0.1' -keyout .rcg-ci-tls/key.pem -out .rcg-ci-tls/leaf.csr
+          printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=IP:127.0.0.1\n' > .rcg-ci-tls/leaf.ext
+          openssl x509 -req -in .rcg-ci-tls/leaf.csr -CA .rcg-ci-tls/ca.pem -CAkey .rcg-ci-tls/ca-key.pem -CAcreateserial -days 1 -extfile .rcg-ci-tls/leaf.ext -out .rcg-ci-tls/cert.pem
+          openssl verify -CAfile .rcg-ci-tls/ca.pem -verify_ip 127.0.0.1 .rcg-ci-tls/cert.pem
+          chmod 600 .rcg-ci-tls/key.pem .rcg-ci-tls/ca-key.pem
       - name: Exercise chat handler against disposable PostgreSQL
         env:
           RCG_CI_DATABASE_URL: postgresql://rcg_ci_runtime:disposable_runtime_only@127.0.0.1:5432/rcg_test
