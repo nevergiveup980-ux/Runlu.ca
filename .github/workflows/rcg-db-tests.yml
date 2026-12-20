@@ -43,3 +43,11 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-role-permissions-draft.sql
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-role-test.sql
+
+      - name: Verify repeatable room initialization
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-room-seed-draft.sql
+          psql -v ON_ERROR_STOP=1 -c "update rcg_private.rcg_rooms set closed=true where slug='wellness'"
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-room-seed-draft.sql
+          test "$(psql -Atc "select count(*) from rcg_private.rcg_rooms where slug in ('general','life','creativity','wellness')")" = 4
+          test "$(psql -Atc "select closed from rcg_private.rcg_rooms where slug='wellness'")" = t
