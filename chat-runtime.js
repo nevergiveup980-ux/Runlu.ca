@@ -5,7 +5,7 @@ function mount(api){
  const status=document.createElement("p");status.setAttribute("role","status");form.before(status);
  let issued=false,sending=false,disposed=false,selected="5",checking=typeof api.status==="function";
  const forget=document.createElement("button");forget.type="button";forget.hidden=true;forget.textContent="Forget this device";form.after(forget);
- const reacted=new Set();
+ const reacted=new Set(),ownedIds=new Set();
  const labels={en:["Forget this device","Report reason: spam, harassment, privacy, unsafe, other","Sign in with a nickname first","Report submitted"],"zh-Hans":["退出匿名身份","举报原因（请输入 spam、harassment、privacy、unsafe 或 other）","请先使用昵称发表留言","举报已提交"],"zh-Hant":["退出匿名身分","舉報原因（請輸入 spam、harassment、privacy、unsafe 或 other）","請先使用暱稱發表留言","舉報已提交"],fr:["Oublier cet appareil","Motif : spam, harassment, privacy, unsafe, other","Publiez d’abord avec un pseudonyme","Signalement envoyé"],es:["Olvidar este dispositivo","Motivo: spam, harassment, privacy, unsafe, other","Publica primero con un apodo","Denuncia enviada"]};
  const words=()=>labels[language.value]||labels.en;
  const pending=new Set();
@@ -19,7 +19,14 @@ function mount(api){
   catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
   finally{pending.delete(id);}
  }
- const communityActions={onReact:typeof api.react==="function"?id=>community(id,"react"):undefined,onReport:typeof api.report==="function"?id=>community(id,"report"):undefined};
+ async function removeOwn(id){
+  if(disposed||checking||!issued||!ownedIds.has(id)||pending.has(id))return;
+  const confirmText={en:'Delete this message permanently?', 'zh-Hans':'永久删除这条留言？','zh-Hant':'永久刪除這條留言？',fr:'Supprimer définitivement ce message ?',es:'¿Eliminar este mensaje permanentemente?'};
+  if(!window.confirm(confirmText[language.value]||confirmText.en))return;
+  pending.add(id);
+  try{const r=await api.remove(id);if(r.deleted!==true)throw Error('invalid_response');ownedIds.delete(id);if(!disposed)await controller.refresh();}catch(e){if(!disposed)status.textContent=e?.message||'request_failed';}finally{pending.delete(id);}
+ }
+ const communityActions={ownedIds,onDelete:typeof api.remove==='function'?removeOwn:undefined,onReact:typeof api.react==="function"?id=>community(id,"react"):undefined,onReport:typeof api.report==="function"?id=>community(id,"report"):undefined};
  const controller=window.RunluChatController.create(api,state=>{
   if(disposed)return;
   status.textContent=state.error||"";
@@ -38,7 +45,8 @@ function mount(api){
   try{
    if(!issued){await api.issue(nickname.value.trim());issued=true;nickname.readOnly=true;forget.hidden=typeof api.revoke!=="function";}
    if(disposed||selected!==room)return;
-   await controller.publish(body);
+   const result=await controller.publish(body);
+   if(!disposed&&issued&&typeof result?.id==='string'){ownedIds.add(result.id);await controller.refresh();}
    if(!disposed&&selected===room&&message.value===body){message.value="";message.dispatchEvent(new Event("input"));}
   }catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
   finally{sending=false;if(!disposed)post.disabled=false;}
@@ -52,7 +60,7 @@ function mount(api){
  listen(forget,"click",async()=>{
   if(disposed||sending||checking)return;
   checking=true;post.disabled=true;forget.disabled=true;
-  try{const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;reacted.clear();nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
+  try{const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;reacted.clear();ownedIds.clear();nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
   catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
   finally{checking=false;if(!disposed){post.disabled=false;forget.disabled=false;}}
  });
