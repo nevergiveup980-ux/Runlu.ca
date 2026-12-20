@@ -45,3 +45,32 @@ jobs:
                   f.write(f'- {k}: {r[k]}\n')
               f.write('- Historical privacy review: pending\n')
           PY
+      - name: Scan historical sitemap targets
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from xml.etree import ElementTree as ET
+          root = Path.cwd().resolve()
+          ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          urls = ET.parse('sitemap-ai.xml').findall('s:url/s:loc', ns)
+          flags = []
+          for node in urls:
+              path = urlsplit(node.text).path
+              target = (root / path.lstrip('/')).resolve()
+              if target.is_dir():
+                  target = target / 'index.html'
+              if not target.is_relative_to(root) or not target.is_file():
+                  flags.append((path, 'missing or unsafe target'))
+                  continue
+              body = target.read_text(encoding='utf-8')
+              if re.search(r'<meta[^>]*noindex', body, re.I):
+                  flags.append((path, 'noindex marker'))
+              if re.search(r'supabase\\.auth|signInWithPassword|getSession\\(', body, re.I):
+                  flags.append((path, 'authentication marker requires review'))
+          print(f'Historical targets scanned: {len(urls)}; flagged: {len(flags)}')
+          for path, reason in flags:
+              print(f'{path}: {reason}')
+          print('Static scan only; manual privacy and runtime review remain required.')
+          PY
