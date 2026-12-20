@@ -32,7 +32,7 @@ Deno.test("disposable PostgreSQL chat lifecycle",async()=>{
   await send({action:"delete",message:m},b,404);
   await send({action:"delete",message:m},a);
   check((await send({action:"history",room})).messages.some((x:{id:string;body:null;deleted:boolean})=>x.id===m&&x.body===null&&x.deleted),"redaction failed");
-  const gateway=makeGateway({origin,upstream:"https://backend.example.com/chat",ingressSecret:"ci-only",clientKey:async()=> "trusted-ci",sessionCookies,enableWrites:true,fetcher:async(target:URL,init:RequestInit)=>handler(new Request(target,init))});
+  const gateway=makeGateway({origin,upstream:"https://backend.example.com/chat",ingressSecret:"ci-only",clientKey:async()=> "trusted-ci",sessionCookies,enableWrites:true,fetcher:async(target:URL|RequestInfo,init?:RequestInit)=>handler(new Request(target,init))});
   async function via(data:Record<string,unknown>,cookie?:string,status=200){
    const r=await gateway(new Request(origin+"/api/rcg-chat",{method:"POST",headers:{origin,"content-type":"application/json",...(cookie?{cookie}:{})},body:JSON.stringify(data)}));
    check(r.status===status,"gateway status "+r.status);return r;
