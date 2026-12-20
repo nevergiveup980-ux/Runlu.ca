@@ -141,3 +141,22 @@ test("restores private ownership and reaction, then clears on revoke",async({pag
  await expect(mine.getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
  await expect(page.locator(".message-body")).toHaveCount(2);
 });
+
+test("late private state cannot contaminate another room",async({page})=>{
+ await page.evaluate(()=>{
+  const general=window.RunluChatRooms.get("5").id;
+  window.RunluChatRuntime.mount({
+   async status(){return {valid:true,nickname:"Guest"};},
+   async history(room){return {messages:[{id:room===general?"old":"new",nickname:"Guest",body:room===general?"Old room":"New room",created_at:"2026-12-20T00:00:00Z"}]};},
+   async messageState(ids){if(ids.includes("old"))return new Promise(resolve=>{window.finishOld=()=>resolve({states:[{message_id:"old",owned:true,reacted:true}]});});return {states:[{message_id:"new",owned:false,reacted:false}]};},
+   async remove(){return {deleted:true};},async react(id,active){return {active};},clearIdentity(){}
+  });
+ });
+ await expect.poll(()=>page.evaluate(()=>typeof window.finishOld)).toBe("function");
+ await page.locator('[data-room="6"]').click();
+ await expect(page.locator(".message-body")).toHaveText("New room");
+ await page.evaluate(()=>window.finishOld());
+ await expect(page.locator(".message-body")).toHaveText("New room");
+ await expect(page.getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
+ await expect(page.getByRole("button",{name:"Resonate",exact:true})).toHaveAttribute("aria-pressed","false");
+});
