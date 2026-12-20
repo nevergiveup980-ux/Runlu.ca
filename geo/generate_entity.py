@@ -10,7 +10,7 @@ def build_graph(data):
     for asset in sorted(data["assets"], key=lambda a: a["assetId"]):
         kind = asset["schemaType"]
         url = asset["canonicalUrl"]
-        ident = ORG if asset["assetId"] == "identity-runlu" else url + "#entity"
+        ident = {"identity-runlu": ORG, "identity-author": "https://runlu.ca/john-zhang.html#person", "software-warehouse": "https://runlu.ca/warehouse.html#software"}.get(asset["assetId"], url + "#entity")
         node = {"@id": ident, "@type": kind, "name": asset["titles"]["en"], "url": url}
         # Do not infer authorship or publication dates from category alone.
         if kind == "CollectionPage":
