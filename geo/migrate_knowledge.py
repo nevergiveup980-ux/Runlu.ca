@@ -13,7 +13,23 @@ def main():
     if entity.get("@id") != ORG or entity.get("@context") != "https://schema.org":
         raise ValueError("Legacy identity requires review")
     graph = build_graph(data)
-    additions = [n for n in graph["@graph"] if n["@id"] != ORG]
+    def defined_ids(value):
+        if isinstance(value, dict):
+            if "@id" in value and len(value) > 1:
+                yield value["@id"]
+            for child in value.values():
+                yield from defined_ids(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from defined_ids(child)
+    existing = list(defined_ids(entity))
+    if len(existing) != len(set(existing)):
+        raise ValueError("Duplicate legacy entity definitions require review")
+    additions = [n for n in graph["@graph"] if n["@id"] not in existing]
+    new_ids = [n["@id"] for n in additions]
+    if len(new_ids) != len(set(new_ids)):
+        raise ValueError("Duplicate new entity definitions")
+    print(f"Reused {len(graph['@graph']) - len(additions)} existing entity identities")
     # Keep legacy organization intact, including nested offers and references.
     candidate = {"@context": entity["@context"], "@graph": [
         {k:v for k,v in entity.items() if k != "@context"}, *additions]}
