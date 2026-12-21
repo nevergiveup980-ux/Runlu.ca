@@ -18,6 +18,22 @@ jobs:
         run: |
           python3 geo/audit_freshness.py --as-of 2026-12-20
           python3 -c "import json; d=json.load(open('geo/citation-prompts-v1.json')); assert len(d['cases']) == 15 and len(d['platforms']) == 5 and d['plannedObservations'] == 75 and d['results'] == []"
+          python3 geo/test_pulse_metrics.py
+          python3 geo/test_pulse_history.py
+          python3 geo/test_pulse_crawler.py
+          python3 geo/test_pulse_preview.py
+          python3 geo/pulse_metrics.py --revision "$(git rev-parse HEAD)" --as-of 2026-12-20 > /tmp/geo-metrics.json
+          python3 geo/pulse_preview.py --revision "$(git rev-parse HEAD)" --as-of 2026-12-20 > /tmp/geo-preview.html
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('/tmp/geo-metrics.json').read_text())
+          m=d['metrics']
+          assert m['aiSitemapUrls'] >= 107 and m['registeredAssets'] >= 19
+          assert m['liveObservedExperiments'] is None and m['crawlerTraffic'] is None
+          assert 'noindex,nofollow' in Path('/tmp/geo-preview.html').read_text()
+          print('GEO public metrics:', m)
+          PY
           python3 geo/test_crawler_policy.py
           python3 geo/test_privacy.py
           python3 geo/test_relationships.py
