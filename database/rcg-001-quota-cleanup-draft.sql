@@ -14,6 +14,8 @@ create function rcg_private.cleanup_issuance_quota()
 returns integer language plpgsql security definer set search_path=pg_catalog,rcg_private as $cleanup$
 declare n integer;
 begin
+ -- Reserved Garden maintenance advisory lock; released at transaction end.
+ if not pg_try_advisory_xact_lock(724001,12) then return -1; end if;
  delete from rcg_private.rcg_issuance_quota
  where ctid in (
   select ctid from rcg_private.rcg_issuance_quota
