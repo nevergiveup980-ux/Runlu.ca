@@ -102,16 +102,136 @@
       }
     },
     {
+      "@id": "https://runlu.ca/knowledge.html#entity",
+      "@type": "CollectionPage",
+      "name": "RUNLU Knowledge Center",
+      "url": "https://runlu.ca/knowledge.html",
+      "isPartOf": {
+        "@id": "https://runlu.ca/#website"
+      }
+    },
+    {
+      "@id": "https://runlu.ca/music/#entity",
+      "@type": "CollectionPage",
+      "name": "RUNLU MUSIC STUDIO",
+      "url": "https://runlu.ca/music/",
+      "isPartOf": {
+        "@id": "https://runlu.ca/#website"
+      }
+    },
+    {
+      "@id": "https://runlu.ca/music/videos/#entity",
+      "@type": "CollectionPage",
+      "name": "Original Music Videos",
+      "url": "https://runlu.ca/music/videos/",
+      "isPartOf": [
+        {
+          "@id": "https://runlu.ca/#website"
+        },
+        {
+          "@id": "https://runlu.ca/music/#entity"
+        }
+      ]
+    },
+    {
+      "@id": "https://runlu.ca/book/#entity",
+      "@type": "CollectionPage",
+      "name": "RUNLU BOOKS",
+      "url": "https://runlu.ca/book/",
+      "isPartOf": {
+        "@id": "https://runlu.ca/#website"
+      }
+    },
+    {
+      "@id": "https://runlu.ca/book/the-glass-throne.html#entity",
+      "@type": "Book",
+      "name": "THE GLASS THRONE",
+      "url": "https://runlu.ca/book/the-glass-throne.html",
+      "author": {
+        "@id": "https://runlu.ca/john-zhang.html#person"
+      },
+      "isPartOf": [
+        {
+          "@id": "https://runlu.ca/#website"
+        },
+        {
+          "@id": "https://runlu.ca/book/#entity"
+        }
+      ]
+    },
+    {
       "@id": "https://runlu.ca/book/if-i-had-won-that-night.html#entity",
       "@type": "Book",
       "name": "IF I HAD WON THAT NIGHT",
-      "url": "https://runlu.ca/book/if-i-had-won-that-night.html"
+      "url": "https://runlu.ca/book/if-i-had-won-that-night.html",
+      "author": {
+        "@id": "https://runlu.ca/john-zhang.html#person"
+      },
+      "isPartOf": [
+        {
+          "@id": "https://runlu.ca/#website"
+        },
+        {
+          "@id": "https://runlu.ca/book/#entity"
+        }
+      ]
+    },
+    {
+      "@id": "https://runlu.ca/book/the-lie-closest-to-you.html#entity",
+      "@type": "Book",
+      "name": "The Lie Closest to You",
+      "url": "https://runlu.ca/book/the-lie-closest-to-you.html",
+      "author": {
+        "@id": "https://runlu.ca/john-zhang.html#person"
+      },
+      "isPartOf": [
+        {
+          "@id": "https://runlu.ca/#website"
+        },
+        {
+          "@id": "https://runlu.ca/book/#entity"
+        }
+      ]
+    },
+    {
+      "@id": "https://runlu.ca/book/lost-meridian/#entity",
+      "@type": "Book",
+      "name": "The Lost Meridian",
+      "url": "https://runlu.ca/book/lost-meridian/",
+      "author": {
+        "@id": "https://runlu.ca/john-zhang.html#person"
+      },
+      "isPartOf": [
+        {
+          "@id": "https://runlu.ca/#website"
+        },
+        {
+          "@id": "https://runlu.ca/book/#entity"
+        }
+      ]
+    },
+    {
+      "@id": "https://runlu.ca/everyday-research/#entity",
+      "@type": "CollectionPage",
+      "name": "RUNLU EVERYDAY RESEARCH",
+      "url": "https://runlu.ca/everyday-research/",
+      "isPartOf": {
+        "@id": "https://runlu.ca/#website"
+      }
     },
     {
       "@id": "https://runlu.ca/everyday-research/er-005.html#entity",
       "@type": "Article",
       "name": "The Value of Another Useful Year",
-      "url": "https://runlu.ca/everyday-research/er-005.html"
+      "url": "https://runlu.ca/everyday-research/er-005.html",
+      "isPartOf": [
+        {
+          "@id": "https://runlu.ca/#website"
+        },
+        {
+          "@id": "https://runlu.ca/everyday-research/#entity"
+        }
+      ]
     },
     {
       "@id": "https://runlu.ca/#website",
