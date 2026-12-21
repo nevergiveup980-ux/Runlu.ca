@@ -13,7 +13,7 @@ test("bounded cleanup and backlog signal",async()=>{
 });
 test("invalid counts and backend errors are sanitized without retry",async()=>{
  const {createMaintenanceRunner}=await load();
- for(const value of [-1,1001,1.5,"1",null,new Error("private credential")] ){
+ for(const value of [-2,1001,1.5,"1",null,new Error("private credential")] ){
   let calls=0;const logs=[];
   const run=createMaintenanceRunner({runCleanup:async()=>{calls++;if(value instanceof Error)throw value;return value;},audit:async x=>logs.push(x)});
   assert.deepEqual(await run(),{outcome:"failed",category:"cleanup_failed"});
@@ -31,3 +31,5 @@ test("audit failure does not repeat completed cleanup",async()=>{
  const run=createMaintenanceRunner({runCleanup:async()=>{calls++;return 5;},audit:async()=>{throw Error("private");}});
  assert.deepEqual(await run(),{outcome:"success",deleted:5,backlog:false,auditFailed:true});assert.equal(calls,1);
 });
+
+test("database contention is audited without retry",async()=>{const {createMaintenanceRunner}=await load();let calls=0;const logs=[];const run=createMaintenanceRunner({runCleanup:async()=>{calls++;return -1;},audit:async x=>logs.push(x)});assert.deepEqual(await run(),{outcome:"busy"});assert.equal(calls,1);assert.equal(logs[0].outcome,"busy");});
