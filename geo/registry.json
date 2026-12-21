@@ -176,6 +176,28 @@
       "canonicalUrl": "https://runlu.ca/book/",
       "geoEligible": true,
       "publicStatus": "public"
+    },
+    {
+      "assetId": "workplace-literature-collection",
+      "category": "STORIES",
+      "schemaType": "CollectionPage",
+      "titles": {
+        "en": "Workplace Literature · RUNLU",
+        "zh-Hans": "职场文学 · RUNLU",
+        "zh-Hant": "職場文學 · RUNLU",
+        "fr": "Littérature du travail · RUNLU",
+        "es": "Literatura del trabajo · RUNLU"
+      },
+      "canonicalUrl": "https://runlu.ca/workplace-literature.html",
+      "translations": {
+        "en": "https://runlu.ca/workplace-literature.html",
+        "zh-Hans": "https://runlu.ca/workplace-literature-zh.html",
+        "zh-Hant": "https://runlu.ca/workplace-literature-zh-Hant.html",
+        "fr": "https://runlu.ca/workplace-literature-fr.html",
+        "es": "https://runlu.ca/workplace-literature-es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
     }
   ],
   "relationships": [
