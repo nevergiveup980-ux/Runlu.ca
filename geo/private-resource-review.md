@@ -1,0 +1,7 @@
+# GEO-005F — private resource protection review
+Review-only; no production changes.
+Static review of five existing operational HTML pages found noindex on all five. Common selected authentication markers were not found; generic client-side storage/password markers were present. These observations neither prove exposure nor prove authorization. Do not publish page contents, secrets, or detailed access mechanisms.
+Repository is public: any committed confidential content must be treated as potentially public regardless of robots, noindex, or client-side gates. Never store private data or secrets in public HTML/JS or public build artifacts.
+Required owner-authorized private runtime review: confirm unauthenticated requests cannot retrieve sensitive data; confirm server/edge authorization for protected resources and APIs; confirm database policies where applicable; verify private PULSE access; inspect repository history for sensitive material using an authorized private workflow. Do not retrieve or disclose protected content in public reports.
+No Cloudflare access or runtime authorization evidence available in this session. No active private endpoint probes performed. No new path disclosures in robots. No production changes, paid services, or automatic remediation.
+Release scope: offline crawler policy safeguards only. Runtime privacy certification remains blocked pending authorized evidence; never label this as a passed security audit.
