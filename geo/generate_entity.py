@@ -1,17 +1,30 @@
 """Build a review-only JSON-LD graph from validated public assets."""
 import json
 from validate import ROOT, validate
+from validate_translations import build as validate_language_groups
 
 ORG = "https://runlu.ca/#organization"
 
 def build_graph(data):
     validate(data)
+    groups = {g['assetId']: g['versions'] for g in validate_language_groups(data)}
     nodes = []
     for asset in sorted(data["assets"], key=lambda a: a["assetId"]):
         kind = asset["schemaType"]
         url = asset["canonicalUrl"]
         ident = {"identity-runlu": ORG, "identity-author": "https://runlu.ca/john-zhang.html#person", "software-warehouse": "https://runlu.ca/warehouse.html#software"}.get(asset["assetId"], url + "#entity")
         node = {"@id": ident, "@type": kind, "name": asset["titles"]["en"], "url": url}
+        versions = groups.get(asset["assetId"])
+        if versions:
+            if set(asset["titles"]) != set(versions) or any(not isinstance(t, str) or not t.strip() for t in asset["titles"].values()):
+                raise ValueError("Translation titles must match verified language versions")
+            node["name"] = [{"@value": asset["titles"][lang], "@language": lang} for lang in sorted(versions)]
+            node["inLanguage"] = sorted(versions)
+            node["subjectOf"] = [
+                {"@type": "WebPage", "url": versions[lang], "inLanguage": lang,
+                 "name": asset["titles"][lang], "about": {"@id": ident}}
+                for lang in sorted(versions)
+            ]
         # Do not infer authorship or publication dates from category alone.
         if kind == "CollectionPage":
             node["isPartOf"] = {"@id": "https://runlu.ca/#website"}

@@ -77,9 +77,38 @@ Last reviewed: 2026-10-21
 - [THE GLASS THRONE](https://runlu.ca/book/the-glass-throne.html)
 - [RUNLU EVERYDAY RESEARCH](https://runlu.ca/everyday-research/)
 - [The Value of Another Useful Year](https://runlu.ca/everyday-research/er-005.html)
+- [I Still Need My Job, but I No Longer Fear Losing It](https://runlu.ca/workplace-literature/rwl-001.html)
+- [I Used to Count the Days to Retirement. Now I Want to Begin Again.](https://runlu.ca/workplace-literature/rwl-002.html)
+- [IF IT HADN’T RAINED THAT DAY](https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html)
+- [The Last Key](https://runlu.ca/short-fiction/the-last-key.html)
+- [Workplace Literature · RUNLU](https://runlu.ca/workplace-literature.html)
 - research-er-005 (es): https://runlu.ca/everyday-research/er-005-es.html
 - research-er-005 (fr): https://runlu.ca/everyday-research/er-005-fr.html
 - research-er-005 (zh-Hans): https://runlu.ca/everyday-research/er-005-zh.html
 - research-er-005 (zh-Hant): https://runlu.ca/everyday-research/er-005-zh-hant.html
+- research-collection (es): https://runlu.ca/everyday-research/index-es.html
+- research-collection (fr): https://runlu.ca/everyday-research/index-fr.html
+- research-collection (zh-Hans): https://runlu.ca/everyday-research/index-zh.html
+- research-collection (zh-Hant): https://runlu.ca/everyday-research/index-zh-hant.html
+- workplace-literature-collection (es): https://runlu.ca/workplace-literature-es.html
+- workplace-literature-collection (fr): https://runlu.ca/workplace-literature-fr.html
+- workplace-literature-collection (zh-Hans): https://runlu.ca/workplace-literature-zh.html
+- workplace-literature-collection (zh-Hant): https://runlu.ca/workplace-literature-zh-Hant.html
+- rwl-001 (es): https://runlu.ca/workplace-literature/rwl-001-es.html
+- rwl-001 (fr): https://runlu.ca/workplace-literature/rwl-001-fr.html
+- rwl-001 (zh-Hans): https://runlu.ca/workplace-literature/rwl-001-zh.html
+- rwl-001 (zh-Hant): https://runlu.ca/workplace-literature/rwl-001-zh-Hant.html
+- rwl-002 (es): https://runlu.ca/workplace-literature/rwl-002-es.html
+- rwl-002 (fr): https://runlu.ca/workplace-literature/rwl-002-fr.html
+- rwl-002 (zh-Hans): https://runlu.ca/workplace-literature/rwl-002-zh.html
+- rwl-002 (zh-Hant): https://runlu.ca/workplace-literature/rwl-002-zh-Hant.html
+- short-fiction-the-last-key (es): https://runlu.ca/short-fiction/the-last-key.es.html
+- short-fiction-the-last-key (fr): https://runlu.ca/short-fiction/the-last-key.fr.html
+- short-fiction-the-last-key (zh-Hans): https://runlu.ca/short-fiction/the-last-key.zh.html
+- short-fiction-the-last-key (zh-Hant): https://runlu.ca/short-fiction/the-last-key.zh-Hant.html
+- short-fiction-if-it-hadnt-rained (es): https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.es.html
+- short-fiction-if-it-hadnt-rained (fr): https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.fr.html
+- short-fiction-if-it-hadnt-rained (zh-Hans): https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.zh.html
+- short-fiction-if-it-hadnt-rained (zh-Hant): https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.zh-Hant.html
 
 Historical product status statements refer to their stated dates, not necessarily current availability.

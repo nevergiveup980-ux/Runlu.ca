@@ -149,11 +149,22 @@
       "category": "RESEARCH",
       "schemaType": "CollectionPage",
       "titles": {
-        "en": "RUNLU EVERYDAY RESEARCH"
+        "en": "RUNLU EVERYDAY RESEARCH",
+        "zh-Hans": "润庐生活研究所",
+        "zh-Hant": "潤廬生活研究所",
+        "fr": "RUNLU · Études du quotidien",
+        "es": "RUNLU · Estudios de la vida cotidiana"
       },
       "canonicalUrl": "https://runlu.ca/everyday-research/",
       "geoEligible": true,
-      "publicStatus": "public"
+      "publicStatus": "public",
+      "translations": {
+        "en": "https://runlu.ca/everyday-research/",
+        "zh-Hans": "https://runlu.ca/everyday-research/index-zh.html",
+        "zh-Hant": "https://runlu.ca/everyday-research/index-zh-hant.html",
+        "fr": "https://runlu.ca/everyday-research/index-fr.html",
+        "es": "https://runlu.ca/everyday-research/index-es.html"
+      }
     },
     {
       "assetId": "publishing-collection",
@@ -163,6 +174,116 @@
         "en": "RUNLU BOOKS"
       },
       "canonicalUrl": "https://runlu.ca/book/",
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "workplace-literature-collection",
+      "category": "STORIES",
+      "schemaType": "CollectionPage",
+      "titles": {
+        "en": "Workplace Literature · RUNLU",
+        "zh-Hans": "职场文学 · RUNLU",
+        "zh-Hant": "職場文學 · RUNLU",
+        "fr": "Littérature du travail · RUNLU",
+        "es": "Literatura del trabajo · RUNLU"
+      },
+      "canonicalUrl": "https://runlu.ca/workplace-literature.html",
+      "translations": {
+        "en": "https://runlu.ca/workplace-literature.html",
+        "zh-Hans": "https://runlu.ca/workplace-literature-zh.html",
+        "zh-Hant": "https://runlu.ca/workplace-literature-zh-Hant.html",
+        "fr": "https://runlu.ca/workplace-literature-fr.html",
+        "es": "https://runlu.ca/workplace-literature-es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "rwl-001",
+      "category": "STORIES",
+      "schemaType": "Article",
+      "titles": {
+        "en": "I Still Need My Job, but I No Longer Fear Losing It",
+        "zh-Hans": "我依然需要工作，却不再害怕失去工作",
+        "zh-Hant": "我依然需要工作，卻不再害怕失去工作",
+        "fr": "J’ai toujours besoin de travailler, mais je ne crains plus de perdre mon emploi",
+        "es": "Sigo necesitando mi trabajo, pero ya no temo perderlo"
+      },
+      "canonicalUrl": "https://runlu.ca/workplace-literature/rwl-001.html",
+      "translations": {
+        "en": "https://runlu.ca/workplace-literature/rwl-001.html",
+        "zh-Hans": "https://runlu.ca/workplace-literature/rwl-001-zh.html",
+        "zh-Hant": "https://runlu.ca/workplace-literature/rwl-001-zh-Hant.html",
+        "fr": "https://runlu.ca/workplace-literature/rwl-001-fr.html",
+        "es": "https://runlu.ca/workplace-literature/rwl-001-es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "rwl-002",
+      "category": "STORIES",
+      "schemaType": "Article",
+      "titles": {
+        "en": "I Used to Count the Days to Retirement. Now I Want to Begin Again.",
+        "zh-Hans": "我曾盼着退休，如今却想重新开始",
+        "zh-Hant": "我曾盼著退休，如今卻想重新開始",
+        "fr": "J’attendais la retraite avec impatience. Aujourd’hui, je veux recommencer.",
+        "es": "Antes contaba los días para jubilarme. Ahora quiero volver a empezar."
+      },
+      "canonicalUrl": "https://runlu.ca/workplace-literature/rwl-002.html",
+      "translations": {
+        "en": "https://runlu.ca/workplace-literature/rwl-002.html",
+        "zh-Hans": "https://runlu.ca/workplace-literature/rwl-002-zh.html",
+        "zh-Hant": "https://runlu.ca/workplace-literature/rwl-002-zh-Hant.html",
+        "fr": "https://runlu.ca/workplace-literature/rwl-002-fr.html",
+        "es": "https://runlu.ca/workplace-literature/rwl-002-es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "short-fiction-the-last-key",
+      "category": "SHORT FICTION",
+      "schemaType": "CreativeWork",
+      "titles": {
+        "en": "The Last Key",
+        "zh-Hans": "最后一把钥匙",
+        "zh-Hant": "最後一把鑰匙",
+        "fr": "La Dernière Clé",
+        "es": "La última llave"
+      },
+      "canonicalUrl": "https://runlu.ca/short-fiction/the-last-key.html",
+      "translations": {
+        "en": "https://runlu.ca/short-fiction/the-last-key.html",
+        "zh-Hans": "https://runlu.ca/short-fiction/the-last-key.zh.html",
+        "zh-Hant": "https://runlu.ca/short-fiction/the-last-key.zh-Hant.html",
+        "fr": "https://runlu.ca/short-fiction/the-last-key.fr.html",
+        "es": "https://runlu.ca/short-fiction/the-last-key.es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "short-fiction-if-it-hadnt-rained",
+      "category": "SHORT FICTION",
+      "schemaType": "CreativeWork",
+      "titles": {
+        "en": "IF IT HADN’T RAINED THAT DAY",
+        "zh-Hans": "如果那天没有下雨",
+        "zh-Hant": "如果那天沒有下雨",
+        "fr": "S’il n’avait pas plu ce jour-là",
+        "es": "SI AQUEL DÍA NO HUBIERA LLOVIDO"
+      },
+      "canonicalUrl": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html",
+      "translations": {
+        "en": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html",
+        "zh-Hans": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.zh.html",
+        "zh-Hant": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.zh-Hant.html",
+        "fr": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.fr.html",
+        "es": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.es.html"
+      },
       "geoEligible": true,
       "publicStatus": "public"
     }
@@ -217,6 +338,16 @@
       "source": "research-er-005",
       "predicate": "isPartOf",
       "target": "research-collection"
+    },
+    {
+      "source": "rwl-001",
+      "predicate": "isPartOf",
+      "target": "workplace-literature-collection"
+    },
+    {
+      "source": "rwl-002",
+      "predicate": "isPartOf",
+      "target": "workplace-literature-collection"
     }
   ]
 }
