@@ -1,0 +1,50 @@
+name: RCG read-only Worker bundle
+on:
+  push:
+    branches: [rcg-001-chat-garden]
+    paths: ['deploy/rcg-preview/**', 'core/rcg-d1-*.mjs', 'core/rcg-session-cookie.js', 'chat*.js', 'chat.html', 'chat.css', '.github/workflows/rcg-readonly-worker-bundle.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundle:
+    if: github.ref == 'refs/heads/rcg-001-chat-garden'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare and verify candidate
+        run: |
+          bash deploy/rcg-preview/prepare.sh
+          mkdir -p bundle/core bundle/deploy/rcg-preview
+          cp -r deploy/rcg-preview/assets bundle/deploy/rcg-preview/
+          cp deploy/rcg-preview/wrangler.readonly.json bundle/deploy/rcg-preview/
+          for f in rcg-d1-worker.mjs rcg-d1-api.mjs rcg-d1-messages.mjs rcg-d1-identities.mjs rcg-d1-community.mjs rcg-session-cookie.js; do
+            cp "core/$f" bundle/core/
+          done
+          node --experimental-default-type=module --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import worker from './bundle/core/rcg-d1-worker.mjs';
+          const c=JSON.parse(fs.readFileSync('bundle/deploy/rcg-preview/wrangler.readonly.json'));
+          assert.equal(c.name,'runlu-chat-garden');
+          assert.equal(c.d1_databases,undefined);
+          assert.equal(c.preview_urls,false);
+          assert.equal(c.assets.run_worker_first,true);
+          const env=c.vars;
+          const r=await worker.fetch(new Request(env.RCG_ORIGIN+'/api/rcg-preview-ready'),env);
+          assert.equal((await r.json()).enabled,false);
+          const p=await worker.fetch(new Request(env.RCG_ORIGIN+'/api/rcg-chat',{method:'POST',headers:{Origin:env.RCG_ORIGIN,'Content-Type':'application/json'},body:'{"action":"issue","nickname":"Test"}'}),env);
+          assert.equal(p.status,403);
+          assert.equal((await worker.fetch(new Request(env.RCG_ORIGIN+'/core/rcg-d1-api.mjs'),env)).status,404);
+          console.log('Read-only bundle guards passed');
+          JS
+          printf '%s\n' 'Read-only candidate. No D1 binding. No deployment executed. Verify Access and free plan before any manual deployment.' > bundle/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rcg-readonly-worker
+          path: bundle/
+          retention-days: 3
