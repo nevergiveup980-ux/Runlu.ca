@@ -40,6 +40,10 @@ on:
       - 'notes/the-fulfilment-of-a-life-well-lived.html'
       - 'docs/philosophy-life-well-lived-*.md'
       - 'scripts/check-stories-philosophy-12.mjs'
+      - 'notes/the-snow-that-came-before-christmas.html'
+      - 'notes/media/christmas-2026/**'
+      - 'docs/christmas-2026-*.txt'
+      - 'scripts/check-stories-christmas-2026.mjs'
       - 'sitemap.xml'
       - '.github/workflows/stories-philosophy-check.yml'
   workflow_dispatch:
@@ -72,3 +76,4 @@ jobs:
           node scripts/check-stories-philosophy-10.mjs
           node scripts/check-stories-philosophy-11.mjs
           node scripts/check-stories-philosophy-12.mjs
+          node scripts/check-stories-christmas-2026.mjs

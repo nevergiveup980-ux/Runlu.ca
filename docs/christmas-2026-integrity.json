@@ -1,0 +1,14 @@
+{
+  "source": "RC2, 2026-12-21; author approved publication. Originals remain in private archive. Web videos encoded at same dimensions and durations; no older recording. Residential context visible in approved footage.",
+  "sectionsSha256": {
+    "en": "57b4b2713da9133b93a0696ea440717c1f22d054d129fdff99a45fe1f3b51177",
+    "zh": "31d5d70c94a320c2a566365da4795466d8d19d45d2bfdd236f69e033f837a309",
+    "fr": "46fe1fae38f76bae4eaf56d9c26c374b5600042964bcd9a018b37963cada2a84",
+    "es": "7cfe1d2f83b5cf6761ccbb1c7788bceda4534537f8f0e7e091891390a904fe72"
+  },
+  "mediaSha256": {
+    "front-steps.mp4": "6d919fc6fab53d392ebedaa8f2960b2c3a2158c3013a67a877a1d016a97cf98f",
+    "driveway.mp4": "650eb4b4871e488a7bb4aa37432c71fc3c0f0b958f13fa42bad134cc40eba1b8",
+    "snow.webp": "bda244b1be549b8032eeaf830f809b40da3d1b9491e13eb10b231e4567dd52f1"
+  }
+}
