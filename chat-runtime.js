@@ -102,7 +102,28 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  });
  if(checking)void restore();
  select(buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.room||"5");
- const refresh=autoRefresh?window.RunluChatRefresh.start(()=>sending||checking||pending.size||closeReport?undefined:controller.poll(),{interval:refreshInterval}):null;
+ let lastStatusCheck=0;
+ async function pollActive(){
+  if(disposed||sending||checking||pending.size||closeReport)return;
+  if(issued&&typeof api.status==="function"&&Date.now()-lastStatusCheck>=60000){
+   lastStatusCheck=Date.now();checking=true;post.disabled=true;
+   try{
+    const s=await api.status();if(disposed)return;
+    if(s.valid===true&&typeof s.nickname==="string"){
+     restricted=s.blocked===true;nickname.value=s.nickname;
+     if(restricted)controller.setReply(null);
+    }else if(s.valid===false){
+     issued=false;restricted=false;++stateEpoch;stateAbort?.abort();ownedIds.clear();reacted.clear();nickname.readOnly=false;nickname.value="";forget.hidden=true;controller.setReply(null);
+    }else throw Error("invalid_response");
+   }catch(e){if(!disposed)status.textContent=e?.message||"request_failed";return false;}
+   finally{checking=false;if(!disposed){post.disabled=restricted;renderState(controller.snapshot());}}
+   if(disposed)return;
+   status.textContent=restricted?(restrictionNotice[language.value]||restrictionNotice.en):"";
+   void restoreStates(controller.snapshot());
+  }
+  return controller.poll();
+ }
+ const refresh=autoRefresh?window.RunluChatRefresh.start(pollActive,{interval:refreshInterval}):null;
  return Object.freeze({dispose(){disposed=true;refresh?.dispose();++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;status.remove();forget.remove();}});
 }
 window.RunluChatRuntime=Object.freeze({mount});
