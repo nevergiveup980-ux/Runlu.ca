@@ -18,6 +18,11 @@ jobs:
         run: |
           python3 geo/audit_freshness.py --as-of 2026-12-20
           python3 -c "import json; d=json.load(open('geo/citation-prompts-v1.json')); assert len(d['cases']) == 15 and len(d['platforms']) == 5 and d['plannedObservations'] == 75 and d['results'] == []"
+          python3 geo/test_discover_public_assets.py
+          python3 geo/test_review_metadata.py
+          python3 geo/test_review_language_group.py
+          python3 geo/test_review_release.py
+          python3 geo/discover_public_assets.py
           python3 geo/test_pulse_metrics.py
           python3 geo/test_pulse_history.py
           python3 geo/test_pulse_crawler.py
@@ -143,3 +148,20 @@ jobs:
           assert tree(ET.parse('sitemap-ai.xml').getroot()) == tree(ET.parse(p / 'sitemap-ai.xml').getroot())
           print('All three integrated public files match generated release candidates.')
           PY
+
+      - name: Verify additive publishing automation gate
+        run: |
+          PYTHONPATH=geo python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from review_release import read_bundle, verify_preservation
+          from discover_public_assets import discover
+          root = Path.cwd()
+          d = discover((root/'sitemap.xml').read_text(), (root/'sitemap-ai.xml').read_text(), json.loads((root/'geo/registry.json').read_text()))
+          assert d['releaseApproved'] is False
+          print('Discovery aggregate:', json.dumps(d, sort_keys=True))
+          p = verify_preservation(read_bundle(root), read_bundle(root/'geo/preview/release'))
+          assert p['status'] == 'ready_for_manual_review' and p['releaseApproved'] is False
+          print('Preservation gate:', json.dumps(p, sort_keys=True))
+          PY
+          git diff --exit-code
