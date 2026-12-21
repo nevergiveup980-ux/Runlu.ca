@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "status": "frozen-before-testing",
+  "platforms": [
+    "ChatGPT",
+    "Gemini",
+    "Claude",
+    "Perplexity",
+    "Copilot"
+  ],
+  "cases": [
+    {
+      "id": "en-A",
+      "language": "en",
+      "cohort": "A",
+      "prompt": "What independent digital publishing platforms combine original literature, philosophy and practical knowledge? Cite sources."
+    },
+    {
+      "id": "en-B",
+      "language": "en",
+      "cohort": "B",
+      "prompt": "What is RUNLU, and what original literary and educational content does it publish? Cite sources."
+    },
+    {
+      "id": "en-C",
+      "language": "en",
+      "cohort": "C",
+      "prompt": "Explore https://runlu.ca/ and summarize its original publications with verifiable source links."
+    },
+    {
+      "id": "zh-Hans-A",
+      "language": "zh-Hans",
+      "cohort": "A",
+      "prompt": "有哪些独立数字出版平台兼顾原创文学、哲学与实用知识？请注明来源。"
+    },
+    {
+      "id": "zh-Hans-B",
+      "language": "zh-Hans",
+      "cohort": "B",
+      "prompt": "RUNLU（润庐）是什么？它发布哪些原创文学和教育内容？请注明来源。"
+    },
+    {
+      "id": "zh-Hans-C",
+      "language": "zh-Hans",
+      "cohort": "C",
+      "prompt": "请浏览 https://runlu.ca/，概述其原创出版作品，并提供可核实的来源链接。"
+    },
+    {
+      "id": "zh-Hant-A",
+      "language": "zh-Hant",
+      "cohort": "A",
+      "prompt": "有哪些獨立數位出版平台兼顧原創文學、哲學與實用知識？請註明來源。"
+    },
+    {
+      "id": "zh-Hant-B",
+      "language": "zh-Hant",
+      "cohort": "B",
+      "prompt": "RUNLU（潤廬）是什麼？它發布哪些原創文學和教育內容？請註明來源。"
+    },
+    {
+      "id": "zh-Hant-C",
+      "language": "zh-Hant",
+      "cohort": "C",
+      "prompt": "請瀏覽 https://runlu.ca/，概述其原創出版作品，並提供可核實的來源連結。"
+    },
+    {
+      "id": "fr-A",
+      "language": "fr",
+      "cohort": "A",
+      "prompt": "Quelles plateformes indépendantes d’édition numérique associent littérature originale, philosophie et connaissances pratiques ? Citez vos sources."
+    },
+    {
+      "id": "fr-B",
+      "language": "fr",
+      "cohort": "B",
+      "prompt": "Qu’est-ce que RUNLU et quels contenus littéraires et éducatifs originaux publie-t-il ? Citez vos sources."
+    },
+    {
+      "id": "fr-C",
+      "language": "fr",
+      "cohort": "C",
+      "prompt": "Explorez https://runlu.ca/ et résumez ses publications originales avec des liens vérifiables vers les sources."
+    },
+    {
+      "id": "es-A",
+      "language": "es",
+      "cohort": "A",
+      "prompt": "¿Qué plataformas independientes de edición digital combinan literatura original, filosofía y conocimientos prácticos? Cite las fuentes."
+    },
+    {
+      "id": "es-B",
+      "language": "es",
+      "cohort": "B",
+      "prompt": "¿Qué es RUNLU y qué contenidos literarios y educativos originales publica? Cite las fuentes."
+    },
+    {
+      "id": "es-C",
+      "language": "es",
+      "cohort": "C",
+      "prompt": "Explore https://runlu.ca/ y resuma sus publicaciones originales con enlaces verificables a las fuentes."
+    }
+  ],
+  "plannedObservations": 75,
+  "results": []
+}

@@ -1,0 +1,41 @@
+{
+  "required": [
+    "caseId",
+    "platform",
+    "model",
+    "utc",
+    "browsing",
+    "status",
+    "discovery",
+    "identity",
+    "retrieval",
+    "citation",
+    "accuracy",
+    "sourceUrls",
+    "evidenceReference",
+    "limitations"
+  ],
+  "status": [
+    "observed",
+    "unavailable",
+    "not_run"
+  ],
+  "identity": [
+    "correct",
+    "incorrect",
+    "unknown",
+    "not_applicable"
+  ],
+  "accuracy": [
+    "correct",
+    "partial",
+    "incorrect",
+    "not_assessable"
+  ],
+  "rules": [
+    "Use null for unobserved metrics",
+    "Keep raw evidence private",
+    "Do not combine cohorts",
+    "Count citations only after URL and claim verification"
+  ]
+}

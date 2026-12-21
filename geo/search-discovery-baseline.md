@@ -1,0 +1,6 @@
+# GEO-006C — preliminary search discovery baseline
+Date: 2026-12-20. One batched web search service retrieval, not an independent AI conversation or platform-specific ranking test.
+Queries: RUNLU 润庐 original literature publishing philosophy; "RUNLU" "THE LAST CIVILIZATION"; independent digital publishing platforms original literature philosophy practical knowledge.
+Combined returned evidence: https://runlu.ca/ (crawl label 2 months), https://runlu.ca/index.html (2 months), https://runlu.ca/about-runlu.html (3 weeks), https://runlu.ca/knowledge (last month), https://runlu.ca/book/index.html (3 weeks), https://runlu.ca/timeline.html (3 weeks), https://runlu.ca/asset-map.html (3 weeks).
+Six resource types, seven URLs including homepage variant. Other publishers appeared in combined output. Per-query attribution unavailable; no defensible unbranded hit/miss or exact-title result, rank, index coverage, or AI citation rate can be inferred. Crawl labels are provider-reported relative ages, not universal indexing timestamps.
+This exploratory search is outside the frozen 75-observation AI matrix. Matrix remains 0/75. Next: individually isolated queries and fresh external AI sessions, where available. No production change or paid API.
