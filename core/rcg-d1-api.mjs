@@ -27,6 +27,13 @@ export async function handleChat(request,env){
  return json({messages:await messages.history(p.room,before)});
  }
  if(p.action==="status"){const status=hash?await identities.status(hash):{valid:false};return json(status,200,status.valid?undefined:clearSessionCookie());}
+ if(p.action==="message_state"){
+ if(!hash||!(await identities.status(hash)).valid)return json({error:"invalid_session"},401);
+ if(!Array.isArray(p.ids)||p.ids.length>30||p.ids.some(id=>typeof id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))throw Error("invalid_input");
+ const ids=[...new Set(p.ids)];if(!ids.length)return json({states:[]});
+ const r=await env.RCG_DB.prepare("SELECT m.id AS message_id,m.author_id=i.id AS owned,EXISTS(SELECT 1 FROM reactions x WHERE x.message_id=m.id AND x.identity_id=i.id) AS reacted FROM messages m CROSS JOIN identities i WHERE i.token_hash=? AND i.revoked_at IS NULL AND i.expires_at>? AND m.deleted_at IS NULL AND m.id IN ("+ids.map(()=>"?").join(",")+")").bind(hash,Date.now(),...ids).all();
+ return json({states:r.results.map(x=>({message_id:x.message_id,owned:!!x.owned,reacted:!!x.reacted}))});
+ }
  if(env.RCG_ENABLE_WRITES!=="true")return json({error:"preview_read_only"},503);
  if(p.action==="issue"){if(hash&&(await identities.status(hash)).valid)return json({error:"session_exists"},409);const r=await identities.issue(p.nickname,await abuseKey(request,env.RCG_ABUSE_SECRET));return json({created:true,nickname:r.nickname},200,issueSessionCookie(r.token,89*86400));}
  if(!hash)return json({error:"invalid_session"},401);
@@ -36,8 +43,15 @@ export async function handleChat(request,env){
  switch(p.action){
  case "publish":return json({id:await messages.publish(hash,p.room,p.body,p.reply_to??null)});
  case "delete":await messages.remove(hash,p.message);return json({deleted:true});
- case "react":return json(await community.react(hash,p.message,p.active));
- case "report":return json(await community.report(hash,p.message,p.reason));
+ case "react":{
+ await community.react(hash,p.message,p.active);
+ const row=await env.RCG_DB.prepare("SELECT EXISTS(SELECT 1 FROM reactions r WHERE r.message_id=m.id AND r.identity_id=i.id) AS active FROM messages m CROSS JOIN identities i WHERE m.id=? AND m.deleted_at IS NULL AND i.token_hash=? AND i.blocked=0 AND i.revoked_at IS NULL AND i.expires_at>?").bind(p.message,hash,Date.now()).first();
+ return row?json({active:!!row.active}):json({error:"reaction_denied"},403);
+ }
+ case "report":{
+ const r=await community.report(hash,p.message,p.reason);
+ return r.accepted?json({reported:true}):json({error:"report_denied"},409);
+ }
  default:return json({error:"invalid_action"},400);
  }
  }catch(e){
