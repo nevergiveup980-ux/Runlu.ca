@@ -16,6 +16,25 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate and generate review candidates
         run: |
+          python3 geo/test_activation_gate.py
+          python3 geo/test_http_baseline.py
+          python3 geo/test_redirect_rollback.py
+          python3 geo/test_preview_activation_review.py
+          python3 geo/preview_activation_review.py > /tmp/geo-activation-preview.html
+          PYTHONPATH=geo python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from preview_activation_review import collect
+          d=collect(json.loads(Path('geo/url-activation-gate.json').read_text()))
+          assert len(d['gates']['pendingGates'])==6
+          assert d['baseline']['expected']==12 and d['baseline']['observed']==0
+          assert d['chainReviewCount']==0 and d['rollback']['status']=='blocked'
+          assert all(d[k] is False for k in ('evidenceVerified','releaseApproved','productionWritesAllowed'))
+          assert json.loads(Path('geo/url-alias-candidates.json').read_text())['releaseApproved'] is False
+          assert not Path('_redirects').exists()
+          assert 'noindex,nofollow' in Path('/tmp/geo-activation-preview.html').read_text()
+          print('Activation review: six pending gates, zero of twelve observations, production locked')
+          PY
           python3 geo/audit_freshness.py --as-of 2026-12-20
           python3 -c "import json; d=json.load(open('geo/citation-prompts-v1.json')); assert len(d['cases']) == 15 and len(d['platforms']) == 5 and d['plannedObservations'] == 75 and d['results'] == []"
           python3 geo/test_detect_language_coverage.py
