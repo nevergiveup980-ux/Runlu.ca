@@ -1,0 +1,7 @@
+# GEO-005E — private PULSE traffic intelligence design
+Design only; no telemetry collection or production changes.
+Classification dimensions: actor (human-likely, verified-bot, unverified-automation, unknown), purpose (search, training, user-retrieval, unknown), security disposition (allowed, challenged, blocked, unknown). These dimensions are independent. A claimed user agent is not verification. A blocked request is not necessarily malicious.
+Aggregate hourly/daily request counts by class and evidence source; separate requests, sessions, and unique visitors. Never equate requests with people. Preserve unknowns and report classification coverage. Do not infer country-based maliciousness.
+Suggested private metrics: verified search requests, unverified automation, unknown requests, challenge/block counts, public content retrieval success, baseline deviation. Use historical comparable windows; alert for review, not automatic blocking. No invented thresholds before baseline measurement.
+Privacy: no raw IP, user-agent strings, identifiers, URLs with query parameters, or operational logs in public artifacts. No new collection or retention until owner approval and privacy review. Prefer existing aggregate provider data. No paid features or production changes.
+Validation: synthetic fixtures for claimed-but-unverified bots, verified bots, unknown actors, and blocked traffic; verify totals and prevent double-counting. Runtime integration depends on authorized read-only edge data and private PULSE access, neither verified here.
