@@ -18,6 +18,28 @@ jobs:
         run: |
           python3 geo/audit_freshness.py --as-of 2026-12-20
           python3 -c "import json; d=json.load(open('geo/citation-prompts-v1.json')); assert len(d['cases']) == 15 and len(d['platforms']) == 5 and d['plannedObservations'] == 75 and d['results'] == []"
+          python3 geo/test_validate_url_aliases.py
+          python3 geo/test_generate_url_redirects.py
+          python3 geo/test_review_alias_compatibility.py
+          python3 geo/test_preview_url_resilience.py
+          python3 geo/validate_url_aliases.py
+          python3 geo/generate_url_redirects.py > /tmp/geo-url-rules.json
+          python3 geo/review_alias_compatibility.py > /tmp/geo-url-compatibility.json
+          python3 geo/preview_url_resilience.py > /tmp/geo-url-preview.html
+          python3 - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          g=json.loads(Path('/tmp/geo-url-rules.json').read_text())
+          c=json.loads(Path('/tmp/geo-url-compatibility.json').read_text())
+          assert g['status']=='candidate_generated' and g['aliasCount']==3
+          assert hashlib.sha256(g['rules'].encode()).hexdigest()==g['sha256']
+          assert c['status']=='ready_for_manual_review' and c['exactCollisions']==0
+          assert c['aiUrls']>=107 and c['publicUrls']>=308
+          assert all(x['releaseApproved'] is False and x['runtimeAccessVerified'] is False for x in (g,c))
+          assert 'noindex,nofollow' in Path('/tmp/geo-url-preview.html').read_text()
+          print('URL candidate generation:',g)
+          print('URL compatibility:',c)
+          PY
           python3 geo/test_classify_candidates.py
           python3 geo/test_review_public_page.py
           python3 geo/test_review_knowledge_value.py
