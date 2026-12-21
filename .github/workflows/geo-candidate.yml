@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'geo/**'
+      - 'robots.txt'
+      - 'sitemap-ai.xml'
       - '.github/workflows/geo-candidate.yml'
 permissions:
   contents: read
@@ -14,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate and generate review candidates
         run: |
+          python3 geo/test_crawler_policy.py
           python3 geo/test_privacy.py
           python3 geo/test_relationships.py
           python3 geo/test_multilingual.py
