@@ -32,7 +32,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
   if(disposed||checking||restricted||pending.has(id))return;
   if(!issued){status.textContent=words()[2];nickname.focus();return;}
   let reason;
-  if(kind==="report"){reason=await chooseReport();if(reason===null||disposed||checking||!issued||pending.has(id))return;}
+  if(kind==="report"){reason=await chooseReport();if(reason===null||disposed||checking||restricted||!issued||pending.has(id))return;}
   pending.add(id);
   try{if(kind==="react"){const r=await api.react(id,!reacted.has(id));if(r.active===true)reacted.add(id);else if(r.active===false)reacted.delete(id);else throw Error("invalid_response");if(!disposed)renderState(controller.snapshot());}else{const r=await api.report(id,reason);if(r.reported!==true)throw Error("invalid_response");if(!disposed)status.textContent=words()[3];}}
   catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
@@ -73,7 +73,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  function listen(el,event,fn){el.addEventListener(event,fn);listeners.push(()=>el.removeEventListener(event,fn));}
  for(const button of buttons)listen(button,"click",()=>select(button.dataset.room));
  forget.textContent=words()[0];
- listen(language,"change",()=>{forget.textContent=words()[0];const state=controller.snapshot();window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,hasMore:state.more,onOlder:()=>controller.older(),onReply:restricted?undefined:id=>{controller.setReply(id);message.focus();}});});
+ listen(language,"change",()=>{forget.textContent=words()[0];renderState(controller.snapshot());if(restricted)status.textContent=restrictionNotice[language.value]||restrictionNotice.en;});
  async function submit(e){
   e.preventDefault();if(checking||sending||disposed||restricted||!message.value.trim()||(!issued&&!nickname.value.trim()))return;
   sending=true;post.disabled=true;
@@ -91,14 +91,14 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  async function restore(){
   try{const s=await api.status();if(disposed)return;if(s.valid===true&&typeof s.nickname==="string"){issued=true;restricted=s.blocked===true;nickname.value=s.nickname;nickname.readOnly=true;forget.hidden=typeof api.revoke!=="function";}else if(s.valid!==false)throw Error("invalid_response");}
   catch(e){if(!disposed){status.textContent=e?.message||"request_failed";return;}}
-  if(!disposed){checking=false;post.disabled=false;void restoreStates(controller.snapshot());}
+  if(!disposed){checking=false;post.disabled=restricted;if(restricted)status.textContent=restrictionNotice[language.value]||restrictionNotice.en;renderState(controller.snapshot());void restoreStates(controller.snapshot());}
  }
  listen(forget,"click",async()=>{
   if(disposed||sending||checking)return;
   checking=true;post.disabled=true;forget.disabled=true;
   try{const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;restricted=false;++stateEpoch;stateAbort?.abort();reacted.clear();ownedIds.clear();renderState(controller.snapshot());nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
   catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
-  finally{checking=false;if(!disposed){post.disabled=false;forget.disabled=false;}}
+  finally{checking=false;if(!disposed){post.disabled=restricted;forget.disabled=false;}}
  });
  if(checking)void restore();
  select(buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.room||"5");
