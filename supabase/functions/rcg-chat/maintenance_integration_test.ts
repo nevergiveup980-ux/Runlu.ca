@@ -12,6 +12,17 @@ Deno.test("maintenance runner uses restricted disposable database login",async()
    const [row]=await sql`select rcg_private.cleanup_issuance_quota() as count`;
    return row.count;
   },audit:async (entry:Record<string,unknown>)=>{logs.push(entry);}});
+  const other=postgres(url.toString(),{max:1,prepare:false});
+  try{
+   await other.begin(async tx=>{
+    await tx`select pg_advisory_xact_lock(724001,12)`;
+    const busy=await run();
+    if(busy.outcome!=="busy")throw Error("contention not detected");
+    throw Error("intentional rollback");
+   }).catch(e=>{if(e.message!=="intentional rollback")throw e;});
+  }finally{await other.end();}
+  if(logs.length!==1||logs[0].outcome!=="busy")throw Error("contention audit mismatch");
+  logs.length=0;
   const first=await run();
   if(first.outcome!=="success"||first.deleted!==2||logs.length!==1)throw Error("cleanup mismatch");
   const second=await run();
