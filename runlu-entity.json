@@ -213,8 +213,83 @@
     {
       "@id": "https://runlu.ca/everyday-research/#entity",
       "@type": "CollectionPage",
-      "name": "RUNLU EVERYDAY RESEARCH",
+      "name": [
+        {
+          "@value": "RUNLU EVERYDAY RESEARCH",
+          "@language": "en"
+        },
+        {
+          "@value": "RUNLU · Estudios de la vida cotidiana",
+          "@language": "es"
+        },
+        {
+          "@value": "RUNLU · Études du quotidien",
+          "@language": "fr"
+        },
+        {
+          "@value": "润庐生活研究所",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "潤廬生活研究所",
+          "@language": "zh-Hant"
+        }
+      ],
       "url": "https://runlu.ca/everyday-research/",
+      "inLanguage": [
+        "en",
+        "es",
+        "fr",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/",
+          "inLanguage": "en",
+          "name": "RUNLU EVERYDAY RESEARCH",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/index-es.html",
+          "inLanguage": "es",
+          "name": "RUNLU · Estudios de la vida cotidiana",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/index-fr.html",
+          "inLanguage": "fr",
+          "name": "RUNLU · Études du quotidien",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/index-zh.html",
+          "inLanguage": "zh-Hans",
+          "name": "润庐生活研究所",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/index-zh-hant.html",
+          "inLanguage": "zh-Hant",
+          "name": "潤廬生活研究所",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/#entity"
+          }
+        }
+      ],
       "isPartOf": {
         "@id": "https://runlu.ca/#website"
       }
@@ -222,8 +297,83 @@
     {
       "@id": "https://runlu.ca/everyday-research/er-005.html#entity",
       "@type": "Article",
-      "name": "The Value of Another Useful Year",
+      "name": [
+        {
+          "@value": "The Value of Another Useful Year",
+          "@language": "en"
+        },
+        {
+          "@value": "El valor de otro año de vida útil",
+          "@language": "es"
+        },
+        {
+          "@value": "La valeur d’une année d’usage supplémentaire",
+          "@language": "fr"
+        },
+        {
+          "@value": "再用一年的价值",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "再用一年的價值",
+          "@language": "zh-Hant"
+        }
+      ],
       "url": "https://runlu.ca/everyday-research/er-005.html",
+      "inLanguage": [
+        "en",
+        "es",
+        "fr",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/er-005.html",
+          "inLanguage": "en",
+          "name": "The Value of Another Useful Year",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/er-005.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/er-005-es.html",
+          "inLanguage": "es",
+          "name": "El valor de otro año de vida útil",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/er-005.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/er-005-fr.html",
+          "inLanguage": "fr",
+          "name": "La valeur d’une année d’usage supplémentaire",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/er-005.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/er-005-zh.html",
+          "inLanguage": "zh-Hans",
+          "name": "再用一年的价值",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/er-005.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/everyday-research/er-005-zh-hant.html",
+          "inLanguage": "zh-Hant",
+          "name": "再用一年的價值",
+          "about": {
+            "@id": "https://runlu.ca/everyday-research/er-005.html#entity"
+          }
+        }
+      ],
       "isPartOf": [
         {
           "@id": "https://runlu.ca/#website"
@@ -232,6 +382,430 @@
           "@id": "https://runlu.ca/everyday-research/#entity"
         }
       ]
+    },
+    {
+      "@id": "https://runlu.ca/workplace-literature/rwl-001.html#entity",
+      "@type": "Article",
+      "name": [
+        {
+          "@value": "I Still Need My Job, but I No Longer Fear Losing It",
+          "@language": "en"
+        },
+        {
+          "@value": "Sigo necesitando mi trabajo, pero ya no temo perderlo",
+          "@language": "es"
+        },
+        {
+          "@value": "J’ai toujours besoin de travailler, mais je ne crains plus de perdre mon emploi",
+          "@language": "fr"
+        },
+        {
+          "@value": "我依然需要工作，却不再害怕失去工作",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "我依然需要工作，卻不再害怕失去工作",
+          "@language": "zh-Hant"
+        }
+      ],
+      "url": "https://runlu.ca/workplace-literature/rwl-001.html",
+      "inLanguage": [
+        "en",
+        "es",
+        "fr",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-001.html",
+          "inLanguage": "en",
+          "name": "I Still Need My Job, but I No Longer Fear Losing It",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-001.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-001-es.html",
+          "inLanguage": "es",
+          "name": "Sigo necesitando mi trabajo, pero ya no temo perderlo",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-001.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-001-fr.html",
+          "inLanguage": "fr",
+          "name": "J’ai toujours besoin de travailler, mais je ne crains plus de perdre mon emploi",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-001.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-001-zh.html",
+          "inLanguage": "zh-Hans",
+          "name": "我依然需要工作，却不再害怕失去工作",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-001.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-001-zh-Hant.html",
+          "inLanguage": "zh-Hant",
+          "name": "我依然需要工作，卻不再害怕失去工作",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-001.html#entity"
+          }
+        }
+      ],
+      "isPartOf": [
+        {
+          "@id": "https://runlu.ca/#website"
+        },
+        {
+          "@id": "https://runlu.ca/workplace-literature.html#entity"
+        }
+      ]
+    },
+    {
+      "@id": "https://runlu.ca/workplace-literature/rwl-002.html#entity",
+      "@type": "Article",
+      "name": [
+        {
+          "@value": "I Used to Count the Days to Retirement. Now I Want to Begin Again.",
+          "@language": "en"
+        },
+        {
+          "@value": "Antes contaba los días para jubilarme. Ahora quiero volver a empezar.",
+          "@language": "es"
+        },
+        {
+          "@value": "J’attendais la retraite avec impatience. Aujourd’hui, je veux recommencer.",
+          "@language": "fr"
+        },
+        {
+          "@value": "我曾盼着退休，如今却想重新开始",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "我曾盼著退休，如今卻想重新開始",
+          "@language": "zh-Hant"
+        }
+      ],
+      "url": "https://runlu.ca/workplace-literature/rwl-002.html",
+      "inLanguage": [
+        "en",
+        "es",
+        "fr",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-002.html",
+          "inLanguage": "en",
+          "name": "I Used to Count the Days to Retirement. Now I Want to Begin Again.",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-002.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-002-es.html",
+          "inLanguage": "es",
+          "name": "Antes contaba los días para jubilarme. Ahora quiero volver a empezar.",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-002.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-002-fr.html",
+          "inLanguage": "fr",
+          "name": "J’attendais la retraite avec impatience. Aujourd’hui, je veux recommencer.",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-002.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-002-zh.html",
+          "inLanguage": "zh-Hans",
+          "name": "我曾盼着退休，如今却想重新开始",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-002.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature/rwl-002-zh-Hant.html",
+          "inLanguage": "zh-Hant",
+          "name": "我曾盼著退休，如今卻想重新開始",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature/rwl-002.html#entity"
+          }
+        }
+      ],
+      "isPartOf": [
+        {
+          "@id": "https://runlu.ca/#website"
+        },
+        {
+          "@id": "https://runlu.ca/workplace-literature.html#entity"
+        }
+      ]
+    },
+    {
+      "@id": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html#entity",
+      "@type": "CreativeWork",
+      "name": [
+        {
+          "@value": "IF IT HADN’T RAINED THAT DAY",
+          "@language": "en"
+        },
+        {
+          "@value": "SI AQUEL DÍA NO HUBIERA LLOVIDO",
+          "@language": "es"
+        },
+        {
+          "@value": "S’il n’avait pas plu ce jour-là",
+          "@language": "fr"
+        },
+        {
+          "@value": "如果那天没有下雨",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "如果那天沒有下雨",
+          "@language": "zh-Hant"
+        }
+      ],
+      "url": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html",
+      "inLanguage": [
+        "en",
+        "es",
+        "fr",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html",
+          "inLanguage": "en",
+          "name": "IF IT HADN’T RAINED THAT DAY",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.es.html",
+          "inLanguage": "es",
+          "name": "SI AQUEL DÍA NO HUBIERA LLOVIDO",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.fr.html",
+          "inLanguage": "fr",
+          "name": "S’il n’avait pas plu ce jour-là",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.zh.html",
+          "inLanguage": "zh-Hans",
+          "name": "如果那天没有下雨",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.zh-Hant.html",
+          "inLanguage": "zh-Hant",
+          "name": "如果那天沒有下雨",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html#entity"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "https://runlu.ca/short-fiction/the-last-key.html#entity",
+      "@type": "CreativeWork",
+      "name": [
+        {
+          "@value": "The Last Key",
+          "@language": "en"
+        },
+        {
+          "@value": "La última llave",
+          "@language": "es"
+        },
+        {
+          "@value": "La Dernière Clé",
+          "@language": "fr"
+        },
+        {
+          "@value": "最后一把钥匙",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "最後一把鑰匙",
+          "@language": "zh-Hant"
+        }
+      ],
+      "url": "https://runlu.ca/short-fiction/the-last-key.html",
+      "inLanguage": [
+        "en",
+        "es",
+        "fr",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/the-last-key.html",
+          "inLanguage": "en",
+          "name": "The Last Key",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/the-last-key.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/the-last-key.es.html",
+          "inLanguage": "es",
+          "name": "La última llave",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/the-last-key.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/the-last-key.fr.html",
+          "inLanguage": "fr",
+          "name": "La Dernière Clé",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/the-last-key.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/the-last-key.zh.html",
+          "inLanguage": "zh-Hans",
+          "name": "最后一把钥匙",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/the-last-key.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/short-fiction/the-last-key.zh-Hant.html",
+          "inLanguage": "zh-Hant",
+          "name": "最後一把鑰匙",
+          "about": {
+            "@id": "https://runlu.ca/short-fiction/the-last-key.html#entity"
+          }
+        }
+      ]
+    },
+    {
+      "@id": "https://runlu.ca/workplace-literature.html#entity",
+      "@type": "CollectionPage",
+      "name": [
+        {
+          "@value": "Workplace Literature · RUNLU",
+          "@language": "en"
+        },
+        {
+          "@value": "Literatura del trabajo · RUNLU",
+          "@language": "es"
+        },
+        {
+          "@value": "Littérature du travail · RUNLU",
+          "@language": "fr"
+        },
+        {
+          "@value": "职场文学 · RUNLU",
+          "@language": "zh-Hans"
+        },
+        {
+          "@value": "職場文學 · RUNLU",
+          "@language": "zh-Hant"
+        }
+      ],
+      "url": "https://runlu.ca/workplace-literature.html",
+      "inLanguage": [
+        "en",
+        "es",
+        "fr",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "subjectOf": [
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature.html",
+          "inLanguage": "en",
+          "name": "Workplace Literature · RUNLU",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature-es.html",
+          "inLanguage": "es",
+          "name": "Literatura del trabajo · RUNLU",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature-fr.html",
+          "inLanguage": "fr",
+          "name": "Littérature du travail · RUNLU",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature-zh.html",
+          "inLanguage": "zh-Hans",
+          "name": "职场文学 · RUNLU",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature.html#entity"
+          }
+        },
+        {
+          "@type": "WebPage",
+          "url": "https://runlu.ca/workplace-literature-zh-Hant.html",
+          "inLanguage": "zh-Hant",
+          "name": "職場文學 · RUNLU",
+          "about": {
+            "@id": "https://runlu.ca/workplace-literature.html#entity"
+          }
+        }
+      ],
+      "isPartOf": {
+        "@id": "https://runlu.ca/#website"
+      }
     },
     {
       "@id": "https://runlu.ca/#website",
