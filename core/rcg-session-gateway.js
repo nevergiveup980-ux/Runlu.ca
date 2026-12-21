@@ -66,7 +66,7 @@ export function makeGateway({origin,upstream,ingressSecret,clientKey,fetcher=fet
     if(action==="status"){
      if(data.valid===false){headers["Set-Cookie"]=sessionCookies.clearSessionCookie();return reply(200,{valid:false,nickname:null});}
      if(data.valid!==true||typeof data.nickname!=="string")return reply(502,{error:"invalid_response"});
-     return reply(200,{valid:true,nickname:data.nickname});
+     return reply(200,{valid:true,nickname:data.nickname,blocked:data.blocked===true});
     }
     if(data.revoked!==true)return reply(502,{error:"invalid_response"});
     headers["Set-Cookie"]=sessionCookies.clearSessionCookie();
