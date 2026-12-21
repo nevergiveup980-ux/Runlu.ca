@@ -1,0 +1,62 @@
+name: RCG D1 Miniflare integration
+on:
+  push:
+    branches: [rcg-001-chat-garden]
+    paths: ['core/rcg-d1-*','core/rcg-session-cookie.js','database/rcg-d1-preview-schema.sql','.github/workflows/rcg-d1-miniflare.yml']
+permissions:
+  contents: read
+jobs:
+  local-d1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/rcg-local" --no-audit --no-fund --ignore-scripts miniflare@3.20250718.2
+      - run: |
+          export MF_ENTRY="$RUNNER_TEMP/rcg-local/node_modules/miniflare/dist/src/index.js"
+          node --experimental-default-type=module --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {createRequire} from 'node:module';
+          import {handleChat} from './core/rcg-d1-api.mjs';
+          const {Miniflare}=createRequire(import.meta.url)(process.env.MF_ENTRY);
+          const mf=new Miniflare({modules:true,script:'export default {fetch(){return new Response("local");}}',compatibilityDate:'2025-07-18',d1Databases:{RCG_DB:'rcg-local-test'}});
+          try{
+            const db=await mf.getD1Database('RCG_DB');
+            const schema=readFileSync('database/rcg-d1-preview-schema.sql','utf8').replace(/^--.*$/gm,'');
+            await db.batch(schema.split(';').map(s=>s.trim()).filter(Boolean).map(s=>db.prepare(s)));
+            const origin='https://preview.example';
+            const env={RCG_DB:db,RCG_ORIGIN:origin,RCG_ENABLE_WRITES:'true',RCG_ABUSE_SECRET:'local-test-only-secret-not-for-production'};
+            async function call(action,data={},cookie='',ip='192.0.2.1'){
+              const r=await handleChat(new Request(origin+'/api/rcg-chat',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie,'CF-Connecting-IP':ip},body:JSON.stringify({action,...data})}),env);
+              return {status:r.status,body:await r.json(),cookie:r.headers.get('Set-Cookie')?.split(';')[0]};
+            }
+            const a=await call('issue',{nickname:'A'}),b=await call('issue',{nickname:'B'},'','192.0.2.2');
+            assert.equal(a.status,200);assert.equal(b.status,200);assert.equal(a.body.token,undefined);
+            assert.match(a.cookie,/^__Host-rcg_session=[a-f0-9]{64}$/);
+            const room='c1000000-0000-4000-8000-000000000005';
+            const m=await call('publish',{room,body:'Hello'},a.cookie);assert.equal(m.status,200);
+            const id=m.body.id;
+            const reply=await call('publish',{room,body:'Reply',reply_to:id},b.cookie);assert.equal(reply.status,200);
+            const history=await call('history',{room});assert.equal(history.body.messages.length,2);
+            const last=history.body.messages[0];
+            const older=await call('history',{room,before:{time:last.created_at,id:last.id}});assert.equal(older.body.messages.length,1);
+            assert.equal((await call('message_state',{ids:[id]},a.cookie)).body.states[0].owned,true);
+            assert.equal((await call('message_state',{ids:[id]},b.cookie)).body.states[0].owned,false);
+            assert.equal((await call('react',{message:id,active:true},b.cookie)).body.active,true);
+            assert.equal((await call('report',{message:id,reason:'spam'},b.cookie)).body.reported,true);
+            assert.equal((await call('delete',{message:id},b.cookie)).status,403);
+            assert.equal((await call('delete',{message:id},a.cookie)).body.deleted,true);
+            assert.equal((await call('history',{room})).body.messages.find(x=>x.id===id).body,null);
+            assert.equal((await call('issue',{nickname:'C'})).status,200);
+            assert.equal((await call('issue',{nickname:'D'})).status,200);
+            assert.notEqual((await call('issue',{nickname:'E'})).status,200);
+            assert.equal((await db.prepare('SELECT count(*) AS n FROM identities').first()).n,4);
+            assert.equal((await call('revoke',{},b.cookie)).body.revoked,true);
+            assert.equal((await call('publish',{room,body:'Denied'},b.cookie)).status,401);
+            console.log('Local D1 binding and API integration passed.');
+          }finally{await mf.dispose();}
+          JS
