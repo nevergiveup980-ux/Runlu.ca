@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate and generate review candidates
         run: |
+          python3 geo/audit_freshness.py --as-of 2026-12-20
+          python3 -c "import json; d=json.load(open('geo/citation-prompts-v1.json')); assert len(d['cases']) == 15 and len(d['platforms']) == 5 and d['plannedObservations'] == 75 and d['results'] == []"
           python3 geo/test_crawler_policy.py
           python3 geo/test_privacy.py
           python3 geo/test_relationships.py
