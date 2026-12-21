@@ -2,9 +2,9 @@ name: RCG PostgreSQL Integration
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
   pull_request:
-    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -93,6 +93,13 @@ jobs:
           test "$(PGUSER=rcg_ci_runtime PGPASSWORD=disposable_runtime_only psql -Atc "select pg_has_role(session_user,'rcg_moderator','MEMBER')")" = f
           test "$(PGUSER=rcg_ci_monitor PGPASSWORD=disposable_monitor_only psql -Atc "select has_column_privilege(current_user,'rcg_private.rcg_messages','body','SELECT')")" = f
 
+      - name: Capture real disposable database snapshot and verify reader isolation
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "CREATE ROLE rcg_ci_pulse LOGIN PASSWORD 'disposable_pulse_only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS; GRANT rcg_pulse_reader TO rcg_ci_pulse; ALTER ROLE rcg_ci_pulse IN DATABASE rcg_test SET role TO 'rcg_pulse_reader';"
+          PGUSER=rcg_ci_monitor PGPASSWORD=disposable_monitor_only psql -v ON_ERROR_STOP=1 -c 'select rcg_private.capture_capacity_day()'
+          test "$(PGUSER=rcg_ci_pulse PGPASSWORD=disposable_pulse_only psql -Atc 'select current_user')" = rcg_pulse_reader
+          test "$(PGUSER=rcg_ci_pulse PGPASSWORD=disposable_pulse_only psql -Atc 'select count(*) from rcg_private.read_capacity_history(7)')" = 1
+          test "$(PGUSER=rcg_ci_pulse PGPASSWORD=disposable_pulse_only psql -Atc "select has_column_privilege(current_user,'rcg_private.rcg_messages','body','SELECT')")" = f
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.2.12
