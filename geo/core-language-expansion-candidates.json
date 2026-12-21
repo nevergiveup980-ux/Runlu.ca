@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate_only",
+  "releaseApproved": false,
+  "runtimeVerified": false,
+  "semanticEquivalenceVerified": false,
+  "observedOn": "2026-12-21",
+  "pages": [
+    {
+      "path": "about-runlu.html",
+      "blobSha": "555fcd1d68252635014a9a27ee587f5ee6d69149",
+      "sourceAttributeOccurrences": 40,
+      "priority": 1,
+      "targetAttributeOccurrences": 0,
+      "translationStatus": "not_started"
+    },
+    {
+      "path": "frontiers.html",
+      "blobSha": "95693fec172d606be5003b4ccb2c9b4727aafc0f",
+      "sourceAttributeOccurrences": 35,
+      "priority": 2,
+      "targetAttributeOccurrences": 0,
+      "translationStatus": "not_started"
+    },
+    {
+      "path": "index.html",
+      "blobSha": "65df68dbc329b686b733f5a0809aebd27980ab45",
+      "sourceAttributeOccurrences": 244,
+      "priority": 3,
+      "targetAttributeOccurrences": 0,
+      "translationStatus": "not_started"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "runlu-language.js",
+      "blobSha": "f87573d390dc3db42232417b5ee00ab955e20343",
+      "review": "four-language availability and shared preference"
+    },
+    {
+      "path": "everyday-research/language.mjs",
+      "blobSha": "cbaaa8b630f104c2b7a38863994dcb32c2a333fd",
+      "review": "language-derived destination URLs"
+    },
+    {
+      "path": "view-catalog.js",
+      "blobSha": "9a50be70651566f6a9aa34e3433f7f73d6d6922f",
+      "review": "dynamic catalog integration pending"
+    }
+  ],
+  "limitations": "Attribute occurrence scan only; no translated text or runtime verification."
+}
