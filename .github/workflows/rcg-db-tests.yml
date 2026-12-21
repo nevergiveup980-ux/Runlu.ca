@@ -66,6 +66,10 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-owner-deletion-draft.sql
           psql -v ON_ERROR_STOP=1 -f database/rcg-001-owner-deletion-test.sql
+      - name: Verify bounded quota cleanup
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-quota-cleanup-draft.sql
+          psql -v ON_ERROR_STOP=1 -f database/rcg-001-quota-cleanup-test.sql
 
       - name: Verify private capacity monitoring
         run: |
