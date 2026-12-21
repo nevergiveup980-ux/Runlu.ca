@@ -8,6 +8,7 @@ export interface ChatStore {
   publish(hash:string, room:string, body:string, reply:string|null):Promise<string>;
   remove(hash:string, message:string):Promise<boolean>;
   messageState?(hash:string,ids:string[]):Promise<{message_id:string;owned:boolean;reacted:boolean}[]>;
+  ownerStatus?(hash:string):Promise<{nickname:string;blocked:boolean}|null>;
   status?(hash:string):Promise<string|null>;
   revoke?(hash:string):Promise<boolean>;
   react?(hash:string,message:string,active:boolean):Promise<boolean>;
@@ -56,6 +57,10 @@ export function makeHandler(store:ChatStore, origins:ReadonlySet<string>, abuseK
     return respond(200,{states:rows.filter(r=>ids.includes(r.message_id)).slice(0,30).map(r=>({message_id:r.message_id,owned:r.owned===true,reacted:r.reacted===true}))});
    }
    if(b.action==="status"){
+    if(store.ownerStatus){
+     const owner=await store.ownerStatus(hash);
+     return respond(200,{valid:owner!==null,nickname:owner?.nickname??null,blocked:owner?.blocked===true});
+    }
     if(!store.status)return respond(503,{error:"unavailable"});
     const name=await store.status(hash);
     return respond(200,{valid:name!==null,nickname:name});
