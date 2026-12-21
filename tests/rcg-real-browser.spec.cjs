@@ -65,3 +65,33 @@ test("actual chat interface publishes, replies and restores identity",async({bro
   await expect(pa.locator("#nickname")).toHaveValue("");
  }finally{await a.close();await b.close();}
 });
+
+test("restricted owner retains cookie and can delete only own message",async({browser})=>{
+ const base=process.env.RCG_BROWSER_TEST_URL;
+ if(base!=="https://127.0.0.1:8443"||process.env.PGDATABASE!=="rcg_test"||process.env.PGHOST!=="localhost"||process.env.PGUSER!=="postgres")throw Error("disposable fixture required");
+ const ctx=await browser.newContext();
+ try{
+  const page=await ctx.newPage();
+  await page.goto(base+"/chat.html");
+  await page.locator("#nickname").fill("Restricted CI Owner");
+  await page.locator("#message").fill("Restricted owner fixture");
+  await page.locator("#garden-compose button").click();
+  await expect(page.locator("#history")).toContainText("Restricted owner fixture");
+  const cookie=(await ctx.cookies()).find(c=>c.name==="__Host-rcg_session");
+  expect(cookie.httpOnly&&cookie.secure).toBe(true);
+  const hash=require("node:crypto").createHash("sha256").update(cookie.value).digest("hex");
+  require("node:child_process").execFileSync("psql",["-v","ON_ERROR_STOP=1","-c","update rcg_private.rcg_identities set blocked=true where token_hash=decode('"+hash+"','hex')"],{stdio:"pipe"});
+  await page.reload();
+  await expect(page.locator("#garden-compose button")).toBeDisabled();
+  await expect(page.locator("#nickname")).toHaveValue("Restricted CI Owner");
+  await expect(page.getByRole("status").filter({hasText:"Posting is restricted"})).toBeVisible();
+  expect((await ctx.cookies()).find(c=>c.name==="__Host-rcg_session").value).toBe(cookie.value);
+  const own=page.locator(".garden-message").filter({hasText:"Restricted owner fixture"});
+  await expect(own.getByRole("button",{name:"Delete",exact:true})).toBeVisible();
+  await expect(page.locator(".garden-message").filter({hasText:"Actual interface reply B"}).getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
+  page.once("dialog",d=>d.accept());
+  await own.getByRole("button",{name:"Delete",exact:true}).click();
+  await expect(page.locator("#history")).not.toContainText("Restricted owner fixture");
+  await expect(page.locator("#garden-compose button")).toBeDisabled();
+ }finally{await ctx.close();}
+});
