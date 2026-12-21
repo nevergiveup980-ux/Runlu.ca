@@ -1,0 +1,32 @@
+name: RCG isolated static preview bundle
+on:
+  push:
+    branches: [rcg-001-chat-garden]
+    paths: ['chat.html', 'chat.css', 'chat*.js', '.github/workflows/rcg-preview-bundle.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/rcg-001-chat-garden'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package allowlisted static assets
+        run: |
+          set -eu
+          mkdir preview
+          for f in chat.html chat.css chat-i18n.js chat-history.js chat-api.js chat-rooms.js chat-controller.js chat.js chat-runtime.js; do
+            test -f "$f"
+            cp "$f" preview/
+          done
+          grep -q 'noindex,nofollow' preview/chat.html
+          grep -q 'type="button" disabled' preview/chat.html
+          for f in preview/*.js; do node --check "$f"; done
+          printf '%s\n' 'Static offline review only. Open chat.html. No live messages, posting or database connection. Home and Forum links are not packaged. This is not HTTPS or iPhone acceptance.' > preview/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rcg-static-preview
+          path: preview/
+          retention-days: 3
