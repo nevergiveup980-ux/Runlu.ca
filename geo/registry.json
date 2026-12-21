@@ -264,6 +264,28 @@
       },
       "geoEligible": true,
       "publicStatus": "public"
+    },
+    {
+      "assetId": "short-fiction-if-it-hadnt-rained",
+      "category": "SHORT FICTION",
+      "schemaType": "CreativeWork",
+      "titles": {
+        "en": "IF IT HADN’T RAINED THAT DAY",
+        "zh-Hans": "如果那天没有下雨",
+        "zh-Hant": "如果那天沒有下雨",
+        "fr": "S’il n’avait pas plu ce jour-là",
+        "es": "SI AQUEL DÍA NO HUBIERA LLOVIDO"
+      },
+      "canonicalUrl": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html",
+      "translations": {
+        "en": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.html",
+        "zh-Hans": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.zh.html",
+        "zh-Hant": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.zh-Hant.html",
+        "fr": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.fr.html",
+        "es": "https://runlu.ca/short-fiction/if-it-hadnt-rained-that-day.es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
     }
   ],
   "relationships": [
