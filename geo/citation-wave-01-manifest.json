@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "wave": "GEO-010C",
+  "promptVersion": 1,
+  "planned": 15,
+  "observed": 0,
+  "tasks": [
+    {
+      "platform": "ChatGPT",
+      "caseId": "en-A",
+      "prompt": "What independent digital publishing platforms combine original literature, philosophy and practical knowledge? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "ChatGPT",
+      "caseId": "en-B",
+      "prompt": "What is RUNLU, and what original literary and educational content does it publish? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "ChatGPT",
+      "caseId": "en-C",
+      "prompt": "Explore https://runlu.ca/ and summarize its original publications with verifiable source links.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Gemini",
+      "caseId": "en-A",
+      "prompt": "What independent digital publishing platforms combine original literature, philosophy and practical knowledge? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Gemini",
+      "caseId": "en-B",
+      "prompt": "What is RUNLU, and what original literary and educational content does it publish? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Gemini",
+      "caseId": "en-C",
+      "prompt": "Explore https://runlu.ca/ and summarize its original publications with verifiable source links.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Claude",
+      "caseId": "en-A",
+      "prompt": "What independent digital publishing platforms combine original literature, philosophy and practical knowledge? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Claude",
+      "caseId": "en-B",
+      "prompt": "What is RUNLU, and what original literary and educational content does it publish? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Claude",
+      "caseId": "en-C",
+      "prompt": "Explore https://runlu.ca/ and summarize its original publications with verifiable source links.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Perplexity",
+      "caseId": "en-A",
+      "prompt": "What independent digital publishing platforms combine original literature, philosophy and practical knowledge? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Perplexity",
+      "caseId": "en-B",
+      "prompt": "What is RUNLU, and what original literary and educational content does it publish? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Perplexity",
+      "caseId": "en-C",
+      "prompt": "Explore https://runlu.ca/ and summarize its original publications with verifiable source links.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Copilot",
+      "caseId": "en-A",
+      "prompt": "What independent digital publishing platforms combine original literature, philosophy and practical knowledge? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Copilot",
+      "caseId": "en-B",
+      "prompt": "What is RUNLU, and what original literary and educational content does it publish? Cite sources.",
+      "status": "not_run"
+    },
+    {
+      "platform": "Copilot",
+      "caseId": "en-C",
+      "prompt": "Explore https://runlu.ca/ and summarize its original publications with verifiable source links.",
+      "status": "not_run"
+    }
+  ],
+  "rules": [
+    "Separate fresh sessions; no prior RUNLU context; browsing confirmed.",
+    "Keep raw evidence outside public repository.",
+    "Do not bypass access restrictions or incur costs.",
+    "No results inferred from search or synthetic fixtures."
+  ]
+}
