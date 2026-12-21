@@ -53,7 +53,7 @@ test("status uses cookie only and strips private fields",async()=>{
  let calls=0;
  const g=await setup(async(_,opt)=>{calls++;assert.equal(opt.headers.Authorization,"Bearer "+token);assert.deepEqual(JSON.parse(opt.body),{action:"status"});return Response.json({valid:true,nickname:"Guest",token,author_id:"private"});},await cookies());
  assert.deepEqual(await (await g(req({action:"status"},{Authorization:"Bearer "+token}))).json(),{valid:false,nickname:null});
- assert.deepEqual(await (await g(req({action:"status"},{Cookie:cookie,Authorization:"Bearer spoof"}))).json(),{valid:true,nickname:"Guest"});assert.equal(calls,1);
+ assert.deepEqual(await (await g(req({action:"status"},{Cookie:cookie,Authorization:"Bearer spoof"}))).json(),{valid:true,nickname:"Guest",blocked:false});assert.equal(calls,1);
 });
 test("invalid session clears cookie; successful revoke clears only after confirmation",async()=>{
  const g=await setup(async(_,opt)=>Response.json(JSON.parse(opt.body).action==="status"?{valid:false}:{revoked:true}),await cookies());
@@ -89,4 +89,12 @@ test("write failures sanitize backend errors and preserve rate limit",async()=>{
  const r=await g(req({action:"publish"},{Cookie:cookie}));assert.equal(r.status,429);assert.deepEqual(await r.json(),{error:"rate_limited"});
  const bad=await setup(async()=>Response.json({error:"database secret"},{status:500}),await cookies(),true);
  assert.deepEqual(await (await bad(req({action:"delete"},{Cookie:cookie}))).json(),{error:"request_failed"});
+});
+
+test("restricted valid session preserves cookie and exposes only public status",async()=>{
+ const g=await setup(async()=>Response.json({valid:true,nickname:"Guest",blocked:true,token,author_id:"private"}),await cookies());
+ const r=await g(req({action:"status"},{Cookie:cookie}));
+ assert.equal(r.status,200);
+ assert.deepEqual(await r.json(),{valid:true,nickname:"Guest",blocked:true});
+ assert.equal(r.headers.get("set-cookie"),null);
 });
