@@ -3,6 +3,8 @@
 function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  const form=document.querySelector("#garden-compose"),message=document.querySelector("#message"),nickname=document.querySelector("#nickname"),post=form.querySelector("button"),history=document.querySelector("#history"),buttons=[...document.querySelectorAll(".room-choice")],language=document.querySelector("#garden-language");
  const status=document.createElement("p");status.setAttribute("role","status");form.before(status);
+ let restricted=false;
+ const restrictionNotice={en:'Posting is restricted. You may delete your own messages.', 'zh-Hans':'发言受限，仍可删除本人留言。','zh-Hant':'發言受限，仍可刪除本人留言。',fr:'Publication restreinte. Vous pouvez supprimer vos messages.',es:'Publicación restringida. Puedes eliminar tus mensajes.'};
  let issued=false,sending=false,disposed=false,selected="5",checking=typeof api.status==="function";
  const forget=document.createElement("button");forget.type="button";forget.hidden=true;forget.textContent="Forget this device";form.after(forget);
  const reacted=new Set(),ownedIds=new Set();let stateEpoch=0;let stateAbort=null;
@@ -27,7 +29,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
   });
  }
  async function community(id,kind){
-  if(disposed||checking||pending.has(id))return;
+  if(disposed||checking||restricted||pending.has(id))return;
   if(!issued){status.textContent=words()[2];nickname.focus();return;}
   let reason;
   if(kind==="report"){reason=await chooseReport();if(reason===null||disposed||checking||!issued||pending.has(id))return;}
@@ -45,7 +47,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  }
  const communityActions={ownedIds,reacted,onDelete:typeof api.remove==='function'?removeOwn:undefined,onReact:typeof api.react==="function"?id=>community(id,"react"):undefined,onReport:typeof api.report==="function"?id=>community(id,"report"):undefined};
  function renderState(state){
-  window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,hasMore:state.more,onOlder:()=>controller.older(),onReply:id=>{controller.setReply(id);message.focus();}});
+  window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,...(restricted?{onReact:undefined,onReport:undefined}:{}),hasMore:state.more,onOlder:()=>controller.older(),onReply:restricted?undefined:id=>{controller.setReply(id);message.focus();}});
  }
  async function restoreStates(state){
   const epoch=++stateEpoch;stateAbort?.abort();stateAbort=null;
@@ -63,7 +65,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  }
  const controller=window.RunluChatController.create(api,state=>{
   if(disposed)return;
-  status.textContent=state.error||"";
+  status.textContent=state.error||(restricted?(restrictionNotice[language.value]||restrictionNotice.en):"");
   renderState(state);if(!state.busy)void restoreStates(state);
  });
  const select=key=>{selected=key;const room=window.RunluChatRooms.get(key);if(room)return controller.selectRoom(room.id);};
@@ -71,9 +73,9 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  function listen(el,event,fn){el.addEventListener(event,fn);listeners.push(()=>el.removeEventListener(event,fn));}
  for(const button of buttons)listen(button,"click",()=>select(button.dataset.room));
  forget.textContent=words()[0];
- listen(language,"change",()=>{forget.textContent=words()[0];const state=controller.snapshot();window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,hasMore:state.more,onOlder:()=>controller.older(),onReply:id=>{controller.setReply(id);message.focus();}});});
+ listen(language,"change",()=>{forget.textContent=words()[0];const state=controller.snapshot();window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,hasMore:state.more,onOlder:()=>controller.older(),onReply:restricted?undefined:id=>{controller.setReply(id);message.focus();}});});
  async function submit(e){
-  e.preventDefault();if(checking||sending||disposed||!message.value.trim()||(!issued&&!nickname.value.trim()))return;
+  e.preventDefault();if(checking||sending||disposed||restricted||!message.value.trim()||(!issued&&!nickname.value.trim()))return;
   sending=true;post.disabled=true;
   const room=selected,body=message.value;
   try{
@@ -83,18 +85,18 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
    if(!disposed&&issued&&typeof result?.id==='string'){ownedIds.add(result.id);await controller.refresh();}
    if(!disposed&&selected===room&&message.value===body){message.value="";message.dispatchEvent(new Event("input"));}
   }catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
-  finally{sending=false;if(!disposed)post.disabled=false;}
+  finally{sending=false;if(!disposed)post.disabled=restricted;}
  }
  listen(form,"submit",submit);post.type="submit";post.disabled=checking;
  async function restore(){
-  try{const s=await api.status();if(disposed)return;if(s.valid===true&&typeof s.nickname==="string"){issued=true;nickname.value=s.nickname;nickname.readOnly=true;forget.hidden=typeof api.revoke!=="function";}else if(s.valid!==false)throw Error("invalid_response");}
+  try{const s=await api.status();if(disposed)return;if(s.valid===true&&typeof s.nickname==="string"){issued=true;restricted=s.blocked===true;nickname.value=s.nickname;nickname.readOnly=true;forget.hidden=typeof api.revoke!=="function";}else if(s.valid!==false)throw Error("invalid_response");}
   catch(e){if(!disposed){status.textContent=e?.message||"request_failed";return;}}
   if(!disposed){checking=false;post.disabled=false;void restoreStates(controller.snapshot());}
  }
  listen(forget,"click",async()=>{
   if(disposed||sending||checking)return;
   checking=true;post.disabled=true;forget.disabled=true;
-  try{const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;++stateEpoch;stateAbort?.abort();reacted.clear();ownedIds.clear();renderState(controller.snapshot());nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
+  try{const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;restricted=false;++stateEpoch;stateAbort?.abort();reacted.clear();ownedIds.clear();renderState(controller.snapshot());nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
   catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
   finally{checking=false;if(!disposed){post.disabled=false;forget.disabled=false;}}
  });
