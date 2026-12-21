@@ -17,23 +17,30 @@ jobs:
       - run: npm install --prefix "$RUNNER_TEMP/rcg-local" --no-audit --no-fund --ignore-scripts miniflare@3.20250718.2
       - run: |
           export MF_ENTRY="$RUNNER_TEMP/rcg-local/node_modules/miniflare/dist/src/index.js"
-          node --experimental-default-type=module --input-type=module <<'JS'
+          timeout 120s node --experimental-default-type=module --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {readFileSync} from 'node:fs';
           import {createRequire} from 'node:module';
           import {handleChat} from './core/rcg-d1-api.mjs';
           const {Miniflare}=createRequire(import.meta.url)(process.env.MF_ENTRY);
-          const mf=new Miniflare({modules:true,script:'export default {fetch(){return new Response("local");}}',compatibilityDate:'2025-07-18',d1Databases:{RCG_DB:'rcg-local-test'}});
+          console.log('Starting Miniflare');
+          const mf=new Miniflare({host:'127.0.0.1',port:0,modules:true,script:'export default {fetch(){return new Response("local");}}',compatibilityDate:'2025-07-18',d1Databases:{RCG_DB:'rcg-local-test'}});
           try{
+            console.log('Waiting for runtime readiness');
+            await mf.ready;
+            console.log('Runtime ready; obtaining D1 binding');
             const db=await mf.getD1Database('RCG_DB');
+            console.log('D1 binding acquired');
             const schema=readFileSync('database/rcg-d1-preview-schema.sql','utf8').replace(/^--.*$/gm,'');
-            await db.batch(schema.split(';').map(s=>s.trim()).filter(Boolean).map(s=>db.prepare(s)));
+            for(const statement of schema.split(';').map(s=>s.trim()).filter(Boolean)){await db.prepare(statement).run();}
+            console.log('Schema initialized');
             const origin='https://preview.example';
             const env={RCG_DB:db,RCG_ORIGIN:origin,RCG_ENABLE_WRITES:'true',RCG_ABUSE_SECRET:'local-test-only-secret-not-for-production'};
             async function call(action,data={},cookie='',ip='192.0.2.1'){
               const r=await handleChat(new Request(origin+'/api/rcg-chat',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie,'CF-Connecting-IP':ip},body:JSON.stringify({action,...data})}),env);
               return {status:r.status,body:await r.json(),cookie:r.headers.get('Set-Cookie')?.split(';')[0]};
             }
+            console.log('Testing identity issuance');
             const a=await call('issue',{nickname:'A'}),b=await call('issue',{nickname:'B'},'','192.0.2.2');
             assert.equal(a.status,200);assert.equal(b.status,200);assert.equal(a.body.token,undefined);
             assert.match(a.cookie,/^__Host-rcg_session=[a-f0-9]{64}$/);
@@ -58,5 +65,5 @@ jobs:
             assert.equal((await call('revoke',{},b.cookie)).body.revoked,true);
             assert.equal((await call('publish',{room,body:'Denied'},b.cookie)).status,401);
             console.log('Local D1 binding and API integration passed.');
-          }finally{await mf.dispose();}
+          }finally{console.log('Disposing runtime');await mf.dispose();console.log('Runtime disposed');}
           JS
