@@ -16,6 +16,10 @@ export function createStore(db:QueryExecutor):ChatStore {
  async messageState(hash,ids){
   return await db.query<{message_id:string;owned:boolean;reacted:boolean}>("select * from rcg_private.message_state(decode($1::text,'hex'),$2::uuid[])",[hashHex(hash),ids]);
  },
+ async ownerStatus(hash){
+  const rows=await db.query<{nickname:string;blocked:boolean}>("select * from rcg_private.owner_session_status(decode($1::text,'hex'))",[hashHex(hash)]);
+  return rows[0]??null;
+ },
  async status(hash){
   const rows=await db.query<{nickname:string|null}>("select rcg_private.session_status(decode($1::text,'hex')) as nickname",[hashHex(hash)]);
   return rows[0]?.nickname??null;
