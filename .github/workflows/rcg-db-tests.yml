@@ -2,9 +2,9 @@ name: RCG PostgreSQL Integration
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'core/rcg-moderation-store.js', 'core/rcg-moderation-handler.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-maintenance.js', 'core/rcg-session-*.js', 'core/rcg-moderation-store.js', 'core/rcg-moderation-handler.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
   pull_request:
-    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'core/rcg-moderation-store.js', 'core/rcg-moderation-handler.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-maintenance.js', 'core/rcg-session-*.js', 'core/rcg-moderation-store.js', 'core/rcg-moderation-handler.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -112,6 +112,14 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.2.12
+      - name: Exercise maintenance runner against disposable database
+        env:
+          RCG_CI_MAINTENANCE_URL: postgresql://rcg_ci_maintenance:disposable_maintenance_only@127.0.0.1:5432/rcg_test
+        run: |
+          test "$PGDATABASE" = rcg_test
+          psql -v ON_ERROR_STOP=1 -c "CREATE ROLE rcg_ci_maintenance LOGIN PASSWORD 'disposable_maintenance_only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS; GRANT rcg_quota_maintenance TO rcg_ci_maintenance; ALTER ROLE rcg_ci_maintenance IN DATABASE rcg_test SET role TO 'rcg_quota_maintenance'; ALTER ROLE rcg_ci_maintenance IN DATABASE rcg_test SET statement_timeout TO '15s';"
+          psql -v ON_ERROR_STOP=1 -c "insert into rcg_private.rcg_issuance_quota(abuse_key,bucket,issued) values(repeat('a',64),clock_timestamp()-interval '72 hours',1),(repeat('b',64),clock_timestamp()-interval '72 hours',1)"
+          deno test --allow-env --allow-net=127.0.0.1:5432 supabase/functions/rcg-chat/maintenance_integration_test.ts
       - name: Exercise private capacity endpoint against real reader connection
         env:
           RCG_CI_PULSE_URL: postgresql://rcg_ci_pulse:disposable_pulse_only@127.0.0.1:5432/rcg_test
