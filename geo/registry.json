@@ -242,6 +242,28 @@
       },
       "geoEligible": true,
       "publicStatus": "public"
+    },
+    {
+      "assetId": "short-fiction-the-last-key",
+      "category": "SHORT FICTION",
+      "schemaType": "CreativeWork",
+      "titles": {
+        "en": "The Last Key",
+        "zh-Hans": "最后一把钥匙",
+        "zh-Hant": "最後一把鑰匙",
+        "fr": "La Dernière Clé",
+        "es": "La última llave"
+      },
+      "canonicalUrl": "https://runlu.ca/short-fiction/the-last-key.html",
+      "translations": {
+        "en": "https://runlu.ca/short-fiction/the-last-key.html",
+        "zh-Hans": "https://runlu.ca/short-fiction/the-last-key.zh.html",
+        "zh-Hant": "https://runlu.ca/short-fiction/the-last-key.zh-Hant.html",
+        "fr": "https://runlu.ca/short-fiction/the-last-key.fr.html",
+        "es": "https://runlu.ca/short-fiction/the-last-key.es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
     }
   ],
   "relationships": [
