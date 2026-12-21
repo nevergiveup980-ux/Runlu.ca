@@ -1,0 +1,60 @@
+name: RCG D1 SQL integration
+on:
+  push:
+    branches: [rcg-001-chat-garden]
+    paths: ['core/rcg-d1-*','database/rcg-d1-preview-schema.sql','.github/workflows/rcg-d1-integration.yml']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --experimental-default-type=module --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {DatabaseSync} from 'node:sqlite';
+          import {readFileSync} from 'node:fs';
+          import {createIdentityStore,credentialHash} from './core/rcg-d1-identities.mjs';
+          import {createMessageStore} from './core/rcg-d1-messages.mjs';
+          import {createCommunityStore} from './core/rcg-d1-community.mjs';
+          import {createModerationStore} from './core/rcg-d1-moderation.mjs';
+          const sql=new DatabaseSync(':memory:');
+          sql.exec('PRAGMA foreign_keys=ON');
+          sql.exec(readFileSync('database/rcg-d1-preview-schema.sql','utf8'));
+          const db={
+            prepare(query){return {bind(...args){const s=sql.prepare(query);return {run:async()=>({meta:{changes:Number(s.run(...args).changes)}}),all:async()=>({results:s.all(...args)}),first:async()=>s.get(...args)??null};},all:async()=>({results:sql.prepare(query).all()})};},
+            async batch(stmts){sql.exec('BEGIN IMMEDIATE');try{const results=[];for(const s of stmts)results.push(await s.run());sql.exec('COMMIT');return results;}catch(e){sql.exec('ROLLBACK');throw e;}}
+          };
+          const ids=createIdentityStore(db),msg=createMessageStore(db),community=createCommunityStore(db),mod=createModerationStore(db);
+          const a=await credentialHash((await ids.issue('A','a'.repeat(64))).token);
+          const b=await credentialHash((await ids.issue('B','b'.repeat(64))).token);
+          assert.equal((await ids.status(a)).valid,true);
+          const room='c1000000-0000-4000-8000-000000000005',other='c1000000-0000-4000-8000-000000000006';
+          const m=await msg.publish(a,room,'Hello');
+          const reply=await msg.publish(b,room,'Reply',m);
+          assert.equal((await msg.history(room)).length,2);
+          await assert.rejects(msg.publish(b,other,'Wrong room',m));
+          await assert.rejects(msg.remove(b,m));
+          await community.react(b,m,true);await community.react(b,m,true);
+          assert.equal(sql.prepare('select count(*) n from reactions').get().n,1);
+          assert.equal((await community.report(b,m,'spam')).accepted,true);
+          assert.equal((await community.report(b,m,'spam')).accepted,false);
+          const queue=await mod.queue();assert.equal(queue.length,1);
+          await mod.resolve(crypto.randomUUID(),queue[0].id,'dismiss','Test');
+          assert.equal((await mod.queue()).length,0);
+          await msg.remove(a,m);
+          const deleted=(await msg.history(room)).find(x=>x.id===m);
+          assert.equal(deleted.body,null);assert.equal(deleted.nickname,null);
+          assert.equal((await msg.history(room)).find(x=>x.id===reply).reply_to,m);
+          await ids.issue('C','a'.repeat(64));await ids.issue('D','a'.repeat(64));
+          await assert.rejects(ids.issue('E','a'.repeat(64)));
+          assert.equal(sql.prepare('select count(*) n from identities').get().n,4);
+          await ids.revoke(b);assert.equal((await ids.status(b)).valid,false);
+          await assert.rejects(msg.publish(b,room,'Revoked'));
+          console.log('SQLite adapter integration passed; Cloudflare D1 runtime still requires separate validation.');
+          JS
