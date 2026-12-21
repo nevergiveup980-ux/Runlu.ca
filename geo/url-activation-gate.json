@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "status": "blocked_pending_evidence",
+  "budgetCAD": 0,
+  "releaseApproved": false,
+  "productionWritesAllowed": false,
+  "gates": [
+    {
+      "id": "http_baseline",
+      "status": "pending"
+    },
+    {
+      "id": "hosting_mode_and_route_precedence",
+      "status": "pending"
+    },
+    {
+      "id": "exact_alias_compatibility",
+      "status": "pending"
+    },
+    {
+      "id": "isolated_preview",
+      "status": "pending"
+    },
+    {
+      "id": "rollback_verified",
+      "status": "pending"
+    },
+    {
+      "id": "owner_activation_approval",
+      "status": "pending"
+    }
+  ]
+}
