@@ -18,6 +18,26 @@ jobs:
         run: |
           python3 geo/audit_freshness.py --as-of 2026-12-20
           python3 -c "import json; d=json.load(open('geo/citation-prompts-v1.json')); assert len(d['cases']) == 15 and len(d['platforms']) == 5 and d['plannedObservations'] == 75 and d['results'] == []"
+          python3 geo/test_detect_language_coverage.py
+          python3 geo/test_review_cross_language_facts.py
+          python3 geo/test_review_language_versions.py
+          python3 geo/test_preview_multilingual_consistency.py
+          python3 geo/preview_multilingual_consistency.py > /tmp/geo-multilingual-preview.html
+          PYTHONPATH=geo python3 - <<'PY'
+          from pathlib import Path
+          from preview_multilingual_consistency import collect
+          d=collect()
+          c=d['coverage']
+          assert len(c['pages'])==3 and len(c['groups'])==7
+          assert all(p['missingSelectorLanguages']==['zh-Hant'] for p in c['pages'])
+          assert all(g['completeDeclaration'] for g in c['groups'])
+          assert d['baselineMatches'] and d['matchedPlanSources']==d['planSourceCount']==6
+          assert d['facts']['facts']==[] and d['versions']['assets']==[]
+          assert all(x['releaseApproved'] is False and x['runtimeVerified'] is False for x in (d,c,d['facts'],d['versions']))
+          assert 'noindex,nofollow' in Path('/tmp/geo-multilingual-preview.html').read_text()
+          print('Multilingual coverage:',[(p['sourcePath'],p['selectorLanguages']) for p in c['pages']])
+          print('Multilingual evidence:',d['matchedPlanSources'],d['planSourceCount'],'groups:',len(c['groups']),'facts and versions: awaiting evidence')
+          PY
           python3 geo/test_validate_fact_registry.py
           python3 geo/test_extract_public_facts.py
           python3 geo/test_review_fact_evidence.py

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "status": "review_only",
+  "observedOn": "2026-12-21",
+  "releaseApproved": false,
+  "runtimeVerified": false,
+  "semanticEquivalenceVerified": false,
+  "targetLanguages": [
+    "en",
+    "zh-Hans",
+    "zh-Hant",
+    "fr",
+    "es"
+  ],
+  "pages": [
+    {
+      "sourcePath": "index.html",
+      "blobSha": "65df68dbc329b686b733f5a0809aebd27980ab45",
+      "selectorValues": [
+        "en",
+        "zh",
+        "fr",
+        "es"
+      ],
+      "hreflangValues": [],
+      "missingTargetSelector": [
+        "zh-Hant"
+      ]
+    },
+    {
+      "sourcePath": "about-runlu.html",
+      "blobSha": "555fcd1d68252635014a9a27ee587f5ee6d69149",
+      "selectorValues": [
+        "en",
+        "zh",
+        "fr",
+        "es"
+      ],
+      "hreflangValues": [],
+      "missingTargetSelector": [
+        "zh-Hant"
+      ]
+    },
+    {
+      "sourcePath": "frontiers.html",
+      "blobSha": "95693fec172d606be5003b4ccb2c9b4727aafc0f",
+      "selectorValues": [
+        "en",
+        "zh",
+        "fr",
+        "es"
+      ],
+      "hreflangValues": [],
+      "missingTargetSelector": [
+        "zh-Hant"
+      ]
+    }
+  ],
+  "registry": {
+    "sourcePath": "geo/registry.json",
+    "blobSha": "3c24bedeaef88c61ecf867d349a84bf6e1e33d57",
+    "fiveLanguageGroups": [
+      "research-er-005",
+      "research-collection",
+      "workplace-literature-collection",
+      "rwl-001",
+      "rwl-002",
+      "short-fiction-the-last-key",
+      "short-fiction-if-it-hadnt-rained"
+    ]
+  },
+  "limitations": "Static repository option and hreflang attribute scan; no runtime or translation completeness assessment."
+}
