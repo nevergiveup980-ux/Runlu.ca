@@ -2,9 +2,9 @@ name: RCG PostgreSQL Integration
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'core/rcg-moderation-store.js', 'core/rcg-moderation-handler.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
   pull_request:
-    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
+    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-session-*.js', 'core/rcg-moderation-store.js', 'core/rcg-moderation-handler.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -107,6 +107,11 @@ jobs:
         env:
           RCG_CI_PULSE_URL: postgresql://rcg_ci_pulse:disposable_pulse_only@127.0.0.1:5432/rcg_test
         run: deno test --allow-env --allow-net=127.0.0.1:5432 supabase/functions/rcg-chat/capacity_integration_test.ts
+      - name: Exercise real moderation lifecycle
+        env:
+          RCG_CI_DATABASE_URL: postgresql://rcg_ci_runtime:disposable_runtime_only@127.0.0.1:5432/rcg_test
+          RCG_CI_MODERATOR_URL: postgresql://rcg_ci_moderator:disposable_moderator_only@127.0.0.1:5432/rcg_test
+        run: deno test --allow-env --allow-net=127.0.0.1:5432 supabase/functions/rcg-chat/moderation_integration_test.ts
       - name: Generate ephemeral loopback TLS certificate
         run: |
           mkdir -p .rcg-ci-tls
