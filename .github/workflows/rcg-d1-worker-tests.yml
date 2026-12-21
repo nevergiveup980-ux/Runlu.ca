@@ -1,0 +1,41 @@
+name: RCG D1 Worker guard tests
+on:
+  push:
+    branches: [rcg-001-chat-garden]
+    paths: ['core/rcg-d1-*', 'core/rcg-session-cookie.js', '.github/workflows/rcg-d1-worker-tests.yml']
+permissions:
+  contents: read
+jobs:
+  guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --experimental-default-type=module --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import worker from './core/rcg-d1-worker.mjs';
+          const origin='https://preview.example';
+          const env={RCG_ORIGIN:origin,RCG_DB:{},ASSETS:{fetch:async()=>new Response('preview')}};
+          const call=(path,options={},base=origin)=>worker.fetch(new Request(base+path,options),env);
+          const post=(body,headers={})=>({method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+          assert.equal((await call('/chat.html',{},'https://other.example')).status,403);
+          assert.equal((await call('/core/rcg-d1-api.mjs')).status,404);
+          assert.equal((await call('/api/moderation')).status,404);
+          assert.equal((await call('/chat.html',{method:'POST'})).status,405);
+          assert.equal((await call('/chat.html')).headers.get('X-Robots-Tag'),'noindex, nofollow');
+          assert.equal((await call('/api/rcg-chat')).status,405);
+          assert.equal((await call('/api/rcg-chat?x=1',post({action:'status'}))).status,400);
+          assert.equal((await call('/api/rcg-chat',post({action:'status'},{Origin:'https://other.example'}))).status,403);
+          assert.equal((await call('/api/rcg-chat',post({action:'status'},{'Content-Type':'text/plain'}))).status,415);
+          assert.equal((await call('/api/rcg-chat',post({action:'issue',nickname:'Tester'}))).status,503);
+          assert.equal((await call('/api/rcg-chat',post({action:'issue',nickname:'x'.repeat(17000)}))).status,413);
+          const status=await call('/api/rcg-chat',post({action:'status'}));
+          assert.deepEqual(await status.json(),{valid:false});
+          assert.match(status.headers.get('Set-Cookie'),/Max-Age=0/);
+          assert.equal(status.headers.get('Cache-Control'),'no-store');
+          console.log('Worker guard checks passed; D1 execution and browser integration remain pending.');
+          JS
