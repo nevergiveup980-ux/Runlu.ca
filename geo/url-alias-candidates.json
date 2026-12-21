@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate_only",
+  "releaseApproved": false,
+  "aliases": [
+    {
+      "source": "/books.html",
+      "target": "/book/",
+      "statusCode": 301
+    },
+    {
+      "source": "/stories.html",
+      "target": "/notes.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/notes/",
+      "target": "/notes.html",
+      "statusCode": 301
+    }
+  ]
+}
