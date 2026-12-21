@@ -149,11 +149,22 @@
       "category": "RESEARCH",
       "schemaType": "CollectionPage",
       "titles": {
-        "en": "RUNLU EVERYDAY RESEARCH"
+        "en": "RUNLU EVERYDAY RESEARCH",
+        "zh-Hans": "润庐生活研究所",
+        "zh-Hant": "潤廬生活研究所",
+        "fr": "RUNLU · Études du quotidien",
+        "es": "RUNLU · Estudios de la vida cotidiana"
       },
       "canonicalUrl": "https://runlu.ca/everyday-research/",
       "geoEligible": true,
-      "publicStatus": "public"
+      "publicStatus": "public",
+      "translations": {
+        "en": "https://runlu.ca/everyday-research/",
+        "zh-Hans": "https://runlu.ca/everyday-research/index-zh.html",
+        "zh-Hant": "https://runlu.ca/everyday-research/index-zh-hant.html",
+        "fr": "https://runlu.ca/everyday-research/index-fr.html",
+        "es": "https://runlu.ca/everyday-research/index-es.html"
+      }
     },
     {
       "assetId": "publishing-collection",
