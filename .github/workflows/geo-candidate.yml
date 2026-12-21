@@ -18,6 +18,32 @@ jobs:
         run: |
           python3 geo/audit_freshness.py --as-of 2026-12-20
           python3 -c "import json; d=json.load(open('geo/citation-prompts-v1.json')); assert len(d['cases']) == 15 and len(d['platforms']) == 5 and d['plannedObservations'] == 75 and d['results'] == []"
+          python3 geo/test_classify_candidates.py
+          python3 geo/test_review_public_page.py
+          python3 geo/test_review_knowledge_value.py
+          python3 geo/test_review_identity.py
+          python3 geo/classify_candidates.py
+          python3 geo/review_public_page.py
+          PYTHONPATH=geo python3 - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          from classify_candidates import pending_urls
+          from review_public_page import review
+          root = Path.cwd()
+          registry = json.loads((root/'geo/registry.json').read_text())
+          pending = set(pending_urls((root/'sitemap.xml').read_text(), (root/'sitemap-ai.xml').read_text(), registry))
+          d = json.loads((root/'geo/first-expansion-review.json').read_text())
+          assert d['releaseApproved'] is False and len(d['candidates']) == 10
+          assert len({a['canonicalUrl'] for a in d['candidates']}) == 10
+          for a in d['candidates']:
+              assert a['releaseApproved'] is False and a['canonicalUrl'] in pending
+              p = (root/a['path']).resolve()
+              assert p.is_relative_to(root)
+              raw = p.read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == a['blobSha']
+              assert review(a['canonicalUrl'],root)['releaseApproved'] is False
+          print('First expansion evidence: 10 unchanged blobs; release not approved')
+          PY
           python3 geo/test_discover_public_assets.py
           python3 geo/test_review_metadata.py
           python3 geo/test_review_language_group.py
