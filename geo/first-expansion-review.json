@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-20",
+  "scope": "public sitemap candidates; HTML title, language, canonical and noindex preliminary inspection only",
+  "sourceRef": "main",
+  "sourceCommitVerified": false,
+  "contentRightsVerified": false,
+  "semanticEquivalenceVerified": false,
+  "releaseApproved": false,
+  "candidates": [
+    {
+      "path": "book/at-4-am-the-city-erased-me.html",
+      "blobSha": "b7626d597be3f087f037105724e5f7bc0df4e593",
+      "title": "At 4 A.M., the City Erased Me · 凌晨四点，城市删除了我 · RUNLU",
+      "canonicalUrl": "https://runlu.ca/book/at-4-am-the-city-erased-me.html",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    },
+    {
+      "path": "book/if-i-come-back-dont-believe-me.html",
+      "blobSha": "1b9adb56e388c2b8faff0e8072d6f268fc264b06",
+      "title": "If I Come Back, Don’t Believe Me · 如果我回来，别相信我 · John Zhang · RUNLU",
+      "canonicalUrl": "https://runlu.ca/book/if-i-come-back-dont-believe-me.html",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    },
+    {
+      "path": "book/wind-beyond-walls.html",
+      "blobSha": "52642ea714a13ab13e707cbdbef6d01cbfd285cc",
+      "title": "The Wind Beyond the Walls · An Ordinary Life, Two Departures | RUNLU",
+      "canonicalUrl": "https://runlu.ca/book/wind-beyond-walls.html",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    },
+    {
+      "path": "book/luzhong-yaqu/index.html",
+      "blobSha": "c343ed89582b0413fda7120f9a310e87b4551eac",
+      "title": "Within the Hut: Quiet Elegance | RUNLU",
+      "canonicalUrl": "https://runlu.ca/book/luzhong-yaqu/",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    },
+    {
+      "path": "book/tomorrow-protocol/index.html",
+      "blobSha": "ac76eb0546eeb2d7ce05093046c4d047b6d3efdc",
+      "title": "The Tomorrow Protocol | RUNLU",
+      "canonicalUrl": "https://runlu.ca/book/tomorrow-protocol/",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    },
+    {
+      "path": "everyday-research/er-001.html",
+      "blobSha": "16d3b50c3dd99a0feb61716f779cf9b31cda4f60",
+      "title": "The Price of Another Five Years | RUNLU EVERYDAY RESEARCH",
+      "canonicalUrl": "https://runlu.ca/everyday-research/er-001.html",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    },
+    {
+      "path": "everyday-research/er-002.html",
+      "blobSha": "128971a46efd0db411aaebb1a30bdd9931d0dcfa",
+      "title": "Beyond the Family Album | RUNLU EVERYDAY RESEARCH",
+      "canonicalUrl": "https://runlu.ca/everyday-research/er-002.html",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    },
+    {
+      "path": "everyday-research/er-003.html",
+      "blobSha": "a4658dfb682b445096fe66d111352fcd09c8d132",
+      "title": "The Money We Barely Notice Spending | RUNLU EVERYDAY RESEARCH",
+      "canonicalUrl": "https://runlu.ca/everyday-research/er-003.html",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    },
+    {
+      "path": "everyday-research/er-004.html",
+      "blobSha": "132a4592d0bac4694fe7ed24821ca8691892c9d9",
+      "title": "The Energy We Never See | RUNLU EVERYDAY RESEARCH",
+      "canonicalUrl": "https://runlu.ca/everyday-research/er-004.html",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    },
+    {
+      "path": "short-fiction/please-try-them-on-before-we-close.html",
+      "blobSha": "21fed4e52a9ce82ce572880b425ddeb82cd9eb7e",
+      "title": "Please Try Them On Before We Close | RUNLU SHORT FICTION",
+      "canonicalUrl": "https://runlu.ca/short-fiction/please-try-them-on-before-we-close.html",
+      "status": "metadata_screened_pending_review",
+      "releaseApproved": false
+    }
+  ]
+}
