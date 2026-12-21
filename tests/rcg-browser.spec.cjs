@@ -160,3 +160,36 @@ test("late private state cannot contaminate another room",async({page})=>{
  await expect(page.getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
  await expect(page.getByRole("button",{name:"Resonate",exact:true})).toHaveAttribute("aria-pressed","false");
 });
+
+test("active session changes without page reload and preserves draft",async({page})=>{
+ await page.evaluate(()=>{
+  window.clock=Date.now();Date.now=()=>window.clock;
+  window.sessionMode="normal";window.statusCalls=0;
+  window.RunluChatRefresh={start(fn){window.tickSession=fn;return {dispose(){}};}};
+  window.RunluChatRuntime.mount({
+   async status(){window.statusCalls++;if(window.sessionMode==="offline")throw Error("offline");return window.sessionMode==="expired"?{valid:false}:{valid:true,nickname:"Guest",blocked:window.sessionMode==="blocked"};},
+   async history(){return {messages:[{id:"mine",nickname:"Guest",body:"Historical message",created_at:"2026-12-20T00:00:00Z"}]};},
+   async messageState(){return {states:[{message_id:"mine",owned:true,reacted:false}]};},
+   async remove(){return {deleted:true};},async revoke(){return {revoked:true};},clearIdentity(){}
+  },{autoRefresh:true});
+ });
+ await expect(page.locator("#nickname")).toHaveValue("Guest");
+ await page.locator("#message").fill("Unsent draft");
+ const tick=mode=>page.evaluate(async mode=>{window.sessionMode=mode;window.clock+=61000;return window.tickSession();},mode);
+ await tick("blocked");
+ await expect(page.locator("#garden-compose button")).toBeDisabled();
+ await expect(page.getByRole("status").filter({hasText:"Posting is restricted"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Delete",exact:true})).toBeVisible();
+ const count=await page.evaluate(()=>window.statusCalls);
+ await page.evaluate(()=>window.tickSession());
+ expect(await page.evaluate(()=>window.statusCalls)).toBe(count);
+ await tick("offline");
+ await expect(page.locator("#garden-compose button")).toBeDisabled();
+ await tick("normal");
+ await expect(page.locator("#garden-compose button")).toBeEnabled();
+ await tick("expired");
+ await expect(page.locator("#nickname")).toHaveValue("");
+ await expect(page.getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
+ await expect(page.locator("#message")).toHaveValue("Unsent draft");
+ await expect(page.locator("#history")).toContainText("Historical message");
+});
