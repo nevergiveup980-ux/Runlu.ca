@@ -198,6 +198,50 @@
       },
       "geoEligible": true,
       "publicStatus": "public"
+    },
+    {
+      "assetId": "rwl-001",
+      "category": "STORIES",
+      "schemaType": "Article",
+      "titles": {
+        "en": "I Still Need My Job, but I No Longer Fear Losing It",
+        "zh-Hans": "我依然需要工作，却不再害怕失去工作",
+        "zh-Hant": "我依然需要工作，卻不再害怕失去工作",
+        "fr": "J’ai toujours besoin de travailler, mais je ne crains plus de perdre mon emploi",
+        "es": "Sigo necesitando mi trabajo, pero ya no temo perderlo"
+      },
+      "canonicalUrl": "https://runlu.ca/workplace-literature/rwl-001.html",
+      "translations": {
+        "en": "https://runlu.ca/workplace-literature/rwl-001.html",
+        "zh-Hans": "https://runlu.ca/workplace-literature/rwl-001-zh.html",
+        "zh-Hant": "https://runlu.ca/workplace-literature/rwl-001-zh-Hant.html",
+        "fr": "https://runlu.ca/workplace-literature/rwl-001-fr.html",
+        "es": "https://runlu.ca/workplace-literature/rwl-001-es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
+    },
+    {
+      "assetId": "rwl-002",
+      "category": "STORIES",
+      "schemaType": "Article",
+      "titles": {
+        "en": "I Used to Count the Days to Retirement. Now I Want to Begin Again.",
+        "zh-Hans": "我曾盼着退休，如今却想重新开始",
+        "zh-Hant": "我曾盼著退休，如今卻想重新開始",
+        "fr": "J’attendais la retraite avec impatience. Aujourd’hui, je veux recommencer.",
+        "es": "Antes contaba los días para jubilarme. Ahora quiero volver a empezar."
+      },
+      "canonicalUrl": "https://runlu.ca/workplace-literature/rwl-002.html",
+      "translations": {
+        "en": "https://runlu.ca/workplace-literature/rwl-002.html",
+        "zh-Hans": "https://runlu.ca/workplace-literature/rwl-002-zh.html",
+        "zh-Hant": "https://runlu.ca/workplace-literature/rwl-002-zh-Hant.html",
+        "fr": "https://runlu.ca/workplace-literature/rwl-002-fr.html",
+        "es": "https://runlu.ca/workplace-literature/rwl-002-es.html"
+      },
+      "geoEligible": true,
+      "publicStatus": "public"
     }
   ],
   "relationships": [
@@ -250,6 +294,16 @@
       "source": "research-er-005",
       "predicate": "isPartOf",
       "target": "research-collection"
+    },
+    {
+      "source": "rwl-001",
+      "predicate": "isPartOf",
+      "target": "workplace-literature-collection"
+    },
+    {
+      "source": "rwl-002",
+      "predicate": "isPartOf",
+      "target": "workplace-literature-collection"
     }
   ]
 }
