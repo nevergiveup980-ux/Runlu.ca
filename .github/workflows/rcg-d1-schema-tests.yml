@@ -1,0 +1,42 @@
+name: RCG D1 schema tests
+on:
+  push:
+    branches: [rcg-001-chat-garden]
+    paths: ['database/rcg-d1-preview-schema.sql', '.github/workflows/rcg-d1-schema-tests.yml']
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db=sqlite3.connect(':memory:')
+          db.execute('PRAGMA foreign_keys=ON')
+          schema=Path('database/rcg-d1-preview-schema.sql').read_text()
+          db.executescript(schema)
+          db.executescript(schema)
+          assert db.execute('select count(*) from rooms').fetchone()[0]==4
+          assert db.execute("select count(*) from sqlite_master where type='table'").fetchone()[0]==7
+          a,b=[r[0] for r in db.execute('select id from rooms order by id limit 2')]
+          db.execute('insert into identities(id,token_hash,nickname,created_at,expires_at) values(?,?,?,?,?)',('u','a'*64,'Tester',1,100))
+          db.execute('insert into messages(id,room_id,author_id,body,created_at) values(?,?,?,?,?)',('m',a,'u','test',2))
+          def reject(sql,params):
+              try:
+                  db.execute(sql,params)
+              except sqlite3.IntegrityError:
+                  return
+              raise AssertionError('constraint not enforced')
+          reject('insert into messages(id,room_id,author_id,reply_to,body,created_at) values(?,?,?,?,?,?)',('bad',b,'u','m','test',3))
+          reject('update messages set body=? where id=?',('x'*1001,'m'))
+          reject('update messages set deleted_at=? where id=?',(4,'m'))
+          db.execute('update messages set body=NULL,deleted_at=4 where id=?',('m',))
+          assert db.execute('select body from messages where id=?',('m',)).fetchone()==(None,)
+          reject('insert into issuance_quota values(?,?,?)',('a'*64,1,4))
+          assert db.execute('pragma foreign_key_check').fetchall()==[]
+          print('SQLite schema checks passed; hosted D1 and API tests remain pending.')
+          PY
