@@ -89,6 +89,12 @@ test("restricted owner retains cookie and can delete only own message",async({br
   const own=page.locator(".garden-message").filter({hasText:"Restricted owner fixture"});
   await expect(own.getByRole("button",{name:"Delete",exact:true})).toBeVisible();
   await expect(page.locator(".garden-message").filter({hasText:"Actual interface reply B"}).getByRole("button",{name:"Delete",exact:true})).toHaveCount(0);
+  for(const [lang,notice] of [["zh-Hans","发言受限"],["zh-Hant","發言受限"],["fr","Publication restreinte"],["es","Publicación restringida"],["en","Posting is restricted"]]){
+   await page.locator("#garden-language").selectOption(lang);
+   await expect(page.getByRole("status").filter({hasText:notice})).toBeVisible();
+   await expect(page.locator("#garden-compose button")).toBeDisabled();
+   expect((await ctx.cookies()).find(c=>c.name==="__Host-rcg_session").value).toBe(cookie.value);
+  }
   page.once("dialog",d=>d.accept());
   await own.getByRole("button",{name:"Delete",exact:true}).click();
   await expect(page.locator("#history")).not.toContainText("Restricted owner fixture");
