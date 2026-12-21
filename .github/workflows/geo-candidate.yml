@@ -18,6 +18,31 @@ jobs:
         run: |
           python3 geo/audit_freshness.py --as-of 2026-12-20
           python3 -c "import json; d=json.load(open('geo/citation-prompts-v1.json')); assert len(d['cases']) == 15 and len(d['platforms']) == 5 and d['plannedObservations'] == 75 and d['results'] == []"
+          python3 geo/test_validate_fact_registry.py
+          python3 geo/test_extract_public_facts.py
+          python3 geo/test_review_fact_evidence.py
+          python3 geo/test_track_fact_versions.py
+          python3 geo/test_preview_fact_registry.py
+          python3 geo/validate_fact_registry.py
+          python3 geo/extract_public_facts.py --observed-on 2026-12-21 > /tmp/geo-facts.json
+          python3 geo/review_fact_evidence.py /tmp/geo-facts.json
+          python3 geo/preview_fact_registry.py --observed-on 2026-12-21 > /tmp/geo-facts-preview.html
+          PYTHONPATH=geo python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from track_fact_versions import track
+          from review_fact_evidence import review
+          d=json.loads(Path('/tmp/geo-facts.json').read_text())
+          assert len(d['facts'])==4 and d['releaseApproved'] is False
+          e=review(d)
+          assert e['status']=='ready_for_manual_review' and e['matchedSourceBlobs']==4
+          h=track([d],'2026-12-21')
+          assert h['status']=='ready_for_manual_review' and len(h['facts'])==4
+          assert all(x['releaseApproved'] is False and x['runtimeVerified'] is False for x in (e,h))
+          assert 'noindex,nofollow' in Path('/tmp/geo-facts-preview.html').read_text()
+          assert json.loads(Path('geo/fact-registry.json').read_text())['facts']==[]
+          print('Fact candidates:',[(x['factId'],x['value']) for x in d['facts']])
+          PY
           python3 geo/test_validate_url_aliases.py
           python3 geo/test_generate_url_redirects.py
           python3 geo/test_review_alias_compatibility.py
