@@ -19,8 +19,8 @@ jobs:
           python3 geo/test_review_observation_batches.py
           python3 geo/test_revalidate_observation_values.py
           python3 geo/test_preview_observation_review.py
-          python3 geo/review_observation_batches.py > /tmp/geo-observation-integrity.json
-          python3 geo/revalidate_observation_values.py > /tmp/geo-observation-values.json
+          python3 geo/review_observation_batches.py > /tmp/geo-observation-integrity.json || { cat /tmp/geo-observation-integrity.json; exit 1; }
+          python3 geo/revalidate_observation_values.py > /tmp/geo-observation-values.json || { cat /tmp/geo-observation-values.json; exit 1; }
           python3 geo/preview_observation_review.py --output /tmp/geo-observation-preview.html
           python3 - <<'PY'
           import json
