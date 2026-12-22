@@ -183,12 +183,18 @@ test('Cloudflare reader uses exact-host UTC half-open bounds across the Alberta 
  const payload=data=>Response.json({data:{viewer:{accounts:[data]}}});
  const rows=[{count:8,avg:{sampleInterval:1},dimensions:{countryName:'Canada'}},{count:2,avg:{sampleInterval:2},dimensions:{countryName:'ZZ'}}];
  const fetcher=async(url,init)=>{
-   assert.equal(url,'https://api.cloudflare.com/client/v4/graphql');assert.equal(init.redirect,'error');
+   assert.equal(url,'https://api.cloudflare.com/client/v4/graphql');assert.equal(init.redirect,'manual');
    const req=JSON.parse(init.body);responses.push(req);
    if(req.query.includes('FootprintSettings'))return payload({settings:{rumPageloadEventsAdaptiveGroups:cap}});
    return payload({totals:[{count:10,avg:{sampleInterval:1}}],countries:rows});
  };
  const read=createCloudflareReader({account:'fixture',token:'fixture',expectedHost:host,fetcher,now:()=>new Date('2026-11-02T20:00Z')});
+ let redirects=0;
+ const redirected=createCloudflareReader({account:'fixture',token:'fixture',expectedHost:host,now:()=>new Date('2026-11-02T20:00Z'),fetcher:async(url,init)=>{
+  redirects++;assert.equal(url,'https://api.cloudflare.com/client/v4/graphql');assert.equal(init.redirect,'manual');
+  return new Response(null,{status:307,headers:{Location:'https://unexpected.example/'}});
+ }});
+ assert.equal(await redirected(a),null);assert.equal(redirects,1);
  assert.equal(await read({...a,host:'wrong.example'}),null);assert.equal(responses.length,0);
  const r=await read(a);
  assert.deepEqual(responses[1].variables,{account:'fixture',host,start:'2026-11-01T06:00:00.000Z',end:'2026-11-02T06:00:00.000Z',limit:256});
@@ -230,7 +236,7 @@ test('Access verifier requires a real trusted RS256 signature, exact app and own
  const jwk={...(await crypto.subtle.exportKey('jwk',publicKey)),kid:'fixture-key',alg:'RS256',use:'sig'};
  let requests=0;
  const authorize=createAccessAuthorizer({issuer,audience,ownerEmail,now:()=>time,fetcher:async(url,opts)=>{
-   requests++;assert.equal(url.href,issuer+'/cdn-cgi/access/certs');assert.equal(opts.redirect,'error');return Response.json({keys:[jwk]});
+   requests++;assert.equal(url.href,issuer+'/cdn-cgi/access/certs');assert.equal(opts.redirect,'manual');return Response.json({keys:[jwk]});
  }});
  const req=(jwt)=>new Request('https://private.example/',jwt?{headers:{'cf-access-jwt-assertion':jwt}}:undefined);
  const b=obj=>Buffer.from(JSON.stringify(obj)).toString('base64url');
@@ -244,6 +250,12 @@ test('Access verifier requires a real trusted RS256 signature, exact app and own
  assert.equal(await authorize(req()),false);
  for(const c of [{email:'another@fixture.example'},{aud:['different']},{iss:'https://other.cloudflareaccess.com'},{exp:time/1000},{type:'service'},{nbf:time/1000+5}])assert.equal(await authorize(req(await sign(c))),false);
  assert.equal(requests,0);
+ let redirects=0;
+ const redirected=createAccessAuthorizer({issuer,audience,ownerEmail,now:()=>time,fetcher:async(url,opts)=>{
+   redirects++;assert.equal(url.href,issuer+'/cdn-cgi/access/certs');assert.equal(opts.redirect,'manual');
+   return new Response(null,{status:307,headers:{Location:'https://unexpected.example/'}});
+ }});
+ assert.equal(await redirected(req(trusted)),false);assert.equal(redirects,1);
  assert.equal(await authorize(req(trusted)),true);
  const cookieReq=jwt=>new Request('https://private.example/',{headers:{cookie:'other=1; CF_Authorization='+jwt}});
  assert.equal(await authorize(cookieReq(trusted)),true);

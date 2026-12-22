@@ -4,14 +4,14 @@ function decode(input){
  return Uint8Array.from(atob(input.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 }
 const json=input=>JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(decode(input)));
-export function createAccessAuthorizer({issuer,audience,ownerEmail,fetcher=fetch,now=()=>Date.now()}){
+export function createAccessAuthorizer({issuer,audience,ownerEmail,fetcher=(input,init)=>globalThis.fetch(input,init),now=()=>Date.now()}){
  const origin=new URL(issuer);
  if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(origin.origin)||origin.origin!==issuer
    ||typeof audience!=='string'||!audience||typeof ownerEmail!=='string'||!ownerEmail.includes('@'))throw Error('Invalid Access configuration');
  const endpoint=new URL('/cdn-cgi/access/certs',issuer);
  let cache=new Map(),pending,lastRefresh=-Infinity;
  async function refresh(){
-   const r=await fetcher(endpoint,{redirect:'error',headers:{Accept:'application/json'}});
+   const r=await fetcher(endpoint,{redirect:'manual',headers:{Accept:'application/json'}});
    if(!r.ok)throw Error('Key set unavailable');
    const {keys}=await r.json();if(!Array.isArray(keys)||keys.length>20)throw Error('Invalid key set');
    const next=new Map(), seen=new Set();
