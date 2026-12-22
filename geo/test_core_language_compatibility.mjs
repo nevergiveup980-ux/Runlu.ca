@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalize,resolvePreference,translate,resolveDestination,LANGUAGES} from './core-language-compatibility.mjs';
+test('legacy values preserved',()=>{for(const l of ['en','zh','fr','es'])assert.equal(normalize(l),l)});
+test('traditional aliases',()=>{for(const l of ['zh-Hant','zh-TW','zh-HK','zh-MO'])assert.equal(normalize(l),'zh-Hant')});
+test('simplified aliases',()=>{for(const l of ['zh-Hans','zh-CN','zh-SG'])assert.equal(normalize(l),'zh')});
+test('unknown preference',()=>{for(const l of [null,undefined,'xx',42])assert.equal(normalize(l),'en')});
+test('five language page',()=>assert.equal(resolvePreference('zh-Hant',LANGUAGES).effective,'zh-Hant'));
+test('legacy page preserves requested preference',()=>assert.deepEqual(resolvePreference('zh-Hant'),{requested:'zh-Hant',effective:'zh',htmlLang:'zh-Hans',fallback:true}));
+test('return to five language page',()=>assert.equal(resolvePreference(resolvePreference('zh-Hant').requested,LANGUAGES).effective,'zh-Hant'));
+test('english required',()=>assert.throws(()=>resolvePreference('fr',['fr'])));
+test('traditional attribute',()=>assert.deepEqual(translate({en:'Home','zh-hant':'首頁'},'zh-Hant'),{text:'首頁',language:'zh-Hant',missing:false}));
+test('missing translation explicit',()=>assert.equal(translate({en:'Home',zh:'首页'},'zh-Hant').missing,true));
+test('empty translation explicit',()=>assert.equal(translate({en:'Home','zh-hant':' '},'zh-Hant').text,'Home'));
+test('explicit route map',()=>assert.equal(resolveDestination({en:'/a/', 'zh-Hant':'/a/traditional.html'},'zh-Hant').url,'/a/traditional.html'));
+test('missing route never fabricated',()=>assert.equal(resolveDestination({en:'/a/',zh:'/a/zh.html'},'zh-Hant').url,'/a/zh.html'));
+test('missing route english fallback',()=>assert.equal(resolveDestination({en:'/a/'},'fr').url,'/a/'));
