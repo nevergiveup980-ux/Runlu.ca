@@ -1,0 +1,25 @@
+name: RUNLU Music V3 module tests
+on:
+  push:
+    branches: [feature/runlu-music-studio-v3]
+    paths:
+      - 'music/v3/**'
+      - '.github/workflows/runlu-music-v3-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  module-tests:
+    if: github.ref == 'refs/heads/feature/runlu-music-studio-v3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          for f in music/v3/*.mjs; do node --check "$f" || exit 1; done
+      - name: Module tests
+        run: node --test music/v3/*.test.mjs
