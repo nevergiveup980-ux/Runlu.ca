@@ -193,3 +193,73 @@ test("active session changes without page reload and preserves draft",async({pag
  await expect(page.locator("#message")).toHaveValue("Unsent draft");
  await expect(page.locator("#history")).toContainText("Historical message");
 });
+
+
+// 12D: explicit localized read-only state, and no false success after a server-side lock.
+const readOnlyLabels={
+ en:"Read-only preview. Posting is disabled; your draft is not sent.",
+ "zh-Hans":"只读预览。发布已关闭；草稿不会发送。",
+ "zh-Hant":"唯讀預覽。發布已關閉；草稿不會傳送。",
+ fr:"Aperçu en lecture seule. Publication désactivée ; votre brouillon n’est pas envoyé.",
+ es:"Vista de solo lectura. La publicación está desactivada; tu borrador no se envía."
+};
+test("five-language read-only notice and disabled submit retain room drafts",async({page})=>{
+ await page.locator("#nickname").fill("Synthetic");
+ await page.locator("#message").fill("Unsent draft");
+ for(const [lang,notice] of Object.entries(readOnlyLabels)){
+  await page.locator("#garden-language").selectOption(lang);
+  await expect(page.locator("#rcg-readonly-notice")).toBeVisible();
+  await expect(page.locator("#rcg-readonly-notice")).toHaveText(notice);
+  await expect(page.locator("#garden-compose button")).toBeDisabled();
+  await page.locator("#garden-compose").evaluate(form=>form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true})));
+  await expect(page.locator("#message")).toHaveValue("Unsent draft");
+  await expect(page.locator("#history .message-body")).toHaveCount(0);
+ }
+});
+test("runtime relocks on server rejection, keeps draft and localizes notice",async({page})=>{
+ await page.evaluate(()=>{
+  window.testPublishCalls=0;
+  window.RunluChatRuntime.mount({
+   async issue(){},async history(){return {messages:[]};},
+   async publish(){window.testPublishCalls++;throw Error("preview_read_only");},
+   clearIdentity(){}
+  });
+ });
+ await expect(page.locator("#rcg-readonly-notice")).toBeHidden();
+ await page.locator("#nickname").fill("Synthetic");
+ await page.locator("#message").fill("Keep on lock");
+ await page.locator("#garden-compose button").click();
+ await expect(page.locator("#garden-compose button")).toBeDisabled();
+ for(const [lang,notice] of Object.entries(readOnlyLabels)){
+  await page.locator("#garden-language").selectOption(lang);
+  await expect(page.locator("#rcg-readonly-notice")).toBeVisible();
+  await expect(page.locator("#rcg-readonly-notice")).toHaveText(notice);
+  await expect(page.locator("#message")).toHaveValue("Keep on lock");
+  await expect(page.locator("#history .message-body")).toHaveCount(0);
+  await page.locator("#garden-compose").evaluate(form=>form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true})));
+ }
+ expect(await page.evaluate(()=>window.testPublishCalls)).toBe(1);
+});
+test("invalid publish acknowledgement does not clear the draft",async({page})=>{
+ await page.evaluate(()=>window.RunluChatRuntime.mount({async issue(){},async history(){return {messages:[]};},async publish(){return {};},clearIdentity(){}}));
+ await page.locator("#nickname").fill("Synthetic");
+ await page.locator("#message").fill("Unconfirmed");
+ await page.locator("#garden-compose button").click();
+ await expect(page.locator("#garden-compose button")).toBeEnabled();
+ await expect(page.locator("#message")).toHaveValue("Unconfirmed");
+ await expect(page.locator("#history .message-body")).toHaveCount(0);
+});
+
+test("server rejects identity issuance without attempting publish or clearing draft",async({page})=>{
+ await page.evaluate(()=>{
+  window.testPublishCalls=0;
+  window.RunluChatRuntime.mount({async issue(){throw Error("preview_read_only");},async history(){return {messages:[]};},async publish(){window.testPublishCalls++;},clearIdentity(){}});
+ });
+ await page.locator("#nickname").fill("Synthetic");
+ await page.locator("#message").fill("Draft remains");
+ await page.locator("#garden-compose button").click();
+ await expect(page.locator("#garden-compose button")).toBeDisabled();
+ await expect(page.locator("#rcg-readonly-notice")).toBeVisible();
+ await expect(page.locator("#message")).toHaveValue("Draft remains");
+ expect(await page.evaluate(()=>window.testPublishCalls)).toBe(0);
+});

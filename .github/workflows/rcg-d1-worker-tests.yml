@@ -19,7 +19,7 @@ jobs:
           import assert from 'node:assert/strict';
           import worker from './core/rcg-d1-worker.mjs';
           const origin='https://preview.example';
-          const env={RCG_ORIGIN:origin,RCG_DB:{},ASSETS:{fetch:async()=>new Response('preview')}};
+          const env={RCG_ORIGIN:origin,RCG_DB:{prepare(){throw Error("unexpected DB access");},batch(){throw Error("unexpected DB access");}},ASSETS:{fetch:async()=>new Response('preview')}};
           const call=(path,options={},base=origin)=>worker.fetch(new Request(base+path,options),env);
           const post=(body,headers={})=>({method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
           assert.equal((await call('/chat.html',{},'https://other.example')).status,403);
@@ -37,5 +37,46 @@ jobs:
           assert.deepEqual(await status.json(),{valid:false});
           assert.match(status.headers.get('Set-Cookie'),/Max-Age=0/);
           assert.equal(status.headers.get('Cache-Control'),'no-store');
-          console.log('Worker guard checks passed; D1 execution and browser integration remain pending.');
+          const active={...env,RCG_PREVIEW_ACTIVE:"true",RCG_ENABLE_WRITES:"true",RCG_ABUSE_SECRET:"x".repeat(32)};
+          const cases=[
+            ["both false",{RCG_PREVIEW_ACTIVE:"false",RCG_ENABLE_WRITES:"false"}],
+            ["preview only",{RCG_PREVIEW_ACTIVE:"true",RCG_ENABLE_WRITES:"false"}],
+            ["writes only",{RCG_PREVIEW_ACTIVE:"false",RCG_ENABLE_WRITES:"true"}],
+            ["preview missing",{RCG_PREVIEW_ACTIVE:undefined}],
+            ["writes missing",{RCG_ENABLE_WRITES:undefined}],
+            ["both missing",{RCG_PREVIEW_ACTIVE:undefined,RCG_ENABLE_WRITES:undefined}],
+            ["boolean preview",{RCG_PREVIEW_ACTIVE:true}],
+            ["boolean writes",{RCG_ENABLE_WRITES:true}],
+            ["uppercase",{RCG_PREVIEW_ACTIVE:"TRUE"}],
+            ["whitespace flag",{RCG_ENABLE_WRITES:"true "}],
+            ["empty flag",{RCG_PREVIEW_ACTIVE:""}],
+            ["no D1",{RCG_DB:undefined}],
+            ["invalid D1",{RCG_DB:{}}],
+            ["partial D1",{RCG_DB:{prepare(){throw Error("unexpected DB access");}}}],
+            ["no secret",{RCG_ABUSE_SECRET:undefined}],
+            ["empty secret",{RCG_ABUSE_SECRET:""}],
+            ["short secret",{RCG_ABUSE_SECRET:"x".repeat(31)}],
+            ["blank secret",{RCG_ABUSE_SECRET:" ".repeat(40)}],
+            ["whitespace secret",{RCG_ABUSE_SECRET:"x".repeat(32)+" "}],
+            ["non-string secret",{RCG_ABUSE_SECRET:12345}]
+          ];
+          const room="c1000000-0000-4000-8000-000000000005",message="c1000000-0000-4000-8000-000000000009";
+          const actions={issue:{nickname:"Synthetic"},publish:{room,body:"Test"},delete:{message},react:{message,active:true},report:{message,reason:"spam"},revoke:{}};
+          const ready=async e=>(await (await worker.fetch(new Request(origin+"/api/rcg-preview-ready"),e)).json()).enabled;
+          assert.equal(await ready(active),true);
+          for(const [name,overrides] of cases){
+            const e={...active,...overrides};
+            assert.equal(await ready(e),false,name);
+            for(const [action,data] of Object.entries(actions)){
+              const r=await worker.fetch(new Request(origin+"/api/rcg-chat",post({action,...data},{Cookie:"__Host-rcg_session="+"a".repeat(64)})),e);
+              assert.equal(r.status,503,name+":"+action);
+              assert.deepEqual(await r.json(),{error:"preview_read_only"},name+":"+action);
+              assert.equal(r.headers.get("Set-Cookie"),null);
+            }
+          }
+          for(const action of ["publish","delete","react","report","revoke"]){
+            const r=await worker.fetch(new Request(origin+"/api/rcg-chat",post({action,...actions[action]})),active);
+            assert.equal(r.status,401,action);
+          }
+          console.log("Worker guard checks passed: "+cases.length+" locked configurations x 6 mutations, enabled configuration and 5 unauthenticated mutation denials.");
           JS

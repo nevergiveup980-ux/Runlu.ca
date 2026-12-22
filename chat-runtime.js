@@ -3,7 +3,19 @@
 function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  const form=document.querySelector("#garden-compose"),message=document.querySelector("#message"),nickname=document.querySelector("#nickname"),post=form.querySelector("button"),history=document.querySelector("#history"),buttons=[...document.querySelectorAll(".room-choice")],language=document.querySelector("#garden-language");
  const status=document.createElement("p");status.setAttribute("role","status");form.before(status);
- let restricted=false;
+ let restricted=false,writeLocked=false;
+ const readOnlyNotice=document.querySelector("#rcg-readonly-notice");
+ if(readOnlyNotice)readOnlyNotice.hidden=true;
+ function lockWrites(){
+  writeLocked=true;post.disabled=true;forget.hidden=true;
+  if(readOnlyNotice)readOnlyNotice.hidden=false;
+  delete document.documentElement.dataset.rcgPreviewActive;
+  renderState(controller.snapshot());
+ }
+ function mutationError(e){
+  if(e?.message==="preview_read_only"){lockWrites();return;}
+  status.textContent=e?.message||"request_failed";
+ }
  const restrictionNotice={en:'Posting is restricted. You may delete your own messages.', 'zh-Hans':'发言受限，仍可删除本人留言。','zh-Hant':'發言受限，仍可刪除本人留言。',fr:'Publication restreinte. Vous pouvez supprimer vos messages.',es:'Publicación restringida. Puedes eliminar tus mensajes.'};
  let issued=false,sending=false,disposed=false,selected="5",checking=typeof api.status==="function";
  const forget=document.createElement("button");forget.type="button";forget.hidden=true;forget.textContent="Forget this device";form.after(forget);
@@ -29,25 +41,25 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
   });
  }
  async function community(id,kind){
-  if(disposed||checking||restricted||pending.has(id))return;
+  if(disposed||checking||restricted||writeLocked||pending.has(id))return;
   if(!issued){status.textContent=words()[2];nickname.focus();return;}
   let reason;
-  if(kind==="report"){reason=await chooseReport();if(reason===null||disposed||checking||restricted||!issued||pending.has(id))return;}
+  if(kind==="report"){reason=await chooseReport();if(reason===null||disposed||checking||restricted||writeLocked||!issued||pending.has(id))return;}
   pending.add(id);
   try{if(kind==="react"){const r=await api.react(id,!reacted.has(id));if(r.active===true)reacted.add(id);else if(r.active===false)reacted.delete(id);else throw Error("invalid_response");if(!disposed)renderState(controller.snapshot());}else{const r=await api.report(id,reason);if(r.reported!==true)throw Error("invalid_response");if(!disposed)status.textContent=words()[3];}}
-  catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
+  catch(e){if(!disposed)mutationError(e);}
   finally{pending.delete(id);}
  }
  async function removeOwn(id){
-  if(disposed||checking||!issued||!ownedIds.has(id)||pending.has(id))return;
+  if(disposed||checking||writeLocked||!issued||!ownedIds.has(id)||pending.has(id))return;
   const confirmText={en:'Delete this message permanently?', 'zh-Hans':'永久删除这条留言？','zh-Hant':'永久刪除這條留言？',fr:'Supprimer définitivement ce message ?',es:'¿Eliminar este mensaje permanentemente?'};
   if(!window.confirm(confirmText[language.value]||confirmText.en))return;
   pending.add(id);
-  try{const r=await api.remove(id);if(r.deleted!==true)throw Error('invalid_response');ownedIds.delete(id);if(!disposed)await controller.refresh();}catch(e){if(!disposed)status.textContent=e?.message||'request_failed';}finally{pending.delete(id);}
+  try{const r=await api.remove(id);if(r.deleted!==true)throw Error('invalid_response');ownedIds.delete(id);if(!disposed)await controller.refresh();}catch(e){if(!disposed)mutationError(e);}finally{pending.delete(id);}
  }
  const communityActions={ownedIds,reacted,onDelete:typeof api.remove==='function'?removeOwn:undefined,onReact:typeof api.react==="function"?id=>community(id,"react"):undefined,onReport:typeof api.report==="function"?id=>community(id,"report"):undefined};
  function renderState(state){
-  window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,...(restricted?{onReact:undefined,onReport:undefined}:{}),hasMore:state.more,onOlder:()=>controller.older(),onReply:restricted?undefined:id=>{controller.setReply(id);message.focus();}});
+  window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,...(writeLocked?{onDelete:undefined,onReact:undefined,onReport:undefined}:restricted?{onReact:undefined,onReport:undefined}:{}),hasMore:state.more,onOlder:()=>controller.older(),onReply:(restricted||writeLocked)?undefined:id=>{controller.setReply(id);message.focus();}});
  }
  async function restoreStates(state){
   const epoch=++stateEpoch;stateAbort?.abort();stateAbort=null;
@@ -75,30 +87,31 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  forget.textContent=words()[0];
  listen(language,"change",()=>{forget.textContent=words()[0];renderState(controller.snapshot());if(restricted)status.textContent=restrictionNotice[language.value]||restrictionNotice.en;});
  async function submit(e){
-  e.preventDefault();if(checking||sending||disposed||restricted||!message.value.trim()||(!issued&&!nickname.value.trim()))return;
+  e.preventDefault();if(checking||sending||disposed||restricted||writeLocked||!message.value.trim()||(!issued&&!nickname.value.trim()))return;
   sending=true;post.disabled=true;
   const room=selected,body=message.value;
   try{
-   if(!issued){await api.issue(nickname.value.trim());issued=true;nickname.readOnly=true;forget.hidden=typeof api.revoke!=="function";}
+   if(!issued){await api.issue(nickname.value.trim());issued=true;nickname.readOnly=true;forget.hidden=writeLocked||typeof api.revoke!=="function";}
    if(disposed||selected!==room)return;
    const result=await controller.publish(body);
+   if(typeof result?.id!=="string"||!result.id.trim())throw Error("invalid_response");
    if(!disposed&&issued&&typeof result?.id==='string'){ownedIds.add(result.id);await controller.refresh();}
    if(!disposed&&selected===room&&message.value===body){message.value="";message.dispatchEvent(new Event("input"));}
-  }catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
-  finally{sending=false;if(!disposed)post.disabled=restricted;}
+  }catch(e){if(!disposed)mutationError(e);}
+  finally{sending=false;if(!disposed)post.disabled=restricted||writeLocked;}
  }
  listen(form,"submit",submit);post.type="submit";post.disabled=checking;
  async function restore(){
-  try{const s=await api.status();if(disposed)return;if(s.valid===true&&typeof s.nickname==="string"){issued=true;restricted=s.blocked===true;nickname.value=s.nickname;nickname.readOnly=true;forget.hidden=typeof api.revoke!=="function";}else if(s.valid!==false)throw Error("invalid_response");}
+  try{const s=await api.status();if(disposed)return;if(s.valid===true&&typeof s.nickname==="string"){issued=true;restricted=s.blocked===true;nickname.value=s.nickname;nickname.readOnly=true;forget.hidden=writeLocked||typeof api.revoke!=="function";}else if(s.valid!==false)throw Error("invalid_response");}
   catch(e){if(!disposed){status.textContent=e?.message||"request_failed";return;}}
-  if(!disposed){checking=false;post.disabled=restricted;if(restricted)status.textContent=restrictionNotice[language.value]||restrictionNotice.en;renderState(controller.snapshot());void restoreStates(controller.snapshot());}
+  if(!disposed){checking=false;post.disabled=restricted||writeLocked;if(restricted)status.textContent=restrictionNotice[language.value]||restrictionNotice.en;renderState(controller.snapshot());void restoreStates(controller.snapshot());}
  }
  listen(forget,"click",async()=>{
-  if(disposed||sending||checking)return;
+  if(disposed||sending||checking||writeLocked)return;
   checking=true;post.disabled=true;forget.disabled=true;
   try{const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;restricted=false;++stateEpoch;stateAbort?.abort();reacted.clear();ownedIds.clear();renderState(controller.snapshot());nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
-  catch(e){if(!disposed)status.textContent=e?.message||"request_failed";}
-  finally{checking=false;if(!disposed){post.disabled=restricted;forget.disabled=false;}}
+  catch(e){if(!disposed)mutationError(e);}
+  finally{checking=false;if(!disposed){post.disabled=restricted||writeLocked;forget.disabled=false;}}
  });
  if(checking)void restore();
  select(buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.room||"5");
@@ -116,7 +129,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
      issued=false;restricted=false;++stateEpoch;stateAbort?.abort();ownedIds.clear();reacted.clear();nickname.readOnly=false;nickname.value="";forget.hidden=true;controller.setReply(null);
     }else throw Error("invalid_response");
    }catch(e){if(!disposed)status.textContent=e?.message||"request_failed";return false;}
-   finally{checking=false;if(!disposed){post.disabled=restricted;renderState(controller.snapshot());}}
+   finally{checking=false;if(!disposed){post.disabled=restricted||writeLocked;renderState(controller.snapshot());}}
    if(disposed)return;
    status.textContent=restricted?(restrictionNotice[language.value]||restrictionNotice.en):"";
    void restoreStates(controller.snapshot());
@@ -124,7 +137,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
   return controller.poll();
  }
  const refresh=autoRefresh?window.RunluChatRefresh.start(pollActive,{interval:refreshInterval}):null;
- return Object.freeze({dispose(){disposed=true;refresh?.dispose();++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;status.remove();forget.remove();}});
+ return Object.freeze({dispose(){disposed=true;refresh?.dispose();++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;if(readOnlyNotice)readOnlyNotice.hidden=false;status.remove();forget.remove();}});
 }
 window.RunluChatRuntime=Object.freeze({mount});
 })();

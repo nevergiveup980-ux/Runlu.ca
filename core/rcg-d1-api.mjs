@@ -2,6 +2,12 @@ import {createMessageStore} from "./rcg-d1-messages.mjs";
 import {createIdentityStore,credentialHash} from "./rcg-d1-identities.mjs";
 import {createCommunityStore} from "./rcg-d1-community.mjs";
 import {readSessionCookie,issueSessionCookie,clearSessionCookie} from "./rcg-session-cookie.js";
+// Shared readiness and mutation gate. Configuration values must be explicit strings.
+function validD1(db){return !!db&&typeof db.prepare==="function"&&typeof db.batch==="function";}
+export function writesEnabled(env){
+ return env?.RCG_PREVIEW_ACTIVE==="true"&&env.RCG_ENABLE_WRITES==="true"&&validD1(env.RCG_DB)&&typeof env.RCG_ABUSE_SECRET==="string"&&env.RCG_ABUSE_SECRET.length>=32&&!/\s/.test(env.RCG_ABUSE_SECRET);
+}
+const readActions=new Set(["history","status","message_state"]);
 const json=(data,status=200,cookie)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(cookie?{"Set-Cookie":cookie}:{})}});
 async function readBody(request){
  const reader=request.body?.getReader();if(!reader)throw Error("invalid_input");
@@ -16,10 +22,13 @@ async function abuseKey(request,secret){
 }
 export async function handleChat(request,env){
  if(request.method!=="POST")return json({error:"method_not_allowed"},405);
- if(!env.RCG_DB||!env.RCG_ORIGIN||new URL(request.url).origin!==env.RCG_ORIGIN||request.headers.get("Origin")!==env.RCG_ORIGIN)return json({error:"forbidden"},403);
+ if(!env.RCG_ORIGIN||new URL(request.url).origin!==env.RCG_ORIGIN||request.headers.get("Origin")!==env.RCG_ORIGIN)return json({error:"forbidden"},403);
  if(request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase()!=="application/json")return json({error:"invalid_input"},415);
  try{
  const p=await readBody(request);if(!p||typeof p!=="object"||Array.isArray(p))throw Error("invalid_input");
+ // Fail closed before any database operation, session lookup or mutation.
+ if(!readActions.has(p.action)&&!writesEnabled(env))return json({error:"preview_read_only"},503);
+ if(!validD1(env.RCG_DB))return json({error:"forbidden"},403);
  const messages=createMessageStore(env.RCG_DB), identities=createIdentityStore(env.RCG_DB), community=createCommunityStore(env.RCG_DB);
  const token=readSessionCookie(request.headers.get("Cookie")),hash=token?await credentialHash(token):null;
  if(p.action==="history"){
@@ -34,7 +43,6 @@ export async function handleChat(request,env){
  const r=await env.RCG_DB.prepare("SELECT m.id AS message_id,m.author_id=i.id AS owned,EXISTS(SELECT 1 FROM reactions x WHERE x.message_id=m.id AND x.identity_id=i.id) AS reacted FROM messages m CROSS JOIN identities i WHERE i.token_hash=? AND i.revoked_at IS NULL AND i.expires_at>? AND m.deleted_at IS NULL AND m.id IN ("+ids.map(()=>"?").join(",")+")").bind(hash,Date.now(),...ids).all();
  return json({states:r.results.map(x=>({message_id:x.message_id,owned:!!x.owned,reacted:!!x.reacted}))});
  }
- if(env.RCG_ENABLE_WRITES!=="true")return json({error:"preview_read_only"},503);
  if(p.action==="issue"){if(hash&&(await identities.status(hash)).valid)return json({error:"session_exists"},409);const r=await identities.issue(p.nickname,await abuseKey(request,env.RCG_ABUSE_SECRET));return json({created:true,nickname:r.nickname},200,issueSessionCookie(r.token,89*86400));}
  if(!hash)return json({error:"invalid_session"},401);
  if(p.action==="revoke"){await identities.revoke(hash);return json({revoked:true},200,clearSessionCookie());}

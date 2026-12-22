@@ -35,7 +35,14 @@ jobs:
            }
            if(path==='/__local_count')return Response.json(await env.RCG_DB.prepare('SELECT count(*) AS n FROM identities').first());
            const locked=req.headers.get('X-RCG-Test-Locked')==='1';
-           return worker.fetch(req,{...env,RCG_ORIGIN:'https://preview.example',RCG_PREVIEW_ACTIVE:locked?'false':'true',RCG_ENABLE_WRITES:locked?'false':'true',RCG_ABUSE_SECRET:'synthetic-local-test-only-not-a-real-secret'});
+           const mode=req.headers.get('X-RCG-Test-Mode');
+           const overrides={
+            'both-false':{RCG_PREVIEW_ACTIVE:'false',RCG_ENABLE_WRITES:'false'},'preview-only':{RCG_ENABLE_WRITES:'false'},'writes-only':{RCG_PREVIEW_ACTIVE:'false'},
+            'missing-preview':{RCG_PREVIEW_ACTIVE:undefined},'bad-writes':{RCG_ENABLE_WRITES:true},
+            'no-db':{RCG_DB:undefined},'bad-db':{RCG_DB:{}},'no-secret':{RCG_ABUSE_SECRET:undefined},
+            'short-secret':{RCG_ABUSE_SECRET:'short'},'blank-secret':{RCG_ABUSE_SECRET:' '.repeat(40)}
+           }[mode]||{};
+           return worker.fetch(req,{...env,RCG_ORIGIN:'https://preview.example',RCG_PREVIEW_ACTIVE:locked?'false':'true',RCG_ENABLE_WRITES:locked?'false':'true',RCG_ABUSE_SECRET:'synthetic-local-test-only-not-a-real-secret',...overrides});
           }};`,{flag:'wx'});
           console.log('Starting Miniflare');
           const mf=new Miniflare({host:'127.0.0.1',port:0,modules:true,scriptPath:fixture,modulesRoot:process.cwd(),modulesRules:[{type:'ESModule',include:['**/*.js','**/*.mjs'],fallthrough:true}],compatibilityDate:'2025-07-18',d1Databases:{RCG_DB:'rcg-local-dispatch-test'}});
@@ -70,6 +77,26 @@ jobs:
             const room='c1000000-0000-4000-8000-000000000005';
             const m=await call('publish',{room,body:'Hello'},a.cookie);assert.equal(m.status,200);
             const id=m.body.id;
+            // Requests with an existing valid local cookie must also fail closed.
+            const cases=['both-false','preview-only','writes-only','missing-preview','bad-writes','no-db','bad-db','no-secret','short-secret','blank-secret'];
+            for(const mode of cases){
+              const headers={'X-RCG-Test-Mode':mode};
+              const ready=await mf.dispatchFetch(origin+'/api/rcg-preview-ready',{headers});
+              assert.equal((await ready.json()).enabled,false,mode);
+              const actions={issue:{nickname:'Locked'},publish:{room,body:'Locked'},delete:{message:id},react:{message:id,active:true},report:{message:id,reason:'spam'},revoke:{}};
+              for(const [action,data] of Object.entries(actions)){
+                const r=await mf.dispatchFetch(origin+'/api/rcg-chat',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json',Cookie:a.cookie,'CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify({action,...data})});
+                assert.equal(r.status,503,mode+':'+action);
+                assert.deepEqual(await r.json(),{error:'preview_read_only'});
+                assert.equal(r.headers.get('Set-Cookie'),null);
+              }
+            }
+            assert.equal((await call('status',{},a.cookie)).body.valid,true);
+            const unchanged=await call('history',{room});
+            assert.equal(unchanged.body.messages.length,1);assert.equal(unchanged.body.messages[0].body,'Hello');
+            assert.equal((await (await mf.dispatchFetch(origin+'/__local_count')).json()).n,2);
+            console.log('Real local D1: 10 locked settings x 6 authenticated mutation denials; data and session unchanged.');
+
             const reply=await call('publish',{room,body:'Reply',reply_to:id},b.cookie);assert.equal(reply.status,200);
             const history=await call('history',{room});assert.equal(history.body.messages.length,2);
             const last=history.body.messages[0];
