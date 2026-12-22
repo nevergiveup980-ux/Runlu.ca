@@ -48,6 +48,25 @@
   <link rel="stylesheet" href="runlu-discovery.css?v=20261024" />
   <link rel="stylesheet" href="runlu-quick-paths.css?v=20261024b" />
   <link rel="stylesheet" href="runlu-home-directory.css?v=20261222-rde001b" />
+  <style id="rde003b-heading-wrap">
+    /* RDE-003B: balance homepage display headings without changing their wording. */
+    .runlu-home .hero h1,
+    .runlu-home .section h2,
+    .runlu-home .field-index-head h2 {
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+    .runlu-home .field-index-head > div {
+      min-width: 0;
+      max-width: 100%;
+    }
+    @media (max-width: 760px) {
+      .runlu-home #thanksgiving-2026 .field-index-head h2 {
+        font-size: clamp(2rem, 8vw, 3.5rem);
+        line-height: 1.12;
+      }
+    }
+  </style>
 </head>
 <body class="runlu-home">
   <header class="site-header">
