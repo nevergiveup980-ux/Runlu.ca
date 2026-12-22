@@ -1,0 +1,100 @@
+"""Real Chromium regression on HTTP and self-contained file preview; no user media."""
+from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from functools import partial
+from tempfile import TemporaryDirectory
+import shutil
+import subprocess
+from playwright.sync_api import sync_playwright
+
+ROOT=Path(__file__).resolve().parents[2]
+SRC=Path(__file__).resolve().parent
+CHROME=shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('chromium-browser')
+assert CHROME, 'Chromium executable is required'
+def run(*args):
+    subprocess.run(args,check=True)
+
+with TemporaryDirectory() as directory:
+    temp=Path(directory)
+    tone=temp/'tone.mp3'
+    movie=temp/'fixture.mp4'
+    offline=temp/'preview.html'
+    run('ffmpeg','-loglevel','error','-f','lavfi','-i','sine=frequency=440:duration=12','-c:a','libmp3lame','-q:a','7',str(tone))
+    run('ffmpeg','-loglevel','error','-f','lavfi','-i','testsrc2=size=320x180:rate=24:duration=4','-f','lavfi','-i','sine=frequency=220:duration=4','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','-shortest',str(movie))
+    run('python3',str(SRC/'build-offline-preview.py'),str(offline))
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
+    Thread(target=server.serve_forever,daemon=True).start()
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=CHROME,headless=True,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+        for url,key in [(f'http://127.0.0.1:{server.server_port}/music/v3/preview.html','runlu_site_language'),(offline.as_uri(),'runlu_music_v3_offline_language')]:
+            for width in (390,1280):
+                page=browser.new_page(viewport={'width':width,'height':844})
+                errors=[]
+                remote=[]
+                page.on('pageerror',lambda e:errors.append(str(e)))
+                page.on('request',lambda req:remote.append(req.url) if req.url.startswith(('http:','https:')) and not req.url.startswith('http://127.0.0.1:') else None)
+                page.goto(url)
+                page.locator('#scene').select_option('winter')
+                page.locator('#lyrics').fill('hello\nworld')
+                page.locator('#prepare').click()
+                assert page.locator('#status').inner_text()=='2 lines ready'
+                for lang,text,scene,html in [('zh','已准备 2 句歌词','冬雪静落','zh-CN'),('fr','2 lignes prêtes','Neige hivernale','fr'),('es','2 líneas listas','Nieve invernal','es'),('en','2 lines ready','Winter snow','en')]:
+                    page.locator('#language').select_option(lang)
+                    assert page.locator('#status').inner_text()==text
+                    assert page.locator('#scene option:checked').inner_text()==scene
+                    assert page.locator('html').get_attribute('lang')==html
+                    assert page.locator('#scene').input_value()=='winter'
+                page.locator('#traditional').click()
+                assert page.locator('#status').inner_text()=='已準備 2 句歌詞'
+                assert page.locator('#scene option:checked').inner_text()=='冬雪靜落'
+                assert page.locator('#language').input_value()==''
+                assert page.evaluate('(key)=>localStorage.getItem(key)',key)=='en'
+                page.reload()
+                assert page.locator('html').get_attribute('lang')=='zh-Hant'
+                page.locator('#language').select_option('en')
+                assert page.locator('html').get_attribute('lang')=='en'
+                assert page.evaluate("localStorage.getItem('runlu_music_v3_traditional')") is None
+                page.locator('#file').set_input_files({'name':'bad.txt','mimeType':'text/plain','buffer':b'no'})
+                assert '50 MiB' in page.locator('#status').inner_text()
+                page.locator('#language').select_option('fr')
+                assert page.locator('#status').inner_text()=='Sélectionnez un MP3 de 50 Mio maximum'
+                page.locator('#file').set_input_files(str(tone))
+                page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
+                page.evaluate("document.querySelector('audio').play()")
+                page.wait_for_function("document.querySelector('audio').currentTime > 0.3")
+                before=page.evaluate("({t:document.querySelector('audio').currentTime,src:document.querySelector('audio').src})")
+                page.locator('#scene').select_option('winter')
+                page.locator('#traditional').click()
+                assert page.locator('#playback-status').inner_text()=='音訊播放中'
+                assert page.locator('#scene').input_value()=='winter'
+                after=page.evaluate("({t:document.querySelector('audio').currentTime,src:document.querySelector('audio').src,paused:document.querySelector('audio').paused})")
+                assert after['t']>=before['t'] and after['src']==before['src'] and not after['paused'],(before,after)
+                # Verify moving actual pixels, not merely a changed label.
+                page.wait_for_timeout(250)
+                image=page.locator('canvas').evaluate('(c)=>c.toDataURL()')
+                page.wait_for_function("(prev)=>document.querySelector('canvas').toDataURL()!==prev",arg=image)
+                for mode in ('waves','particles','landscape','spring','summer','autumn','winter','cosmos'):
+                    page.locator('#scene').select_option(mode)
+                    assert page.locator('#scene').input_value()==mode
+                # Mark two lyric lines while playing; estimated timeline must display on seek.
+                page.locator('#lyrics').fill('hello\nworld')
+                page.locator('#prepare').click()
+                page.locator('#mark').click()
+                page.wait_for_timeout(150)
+                page.locator('#mark').click()
+                page.locator('#finish').click()
+                assert page.locator('#status').inner_text()=='預估時間軸已產生'
+                page.wait_for_function("document.querySelector('#cue').textContent==='world'")
+                page.locator('#movie').set_input_files(str(movie))
+                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
+                page.evaluate("document.querySelector('video').play()")
+                page.wait_for_function("document.querySelector('video').currentTime>0.2")
+                assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('video').muted")
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                assert not errors,errors
+                assert not remote,remote
+                page.close()
+                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks, original-audio MP4, layout, no external requests',flush=True)
+        browser.close()
+    server.shutdown()

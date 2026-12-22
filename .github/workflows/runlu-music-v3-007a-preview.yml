@@ -1,0 +1,40 @@
+name: RUNLU V3 independent preview checks
+on:
+  push:
+    branches: [feature/rms-v3-007a-independent-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  module-tests:
+    if: github.ref == 'refs/heads/feature/rms-v3-007a-independent-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and module tests
+        run: |
+          for f in music/v3/*.mjs; do node --check "$f" || exit 1; done
+          node --test music/v3/*.test.mjs
+      - name: Build single-file preview
+        run: python3 music/v3/build-offline-preview.py "$RUNNER_TEMP/RMS-V3-007A.html" --commit "$GITHUB_SHA"
+  browser-smoke:
+    if: github.ref == 'refs/heads/feature/rms-v3-007a-independent-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check installed browser and media tools
+        run: |
+          command -v google-chrome || command -v chromium
+          ffmpeg -version
+      - name: Install pinned browser test client (no browser download)
+        run: python -m pip install playwright==1.52.0
+      - name: Real Chromium smoke test with synthetic local media
+        run: python music/v3/browser-smoke.py
