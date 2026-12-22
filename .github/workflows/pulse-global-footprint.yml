@@ -25,4 +25,4 @@ jobs:
           test -f .github/internal/pulse/global-footprint/page.html.template
       - run: |
           for file in .github/internal/pulse/global-footprint/*.mjs; do node --check "$file"; done
-          node --test .github/internal/pulse/global-footprint/test.mjs
+          node --test .github/internal/pulse/global-footprint/test.mjs .github/internal/pulse/global-footprint/legacy-lifetime.test.mjs
