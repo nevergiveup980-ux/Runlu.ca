@@ -1,0 +1,22 @@
+name: GEO Frontiers five-language offline preview
+on:
+  pull_request:
+    paths:
+      - 'geo/**'
+      - '.github/workflows/geo-frontiers-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test geo/test_core_language_compatibility.mjs
+      - run: python3 geo/test_frontiers_five_language_preview.py
+      - run: python3 geo/build_frontiers_five_language_preview.py --output /tmp/runlu-frontiers-five-language.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runlu-frontiers-five-language-offline
+          path: /tmp/runlu-frontiers-five-language.html
+          retention-days: 3
