@@ -8,13 +8,27 @@
 <link rel="stylesheet" href="styles.css?v=20261002-sage">
 <link rel="canonical" href="https://runlu.ca/read.html">
   <link rel="stylesheet" href="runlu-sage.css?v=20261002" />
+<style>
+.read-mode .dual-hero{min-height:0;padding-bottom:4vh}
+.read-jump{max-width:1180px;margin:auto;padding:0 6vw 32px;display:flex;flex-wrap:wrap;gap:8px}
+.read-jump a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #829981;border-radius:8px;color:#294d35;font-weight:600;text-decoration:none}
+.read-jump a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.read-category{scroll-margin-top:100px}
+.read-category>h2{max-width:1180px;margin:0 auto;padding:10px 6vw 14px;font:600 1.5rem/1.3 Inter,"Noto Sans SC",sans-serif;color:#294d35}
+.read-mode .read-category .dual-grid{padding-bottom:40px;gap:0 24px}
+.read-mode .read-category .dual-card{min-height:0;padding:22px 8px 24px}
+.read-category .dual-card h3{font-size:clamp(1.5rem,3vw,2.35rem);line-height:1.15;margin:10px 0 10px;font-weight:400;overflow-wrap:anywhere}
+.read-category .dual-card p{margin:0;line-height:1.55}
+.read-category .dual-arrow{margin-top:12px}
+@media(max-width:700px){.read-jump,.read-category>h2{padding-left:20px;padding-right:20px}.read-mode .read-category .dual-card{padding:18px 2px}.read-mode .read-category .dual-grid{padding-bottom:26px}}
+</style>
 </head>
 <body class="dual-shell read-mode">
 <header class="dual-top">
-<a class="dual-brand" href="index.html">RUNLU</a>
+<a class="dual-brand" href="index.html" aria-label="RUNLU home">RUNLU</a>
 <nav class="dual-switch" aria-label="RUNLU worlds">
-<a href="read.html" aria-current="page">READ</a>
-<a href="build.html">BUILD</a>
+<a href="read.html" aria-current="page" data-en="READ" data-zh="阅读" data-fr="LIRE" data-es="LEER">READ</a>
+<a href="build.html" data-en="BUILD" data-zh="创造" data-fr="CRÉER" data-es="CREAR">BUILD</a>
 </nav>
 <select class="lang-toggle language-select" data-runlu-language-select aria-label="Choose site language">
 <option value="en">English</option>
@@ -29,38 +43,44 @@
 <h1 data-en="Books, stories, and a wider view." data-zh="书、故事，以及更远一点的目光。" data-fr="Livres, histoires et un regard plus large." data-es="Libros, historias y una mirada más amplia.">Books, stories, and a wider view.</h1>
 <p class="dual-lead" data-en="A quieter room for reading. No rush, no sales pressure — just work meant to be entered slowly." data-zh="一个更安静的阅读空间。不催促，不推销，只留下值得慢慢进入的文字与思考。" data-fr="Un espace plus calme pour lire. Sans hâte ni pression commerciale — seulement des œuvres à découvrir lentement." data-es="Un espacio más tranquilo para leer. Sin prisa ni presión comercial: solo obras para entrar en ellas despacio.">A quieter room for reading. No rush, no sales pressure — just work meant to be entered slowly.</p>
 </section>
-<section class="dual-grid">
-<a class="dual-card" href="truth-and-lies.html"><small data-en="RUNLU PUBLISHING · TWO BOOKS" data-zh="润庐出版 · 双书主题" data-fr="ÉDITIONS RUNLU · DEUX LIVRES" data-es="EDITORIAL RUNLU · DOS LIBROS">RUNLU PUBLISHING · TWO BOOKS</small><h2 data-en="Truth &amp; Lies" data-zh="真相与谎言" data-fr="Vérité et mensonges" data-es="Verdad y mentiras">Truth &amp; Lies</h2><p data-en="Two independent Chinese novels. Two ways to question what we call the truth." data-zh="两部独立的中文小说，两种对真相的追问。" data-fr="Deux romans chinois indépendants, deux façons d'interroger la vérité." data-es="Dos novelas chinas independientes, dos formas de cuestionar la verdad.">Two independent Chinese novels. Two ways to question what we call the truth.</p><span class="dual-arrow">→</span></a>
-
-<a class="dual-card" href="chronicle.html"><small  data-en="LIFE &amp; MILESTONES" data-zh="生活与里程碑" data-fr="VIE ET ÉTAPES" data-es="VIDA E HITOS">LIFE &amp; MILESTONES</small><h2  data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</h2><p  data-en="The moments that shaped RUNLU, including the first snowfall and our latest long weekend." data-zh="记录润庐生长的时刻，包括第一场雪与最新的长周末纪事。" data-fr="Les moments qui façonnent RUNLU, dont la première neige et notre dernier long week-end." data-es="Los momentos que dieron forma a RUNLU, incluida la primera nevada y nuestro último fin de semana largo.">The moments that shaped RUNLU, including the first snowfall and our latest long weekend.</p><span class="dual-arrow">→</span></a>
-<a class="dual-card" href="book/">
+<nav class="read-jump" aria-label="Reading categories"><a href="#literature" data-en="Literature &amp; reflection" data-zh="文学与哲思" data-fr="Littérature et réflexion" data-es="Literatura y reflexión">Literature &amp; reflection</a><a href="#knowledge" data-en="Knowledge &amp; discovery" data-zh="知识与探索" data-fr="Connaissance et découverte" data-es="Conocimiento y descubrimiento">Knowledge &amp; discovery</a><a href="#life" data-en="Life &amp; wellbeing" data-zh="生活与身心" data-fr="Vie et bien-être" data-es="Vida y bienestar">Life &amp; wellbeing</a></nav>
+<section class="read-category" id="literature" aria-labelledby="read-literature"><h2 id="read-literature" data-en="Literature &amp; reflection" data-zh="文学与哲思" data-fr="Littérature et réflexion" data-es="Literatura y reflexión">Literature &amp; reflection</h2><div class="dual-grid"><a class="dual-card" href="book/">
 <small data-en="LIBRARY" data-zh="书架" data-fr="BIBLIOTHÈQUE" data-es="BIBLIOTECA">LIBRARY</small>
-<h2 data-en="Books" data-zh="书籍" data-fr="Livres" data-es="Libros">Books</h2>
+<h3 data-en="Books" data-zh="书籍" data-fr="Livres" data-es="Libros">Books</h3>
 <p data-en="Published work, completed manuscripts, and long-form worlds still unfolding." data-zh="已经出版、已经完成，以及仍在生长中的长篇作品。" data-fr="Œuvres publiées, manuscrits achevés et univers au long cours encore en devenir." data-es="Obras publicadas, manuscritos terminados y mundos de largo aliento aún en desarrollo.">Published work, completed manuscripts, and long-form worlds still unfolding.</p>
 <span class="dual-arrow">→</span>
 </a>
-<a class="dual-card" href="poetry.html"><small>RUNLU POETRY</small><h2 data-en="Poetry" data-zh="润庐诗苑" data-fr="Poésie" data-es="Poesía">Poetry</h2><p data-en="Original poetry on life, memory, nature and the quiet work of growing from within." data-zh="以诗记录生命、岁月、山河与内心的耕耘。" data-fr="Poésie originale sur la vie, la mémoire, la nature et la croissance intérieure." data-es="Poesía original sobre la vida, la memoria, la naturaleza y el crecimiento interior.">Original poetry on life, memory, nature and the quiet work of growing from within.</p><span class="dual-arrow">→</span></a>
+<a class="dual-card" href="truth-and-lies.html"><small data-en="RUNLU PUBLISHING · TWO BOOKS" data-zh="润庐出版 · 双书主题" data-fr="ÉDITIONS RUNLU · DEUX LIVRES" data-es="EDITORIAL RUNLU · DOS LIBROS">RUNLU PUBLISHING · TWO BOOKS</small><h3 data-en="Truth &amp; Lies" data-zh="真相与谎言" data-fr="Vérité et mensonges" data-es="Verdad y mentiras">Truth &amp; Lies</h3><p data-en="Two independent Chinese novels. Two ways to question what we call the truth." data-zh="两部独立的中文小说，两种对真相的追问。" data-fr="Deux romans chinois indépendants, deux façons d'interroger la vérité." data-es="Dos novelas chinas independientes, dos formas de cuestionar la verdad.">Two independent Chinese novels. Two ways to question what we call the truth.</p><span class="dual-arrow">→</span></a>
 <a class="dual-card" href="notes.html">
 <small data-en="LIFE & WORK" data-zh="生活与工作" data-fr="VIE & TRAVAIL" data-es="VIDA Y TRABAJO">LIFE & WORK</small>
-<h2 data-en="Stories" data-zh="故事" data-fr="Histoires" data-es="Historias">Stories</h2>
+<h3 data-en="Stories" data-zh="故事" data-fr="Histoires" data-es="Historias">Stories</h3>
 <p data-en="Life, work, creation, and time — observed carefully and kept without noise." data-zh="关于生活、工作、创造与时间——认真观察，安静留下。" data-fr="La vie, le travail, la création et le temps — observés avec soin, sans bruit." data-es="Vida, trabajo, creación y tiempo, observados con cuidado y sin ruido.">Life, work, creation, and time — observed carefully and kept without noise.</p>
 <span class="dual-arrow">→</span>
 </a>
+<a class="dual-card" href="short-fiction.html"><h3 data-en="Short fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short fiction</h3><p data-en="Original short fiction and imagined lives." data-zh="原创短篇小说与虚构人生。" data-fr="Des fictions originales et des vies imaginées." data-es="Relatos originales y vidas imaginadas.">Original short fiction and imagined lives.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="poetry.html"><small>RUNLU POETRY</small><h3 data-en="Poetry" data-zh="润庐诗苑" data-fr="Poésie" data-es="Poesía">Poetry</h3><p data-en="Original poetry on life, memory, nature and the quiet work of growing from within." data-zh="以诗记录生命、岁月、山河与内心的耕耘。" data-fr="Poésie originale sur la vie, la mémoire, la nature et la croissance intérieure." data-es="Poesía original sobre la vida, la memoria, la naturaleza y el crecimiento interior.">Original poetry on life, memory, nature and the quiet work of growing from within.</p><span class="dual-arrow">→</span></a>
+<a class="dual-card" href="workplace-literature.html"><h3 data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</h3><p data-en="Reflections on work, change and everyday life." data-zh="关于工作、变化与日常人生的思考。" data-fr="Réflexions sur le travail, le changement et la vie quotidienne." data-es="Reflexiones sobre el trabajo, el cambio y la vida cotidiana.">Reflections on work, change and everyday life.</p><span class="dual-arrow" aria-hidden="true">→</span></a></div></section>
+<section class="read-category" id="knowledge" aria-labelledby="read-knowledge"><h2 id="read-knowledge" data-en="Knowledge &amp; discovery" data-zh="知识与探索" data-fr="Connaissance et découverte" data-es="Conocimiento y descubrimiento">Knowledge &amp; discovery</h2><div class="dual-grid"><a class="dual-card" href="knowledge/"><h3 data-en="Knowledge" data-zh="知识库" data-fr="Connaissances" data-es="Conocimiento">Knowledge</h3><p data-en="Practical knowledge for everyday questions." data-zh="用实用知识理解日常问题。" data-fr="Des connaissances pratiques pour les questions du quotidien." data-es="Conocimientos prácticos para preguntas cotidianas.">Practical knowledge for everyday questions.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
 <a class="dual-card" href="frontiers.html">
 <small>RUNLU VIEW</small>
-<h2 data-en="View" data-zh="视野" data-fr="Regards" data-es="Mirada">View</h2>
+<h3 data-en="View" data-zh="视野" data-fr="Regards" data-es="Mirada">View</h3>
 <p data-en="Ideas and observations beyond the immediate workbench." data-zh="离开手边的工作台，看看更远处正在发生什么。" data-fr="Idées et observations au-delà de l'atelier immédiat." data-es="Ideas y observaciones más allá de la mesa de trabajo.">Ideas and observations beyond the immediate workbench.</p>
 <span class="dual-arrow">→</span>
 </a>
+<a class="dual-card" href="everyday-research/"><h3 data-en="Everyday Research" data-zh="生活研究所" data-fr="Études du quotidien" data-es="Estudios cotidianos">Everyday Research</h3><p data-en="A closer look at ordinary things and experiences." data-zh="细看日常事物与体验。" data-fr="Un regard attentif sur les choses et les expériences ordinaires." data-es="Una mirada atenta a las cosas y experiencias cotidianas.">A closer look at ordinary things and experiences.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="guanshi.html"><h3 data-en="Foresight" data-zh="观势" data-fr="Prospective" data-es="Prospectiva">Foresight</h3><p data-en="Explore patterns of change and ways of thinking about the future." data-zh="探索变化的规律与思考未来的方式。" data-fr="Explorer les dynamiques du changement et les manières de penser l’avenir." data-es="Explorar los patrones de cambio y las formas de pensar el futuro.">Explore patterns of change and ways of thinking about the future.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
 <a class="dual-card" href="lab.html">
 <small data-en="INQUIRY" data-zh="探索" data-fr="RECHERCHE" data-es="EXPLORACIÓN">INQUIRY</small>
-<h2 data-en="Research" data-zh="研究" data-fr="Recherche" data-es="Investigación">Research</h2>
+<h3 data-en="Research" data-zh="研究" data-fr="Recherche" data-es="Investigación">Research</h3>
 <p data-en="Questions worth staying with longer than a headline." data-zh="那些值得比一条标题多停留一会儿的问题。" data-fr="Des questions qui méritent plus de temps qu'un simple titre." data-es="Preguntas que merecen más tiempo que un titular.">Questions worth staying with longer than a headline.</p>
 <span class="dual-arrow">→</span>
-</a>
-</section>
+</a></div></section>
+<section class="read-category" id="life" aria-labelledby="read-life"><h2 id="read-life" data-en="Life &amp; wellbeing" data-zh="生活与身心" data-fr="Vie et bien-être" data-es="Vida y bienestar">Life &amp; wellbeing</h2><div class="dual-grid"><a class="dual-card" href="wellness.html"><h3 data-en="Wellness" data-zh="养生" data-fr="Bien-être" data-es="Bienestar">Wellness</h3><p data-en="Explore the RUNLU Wellness series and its archives." data-zh="探索润庐养生系列与历史归档。" data-fr="Découvrir la série RUNLU Bien-être et ses archives." data-es="Descubre la serie RUNLU Bienestar y sus archivos.">Explore the RUNLU Wellness series and its archives.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="health.html"><h3 data-en="Health" data-zh="健康" data-fr="Santé" data-es="Salud">Health</h3><p data-en="Health perspectives and small everyday practices." data-zh="健康视角与日常小实践。" data-fr="Des perspectives sur la santé et des pratiques du quotidien." data-es="Perspectivas de salud y pequeñas prácticas cotidianas.">Health perspectives and small everyday practices.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="chronicle.html"><small  data-en="LIFE &amp; MILESTONES" data-zh="生活与里程碑" data-fr="VIE ET ÉTAPES" data-es="VIDA E HITOS">LIFE &amp; MILESTONES</small><h3  data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</h3><p  data-en="The moments that shaped RUNLU, including the first snowfall and our latest long weekend." data-zh="记录润庐生长的时刻，包括第一场雪与最新的长周末纪事。" data-fr="Les moments qui façonnent RUNLU, dont la première neige et notre dernier long week-end." data-es="Los momentos que dieron forma a RUNLU, incluida la primera nevada y nuestro último fin de semana largo.">The moments that shaped RUNLU, including the first snowfall and our latest long weekend.</p><span class="dual-arrow">→</span></a>
+<a class="dual-card" href="our-canadian-years.html"><h3 data-en="Our Canadian Years" data-zh="我们的加拿大岁月" data-fr="Nos années canadiennes" data-es="Nuestros años en Canadá">Our Canadian Years</h3><p data-en="Memories and stories from life in Canada." data-zh="加拿大生活中的记忆与故事。" data-fr="Souvenirs et récits de la vie au Canada." data-es="Recuerdos e historias de la vida en Canadá.">Memories and stories from life in Canada.</p><span class="dual-arrow" aria-hidden="true">→</span></a></div></section>
 </main>
-<footer class="dual-footer">RUNLU · READ</footer>
+<footer class="dual-footer">RUNLU · <a href="index.html#home-directory" data-en="Explore RUNLU" data-zh="探索润庐" data-fr="Explorer RUNLU" data-es="Explora RUNLU">Explore RUNLU</a></footer>
 <script src="runlu-language.js?v=2.2">
 </script>
 </body>
