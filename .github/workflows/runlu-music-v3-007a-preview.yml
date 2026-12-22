@@ -30,10 +30,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check installed browser and media tools
+      - name: Check installed browser
         run: |
           command -v google-chrome || command -v chromium
-          ffmpeg -version
       - name: Install pinned browser test client (no browser download)
         run: python -m pip install playwright==1.52.0
       - name: Real Chromium smoke test with synthetic local media

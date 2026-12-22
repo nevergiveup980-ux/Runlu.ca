@@ -17,11 +17,13 @@ def run(*args):
 
 with TemporaryDirectory() as directory:
     temp=Path(directory)
-    tone=temp/'tone.mp3'
-    movie=temp/'fixture.mp4'
+    tone=SRC/'fixtures/synthetic-tone.mp3'
+    movie=SRC/'fixtures/synthetic-movie.mp4'
+    # Fixed, locally generated synthetic fixtures; verify bytes before playback.
+    import hashlib
+    assert hashlib.sha256(tone.read_bytes()).hexdigest()=='e4cf592afe0349da7f14e8120b087af7b0b6a0b5f916cd30ac48ef9ec15c6460'
+    assert hashlib.sha256(movie.read_bytes()).hexdigest()=='5ae6a718e2f7baadafcda3dc0989e63f3736e9167aed7da58bbf09a5fb5843b2'
     offline=temp/'preview.html'
-    run('ffmpeg','-loglevel','error','-f','lavfi','-i','sine=frequency=440:duration=12','-c:a','libmp3lame','-q:a','7',str(tone))
-    run('ffmpeg','-loglevel','error','-f','lavfi','-i','testsrc2=size=320x180:rate=24:duration=4','-f','lavfi','-i','sine=frequency=220:duration=4','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','-shortest',str(movie))
     run('python3',str(SRC/'build-offline-preview.py'),str(offline))
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
     Thread(target=server.serve_forever,daemon=True).start()
