@@ -1,0 +1,106 @@
+{
+  "version": "VSE-001A2",
+  "status": "six-video-metadata-complete",
+  "scope": "Six evidenced VideoObjects across four pages; video indexing eligibility and actual GSC affected URLs remain unverified.",
+  "videos": [
+    {
+      "page": "notes/the-snow-that-came-before-christmas.html",
+      "video": "christmas-front",
+      "name": "Winter Solstice 2026 — Clearing the front steps and walkway",
+      "description": "Original home-camera footage of clearing the snowy front steps and walkway in Calgary on the winter solstice.",
+      "thumbnailUrl": "https://runlu.ca/notes/media/christmas-2026/front-steps-poster.webp",
+      "uploadDate": "2026-12-21",
+      "duration": "PT44.333S",
+      "contentUrl": "https://runlu.ca/notes/media/christmas-2026/front-steps.mp4"
+    },
+    {
+      "page": "notes/the-snow-that-came-before-christmas.html",
+      "video": "christmas-driveway",
+      "name": "Winter Solstice 2026 — Clearing the driveway",
+      "description": "Original home-camera footage of clearing the snowy driveway in Calgary on December 21, 2026.",
+      "thumbnailUrl": "https://runlu.ca/notes/media/christmas-2026/driveway-poster.webp",
+      "uploadDate": "2026-12-21",
+      "duration": "PT31S",
+      "contentUrl": "https://runlu.ca/notes/media/christmas-2026/driveway.mp4"
+    },
+    {
+      "page": "book/the-glass-throne.html",
+      "video": "glass-throne-teaser",
+      "name": "The Email — THE GLASS THRONE teaser",
+      "description": "The original English-language teaser for RUNLU’s corporate suspense novel THE GLASS THRONE.",
+      "thumbnailUrl": "https://runlu.ca/assets/books/the-glass-throne-teaser-poster.webp",
+      "uploadDate": "2026-12-06",
+      "contentUrl": "https://media.runlu.ca/videos/2026/The_Email_Teaser_EN_iPhone.mp4"
+    },
+    {
+      "page": "notes/one-trip-then-another.html",
+      "video": "one-trip-then-another",
+      "name": "One Trip, Then Another",
+      "description": "Original backyard footage of a squirrel carrying food before winter in Calgary, accompanying a RUNLU Stories reflection on preparation and patience.",
+      "thumbnailUrl": "https://runlu.ca/assets/video-seo/one-trip-then-another-poster.webp",
+      "uploadDate": "2026-09-13",
+      "duration": "PT1M28.977S",
+      "contentUrl": "https://media.runlu.ca/videos/2026/one-trip-then-another.mp4"
+    },
+    {
+      "page": "music/videos/index.html",
+      "video": "half-a-life-of-storms",
+      "name": "半生风雨，余岁耕春 — Half a Life of Storms",
+      "description": "Original Mandarin folk-rock lyric music video from RUNLU Music Studio, reflecting on life, migration, work, family and renewed dreams.",
+      "thumbnailUrl": "https://runlu.ca/assets/video-seo/half-a-life-of-storms-poster.webp",
+      "uploadDate": "2026-12-18",
+      "duration": "PT4M52.667S",
+      "contentUrl": "https://media.runlu.ca/videos/2026/half-a-life-of-storms-lyric-mv-v1-1.mp4"
+    },
+    {
+      "page": "music/videos/index.html",
+      "video": "still-seasons-left-to-sow",
+      "name": "Still Seasons Left to Sow",
+      "description": "Original English lyric music video from RUNLU Music Studio, a deep gravel-voice edition about resilience and the seasons still left to sow.",
+      "thumbnailUrl": "https://runlu.ca/assets/video-seo/still-seasons-left-to-sow-poster.webp",
+      "uploadDate": "2026-12-18",
+      "duration": "PT4M50.625S",
+      "contentUrl": "https://media.runlu.ca/videos/2026/still-seasons-left-to-sow-lyric-mv-v2.mp4"
+    }
+  ],
+  "pending": [],
+  "evidence": {
+    "christmas": "PR #666 public assets; frame times 6s and 9s, exact encoded dimensions and durations. Original video bytes unchanged.",
+    "glass": "PR #572 67caa5a0ccf49f5a579af5d80ac046bcf5eae18f published teaser 2026-12-06; repository poster blob d892525ec5cbdbdf5f9d8e1b8b34461b5e12d990. Duration omitted pending probe.",
+    "squirrel": "2026-09-13 R2 source connected in c8bcc50d161a9ea96dfe34822a90ccd1ac5b99f3; Stories index 034a091c4cb03dab89450ab5d0deda944aafbb9a; sitemap 63348e570ef65c9215f036fedae70955f55aa6b6. Public source verified at the first commit.",
+    "policy": "https://developers.google.com/search/docs/appearance/video; https://developers.google.com/search/docs/appearance/structured-data/video; supplemental video pages may not qualify for video results. GSC affected URL list not verified.",
+    "music": "2026-12-18 release PR #638 commit 9b5060a16f0d31c0b3c265d211926fd572fe77e0; English release a90c4d8aa77d81fd9c922de636fb41fcc8fbc5fd.",
+    "a2_media": [
+      {
+        "video": "one-trip-then-another",
+        "source_sha256": "c0ea038d814c59e7ab82ab226576958d3cd9d28866e739563f7aac08c5c396da",
+        "source_bytes": 13701385,
+        "width": 854,
+        "height": 480,
+        "frame_seconds": 83,
+        "poster_sha256": "c9457de389ac73f12d42d3bbc97e30f9e5a942f6909260f95141f82410de1124",
+        "poster_bytes": 54622
+      },
+      {
+        "video": "half-a-life-of-storms",
+        "source_sha256": "8d09b52cd43bcb5a2377ed1cf43c15d0f7503d43f9a52c9a6301347f4f8d0fb5",
+        "source_bytes": 66277615,
+        "width": 1920,
+        "height": 1080,
+        "frame_seconds": 5,
+        "poster_sha256": "bed99de24fdee33e444914844e4bd4c3e40643a24ebbaeeeea31f33d4e557eed",
+        "poster_bytes": 46546
+      },
+      {
+        "video": "still-seasons-left-to-sow",
+        "source_sha256": "e2340c568fbac2b10961a39faa076c53d5e840d497b786721d2eef88811b1f90",
+        "source_bytes": 57380270,
+        "width": 1920,
+        "height": 1080,
+        "frame_seconds": 5,
+        "poster_sha256": "03bdcca4a075af2ad6c483583868d51a9f673cb1bad0e9894370bac19b810584",
+        "poster_bytes": 53744
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "status": "review_only",
+  "releaseApproved": false,
+  "facts": [
+    {
+      "factId": "frontiers-directory-seasons",
+      "subject": "RUNLU Frontiers",
+      "predicate": "directory_seasons",
+      "scope": "Distinct recognized season directory link labels; not completed seasons",
+      "valueType": "count",
+      "value": 5,
+      "sourcePath": "frontiers.html",
+      "sourceUrl": "https://runlu.ca/frontiers.html",
+      "blobSha": "95693fec172d606be5003b4ccb2c9b4727aafc0f",
+      "observedOn": "2026-12-21",
+      "method": "HTML data-en season link labels",
+      "limitations": "Repository observation only; not independently verified in production.",
+      "reviewStatus": "pending",
+      "releaseApproved": false,
+      "runtimeVerified": false
+    },
+    {
+      "factId": "about-language-options",
+      "subject": "About RUNLU",
+      "predicate": "language_options",
+      "scope": "Recognized page option values; not translation completeness",
+      "valueType": "languages",
+      "value": [
+        "en",
+        "es",
+        "fr",
+        "zh-Hans"
+      ],
+      "sourcePath": "about-runlu.html",
+      "sourceUrl": "https://runlu.ca/about-runlu.html",
+      "blobSha": "555fcd1d68252635014a9a27ee587f5ee6d69149",
+      "observedOn": "2026-12-21",
+      "method": "HTML option values",
+      "limitations": "Repository observation only; not independently verified in production.",
+      "reviewStatus": "pending",
+      "releaseApproved": false,
+      "runtimeVerified": false
+    },
+    {
+      "factId": "llms-review-label",
+      "subject": "RUNLU llms.txt",
+      "predicate": "declared_review_date",
+      "scope": "Declared date label, not proof of factual freshness",
+      "valueType": "text",
+      "value": "2026-10-21",
+      "sourcePath": "llms.txt",
+      "sourceUrl": "https://runlu.ca/llms.txt",
+      "blobSha": "b2d999b416dda50d485e3f5a85a928eba5611de7",
+      "observedOn": "2026-12-21",
+      "method": "Exact review date line",
+      "limitations": "Repository observation only; not independently verified in production.",
+      "reviewStatus": "pending",
+      "releaseApproved": false,
+      "runtimeVerified": false
+    },
+    {
+      "factId": "registry-public-assets",
+      "subject": "RUNLU GEO",
+      "predicate": "eligible_registered_assets",
+      "scope": "Distinct eligible public asset IDs; not all site content",
+      "valueType": "count",
+      "value": 19,
+      "sourcePath": "geo/registry.json",
+      "sourceUrl": "https://runlu.ca/geo/registry.json",
+      "blobSha": "3c24bedeaef88c61ecf867d349a84bf6e1e33d57",
+      "observedOn": "2026-12-21",
+      "method": "JSON eligible asset IDs",
+      "limitations": "Repository observation only; not independently verified in production.",
+      "reviewStatus": "pending",
+      "releaseApproved": false,
+      "runtimeVerified": false
+    }
+  ]
+}
