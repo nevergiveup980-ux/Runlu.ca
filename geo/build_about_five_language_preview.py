@@ -25,7 +25,8 @@ def build(root=ROOT):
     source=source.replace('</head>','<style>'+css.replace('</style','<\\/style')+'</style></head>',1)
     source=re.sub(r'(<a\b[^>]*?)\s+href="([^"]*)"',lambda m:m[1]+' data-original-href="'+html.escape(m[2],quote=True)+'" href="#"',source,flags=re.I)
     source=re.sub(r'(<(?:img|source)\b[^>]*?)\s+(?:src|srcset)="[^"]*"','\\1',source,flags=re.I)
-    source=source.replace('<body>','<body><aside style="padding:12px;text-align:center;background:#eee;color:#222">OFFLINE REVIEW · 五語候選預覽 · Links disabled</aside>',1)
+    source,n=re.subn(r'(<body\b[^>]*>)',lambda m:m[0]+'<aside style="padding:12px;text-align:center;background:#eee;color:#222">OFFLINE REVIEW · 五語候選預覽 · Links disabled</aside>',source,count=1,flags=re.I)
+    if n!=1: raise ValueError('preview banner insertion failed')
     module=(root/'geo/core-language-compatibility.mjs').read_text().replace('export ','')
     script=module+"""
 const select=document.querySelector('[data-runlu-language-select]');
