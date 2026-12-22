@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "status": "review_only",
+  "releaseApproved": false,
+  "facts": [
+    {
+      "factId": "stories-numbered-labels",
+      "subject": "RUNLU Stories",
+      "predicate": "directory_marker_count",
+      "scope": "Distinct numbered STORY labels; excludes philosophy series",
+      "valueType": "count",
+      "value": 22,
+      "sourcePath": "notes.html",
+      "sourceUrl": "https://runlu.ca/notes.html",
+      "blobSha": "376cb81bfc4c6cdd79893736ed7b1d523d4ee8d7",
+      "observedOn": "2026-12-21",
+      "method": "Distinct regex capture: data-en=\"STORY (\\d+)(?: · VIDEO \\d+)?\"",
+      "limitations": "Static repository marker count only; linked pages, runtime rendering and completeness not independently verified.",
+      "reviewStatus": "pending",
+      "releaseApproved": false,
+      "runtimeVerified": false
+    },
+    {
+      "factId": "stories-philosophy-labels",
+      "subject": "RUNLU Stories",
+      "predicate": "directory_marker_count",
+      "scope": "Distinct PHILOSOPHY numbered labels",
+      "valueType": "count",
+      "value": 12,
+      "sourcePath": "notes.html",
+      "sourceUrl": "https://runlu.ca/notes.html",
+      "blobSha": "376cb81bfc4c6cdd79893736ed7b1d523d4ee8d7",
+      "observedOn": "2026-12-21",
+      "method": "Distinct regex capture: data-en=\"PHILOSOPHY · (\\d+)\"",
+      "limitations": "Static repository marker count only; linked pages, runtime rendering and completeness not independently verified.",
+      "reviewStatus": "pending",
+      "releaseApproved": false,
+      "runtimeVerified": false
+    }
+  ]
+}
