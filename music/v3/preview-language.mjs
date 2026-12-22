@@ -1,8 +1,107 @@
-const names={en:['Golden waves','Starlight','Landscape','Spring rain','Summer fireflies','Autumn leaves','Winter snow','Cosmos'],zh:['金色音浪','星河流光','山水之间','春雨绵绵','夏夜流萤','秋叶飘零','冬雪静落','宇宙回响'],'zh-Hant':['金色音浪','星河流光','山水之間','春雨綿綿','夏夜流螢','秋葉飄零','冬雪靜落','宇宙迴響'],fr:['Ondes dorées','Lumière des étoiles','Paysage','Pluie printanière','Lucioles','Feuilles automnales','Neige hivernale','Cosmos'],es:['Ondas doradas','Luz estelar','Paisaje','Lluvia primaveral','Luciérnagas','Hojas otoñales','Nieve invernal','Cosmos']};
-const scene=document.getElementById('scene'),button=document.getElementById('traditional');
-function apply(lang){[...scene.options].forEach((o,i)=>o.textContent=names[lang]?.[i]??names.en[i]);button.setAttribute('aria-pressed',String(lang==='zh-Hant'));}
-window.addEventListener('runlu:languagechange',e=>apply(e.detail.language));
-button.addEventListener('click',()=>{document.documentElement.lang='zh-Hant';document.querySelectorAll('[data-zh-hant]').forEach(e=>e.textContent=e.getAttribute('data-zh-hant'));apply('zh-Hant');});
-document.getElementById('language').addEventListener('change',()=>apply(window.RUNLULanguage.get()));
-window.addEventListener('DOMContentLoaded',()=>apply(window.RUNLULanguage.get()),{once:true});
-apply(window.RUNLULanguage.get());
+// Five-language V3-only presentation. Never change the shared site's four-language contract.
+export const languages=Object.freeze(['en','zh','zh-Hant','fr','es']);
+export const preferenceKey='runlu_music_v3_traditional';
+const rows={
+ ambient:['Ambient visuals','环境动画','環境動畫','Animation ambiante','Animación ambiental'],
+ mp3:['Select MP3 up to 50 MiB','请选择不超过 50 MiB 的 MP3','請選擇不超過 50 MiB 的 MP3','Sélectionnez un MP3 de 50 Mio maximum','Selecciona un MP3 de hasta 50 MiB'],
+ spectrum:['Live spectrum enabled','真实频谱已开启','真實頻譜已開啟','Spectre réel activé','Espectro real activado'],
+ ready:['{n} lines ready','已准备 {n} 句歌词','已準備 {n} 句歌詞','{n} lignes prêtes','{n} líneas listas'],
+ marked:['Marked {n} / {total}','已标记 {n} / {total}','已標記 {n} / {total}','Repères : {n} / {total}','Marcas: {n} / {total}'],
+ complete:['Estimated timeline ready','预估时间轴已生成','預估時間軸已產生','Chronologie estimée prête','Cronología estimada lista'],
+ allMarked:['All lines marked','所有歌词已标记','所有歌詞已標記','Toutes les lignes sont repérées','Todas las líneas están marcadas'],
+ invalidLyrics:['Invalid lyrics','歌词无效','歌詞無效','Paroles non valides','Letra no válida'],
+ longLyrics:['Too many or long lines','歌词行数过多或单行过长','歌詞行數過多或單行過長','Trop de lignes ou lignes trop longues','Demasiadas líneas o líneas demasiado largas'],
+ invalidMark:['Invalid mark; load audio and choose a valid time','标记无效，请载入音频并选择有效时间','標記無效，請載入音訊並選擇有效時間','Repère invalide : chargez un audio et choisissez un instant valide','Marca no válida: carga un audio y elige un tiempo válido'],
+ increasing:['Marks must increase','标记时间必须递增','標記時間必須遞增','Les repères doivent être croissants','Las marcas deben ser crecientes'],
+ finishMarks:['Complete all marks first','请先完成所有歌词标记','請先完成所有歌詞標記','Terminez tous les repères','Completa primero todas las marcas'],
+ timing:['Invalid line timing','歌词时间无效','歌詞時間無效','Synchronisation non valide','Sincronización no válida'],
+ analysis:['Audio analysis unavailable','音频分析不可用','音訊分析無法使用','Analyse audio indisponible','Análisis de audio no disponible'],
+ localAudio:['Load local audio first','请先载入本地音频','請先載入本機音訊','Chargez d’abord un audio local','Carga primero un audio local'],
+ audioContext:['Audio context not running','音频分析尚未运行','音訊分析尚未執行','Le contexte audio est inactif','El contexto de audio no está activo'],
+ spectrumFail:['Could not enable live spectrum','无法开启真实频谱','無法開啟真實頻譜','Impossible d’activer le spectre réel','No se pudo activar el espectro real'],
+ mp4:['Select an MP4 up to 512 MiB','请选择不超过 512 MiB 的 MP4','請選擇不超過 512 MiB 的 MP4','Sélectionnez un MP4 de 512 Mio maximum','Selecciona un MP4 de hasta 512 MiB'],
+ videoError:['Movie playback failed','音乐电影播放失败','音樂電影播放失敗','Échec de la lecture du clip','Error al reproducir el vídeo'],
+ audioError:['Audio playback failed','音频播放失败','音訊播放失敗','Échec de la lecture audio','Error al reproducir el audio'],
+ visualError:['Visual animation unavailable','动态画面不可用','動態畫面無法使用','Animation indisponible','Animación no disponible'],
+ unknownScene:['Unknown scene','未知场景','未知場景','Scène inconnue','Escena desconocida'],
+ unknown:['Operation failed; please try again','操作失败，请重试','操作失敗，請重試','Échec de l’opération ; réessayez','La operación falló; inténtalo de nuevo'],
+ noMedia:['No media selected','尚未选择媒体','尚未選擇媒體','Aucun média sélectionné','Ningún medio seleccionado'],
+ audioLoaded:['Audio loaded','音频已载入','音訊已載入','Audio chargé','Audio cargado'],
+ movieLoaded:['Movie loaded','音乐电影已载入','音樂電影已載入','Clip chargé','Vídeo cargado'],
+ playing:['Audio playing','音频播放中','音訊播放中','Lecture audio en cours','Reproduciendo audio'],
+ moviePlaying:['Movie playing','音乐电影播放中','音樂電影播放中','Lecture du clip en cours','Reproduciendo vídeo'],
+ paused:['Paused','已暂停','已暫停','En pause','En pausa'],
+ ended:['Playback ended','播放结束','播放結束','Lecture terminée','Reproducción finalizada'],
+ language:['Choose site language','选择网站语言','選擇網站語言','Choisir la langue du site','Elegir el idioma del sitio'],
+ traditional:['Switch to Traditional Chinese','切换为繁体中文','切換為繁體中文','Passer au chinois traditionnel','Cambiar a chino tradicional'],
+ waves:['Golden waves','金色音浪','金色音浪','Ondes dorées','Ondas doradas'],
+ particles:['Starlight','星河流光','星河流光','Lumière des étoiles','Luz estelar'],
+ landscape:['Landscape','山水之间','山水之間','Paysage','Paisaje'],
+ spring:['Spring rain','春雨绵绵','春雨綿綿','Pluie printanière','Lluvia primaveral'],
+ summer:['Summer fireflies','夏夜流萤','夏夜流螢','Lucioles estivales','Luciérnagas de verano'],
+ autumn:['Autumn leaves','秋叶飘零','秋葉飄零','Feuilles automnales','Hojas otoñales'],
+ winter:['Winter snow','冬雪静落','冬雪靜落','Neige hivernale','Nieve invernal'],
+ cosmos:['Cosmos','宇宙回响','宇宙迴響','Cosmos','Cosmos']
+};
+export const messageKeys=Object.freeze(Object.keys(rows));
+export function translate(lang,key,params={}){
+ const i=languages.indexOf(lang);
+ const row=Object.hasOwn(rows,key)?rows[key]:rows.unknown;
+ return row[i<0?0:i].replace(/\{(\w+)\}/g,(_,k)=>String(params[k]??''));
+}
+const errors=new Map([
+ ['All lines marked','allMarked'],['Invalid lyrics','invalidLyrics'],['Too many or long lines','longLyrics'],
+ ['Invalid mark','invalidMark'],['Marks must increase','increasing'],['Complete all marks first','finishMarks'],
+ ['Invalid line timing','timing'],['Invalid timeline','timing'],['Invalid units','timing'],['Invalid unit','timing'],['Text mismatch','timing'],
+ ['Audio analysis unavailable','analysis'],['Only local blob audio supported','localAudio'],['Audio context not running','audioContext'],
+ ['Select an MP4 up to 512 MiB','mp4'],['Movie playback failed','videoError'],['Unknown scene','unknownScene'],['Canvas unavailable','visualError']
+]);
+export function errorKey(error,fallback='unknown'){
+ const message=error?.message;
+ return typeof message==='string'&&/^Invalid cue \d+$/.test(message)?'timing':errors.get(message)??fallback;
+}
+export function readTraditional(storage){
+ try{return storage?.getItem(preferenceKey)==='1'}catch{return false}
+}
+export function writeTraditional(storage,active){
+ try{if(active)storage?.setItem(preferenceKey,'1');else storage?.removeItem(preferenceKey);}catch{/* remain usable without storage */}
+}
+export function createPreviewLanguage({doc=document,win=window,storage}={}){
+ if(storage===undefined)try{storage=win.localStorage}catch{}
+ const scene=doc.getElementById('scene'),button=doc.getElementById('traditional'),select=doc.getElementById('language');
+ let lang='en',action={key:'ambient',params:{}},playback={key:'noMedia',params:{}};
+ const renderStatus=()=>{
+  doc.getElementById('status').textContent=translate(lang,action.key,action.params);
+  doc.getElementById('playback-status').textContent=translate(lang,playback.key,playback.params);
+ };
+ function apply(next){
+  lang=languages.includes(next)?next:'en';
+  doc.documentElement.lang=lang==='zh'?'zh-CN':lang;
+  doc.documentElement.dataset.runluLanguage=lang;
+  for(const element of doc.querySelectorAll('[data-en]')){
+   const value=element.getAttribute('data-'+(lang==='zh-Hant'?'zh-hant':lang));
+   if(value!==null)element.textContent=value;
+  }
+  for(const option of scene.options)option.textContent=translate(lang,option.value);
+  // A blank standard selection while Traditional is active allows selecting ANY of the four.
+  if(lang==='zh-Hant')select.selectedIndex=-1;else select.value=lang;
+  select.setAttribute('aria-label',translate(lang,'language'));
+  button.setAttribute('aria-label',translate(lang,'traditional'));
+  button.setAttribute('aria-pressed',String(lang==='zh-Hant'));
+  renderStatus();
+ }
+ function onShared(e){writeTraditional(storage,false);apply(e.detail.language);}
+ function onTraditional(){writeTraditional(storage,true);apply('zh-Hant');}
+ function restore(){apply(readTraditional(storage)?'zh-Hant':win.RUNLULanguage?.get()??'en');}
+ win.addEventListener('runlu:languagechange',onShared);
+ button.addEventListener('click',onTraditional);
+ // A local fallback also works if the shared engine cannot access storage.
+ select.addEventListener('change',()=>{if(languages.includes(select.value)&&select.value!=='zh-Hant'&&select.value!==lang){writeTraditional(storage,false);apply(select.value);}});
+ if(doc.readyState==='loading'||doc.readyState==='interactive')doc.addEventListener('DOMContentLoaded',restore,{once:true});
+ restore();
+ return {
+  get language(){return lang;},
+  setStatus(key,params={}){action={key,params};renderStatus();},
+  setPlayback(key,params={}){playback={key,params};renderStatus();}
+ };
+}
