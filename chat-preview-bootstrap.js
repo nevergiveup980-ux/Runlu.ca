@@ -1,5 +1,5 @@
 (()=>{"use strict";
-// Only the preview Worker may authorize writes. UI deadline is conservative; server is authoritative.
+// Only the preview Worker may authorize writes. UI deadline is conservative; server and persistent grant are authoritative (closure can precede the deadline).
 async function readiness(){
  const started=performance.now();
  const r=await fetch("/api/rcg-preview-ready",{credentials:"same-origin",cache:"no-store",redirect:"error"});

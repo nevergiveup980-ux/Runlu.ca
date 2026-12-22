@@ -6,7 +6,7 @@ export default {
   if(url.protocol!=="https:"||url.origin!==env.RCG_ORIGIN)return new Response("Forbidden",{status:403});
   if(url.pathname==="/api/rcg-preview-ready"){
    if(request.method!=="GET"||url.search)return new Response("Bad request",{status:400});
-   const window=writeWindow(env), enabled=window!==null;
+   const window=await writeWindow(env), enabled=window!==null;
    return new Response(JSON.stringify({enabled,mode:"isolated-preview",...(enabled?{writeUntilUtc:new Date(window.cutoff).toISOString(),serverNowUtc:new Date().toISOString()}: {})}),{headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
   }
   if(url.pathname==="/api/rcg-chat"){

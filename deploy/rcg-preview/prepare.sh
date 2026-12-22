@@ -19,6 +19,9 @@ assert config["vars"]["RCG_ENABLE_WRITES"]=="false"
 assert config["vars"]["RCG_PREVIEW_ACTIVE"]=="false"
 assert config["vars"]["RCG_WRITE_FROM_UTC"]==""
 assert config["vars"]["RCG_WRITE_UNTIL_UTC"]==""
+assert config["vars"]["RCG_WRITE_GRANT_ID"]==""
+assert config["vars"]["RCG_WRITE_RELEASE_ID"]==""
+assert "triggers" not in config
 assert config["assets"]["run_worker_first"] is True
 assert config["preview_urls"] is False
 config.pop("d1_databases")

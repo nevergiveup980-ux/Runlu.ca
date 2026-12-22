@@ -2,7 +2,7 @@ name: RCG D1 schema tests
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['database/rcg-d1-preview-schema.sql', '.github/workflows/rcg-d1-schema-tests.yml']
+    paths: ['database/rcg-d1-preview-schema.sql', 'database/rcg-d1-grant-ledger-draft.sql', '.github/workflows/rcg-d1-schema-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -40,3 +40,7 @@ jobs:
           assert db.execute('pragma foreign_key_check').fetchall()==[]
           print('SQLite schema checks passed; hosted D1 and API tests remain pending.')
           PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/rcg-grant-ledger.test.mjs

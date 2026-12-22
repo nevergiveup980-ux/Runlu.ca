@@ -18,6 +18,7 @@ jobs:
           node --experimental-default-type=module --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import worker from './core/rcg-d1-worker.mjs';
+          import {RELEASE_ID} from './core/rcg-d1-write-window.mjs';
           const origin='https://preview.example';
           const env={RCG_ORIGIN:origin,RCG_DB:{prepare(){throw Error("unexpected DB access");},batch(){throw Error("unexpected DB access");}},ASSETS:{fetch:async()=>new Response('preview')}};
           const call=(path,options={},base=origin)=>worker.fetch(new Request(base+path,options),env);
@@ -37,7 +38,7 @@ jobs:
           assert.deepEqual(await status.json(),{valid:false});
           assert.match(status.headers.get('Set-Cookie'),/Max-Age=0/);
           assert.equal(status.headers.get('Cache-Control'),'no-store');
-          const active={...env,RCG_WRITE_FROM_UTC:new Date(Date.now()-1000).toISOString(),RCG_WRITE_UNTIL_UTC:new Date(Date.now()+60000).toISOString(),RCG_PREVIEW_ACTIVE:"true",RCG_ENABLE_WRITES:"true",RCG_ABUSE_SECRET:"x".repeat(32)};
+          const active={...env,RCG_DB:{prepare(){return {bind(){return {first:async()=>({allowed:1})}}}},batch(){throw Error('unexpected write');}},RCG_WRITE_GRANT_ID:'a'.repeat(32),RCG_WRITE_RELEASE_ID:RELEASE_ID,RCG_WRITE_FROM_UTC:new Date(Date.now()-1000).toISOString(),RCG_WRITE_UNTIL_UTC:new Date(Date.now()+120000).toISOString(),RCG_PREVIEW_ACTIVE:"true",RCG_ENABLE_WRITES:"true",RCG_ABUSE_SECRET:"x".repeat(32)};
           const cases=[
             ["both false",{RCG_PREVIEW_ACTIVE:"false",RCG_ENABLE_WRITES:"false"}],
             ["preview only",{RCG_PREVIEW_ACTIVE:"true",RCG_ENABLE_WRITES:"false"}],
@@ -59,6 +60,10 @@ jobs:
             ["blank secret",{RCG_ABUSE_SECRET:" ".repeat(40)}],
             ["whitespace secret",{RCG_ABUSE_SECRET:"x".repeat(32)+" "}],
             ["non-string secret",{RCG_ABUSE_SECRET:12345}],
+            ["missing grant",{RCG_WRITE_GRANT_ID:undefined}],
+            ["bad grant",{RCG_WRITE_GRANT_ID:"bad"}],
+            ["wrong release",{RCG_WRITE_RELEASE_ID:"b".repeat(64)}],
+            ["ledger unavailable",{RCG_DB:env.RCG_DB}],
             ["missing start",{RCG_WRITE_FROM_UTC:undefined}],
             ["missing end",{RCG_WRITE_UNTIL_UTC:undefined}],
             ["invalid date",{RCG_WRITE_UNTIL_UTC:"2026-02-31T00:00:00.000Z"}],
@@ -73,7 +78,7 @@ jobs:
           const ready=async e=>(await (await worker.fetch(new Request(origin+"/api/rcg-preview-ready"),e)).json()).enabled;
           assert.equal(await ready(active),true);
           for(const [name,overrides] of cases){
-            const e={...active,...overrides};
+            const e={...active,RCG_WRITE_GRANT_ID:'b'.repeat(32),...overrides};
             assert.equal(await ready(e),false,name);
             for(const [action,data] of Object.entries(actions)){
               const r=await worker.fetch(new Request(origin+"/api/rcg-chat",post({action,...data},{Cookie:"__Host-rcg_session="+"a".repeat(64)})),e);
@@ -88,4 +93,4 @@ jobs:
           }
           console.log("Worker guard checks passed: "+cases.length+" locked configurations x 6 mutations, enabled configuration and 5 unauthenticated mutation denials.");
           JS
-      - run: node --test tests/rcg-write-window.test.mjs
+      - run: node --test tests/rcg-write-window.test.mjs tests/rcg-grant-ledger.test.mjs

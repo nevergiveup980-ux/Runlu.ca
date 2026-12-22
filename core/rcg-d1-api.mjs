@@ -1,4 +1,4 @@
-import {createWindowClock,createWriteFence} from "./rcg-d1-write-window.mjs";
+import {createWindowClock,createWriteFence,grantWindow,grantEligible,sameGrant} from "./rcg-d1-write-window.mjs";
 import {createMessageStore} from "./rcg-d1-messages.mjs";
 import {createIdentityStore,credentialHash} from "./rcg-d1-identities.mjs";
 import {createCommunityStore} from "./rcg-d1-community.mjs";
@@ -6,11 +6,18 @@ import {readSessionCookie,issueSessionCookie,clearSessionCookie} from "./rcg-ses
 // Shared readiness and mutation gate. Configuration values must be explicit strings.
 function validD1(db){return !!db&&typeof db.prepare==="function"&&typeof db.batch==="function";}
 const windowClock=createWindowClock();
-export function writeWindow(env){
+function configuredGrant(env){
  if(!(env?.RCG_PREVIEW_ACTIVE==="true"&&env.RCG_ENABLE_WRITES==="true"&&validD1(env.RCG_DB)&&typeof env.RCG_ABUSE_SECRET==="string"&&env.RCG_ABUSE_SECRET.length>=32&&!/\s/.test(env.RCG_ABUSE_SECRET)))return null;
- return windowClock(env);
+ const window=grantWindow(env);
+ if(!windowClock(env)||!window)return null;
+ return window;
 }
-export function writesEnabled(env){return writeWindow(env)!==null;}
+export async function writeWindow(env){
+ const window=configuredGrant(env);
+ if(!window||!await grantEligible(env.RCG_DB,window)||!sameGrant(window,configuredGrant(env)))return null;
+ return window;
+}
+export async function writesEnabled(env){return await writeWindow(env)!==null;}
 const readActions=new Set(["history","status","message_state"]);
 const json=(data,status=200,cookie)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(cookie?{"Set-Cookie":cookie}:{})}});
 async function readBody(request){
@@ -30,11 +37,11 @@ export async function handleChat(request,env){
  if(request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase()!=="application/json")return json({error:"invalid_input"},415);
  try{
  const p=await readBody(request);if(!p||typeof p!=="object"||Array.isArray(p))throw Error("invalid_input");
- // Fail closed before any database operation, session lookup or mutation.
- const window=readActions.has(p.action)?null:writeWindow(env);
+ // Fail closed before business database operations; only grant eligibility is read.
+ const window=readActions.has(p.action)?null:await writeWindow(env);
  if(!readActions.has(p.action)&&!window)return json({error:"preview_read_only"},503);
  if(!validD1(env.RCG_DB))return json({error:"forbidden"},403);
- const fence=createWriteFence(env.RCG_DB,window,()=>{const current=writeWindow(env);return current!==null&&current.from===window?.from&&current.cutoff===window?.cutoff;});
+ const fence=createWriteFence(env.RCG_DB,window,()=>sameGrant(window,configuredGrant(env)));
  const messages=createMessageStore(env.RCG_DB,fence), identities=createIdentityStore(env.RCG_DB,fence), community=createCommunityStore(env.RCG_DB,fence);
  const token=readSessionCookie(request.headers.get("Cookie")),hash=token?await credentialHash(token):null;
  if(p.action==="history"){

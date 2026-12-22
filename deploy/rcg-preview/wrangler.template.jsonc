@@ -17,7 +17,9 @@
     "RCG_PREVIEW_ACTIVE": "false",
     "RCG_ENABLE_WRITES": "false",
     "RCG_WRITE_FROM_UTC": "",
-    "RCG_WRITE_UNTIL_UTC": ""
+    "RCG_WRITE_UNTIL_UTC": "",
+    "RCG_WRITE_GRANT_ID": "",
+    "RCG_WRITE_RELEASE_ID": ""
   },
   "d1_databases": [
     {

@@ -302,3 +302,20 @@ test("bootstrap auto-closes, retains draft and four rooms remain readable",async
  await expect(page.locator("#message")).toHaveValue("Keep until closed");
  expect(writeRequests).toBe(0);
 });
+
+// Persistent grant can close before the advertised cutoff; rejection must never imply send success.
+test("ledger rejection before advertised deadline preserves drafts in five languages",async({page})=>{
+ await page.goto("file://"+require("node:path").resolve("chat.html"));
+ await page.evaluate(()=>{
+  window.RunluChatRuntime.mount({async issue(){throw Error("preview_read_only");},async history(){return {messages:[]};},async publish(){throw Error("preview_read_only");},clearIdentity(){}});
+ });
+ await page.locator("#nickname").fill("Synthetic");
+ await page.locator("#message").fill("Ledger closed, keep draft");
+ await page.locator("#garden-compose button").click();
+ await expect(page.locator("#garden-compose button")).toBeDisabled();
+ for(const [lang,notice] of Object.entries(readOnlyLabels)){
+  await page.locator("#garden-language").selectOption(lang);
+  await expect(page.locator("#rcg-readonly-notice")).toHaveText(notice);
+  await expect(page.locator("#message")).toHaveValue("Ledger closed, keep draft");
+ }
+});
