@@ -16,6 +16,27 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate and generate review candidates
         run: |
+          python3 geo/test_review_observation_batches.py
+          python3 geo/test_revalidate_observation_values.py
+          python3 geo/test_preview_observation_review.py
+          python3 geo/review_observation_batches.py > /tmp/geo-observation-integrity.json
+          python3 geo/revalidate_observation_values.py > /tmp/geo-observation-values.json
+          python3 geo/preview_observation_review.py --output /tmp/geo-observation-preview.html
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          i=json.loads(Path('/tmp/geo-observation-integrity.json').read_text())
+          v=json.loads(Path('/tmp/geo-observation-values.json').read_text())
+          assert i['observations']==i['matchedSourceBlobs']==42
+          assert not i['mismatches'] and not v['mismatched'] and not v['urlMismatches']
+          assert len(v['matched'])==31 and len(v['manual'])==11
+          assert v['blocked']==['lost-meridian-status-language-conflict']
+          assert all(d[k] is False for d in (i,v) for k in ('semanticVerified','runtimeVerified','releaseApproved'))
+          assert 'noindex,nofollow' in Path('/tmp/geo-observation-preview.html').read_text()
+          assert json.loads(Path('geo/fact-registry.json').read_text())['facts']==[]
+          print('Observation audit:',i)
+          print('Value audit:',v)
+          PY
           python3 geo/test_activation_gate.py
           python3 geo/test_http_baseline.py
           python3 geo/test_redirect_rollback.py
