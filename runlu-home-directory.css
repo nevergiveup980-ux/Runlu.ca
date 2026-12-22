@@ -1,0 +1,40 @@
+/* RDE-001: compact identity, prominent public directory. Homepage only. */
+.runlu-home .hero{min-height:0}
+.runlu-home .hero-content{padding:24px 0 28px}
+.runlu-home .hero-brand-intro{margin-bottom:6px}
+.runlu-home .hero-brand-mark{width:54px}
+.runlu-home .hero h1{font-size:clamp(1.9rem,4vw,3.7rem);line-height:1.12;margin:8px auto 14px}
+.runlu-home .hero-copy.glass-panel{padding:12px 20px}
+.runlu-home .hero-copy p{font-size:clamp(.84rem,1.15vw,.98rem);line-height:1.5;margin-bottom:6px}
+.runlu-home-directory{max-width:1180px;margin:0 auto;padding:24px clamp(16px,4vw,48px) 12px;color:#172d42}
+.home-directory-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.home-directory-head h2{margin:0;font-size:clamp(1.45rem,3vw,2rem);line-height:1.2}
+.home-directory-head>a{font-size:.88rem;color:#4b5c65;text-decoration:underline;text-underline-offset:3px}
+.home-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-directory-group{min-width:0;background:#faf8f1;border:1px solid #ded8c9;border-top:3px solid #9f7b36;border-radius:12px;padding:16px 18px}
+.home-directory-group h3{font-size:1.02rem;line-height:1.35;margin:0 0 8px;color:#172d42}
+.home-directory-group ul{padding:0;margin:0;list-style:none}
+.home-directory-group li+li{border-top:1px solid #e7e1d7}
+.home-directory-group a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:7px 0;color:#283e50;font-size:.91rem;line-height:1.35;overflow-wrap:anywhere}
+.home-directory-group a::after{content:'›';color:#78602e;font-size:1.16rem;flex:none}
+.home-directory-group a:hover{text-decoration:underline;text-underline-offset:3px}
+.runlu-home-directory a:focus-visible{outline:3px solid #8c682b;outline-offset:2px;border-radius:3px}
+@media(max-width:760px){.home-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-directory-group{padding:12px}.runlu-home .hero-content{padding:20px 0 24px}.runlu-home-directory{padding-top:20px}}
+@media(max-width:340px){.home-directory-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.runlu-home-directory a{scroll-behavior:auto}}
+
+/* RDE-001B: public navigation mirrors the discovery directory; private entry points remain separate. */
+.runlu-home #mobileMenu.rde-mobile-menu{gap:0;padding-top:8px;background:#faf8f1;color:#172d42}
+.runlu-home #mobileMenu.rde-mobile-menu a{opacity:1;overflow-wrap:anywhere;line-height:1.35}
+.runlu-home #mobileMenu .rde-menu-home{font-weight:700;border-bottom:1px solid var(--line)}
+.runlu-home #mobileMenu .rde-menu-group summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;line-height:1.35}
+.runlu-home #mobileMenu .rde-menu-group summary::-webkit-details-marker{display:none}
+.runlu-home #mobileMenu .rde-menu-group summary::after{content:'+';color:#78602e;font-size:1.1rem;flex:none}
+.runlu-home #mobileMenu .rde-menu-group[open] summary::after{content:'−'}
+.runlu-home #mobileMenu .rde-menu-group a{color:#42566b}
+.runlu-home #mobileMenu .rde-menu-admin{margin:8px 0 0;padding:12px 12px 8px;border:1px solid #ded8c9;border-radius:12px;background:#f1ede4}
+.runlu-home #mobileMenu .rde-menu-admin h2{margin:0;font-size:.83rem;color:#5b503c}
+.runlu-home #mobileMenu .rde-menu-admin a{font-weight:650;padding-inline:0}
+.runlu-home #mobileMenu .rde-menu-admin p{font-size:.75rem;color:#635947;margin:0}
+.runlu-home #mobileMenu a:focus-visible,.runlu-home #mobileMenu summary:focus-visible{outline:3px solid #8c682b;outline-offset:-3px;border-radius:4px}
+@media(max-width:480px){.runlu-home #mobileMenu.rde-mobile-menu{top:72px;max-height:calc(100dvh - 72px)}}
