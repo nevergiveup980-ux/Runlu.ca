@@ -1,0 +1,54 @@
+#household-100 select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, 1rem);
+}
+
+.household-persist {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.household-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.household-counts ul {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.household-record {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.household-record dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.household-record dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.household-record button:disabled,
+#household-100 > .archive-actions button:disabled {
+  opacity: 0.55;
+}

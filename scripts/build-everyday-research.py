@@ -9,6 +9,7 @@ import everyday_research_archive as archive
 import everyday_research_expenses as expenses
 import everyday_research_energy as energy
 import everyday_research_repair as repair
+import everyday_research_space as space
 
 ROOT = Path(__file__).resolve().parents[1] / "everyday-research"
 ORIGIN = "https://runlu.ca/everyday-research/"
@@ -75,9 +76,9 @@ def render(language, study, title, subtitle, manuscript, entries=""):
     labels = {key: html.escape(value) for key, value in COPY[language].items()}
     locale = "zh-CN" if language == "zh" else language
     page_title = f"{title} | {labels['section']}" if study else labels["section"]
-    description = subtitle if study else html.escape(f"{COPY[language]['section']}. {MOTTO} {repair.MODEL['id']} · {html.unescape(title)}")
+    description = subtitle if study else html.escape(f"{COPY[language]['section']}. {MOTTO} {space.MODEL['id']} · {html.unescape(title)}")
     canonical = ORIGIN + filename(language, study)
-    languages = FIVE_LANGUAGES if study in (None, "er-005") else LANGUAGES
+    languages = FIVE_LANGUAGES if study in (None, "er-005", "er-007") else LANGUAGES
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{lang}" href="{ORIGIN}{filename(lang, study)}">'
         for lang in languages
@@ -99,6 +100,7 @@ def render(language, study, title, subtitle, manuscript, entries=""):
     assets["er-003"] = expenses.ASSETS
     assets["er-004"] = energy.ASSETS
     assets["er-005"] = repair.ASSETS
+    assets["er-007"] = space.ASSETS
     if study:
         content = f'''<article class="research-manuscript">
 {manuscript}
@@ -149,9 +151,9 @@ def render(language, study, title, subtitle, manuscript, entries=""):
 
 for language in FIVE_LANGUAGES:
     entries = []
-    for model in (MODEL, archive.MODEL, expenses.MODEL, energy.MODEL, repair.MODEL):
+    for model in (MODEL, archive.MODEL, expenses.MODEL, energy.MODEL, repair.MODEL, space.MODEL):
         study = model["id"].lower()
-        fallback = language == "zh-Hant" and study != "er-005"
+        fallback = language == "zh-Hant" and study not in ("er-005", "er-007")
         edition = "zh" if fallback else language
         source = ROOT / "manuscripts" / f'{model["id"]}-{edition.upper()}.md'
         lines = [line for line in source.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -160,9 +162,12 @@ for language in FIVE_LANGUAGES:
         if fallback:
             entries.append(entry(edition, model, title, subtitle, fallback=True))
             continue
+        markdown = source.read_text(encoding="utf-8")
+        if study == "er-007":
+            markdown = space.with_poem_breaks(markdown)
         manuscript = subprocess.run(
-            ["pandoc", "--from=gfm", "--to=html5", "--wrap=none", str(source)],
-            check=True, capture_output=True, encoding="utf-8",
+            ["pandoc", "--from=gfm", "--to=html5", "--wrap=none"],
+            check=True, capture_output=True, encoding="utf-8", input=markdown,
         ).stdout.replace("<h3", "<h2").replace("</h3>", "</h2>")
         manuscript = manuscript.replace("<table>", '<div class="research-table"><table>').replace("</table>", "</table></div>")
         if study == "er-001":
@@ -174,8 +179,10 @@ for language in FIVE_LANGUAGES:
             manuscript = expenses.insert_tools(manuscript, language)
         elif study == "er-004":
             manuscript = energy.insert_tools(manuscript, language)
-        else:
+        elif study == "er-005":
             manuscript = repair.insert_tools(manuscript, language)
+        else:
+            manuscript = space.insert_tools(manuscript, language)
         page = ROOT / filename(language, study)
         page.write_text(render(language, study, title, subtitle, manuscript), encoding="utf-8")
         entries.append(entry(language, model, title, subtitle))
