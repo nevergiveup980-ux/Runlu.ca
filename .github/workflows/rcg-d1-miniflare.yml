@@ -19,27 +19,50 @@ jobs:
           export MF_ENTRY="$RUNNER_TEMP/rcg-local/node_modules/miniflare/dist/src/index.js"
           timeout 120s node --experimental-default-type=module --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import {readFileSync} from 'node:fs';
+          import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
           import {createRequire} from 'node:module';
-          import {handleChat} from './core/rcg-d1-api.mjs';
           const {Miniflare}=createRequire(import.meta.url)(process.env.MF_ENTRY);
+          // Test-only entrypoint generated from the current checked-out schema, never a deployed asset.
+          const fixture='.rcg-miniflare-test-worker.mjs';
+          const schema=readFileSync('database/rcg-d1-preview-schema.sql','utf8');
+          writeFileSync(fixture,`import worker from './core/rcg-d1-worker.mjs';
+          const seed=${JSON.stringify(schema)};
+          export default {async fetch(req,env){
+           const path=new URL(req.url).pathname;
+           if(path==='/__local_init'){
+            for(const statement of seed.replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean))await env.RCG_DB.prepare(statement).run();
+            return new Response('initialized');
+           }
+           if(path==='/__local_count')return Response.json(await env.RCG_DB.prepare('SELECT count(*) AS n FROM identities').first());
+           const locked=req.headers.get('X-RCG-Test-Locked')==='1';
+           return worker.fetch(req,{...env,RCG_ORIGIN:'https://preview.example',RCG_PREVIEW_ACTIVE:locked?'false':'true',RCG_ENABLE_WRITES:locked?'false':'true',RCG_ABUSE_SECRET:'synthetic-local-test-only-not-a-real-secret'});
+          }};`,{flag:'wx'});
           console.log('Starting Miniflare');
-          const mf=new Miniflare({host:'127.0.0.1',port:0,modules:true,script:'export default {fetch(){return new Response("local");}}',compatibilityDate:'2025-07-18',d1Databases:{RCG_DB:'rcg-local-test'}});
-          try{
-            console.log('Waiting for runtime readiness');
-            await mf.ready;
-            console.log('Runtime ready; obtaining D1 binding');
-            const db=await mf.getD1Database('RCG_DB');
-            console.log('D1 binding acquired');
-            const schema=readFileSync('database/rcg-d1-preview-schema.sql','utf8').replace(/^--.*$/gm,'');
-            for(const statement of schema.split(';').map(s=>s.trim()).filter(Boolean)){await db.prepare(statement).run();}
+          const mf=new Miniflare({host:'127.0.0.1',port:0,modules:true,scriptPath:fixture,modulesRoot:process.cwd(),modulesRules:[{type:'ESModule',include:['**/*.js','**/*.mjs'],fallthrough:true}],compatibilityDate:'2025-07-18',d1Databases:{RCG_DB:'rcg-local-dispatch-test'}});
+          try {
+           await mf.ready;console.log('Runtime ready, dispatching initialization directly to local Worker');
+           const init=await mf.dispatchFetch('https://preview.example/__local_init');assert.equal(await init.text(),'initialized');
             console.log('Schema initialized');
             const origin='https://preview.example';
-            const env={RCG_DB:db,RCG_ORIGIN:origin,RCG_ENABLE_WRITES:'true',RCG_ABUSE_SECRET:'local-test-only-secret-not-for-production'};
+
             async function call(action,data={},cookie='',ip='192.0.2.1'){
-              const r=await handleChat(new Request(origin+'/api/rcg-chat',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie,'CF-Connecting-IP':ip},body:JSON.stringify({action,...data})}),env);
+              const r=await mf.dispatchFetch(origin+'/api/rcg-chat',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie,'CF-Connecting-IP':ip},body:JSON.stringify({action,...data})});
               return {status:r.status,body:await r.json(),cookie:r.headers.get('Set-Cookie')?.split(';')[0]};
             }
+            console.log('Testing read-only guard against the actual local D1 binding');
+            const locked=async(action,data={})=>{
+              const response=await mf.dispatchFetch(origin+'/api/rcg-chat',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-RCG-Test-Locked':'1'},body:JSON.stringify({action,...data})});
+              return {status:response.status,body:await response.json()};
+            };
+            for(const suffix of ['5','6','7','8']){
+              const r=await locked('history',{room:'c1000000-0000-4000-8000-00000000000'+suffix});
+              assert.equal(r.status,200);assert.deepEqual(r.body.messages,[]);
+            }
+            for(const action of ['issue','publish','delete','react','report','revoke']){
+              const r=await locked(action);assert.equal(r.status,503);assert.equal(r.body.error,'preview_read_only');
+            }
+            assert.equal((await (await mf.dispatchFetch(origin+'/__local_count')).json()).n,0);
+            console.log('Four room reads and six write-denial checks passed');
             console.log('Testing identity issuance');
             const a=await call('issue',{nickname:'A'}),b=await call('issue',{nickname:'B'},'','192.0.2.2');
             assert.equal(a.status,200);assert.equal(b.status,200);assert.equal(a.body.token,undefined);
@@ -61,9 +84,9 @@ jobs:
             assert.equal((await call('issue',{nickname:'C'})).status,200);
             assert.equal((await call('issue',{nickname:'D'})).status,200);
             assert.notEqual((await call('issue',{nickname:'E'})).status,200);
-            assert.equal((await db.prepare('SELECT count(*) AS n FROM identities').first()).n,4);
+            assert.equal((await (await mf.dispatchFetch(origin+'/__local_count')).json()).n,4);
             assert.equal((await call('revoke',{},b.cookie)).body.revoked,true);
             assert.equal((await call('publish',{room,body:'Denied'},b.cookie)).status,401);
             console.log('Local D1 binding and API integration passed.');
-          }finally{console.log('Disposing runtime');await mf.dispose();console.log('Runtime disposed');}
+          }finally{console.log('Disposing runtime');try{await mf.dispose();console.log('Runtime disposed');}finally{unlinkSync(fixture);}}
           JS
