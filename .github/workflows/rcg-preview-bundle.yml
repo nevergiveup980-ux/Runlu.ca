@@ -2,7 +2,7 @@ name: RCG isolated static preview bundle
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['chat.html', 'chat.css', 'chat*.js', '.github/workflows/rcg-preview-bundle.yml']
+    paths: ['core/rcg-d1-*', 'chat.html', 'chat.css', 'chat*.js', '.github/workflows/rcg-preview-bundle.yml']
   workflow_dispatch:
 permissions:
   contents: read

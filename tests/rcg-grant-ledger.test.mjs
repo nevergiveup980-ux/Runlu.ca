@@ -61,3 +61,54 @@ test('close-only scheduler is idempotent, stale events cannot close a newer gran
  await assert.rejects(closeTick(db,NaN),/invalid scheduled time/);
  await assert.rejects(closeTick({prepare(){throw Error('offline')}},now),/offline/);
 });
+
+test('scheduled export rejects missing/failed binding and never touches management credentials',async()=>{
+ const {default:worker}=await import('../core/rcg-d1-worker.mjs');
+ const {sqlite,db,add}=setup();add(1,id,now-240000,now-120000);
+ const env=new Proxy({RCG_DB:db},{get(obj,key){assert.equal(key,'RCG_DB');return obj[key];}});
+ await worker.scheduled({scheduledTime:now},env);
+ const closed=sqlite.prepare('SELECT closed_ms FROM rcg_write_grants').get().closed_ms;assert.ok(closed>=now);
+ await worker.scheduled({scheduledTime:now},env);
+ assert.equal(sqlite.prepare('SELECT closed_ms FROM rcg_write_grants').get().closed_ms,closed);
+ await assert.rejects(worker.scheduled({scheduledTime:now},{}),/missing D1 binding/);
+ await assert.rejects(worker.scheduled({scheduledTime:now},{RCG_DB:{prepare(){throw Error('outage')}}}),/outage/);
+ assert.equal(await worker.fetch(new Request('https://preview.example/__scheduled'),{RCG_ORIGIN:'https://preview.example'}).then(r=>r.status),404);
+});
+test('concurrent closers close once, and a lost update response recovers on next tick',async()=>{
+ const {sqlite,db,add}=setup();add(1,id,now-240000,now-120000);
+ const results=await Promise.all(Array.from({length:12},()=>closeTick(db,now)));
+ assert.equal(results.reduce((n,r)=>n+r.closed,0),1);
+ const original=sqlite.prepare('SELECT closed_ms FROM rcg_write_grants WHERE seq=1').get().closed_ms;
+ add(2,id2,now-120000,now-1000);
+ const bad={prepare(sql){const s=db.prepare(sql);if(!sql.startsWith('UPDATE'))return s;return {bind(...args){const bound=s.bind(...args);return {async run(){await bound.run();throw Error('lost_response')}}}}}};
+ await assert.rejects(closeTick(bad,now),/lost_response/);
+ assert.deepEqual(await closeTick(db,now),{closed:0});
+ assert.equal(sqlite.prepare('SELECT closed_ms FROM rcg_write_grants WHERE seq=1').get().closed_ms,original);
+ assert.ok(sqlite.prepare('SELECT closed_ms FROM rcg_write_grants WHERE seq=2').get().closed_ms>=now);
+});
+test('stale selected grant cannot mutate an appended grant, and old release cannot close a new grant',async()=>{
+ const {sqlite,db,add}=setup();add(1,id,now-240000,now-120000);
+ const stale={prepare(sql){const s=db.prepare(sql);if(!sql.startsWith('SELECT'))return s;return {...s,async first(){const result=await s.first();add(2,id2,now-120000,now-1000);return result;}};}};
+ assert.deepEqual(await closeTick(stale,now),{closed:0});
+ assert.equal(sqlite.prepare('SELECT count(*) n FROM rcg_write_grants WHERE closed_ms IS NOT NULL').get().n,0);
+ assert.deepEqual(await closeTick(db,now),{closed:1});
+ const other=setup();other.add(1,id,now-240000,now-120000,'f'.repeat(64));
+ assert.deepEqual(await closeTick(other.db,now),{closed:0});
+ assert.equal(other.sqlite.prepare('SELECT closed_ms FROM rcg_write_grants').get().closed_ms,null);
+});
+test('read/update failure does not mint authorization, retry closes; old compiled identity cannot authorize newest grant',async()=>{
+ const {sqlite,db,add}=setup();
+ add(1,id,now-240000,now-120000);
+ const bad={prepare(sql){const s=db.prepare(sql);if(!sql.startsWith('UPDATE'))return s;return {bind(){return {run:async()=>({success:false})}}}}};
+ await assert.rejects(closeTick(bad,now),/closure not confirmed/);
+ assert.equal(sqlite.prepare('SELECT closed_ms FROM rcg_write_grants').get().closed_ms,null);
+ assert.deepEqual(await closeTick(db,now),{closed:1});
+ add(2,id2,now-1000,now+120000);
+ const w=grantWindow(cfg(now-1000,now+120000,id2),now);
+ assert.ok(w);assert.equal(await grantEligible(db,w),true);
+ const old='9f8f47c6748d9bd43466d966ded27de76cfa960a9cd8c73d2f2c01cf42d5aa17';
+ assert.equal(await grantEligible(db,{...w,releaseId:old}),false);
+ assert.equal(grantWindow({...cfg(w.from,w.until,id2),RCG_WRITE_RELEASE_ID:old},now),null);
+ assert.throws(()=>sqlite.exec('UPDATE rcg_write_grants SET until_ms=until_ms+1 WHERE seq=2'));
+ assert.throws(()=>sqlite.exec('UPDATE rcg_write_grants SET closed_ms=NULL WHERE seq=1'));
+});

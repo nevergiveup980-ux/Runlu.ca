@@ -22,7 +22,7 @@ jobs:
           mkdir -p bundle/core bundle/deploy/rcg-preview
           cp -r deploy/rcg-preview/assets bundle/deploy/rcg-preview/
           cp deploy/rcg-preview/wrangler.readonly.json bundle/deploy/rcg-preview/
-          for f in rcg-d1-worker.mjs rcg-d1-api.mjs rcg-d1-write-window.mjs rcg-d1-messages.mjs rcg-d1-identities.mjs rcg-d1-community.mjs rcg-session-cookie.js; do
+          for f in rcg-d1-worker.mjs rcg-d1-grant-closer.mjs rcg-d1-api.mjs rcg-d1-write-window.mjs rcg-d1-messages.mjs rcg-d1-identities.mjs rcg-d1-community.mjs rcg-session-cookie.js; do
             cp "core/$f" bundle/core/
           done
           node --experimental-default-type=module --input-type=module <<'JS'
@@ -33,6 +33,8 @@ jobs:
           assert.equal(c.name,'runlu-chat-garden');
           assert.equal(c.d1_databases,undefined);
           assert.equal(c.preview_urls,false);
+          assert.equal(c.triggers,undefined);
+          assert.equal(typeof worker.scheduled,'function');
           assert.equal(c.assets.run_worker_first,true);
           const env=c.vars;
           const r=await worker.fetch(new Request(env.RCG_ORIGIN+'/api/rcg-preview-ready'),env);

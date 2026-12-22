@@ -1,6 +1,13 @@
 import {handleChat,writeWindow} from "./rcg-d1-api.mjs";
+import {scheduledCandidate} from "./rcg-d1-grant-closer.mjs";
 // Preview only. No production routes or moderation endpoints.
 export default {
+ // Await D1 confirmation; rejection is visible as a failed scheduled invocation.
+ // Do not swallow failures, change flags, open a grant, or use management credentials.
+ async scheduled(controller,env){
+  const result=await scheduledCandidate(controller,env);
+  console.info("RCG close-only tick",result.closed);
+ },
  async fetch(request,env){
   const url=new URL(request.url);
   if(url.protocol!=="https:"||url.origin!==env.RCG_ORIGIN)return new Response("Forbidden",{status:403});

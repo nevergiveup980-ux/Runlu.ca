@@ -2,7 +2,7 @@ name: RCG D1 schema tests
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['database/rcg-d1-preview-schema.sql', 'database/rcg-d1-grant-ledger-draft.sql', '.github/workflows/rcg-d1-schema-tests.yml']
+    paths: ['core/rcg-d1-*', 'database/rcg-d1-preview-schema.sql', 'database/rcg-d1-grant-ledger-draft.sql', '.github/workflows/rcg-d1-schema-tests.yml']
 permissions:
   contents: read
 jobs:

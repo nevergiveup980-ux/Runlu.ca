@@ -174,3 +174,7 @@ jobs:
             console.log('Local D1 binding and API integration passed.');
           }finally{console.log('Disposing runtime');try{await mf.dispose();console.log('Runtime disposed');}finally{unlinkSync(fixture);}}
           JS
+      - name: Real local scheduled-event and persistence tests
+        run: |
+          export MF_ENTRY="$RUNNER_TEMP/rcg-local/node_modules/miniflare/dist/src/index.js"
+          timeout 120s node --experimental-default-type=module tests/rcg-scheduled-miniflare.mjs

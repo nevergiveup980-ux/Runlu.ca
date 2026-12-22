@@ -2,7 +2,7 @@ name: RCG PostgreSQL Integration
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-maintenance.js', 'core/rcg-session-*.js', 'core/rcg-moderation-store.js', 'core/rcg-moderation-handler.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
+    paths: ['core/rcg-d1-*', 'database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-maintenance.js', 'core/rcg-session-*.js', 'core/rcg-moderation-store.js', 'core/rcg-moderation-handler.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
   pull_request:
     paths: ['database/rcg-001-*.sql', 'supabase/functions/rcg-chat/**', 'chat*.js', 'chat.html', 'chat.css', 'core/rcg-maintenance.js', 'core/rcg-session-*.js', 'core/rcg-moderation-store.js', 'core/rcg-moderation-handler.js', 'core/rcg-capacity-store.js', 'core/rcg-capacity-handler.js', 'tests/rcg-real-browser.spec.cjs', '.github/workflows/rcg-db-tests.yml']
 permissions:

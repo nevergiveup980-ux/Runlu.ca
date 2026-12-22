@@ -3,6 +3,7 @@ on:
   push:
     branches: [rcg-001-chat-garden]
     paths:
+      - 'core/rcg-d1-*'
       - 'supabase/functions/rcg-chat/**'
       - '.github/workflows/rcg-chat-tests.yml'
   pull_request:
