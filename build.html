@@ -8,13 +8,27 @@
 <link rel="stylesheet" href="styles.css?v=20261002-sage">
 <link rel="canonical" href="https://runlu.ca/build.html">
   <link rel="stylesheet" href="runlu-sage.css?v=20261002" />
+<style>
+.build-mode .dual-hero{min-height:0;padding-bottom:4vh}
+.build-jump{max-width:1180px;margin:auto;padding:0 6vw 32px;display:flex;flex-wrap:wrap;gap:8px}
+.build-jump a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #829981;border-radius:8px;color:#294d35;font-weight:600;text-decoration:none}
+.build-jump a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.build-category{scroll-margin-top:100px}
+.build-category>h2{max-width:1180px;margin:0 auto;padding:10px 6vw 14px;font:600 1.5rem/1.3 Inter,"Noto Sans SC",sans-serif;color:#294d35}
+.build-mode .build-category .dual-grid{padding-bottom:40px;gap:12px}
+.build-mode .build-category .dual-card{min-height:0;padding:22px 24px}
+.build-category .dual-card h3{font-size:clamp(1.4rem,2.7vw,2.1rem);line-height:1.18;margin:10px 0;font-weight:500;overflow-wrap:anywhere}
+.build-category .dual-card p{margin:0;line-height:1.55}
+.build-category .dual-arrow{margin-top:12px}
+@media(max-width:700px){.build-jump,.build-category>h2{padding-left:20px;padding-right:20px}.build-mode .build-category .dual-card{padding:18px 20px}.build-mode .build-category .dual-grid{padding-bottom:26px}}
+</style>
 </head>
 <body class="dual-shell build-mode">
 <header class="dual-top">
-<a class="dual-brand" href="index.html">RUNLU</a>
+<a class="dual-brand" href="index.html" aria-label="RUNLU home">RUNLU</a>
 <nav class="dual-switch" aria-label="RUNLU worlds">
-<a href="read.html">READ</a>
-<a href="build.html" aria-current="page">BUILD</a>
+<a href="read.html" data-en="READ" data-zh="阅读" data-fr="LIRE" data-es="LEER">READ</a>
+<a href="build.html" aria-current="page" data-en="BUILD" data-zh="创造" data-fr="CRÉER" data-es="CREAR">BUILD</a>
 </nav>
 <select class="lang-toggle language-select" data-runlu-language-select aria-label="Choose site language">
 <option value="en">English</option>
@@ -29,34 +43,46 @@
 <h1 data-en="Practical systems for real work." data-zh="为真实工作而做的实用系统。" data-fr="Des systèmes pratiques pour le travail réel." data-es="Sistemas prácticos para el trabajo real.">Practical systems for real work.</h1>
 <p class="dual-lead" data-en="Tools shaped by actual use. Start with the problem, make the workflow clearer, and keep only what earns its place." data-zh="从真实使用中长出来的工具。先看问题，再理顺流程，只留下真正有用的东西。" data-fr="Des outils façonnés par l'usage réel. Partir du problème, clarifier le flux de travail et ne garder que l'essentiel." data-es="Herramientas nacidas del uso real. Empezar por el problema, aclarar el flujo y conservar solo lo que merece estar.">Tools shaped by actual use. Start with the problem, make the workflow clearer, and keep only what earns its place.</p>
 </section>
-<section class="dual-grid">
-<a class="dual-card" href="warehouse.html">
+<nav class="build-jump" aria-label="Creation categories"><a href="#work" data-en="Work &amp; business" data-zh="工作与经营" data-fr="Travail et entreprise" data-es="Trabajo y negocios">Work &amp; business</a><a href="#tools" data-en="Everyday tools &amp; products" data-zh="日常工具与产品" data-fr="Outils et produits du quotidien" data-es="Herramientas y productos cotidianos">Everyday tools &amp; products</a><a href="#studio" data-en="Creative studio &amp; experiments" data-zh="创作工坊与实验" data-fr="Atelier créatif et expériences" data-es="Estudio creativo y experimentos">Creative studio &amp; experiments</a></nav>
+<section class="build-category" id="work" aria-labelledby="build-work"><h2 id="build-work" data-en="Work &amp; business" data-zh="工作与经营" data-fr="Travail et entreprise" data-es="Trabajo y negocios">Work &amp; business</h2><div class="dual-grid"><a class="dual-card" href="warehouse.html">
 <small data-en="OPERATIONS" data-zh="运营" data-fr="OPÉRATIONS" data-es="OPERACIONES">OPERATIONS</small>
-<h2>Warehouse OS</h2>
+<h3>Warehouse OS</h3>
 <p data-en="Know what you have. Know where it is. Know what happens next." data-zh="知道有什么，知道在哪里，也知道下一步会发生什么。" data-fr="Savoir ce que vous avez, où cela se trouve et ce qui vient ensuite." data-es="Saber qué tienes, dónde está y qué sucede después.">Know what you have. Know where it is. Know what happens next.</p>
 <span class="dual-arrow" data-en="Explore →" data-zh="探索 →" data-fr="Découvrir →" data-es="Explorar →">Explore →</span>
 </a>
 <a class="dual-card" href="flooring-business-os.html">
 <small data-en="BUSINESS" data-zh="业务" data-fr="ENTREPRISE" data-es="NEGOCIO">BUSINESS</small>
-<h2>Flooring Business OS</h2>
+<h3>Flooring Business OS</h3>
 <p data-en="Connect sales, orders, purchasing, warehouse work, service, invoices, and payments." data-zh="把销售、订单、采购、库房、服务、发票与付款连成一体。" data-fr="Relier ventes, commandes, achats, entrepôt, service, factures et paiements." data-es="Conectar ventas, pedidos, compras, almacén, servicio, facturas y pagos.">Connect sales, orders, purchasing, warehouse work, service, invoices, and payments.</p>
 <span class="dual-arrow" data-en="Explore →" data-zh="探索 →" data-fr="Découvrir →" data-es="Explorar →">Explore →</span>
 </a>
+<a class="dual-card" href="invoice.html"><h3 data-en="RUNLU Universal Invoice" data-zh="RUNLU Universal Invoice" data-fr="RUNLU Universal Invoice" data-es="RUNLU Universal Invoice">RUNLU Universal Invoice</h3><p data-en="A workspace for everyday invoicing." data-zh="面向日常开票的工作台。" data-fr="Un espace de travail pour la facturation quotidienne." data-es="Un espacio de trabajo para la facturación diaria.">A workspace for everyday invoicing.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="field-calculator-app.html"><h3 data-en="RUNLU Field Calculator" data-zh="RUNLU Field Calculator" data-fr="RUNLU Field Calculator" data-es="RUNLU Field Calculator">RUNLU Field Calculator</h3><p data-en="Calculations for flooring materials and on-site work." data-zh="地材用量与现场作业计算。" data-fr="Des calculs pour les matériaux de revêtement et le travail sur site." data-es="Cálculos de materiales de suelo y trabajo en obra.">Calculations for flooring materials and on-site work.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="small-business-command-center.html"><h3 data-en="Small Business Command Center" data-zh="Small Business Command Center" data-fr="Small Business Command Center" data-es="Small Business Command Center">Small Business Command Center</h3><p data-en="A digital workspace for small business operations." data-zh="小型企业运营数字工作台。" data-fr="Un espace numérique pour les opérations des petites entreprises." data-es="Un espacio digital para las operaciones de pequeñas empresas.">A digital workspace for small business operations.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="lingguang-health-os.html"><h3 data-en="LINGGUANG Health OS" data-zh="LINGGUANG Health OS" data-fr="LINGGUANG Health OS" data-es="LINGGUANG Health OS">LINGGUANG Health OS</h3><p data-en="Explore a clinic workflow prototype." data-zh="探索诊所工作流原型。" data-fr="Découvrir un prototype de flux de travail clinique." data-es="Explora un prototipo de flujo de trabajo clínico.">Explore a clinic workflow prototype.</p><span class="dual-arrow" aria-hidden="true">→</span></a></div></section>
+<section class="build-category" id="tools" aria-labelledby="build-tools"><h2 id="build-tools" data-en="Everyday tools &amp; products" data-zh="日常工具与产品" data-fr="Outils et produits du quotidien" data-es="Herramientas y productos cotidianos">Everyday tools &amp; products</h2><div class="dual-grid"><a class="dual-card" href="runlu-products.html"><h3 data-en="App &amp; product catalogue" data-zh="应用与产品目录" data-fr="Catalogue des applications et produits" data-es="Catálogo de aplicaciones y productos">App &amp; product catalogue</h3><p data-en="Explore RUNLU's systems and applications in one place." data-zh="集中浏览润庐系统与应用。" data-fr="Découvrir les systèmes et applications RUNLU en un seul lieu." data-es="Explora los sistemas y aplicaciones de RUNLU en un solo lugar.">Explore RUNLU's systems and applications in one place.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
 <a class="dual-card" href="digital.html">
 <small data-en="TOOLS" data-zh="工具" data-fr="OUTILS" data-es="HERRAMIENTAS">TOOLS</small>
-<h2>Digital</h2>
+<h3>Digital</h3>
 <p data-en="Small, useful systems and products that solve one practical problem well." data-zh="小而实用的系统与产品，把一个实际问题解决好。" data-fr="De petits systèmes et produits utiles qui résolvent bien un problème concret." data-es="Sistemas y productos pequeños y útiles que resuelven bien un problema concreto.">Small, useful systems and products that solve one practical problem well.</p>
 <span class="dual-arrow" data-en="Explore →" data-zh="探索 →" data-fr="Découvrir →" data-es="Explorar →">Explore →</span>
 </a>
-<a class="dual-card" href="index.html#studio">
+<a class="dual-card" href="runlu-ledger.html"><h3 data-en="RUNLU Ledger" data-zh="RUNLU Ledger" data-fr="RUNLU Ledger" data-es="RUNLU Ledger">RUNLU Ledger</h3><p data-en="A personal ledger for recording and reviewing everyday finances." data-zh="记录与回顾日常收支的个人账本。" data-fr="Un registre personnel pour noter et examiner ses finances quotidiennes." data-es="Un registro personal para anotar y revisar las finanzas cotidianas.">A personal ledger for recording and reviewing everyday finances.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="runlu-list.html"><h3 data-en="RUNLU LIST" data-zh="RUNLU LIST" data-fr="RUNLU LIST" data-es="RUNLU LIST">RUNLU LIST</h3><p data-en="A list tool for recurring everyday tasks and items." data-zh="面向日常重复事项与物品的清单工具。" data-fr="Un outil de listes pour les tâches et objets du quotidien." data-es="Una herramienta de listas para tareas y artículos cotidianos.">A list tool for recurring everyday tasks and items.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="goods.html"><h3 data-en="RUNLU Goods" data-zh="润庐物件" data-fr="Objets RUNLU" data-es="Objetos RUNLU">RUNLU Goods</h3><p data-en="Explore the archive of physical RUNLU creations." data-zh="浏览润庐实物创作档案。" data-fr="Découvrir les archives des créations matérielles RUNLU." data-es="Explora el archivo de creaciones físicas de RUNLU.">Explore the archive of physical RUNLU creations.</p><span class="dual-arrow" aria-hidden="true">→</span></a></div></section>
+<section class="build-category" id="studio" aria-labelledby="build-studio"><h2 id="build-studio" data-en="Creative studio &amp; experiments" data-zh="创作工坊与实验" data-fr="Atelier créatif et expériences" data-es="Estudio creativo y experimentos">Creative studio &amp; experiments</h2><div class="dual-grid"><a class="dual-card" href="index.html#studio">
 <small>RUNLU STUDIO</small>
-<h2 data-en="Studio" data-zh="工坊" data-fr="Studio" data-es="Estudio">Studio</h2>
+<h3 data-en="Studio" data-zh="工坊" data-fr="Studio" data-es="Estudio">Studio</h3>
 <p data-en="The wider workshop: systems, experiments, apps, and ideas being made tangible." data-zh="更大的工坊：系统、实验、App，以及正在被做成现实的想法。" data-fr="L'atelier au sens large : systèmes, expériences, apps et idées rendues tangibles." data-es="El taller más amplio: sistemas, experimentos, apps e ideas convertidas en algo tangible.">The wider workshop: systems, experiments, apps, and ideas being made tangible.</p>
 <span class="dual-arrow" data-en="Explore →" data-zh="探索 →" data-fr="Découvrir →" data-es="Explorar →">Explore →</span>
 </a>
-</section>
+<a class="dual-card" href="music/"><h3 data-en="Music Studio" data-zh="润庐音乐工作室" data-fr="Studio musical" data-es="Estudio musical">Music Studio</h3><p data-en="Original music and music films." data-zh="原创音乐与音乐电影。" data-fr="Musique originale et films musicaux." data-es="Música original y películas musicales.">Original music and music films.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="play/"><h3 data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU">RUNLU PLAY</h3><p data-en="Original games, puzzles and traditional games." data-zh="原创游戏、益智作品与传统游戏。" data-fr="Jeux originaux, énigmes et jeux traditionnels." data-es="Juegos originales, acertijos y juegos tradicionales.">Original games, puzzles and traditional games.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="lab.html"><h3 data-en="RUNLU Lab" data-zh="润庐实验室" data-fr="Laboratoire RUNLU" data-es="Laboratorio RUNLU">RUNLU Lab</h3><p data-en="Experiments and projects in development." data-zh="探索实验及开发中的项目。" data-fr="Expériences et projets en développement." data-es="Experimentos y proyectos en desarrollo.">Experiments and projects in development.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="agents.html"><h3 data-en="RUNLU Agents" data-zh="RUNLU Agents" data-fr="RUNLU Agents" data-es="RUNLU Agents">RUNLU Agents</h3><p data-en="Research and development of AI-assisted systems." data-zh="AI 辅助系统的研究与开发。" data-fr="Recherche et développement de systèmes assistés par IA." data-es="Investigación y desarrollo de sistemas asistidos por IA.">Research and development of AI-assisted systems.</p><span class="dual-arrow" aria-hidden="true">→</span></a>
+<a class="dual-card" href="market-companion.html"><h3 data-en="RUNLU Market Companion" data-zh="RUNLU Market Companion" data-fr="RUNLU Market Companion" data-es="RUNLU Market Companion">RUNLU Market Companion</h3><p data-en="A personal market research prototype." data-zh="个人市场研究原型。" data-fr="Un prototype personnel de recherche sur les marchés." data-es="Un prototipo personal de investigación de mercados.">A personal market research prototype.</p><span class="dual-arrow" aria-hidden="true">→</span></a></div></section>
 </main>
-<footer class="dual-footer">RUNLU · BUILD</footer>
+<footer class="dual-footer">RUNLU · <a href="index.html#home-directory" data-en="Explore RUNLU" data-zh="探索润庐" data-fr="Explorer RUNLU" data-es="Explora RUNLU">Explore RUNLU</a></footer>
 <script src="runlu-language.js?v=2.2">
 </script>
 </body>
