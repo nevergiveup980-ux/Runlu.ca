@@ -4,14 +4,17 @@
  */
 import { readFileSync } from "node:fs";
 import { auditKnowledge } from "./validate-publication.mjs";
+import registry from "./asset-registry.cjs";
+import { fileURLToPath } from "node:url";
 
 const drafts=JSON.parse(readFileSync(new URL("./data/records.json",import.meta.url),"utf8"));
 const published=JSON.parse(readFileSync(new URL("./data/published.json",import.meta.url),"utf8"));
 const audit=auditKnowledge(drafts,published);
+const assets=registry.inventory(fileURLToPath(new URL(".",import.meta.url)));
 const labels={
  "review-incomplete-facts_verified":"Fact verification",
  "review-incomplete-license_verified":"Rights approval",
- "review-incomplete-translations_verified":"Four-language approval",
+ "review-incomplete-translations_verified":"Five-language approval",
  "missing-reviewer":"Named editorial reviewer",
  "invalid-reviewed-at":"Valid review date",
  "missing-review-evidence":"Review evidence reference",
@@ -23,6 +26,8 @@ const explain=code=>{
  if(code.startsWith("source-use-prohibited-"))return "Prohibited source use";
  if(code.startsWith("missing-source-rights-basis-"))return "Documented rights basis";
  if(code.startsWith("missing-source-rights-evidence-"))return "Rights evidence reference";
+ if(code.startsWith("internal-review-required-"))return "Human dimension signoff: "+code.slice("internal-review-required-".length);
+ if(code.startsWith("invalid-review-"))return "Invalid dimension evidence: "+code.slice("invalid-review-".length);
  return labels[code]??code;
 };
 const rows=audit.draftReadiness.map(r=>({
@@ -39,6 +44,9 @@ const out=[
  "Generated from repository records; does not constitute independent approval.",
  "",
  `Draft records: ${audit.drafts} | Published records: ${audit.published} | Publication dataset safe: ${audit.publicationSafe?"yes":"NO"}`,
+ "",
+ `Repository inventory: ${assets.listed_guides} listed guides | ${assets.counts.reference} structured reference entries | ${assets.counts.template} registered templates | ${assets.counts.tool} registered tools`,
+ `Next unreserved RK ID: ${assets.next_unreserved_rk_id} | Unclassified assets: ${assets.unclassified.length}. Repository listing does not prove live deployment or review.`,
  "",
  "| Record | State | Blockers |",
  "| --- | --- | ---: |",

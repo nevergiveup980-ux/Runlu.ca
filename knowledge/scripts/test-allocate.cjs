@@ -5,6 +5,9 @@ const root=path.resolve(__dirname,".."),temp=fs.mkdtempSync(path.join(os.tmpdir(
 try{
  fs.mkdirSync(path.join(temp,"scripts"));fs.mkdirSync(path.join(temp,"data"));
  fs.copyFileSync(path.join(root,"scripts","allocate.cjs"),path.join(temp,"scripts","allocate.cjs"));
+ fs.copyFileSync(path.join(root,"asset-registry.cjs"),path.join(temp,"asset-registry.cjs"));
+ fs.copyFileSync(path.join(root,"index.html"),path.join(temp,"index.html"));
+ fs.cpSync(path.join(root,"articles"),path.join(temp,"articles"),{recursive:true});
  for(const name of ["records.json","published.json"])fs.copyFileSync(path.join(root,"data",name),path.join(temp,"data",name));
  const input=path.join(temp,"in.json"),output=path.join(temp,"out.json");
  const records=JSON.parse(fs.readFileSync(path.join(temp,"data","records.json"),"utf8"));
@@ -15,7 +18,7 @@ try{
  const result=run(output);
  if(result.status!==0)throw Error(result.stderr);
  const assigned=JSON.parse(fs.readFileSync(output,"utf8"));
- const ids=[...records,...published].map(r=>Number(/^RK-(\d+)$/.exec(r.id)?.[1]||0));
+ const ids=[...require("../asset-registry.cjs").reservedIds(root,records,published)].map(id=>Number(id.slice(3)));
  const expected="RK-"+String(Math.max(0,...ids)+1).padStart(4,"0");
  if(assigned.id!==expected||assigned.status!=="draft")throw Error("Unexpected allocated ID/status "+assigned.id);
  if(run(output).status===0)throw Error("Overwrite was not blocked");
