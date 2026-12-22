@@ -1,10 +1,12 @@
-name: RUNLU Video SEO A1
+name: RUNLU Video SEO A2
 on:
   pull_request:
     paths:
       - 'notes/the-snow-that-came-before-christmas.html'
       - 'notes/one-trip-then-another.html'
       - 'book/the-glass-throne.html'
+      - "music/videos/**"
+      - "assets/video-seo/**"
       - 'notes/media/christmas-2026/**'
       - 'assets/books/the-glass-throne-teaser-poster.webp'
       - 'docs/video-seo/**'
@@ -23,3 +25,4 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/check-video-seo-vse001a.mjs
+
