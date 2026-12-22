@@ -2,7 +2,7 @@ name: RCG D1 Worker guard tests
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['core/rcg-d1-*', 'core/rcg-session-cookie.js', '.github/workflows/rcg-d1-worker-tests.yml']
+    paths: ['core/rcg-d1-*', 'core/rcg-session-cookie.js', 'tests/rcg-write-window.test.mjs','deploy/rcg-preview/close-window-local.mjs','.github/workflows/rcg-d1-worker-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -37,7 +37,7 @@ jobs:
           assert.deepEqual(await status.json(),{valid:false});
           assert.match(status.headers.get('Set-Cookie'),/Max-Age=0/);
           assert.equal(status.headers.get('Cache-Control'),'no-store');
-          const active={...env,RCG_PREVIEW_ACTIVE:"true",RCG_ENABLE_WRITES:"true",RCG_ABUSE_SECRET:"x".repeat(32)};
+          const active={...env,RCG_WRITE_FROM_UTC:new Date(Date.now()-1000).toISOString(),RCG_WRITE_UNTIL_UTC:new Date(Date.now()+60000).toISOString(),RCG_PREVIEW_ACTIVE:"true",RCG_ENABLE_WRITES:"true",RCG_ABUSE_SECRET:"x".repeat(32)};
           const cases=[
             ["both false",{RCG_PREVIEW_ACTIVE:"false",RCG_ENABLE_WRITES:"false"}],
             ["preview only",{RCG_PREVIEW_ACTIVE:"true",RCG_ENABLE_WRITES:"false"}],
@@ -58,7 +58,15 @@ jobs:
             ["short secret",{RCG_ABUSE_SECRET:"x".repeat(31)}],
             ["blank secret",{RCG_ABUSE_SECRET:" ".repeat(40)}],
             ["whitespace secret",{RCG_ABUSE_SECRET:"x".repeat(32)+" "}],
-            ["non-string secret",{RCG_ABUSE_SECRET:12345}]
+            ["non-string secret",{RCG_ABUSE_SECRET:12345}],
+            ["missing start",{RCG_WRITE_FROM_UTC:undefined}],
+            ["missing end",{RCG_WRITE_UNTIL_UTC:undefined}],
+            ["invalid date",{RCG_WRITE_UNTIL_UTC:"2026-02-31T00:00:00.000Z"}],
+            ["noncanonical UTC",{RCG_WRITE_UNTIL_UTC:new Date().toISOString().replace(".000Z","Z").replace("Z","+00:00")}],
+            ["expired",{RCG_WRITE_FROM_UTC:new Date(Date.now()-60000).toISOString(),RCG_WRITE_UNTIL_UTC:new Date(Date.now()-1).toISOString()}],
+            ["future window",{RCG_WRITE_FROM_UTC:new Date(Date.now()+60000).toISOString(),RCG_WRITE_UNTIL_UTC:new Date(Date.now()+120000).toISOString()}],
+            ["over 30 minutes",{RCG_WRITE_UNTIL_UTC:new Date(Date.now()+1800001).toISOString()}],
+            ["reversed window",{RCG_WRITE_UNTIL_UTC:new Date(Date.now()-60000).toISOString()}]
           ];
           const room="c1000000-0000-4000-8000-000000000005",message="c1000000-0000-4000-8000-000000000009";
           const actions={issue:{nickname:"Synthetic"},publish:{room,body:"Test"},delete:{message},react:{message,active:true},report:{message,reason:"spam"},revoke:{}};
@@ -80,3 +88,4 @@ jobs:
           }
           console.log("Worker guard checks passed: "+cases.length+" locked configurations x 6 mutations, enabled configuration and 5 unauthenticated mutation denials.");
           JS
+      - run: node --test tests/rcg-write-window.test.mjs

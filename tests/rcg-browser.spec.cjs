@@ -197,11 +197,11 @@ test("active session changes without page reload and preserves draft",async({pag
 
 // 12D: explicit localized read-only state, and no false success after a server-side lock.
 const readOnlyLabels={
- en:"Read-only preview. Posting is disabled; your draft is not sent.",
- "zh-Hans":"只读预览。发布已关闭；草稿不会发送。",
- "zh-Hant":"唯讀預覽。發布已關閉；草稿不會傳送。",
- fr:"Aperçu en lecture seule. Publication désactivée ; votre brouillon n’est pas envoyé.",
- es:"Vista de solo lectura. La publicación está desactivada; tu borrador no se envía."
+ en:"Read-only preview. The write window is closed; your draft is not sent.",
+ "zh-Hans":"只读预览。写入窗口已关闭；草稿不会发送。",
+ "zh-Hant":"唯讀預覽。寫入時段已關閉；草稿不會傳送。",
+ fr:"Aperçu en lecture seule. La fenêtre de publication est fermée ; votre brouillon n’est pas envoyé.",
+ es:"Vista de solo lectura. La ventana de publicación está cerrada; tu borrador no se envía."
 };
 test("five-language read-only notice and disabled submit retain room drafts",async({page})=>{
  await page.locator("#nickname").fill("Synthetic");
@@ -262,4 +262,43 @@ test("server rejects identity issuance without attempting publish or clearing dr
  await expect(page.locator("#rcg-readonly-notice")).toBeVisible();
  await expect(page.locator("#message")).toHaveValue("Draft remains");
  expect(await page.evaluate(()=>window.testPublishCalls)).toBe(0);
+});
+
+
+// A loopback-intercepted browser preview exercises the actual bootstrap timer, not a synthetic click.
+test("bootstrap auto-closes, retains draft and four rooms remain readable",async({page})=>{
+ const fs=require("node:fs");
+ const assets=["chat.html","chat.css","chat-i18n.js","chat-history.js","chat-api.js","chat-rooms.js","chat-controller.js","chat.js","chat-runtime.js","chat-refresh.js","chat-preview-bootstrap.js"];
+ let end=0,writeRequests=0,readRequests=0;
+ await page.route("https://rcg.test/**",async route=>{
+  const pathname=new URL(route.request().url()).pathname;
+  if(pathname==="/api/rcg-preview-ready"){
+   const now=Date.now();end||=now+2200;
+   return route.fulfill({json:{enabled:now<end,mode:"isolated-preview",writeUntilUtc:new Date(end).toISOString(),serverNowUtc:new Date(now).toISOString()}});
+  }
+  if(pathname==="/api/rcg-chat"){
+   const p=route.request().postDataJSON();
+   if(p.action==="status")return route.fulfill({json:{valid:false}});
+   if(p.action==="history"){readRequests++;return route.fulfill({json:{messages:[]}});}
+   writeRequests++;return route.fulfill({status:503,json:{error:"preview_read_only"}});
+  }
+  const file=pathname.slice(1);
+  if(assets.includes(file))return route.fulfill({body:fs.readFileSync(file),contentType:file.endsWith(".js")?"application/javascript":file.endsWith(".css")?"text/css":"text/html"});
+  return route.fulfill({status:404,body:"not found"});
+ });
+ await page.goto("https://rcg.test/chat.html");
+ await expect(page.locator("#garden-compose button")).toBeEnabled();
+ await page.locator("#nickname").fill("Synthetic");
+ await page.locator("#message").fill("Keep until closed");
+ await expect(page.locator("#garden-compose button")).toBeDisabled({timeout:5000});
+ for(const [lang,notice] of Object.entries(readOnlyLabels)){
+  await page.locator("#garden-language").selectOption(lang);
+  await expect(page.locator("#rcg-readonly-notice")).toHaveText(notice);
+  await expect(page.locator("#rcg-readonly-notice")).toBeVisible();
+  await expect(page.locator("#message")).toHaveValue("Keep until closed");
+ }
+ for(const key of ["6","7","8","5"])await page.locator('[data-room="'+key+'"]').click();
+ await expect.poll(()=>readRequests).toBeGreaterThanOrEqual(5);
+ await expect(page.locator("#message")).toHaveValue("Keep until closed");
+ expect(writeRequests).toBe(0);
 });

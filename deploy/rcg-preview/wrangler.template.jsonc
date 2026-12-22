@@ -15,7 +15,9 @@
   "vars": {
     "RCG_ORIGIN": "https://runlu-chat-garden.nevergiveup980.workers.dev",
     "RCG_PREVIEW_ACTIVE": "false",
-    "RCG_ENABLE_WRITES": "false"
+    "RCG_ENABLE_WRITES": "false",
+    "RCG_WRITE_FROM_UTC": "",
+    "RCG_WRITE_UNTIL_UTC": ""
   },
   "d1_databases": [
     {

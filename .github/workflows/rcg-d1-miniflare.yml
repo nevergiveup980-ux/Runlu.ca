@@ -26,9 +26,19 @@ jobs:
           const fixture='.rcg-miniflare-test-worker.mjs';
           const schema=readFileSync('database/rcg-d1-preview-schema.sql','utf8');
           writeFileSync(fixture,`import worker from './core/rcg-d1-worker.mjs';
+          import {fenceStatement} from './core/rcg-d1-write-window.mjs';
+          let baseWindow;
           const seed=${JSON.stringify(schema)};
           export default {async fetch(req,env){
            const path=new URL(req.url).pathname;
+           baseWindow??={RCG_WRITE_FROM_UTC:new Date(Date.now()-1000).toISOString(),RCG_WRITE_UNTIL_UTC:new Date(Date.now()+120000).toISOString()};
+           if(path==='/__local_fence_rollback'){
+            const db=env.RCG_DB,now=Date.now(),before=await db.prepare('SELECT count(*) AS n FROM rooms').first();
+            let failed=false;
+            try{await db.batch([fenceStatement(db,{from:now-1000,cutoff:now+10000}),db.prepare("INSERT INTO rooms(id,slug,title) VALUES('synthetic-rollback','synthetic-rollback','Synthetic')"),fenceStatement(db,{from:now-2000,cutoff:now-1000})]);}catch(e){failed=true;}
+            const after=await db.prepare('SELECT count(*) AS n FROM rooms').first();
+            return Response.json({failed,before:before.n,after:after.n});
+           }
            if(path==='/__local_init'){
             for(const statement of seed.replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean))await env.RCG_DB.prepare(statement).run();
             return new Response('initialized');
@@ -40,9 +50,14 @@ jobs:
             'both-false':{RCG_PREVIEW_ACTIVE:'false',RCG_ENABLE_WRITES:'false'},'preview-only':{RCG_ENABLE_WRITES:'false'},'writes-only':{RCG_PREVIEW_ACTIVE:'false'},
             'missing-preview':{RCG_PREVIEW_ACTIVE:undefined},'bad-writes':{RCG_ENABLE_WRITES:true},
             'no-db':{RCG_DB:undefined},'bad-db':{RCG_DB:{}},'no-secret':{RCG_ABUSE_SECRET:undefined},
-            'short-secret':{RCG_ABUSE_SECRET:'short'},'blank-secret':{RCG_ABUSE_SECRET:' '.repeat(40)}
+            'short-secret':{RCG_ABUSE_SECRET:'short'},'blank-secret':{RCG_ABUSE_SECRET:' '.repeat(40)},'expired':{RCG_WRITE_FROM_UTC:new Date(Date.now()-60000).toISOString(),RCG_WRITE_UNTIL_UTC:new Date(Date.now()-1).toISOString()},'no-end':{RCG_WRITE_UNTIL_UTC:undefined}
            }[mode]||{};
-           return worker.fetch(req,{...env,RCG_ORIGIN:'https://preview.example',RCG_PREVIEW_ACTIVE:locked?'false':'true',RCG_ENABLE_WRITES:locked?'false':'true',RCG_ABUSE_SECRET:'synthetic-local-test-only-not-a-real-secret',...overrides});
+           if(mode==='delayed'){
+            const now=Date.now(),db=env.RCG_DB;
+            const proxy={prepare:db.prepare.bind(db),async batch(statements){await new Promise(resolve=>setTimeout(resolve,700));return db.batch(statements);}};
+            return worker.fetch(req,{...env,RCG_DB:proxy,RCG_ORIGIN:'https://preview.example',RCG_PREVIEW_ACTIVE:'true',RCG_ENABLE_WRITES:'true',RCG_ABUSE_SECRET:'synthetic-local-test-only-not-a-real-secret',RCG_WRITE_FROM_UTC:new Date(now-1000).toISOString(),RCG_WRITE_UNTIL_UTC:new Date(now+5500).toISOString()});
+           }
+           return worker.fetch(req,{...env,...baseWindow,RCG_ORIGIN:'https://preview.example',RCG_PREVIEW_ACTIVE:locked?'false':'true',RCG_ENABLE_WRITES:locked?'false':'true',RCG_ABUSE_SECRET:'synthetic-local-test-only-not-a-real-secret',...overrides});
           }};`,{flag:'wx'});
           console.log('Starting Miniflare');
           const mf=new Miniflare({host:'127.0.0.1',port:0,modules:true,scriptPath:fixture,modulesRoot:process.cwd(),modulesRules:[{type:'ESModule',include:['**/*.js','**/*.mjs'],fallthrough:true}],compatibilityDate:'2025-07-18',d1Databases:{RCG_DB:'rcg-local-dispatch-test'}});
@@ -78,7 +93,7 @@ jobs:
             const m=await call('publish',{room,body:'Hello'},a.cookie);assert.equal(m.status,200);
             const id=m.body.id;
             // Requests with an existing valid local cookie must also fail closed.
-            const cases=['both-false','preview-only','writes-only','missing-preview','bad-writes','no-db','bad-db','no-secret','short-secret','blank-secret'];
+            const cases=['both-false','preview-only','writes-only','missing-preview','bad-writes','no-db','bad-db','no-secret','short-secret','blank-secret','expired','no-end'];
             for(const mode of cases){
               const headers={'X-RCG-Test-Mode':mode};
               const ready=await mf.dispatchFetch(origin+'/api/rcg-preview-ready',{headers});
@@ -95,8 +110,33 @@ jobs:
             const unchanged=await call('history',{room});
             assert.equal(unchanged.body.messages.length,1);assert.equal(unchanged.body.messages[0].body,'Hello');
             assert.equal((await (await mf.dispatchFetch(origin+'/__local_count')).json()).n,2);
-            console.log('Real local D1: 10 locked settings x 6 authenticated mutation denials; data and session unchanged.');
+            console.log('Real local D1: 12 locked settings x 6 authenticated mutation denials; data and session unchanged.');
 
+            const rollback=await (await mf.dispatchFetch(origin+'/__local_fence_rollback')).json();
+            assert.deepEqual(rollback,{failed:true,before:4,after:4});
+            console.log('Actual D1 transaction rolled back when the final database-clock fence failed.');
+            const expiredHeaders={'X-RCG-Test-Mode':'expired'};
+            // Simultaneous duplicate requests with a valid cookie, all expired, must leave data unchanged.
+            const concurrent=await Promise.all(Array.from({length:6},()=>mf.dispatchFetch(origin+'/api/rcg-chat',{method:'POST',headers:{...expiredHeaders,Origin:origin,'Content-Type':'application/json',Cookie:a.cookie},body:JSON.stringify({action:'publish',room,body:'Expired duplicate'})})));
+            for(const r of concurrent)assert.equal(r.status,503);
+            for(const suffix of ['5','6','7','8']){
+             const r=await mf.dispatchFetch(origin+'/api/rcg-chat',{method:'POST',headers:{...expiredHeaders,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({action:'history',room:'c1000000-0000-4000-8000-00000000000'+suffix})});
+             assert.equal(r.status,200);
+            }
+            const delayedActions=[
+             ['issue',{nickname:'Delayed'},''],['publish',{room,body:'Delayed write'},a.cookie],['delete',{message:id},a.cookie],
+             ['react',{message:id,active:true},b.cookie],['report',{message:id,reason:'spam'},b.cookie],['revoke',{},a.cookie]
+            ];
+            for(const [action,data,cookie] of delayedActions){
+             const delayed=await mf.dispatchFetch(origin+'/api/rcg-chat',{method:'POST',headers:{'X-RCG-Test-Mode':'delayed',Origin:origin,'Content-Type':'application/json',Cookie:cookie,'CF-Connecting-IP':'192.0.2.3'},body:JSON.stringify({action,...data})});
+             assert.equal(delayed.status,503,action);assert.equal((await delayed.json()).error,'preview_read_only',action);
+             assert.equal(delayed.headers.get('Set-Cookie'),null);
+            }
+            assert.equal((await call('history',{room})).body.messages.length,1);
+            assert.equal((await call('history',{room})).body.messages[0].body,'Hello');
+            assert.equal((await call('status',{},a.cookie)).body.valid,true);
+            assert.equal((await (await mf.dispatchFetch(origin+'/__local_count')).json()).n,2);
+            console.log('Expired duplicate/concurrent requests denied; four reads still work; all six delayed D1 submissions rejected.');
             const reply=await call('publish',{room,body:'Reply',reply_to:id},b.cookie);assert.equal(reply.status,200);
             const history=await call('history',{room});assert.equal(history.body.messages.length,2);
             const last=history.body.messages[0];

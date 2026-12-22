@@ -22,7 +22,7 @@ jobs:
           mkdir -p bundle/core bundle/deploy/rcg-preview
           cp -r deploy/rcg-preview/assets bundle/deploy/rcg-preview/
           cp deploy/rcg-preview/wrangler.readonly.json bundle/deploy/rcg-preview/
-          for f in rcg-d1-worker.mjs rcg-d1-api.mjs rcg-d1-messages.mjs rcg-d1-identities.mjs rcg-d1-community.mjs rcg-session-cookie.js; do
+          for f in rcg-d1-worker.mjs rcg-d1-api.mjs rcg-d1-write-window.mjs rcg-d1-messages.mjs rcg-d1-identities.mjs rcg-d1-community.mjs rcg-session-cookie.js; do
             cp "core/$f" bundle/core/
           done
           node --experimental-default-type=module --input-type=module <<'JS'

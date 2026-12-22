@@ -1,6 +1,6 @@
 (()=>{"use strict";
 // Explicit activation only; static preview never invokes this module.
-function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
+function mount(api,{autoRefresh=false,refreshInterval=15000,checkWrites=null}={}){
  const form=document.querySelector("#garden-compose"),message=document.querySelector("#message"),nickname=document.querySelector("#nickname"),post=form.querySelector("button"),history=document.querySelector("#history"),buttons=[...document.querySelectorAll(".room-choice")],language=document.querySelector("#garden-language");
  const status=document.createElement("p");status.setAttribute("role","status");form.before(status);
  let restricted=false,writeLocked=false;
@@ -11,6 +11,12 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
   if(readOnlyNotice)readOnlyNotice.hidden=false;
   delete document.documentElement.dataset.rcgPreviewActive;
   renderState(controller.snapshot());
+ }
+ async function canWrite(){
+  if(writeLocked||disposed)return false;
+  if(!checkWrites)return true;
+  try{if(await checkWrites()===true&&!writeLocked&&!disposed)return true;}catch{}
+  if(!disposed)lockWrites();return false;
  }
  function mutationError(e){
   if(e?.message==="preview_read_only"){lockWrites();return;}
@@ -45,6 +51,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
   if(!issued){status.textContent=words()[2];nickname.focus();return;}
   let reason;
   if(kind==="report"){reason=await chooseReport();if(reason===null||disposed||checking||restricted||writeLocked||!issued||pending.has(id))return;}
+  if(!await canWrite()||pending.has(id)||checking||restricted||!issued)return;
   pending.add(id);
   try{if(kind==="react"){const r=await api.react(id,!reacted.has(id));if(r.active===true)reacted.add(id);else if(r.active===false)reacted.delete(id);else throw Error("invalid_response");if(!disposed)renderState(controller.snapshot());}else{const r=await api.report(id,reason);if(r.reported!==true)throw Error("invalid_response");if(!disposed)status.textContent=words()[3];}}
   catch(e){if(!disposed)mutationError(e);}
@@ -54,6 +61,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
   if(disposed||checking||writeLocked||!issued||!ownedIds.has(id)||pending.has(id))return;
   const confirmText={en:'Delete this message permanently?', 'zh-Hans':'永久删除这条留言？','zh-Hant':'永久刪除這條留言？',fr:'Supprimer définitivement ce message ?',es:'¿Eliminar este mensaje permanentemente?'};
   if(!window.confirm(confirmText[language.value]||confirmText.en))return;
+  if(!await canWrite()||pending.has(id)||checking||!issued)return;
   pending.add(id);
   try{const r=await api.remove(id);if(r.deleted!==true)throw Error('invalid_response');ownedIds.delete(id);if(!disposed)await controller.refresh();}catch(e){if(!disposed)mutationError(e);}finally{pending.delete(id);}
  }
@@ -91,8 +99,9 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
   sending=true;post.disabled=true;
   const room=selected,body=message.value;
   try{
+   if(!await canWrite())return;
    if(!issued){await api.issue(nickname.value.trim());issued=true;nickname.readOnly=true;forget.hidden=writeLocked||typeof api.revoke!=="function";}
-   if(disposed||selected!==room)return;
+   if(disposed||selected!==room||!await canWrite())return;
    const result=await controller.publish(body);
    if(typeof result?.id!=="string"||!result.id.trim())throw Error("invalid_response");
    if(!disposed&&issued&&typeof result?.id==='string'){ownedIds.add(result.id);await controller.refresh();}
@@ -109,7 +118,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
  listen(forget,"click",async()=>{
   if(disposed||sending||checking||writeLocked)return;
   checking=true;post.disabled=true;forget.disabled=true;
-  try{const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;restricted=false;++stateEpoch;stateAbort?.abort();reacted.clear();ownedIds.clear();renderState(controller.snapshot());nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
+  try{if(!await canWrite())return;const r=await api.revoke();if(r.revoked!==true)throw Error("invalid_response");if(!disposed){issued=false;restricted=false;++stateEpoch;stateAbort?.abort();reacted.clear();ownedIds.clear();renderState(controller.snapshot());nickname.readOnly=false;nickname.value="";forget.hidden=true;}}
   catch(e){if(!disposed)mutationError(e);}
   finally{checking=false;if(!disposed){post.disabled=restricted||writeLocked;forget.disabled=false;}}
  });
@@ -137,7 +146,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000}={}){
   return controller.poll();
  }
  const refresh=autoRefresh?window.RunluChatRefresh.start(pollActive,{interval:refreshInterval}):null;
- return Object.freeze({dispose(){disposed=true;refresh?.dispose();++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;if(readOnlyNotice)readOnlyNotice.hidden=false;status.remove();forget.remove();}});
+ return Object.freeze({lockWrites,dispose(){disposed=true;refresh?.dispose();++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;if(readOnlyNotice)readOnlyNotice.hidden=false;status.remove();forget.remove();}});
 }
 window.RunluChatRuntime=Object.freeze({mount});
 })();

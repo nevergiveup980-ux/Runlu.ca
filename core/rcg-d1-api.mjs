@@ -1,12 +1,16 @@
+import {createWindowClock,createWriteFence} from "./rcg-d1-write-window.mjs";
 import {createMessageStore} from "./rcg-d1-messages.mjs";
 import {createIdentityStore,credentialHash} from "./rcg-d1-identities.mjs";
 import {createCommunityStore} from "./rcg-d1-community.mjs";
 import {readSessionCookie,issueSessionCookie,clearSessionCookie} from "./rcg-session-cookie.js";
 // Shared readiness and mutation gate. Configuration values must be explicit strings.
 function validD1(db){return !!db&&typeof db.prepare==="function"&&typeof db.batch==="function";}
-export function writesEnabled(env){
- return env?.RCG_PREVIEW_ACTIVE==="true"&&env.RCG_ENABLE_WRITES==="true"&&validD1(env.RCG_DB)&&typeof env.RCG_ABUSE_SECRET==="string"&&env.RCG_ABUSE_SECRET.length>=32&&!/\s/.test(env.RCG_ABUSE_SECRET);
+const windowClock=createWindowClock();
+export function writeWindow(env){
+ if(!(env?.RCG_PREVIEW_ACTIVE==="true"&&env.RCG_ENABLE_WRITES==="true"&&validD1(env.RCG_DB)&&typeof env.RCG_ABUSE_SECRET==="string"&&env.RCG_ABUSE_SECRET.length>=32&&!/\s/.test(env.RCG_ABUSE_SECRET)))return null;
+ return windowClock(env);
 }
+export function writesEnabled(env){return writeWindow(env)!==null;}
 const readActions=new Set(["history","status","message_state"]);
 const json=(data,status=200,cookie)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...(cookie?{"Set-Cookie":cookie}:{})}});
 async function readBody(request){
@@ -27,9 +31,11 @@ export async function handleChat(request,env){
  try{
  const p=await readBody(request);if(!p||typeof p!=="object"||Array.isArray(p))throw Error("invalid_input");
  // Fail closed before any database operation, session lookup or mutation.
- if(!readActions.has(p.action)&&!writesEnabled(env))return json({error:"preview_read_only"},503);
+ const window=readActions.has(p.action)?null:writeWindow(env);
+ if(!readActions.has(p.action)&&!window)return json({error:"preview_read_only"},503);
  if(!validD1(env.RCG_DB))return json({error:"forbidden"},403);
- const messages=createMessageStore(env.RCG_DB), identities=createIdentityStore(env.RCG_DB), community=createCommunityStore(env.RCG_DB);
+ const fence=createWriteFence(env.RCG_DB,window,()=>{const current=writeWindow(env);return current!==null&&current.from===window?.from&&current.cutoff===window?.cutoff;});
+ const messages=createMessageStore(env.RCG_DB,fence), identities=createIdentityStore(env.RCG_DB,fence), community=createCommunityStore(env.RCG_DB,fence);
  const token=readSessionCookie(request.headers.get("Cookie")),hash=token?await credentialHash(token):null;
  if(p.action==="history"){
  let before=null;if(p.before!=null){if(typeof p.before.time!=="string")throw Error("invalid_cursor");const time=Date.parse(p.before.time);if(!Number.isSafeInteger(time)||new Date(time).toISOString()!==p.before.time)throw Error("invalid_cursor");before={time,id:p.before.id};}
@@ -64,6 +70,7 @@ export async function handleChat(request,env){
  }
  }catch(e){
  const code=e instanceof Error?e.message:"";
+ if(code==="preview_read_only")return json({error:code},503);
  if(code==="too_large")return json({error:"too_large"},413);
  if(["invalid_input","invalid_cursor","invalid_body","invalid_reason"].includes(code)||e instanceof SyntaxError)return json({error:"invalid_input"},400);
  if(["publish_denied","delete_denied","invalid_session"].includes(code))return json({error:code},403);

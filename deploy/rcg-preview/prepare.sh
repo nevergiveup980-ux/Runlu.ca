@@ -17,6 +17,8 @@ config=json.loads("\n".join(line for line in raw.splitlines() if not line.lstrip
 assert config["name"]=="runlu-chat-garden"
 assert config["vars"]["RCG_ENABLE_WRITES"]=="false"
 assert config["vars"]["RCG_PREVIEW_ACTIVE"]=="false"
+assert config["vars"]["RCG_WRITE_FROM_UTC"]==""
+assert config["vars"]["RCG_WRITE_UNTIL_UTC"]==""
 assert config["assets"]["run_worker_first"] is True
 assert config["preview_urls"] is False
 config.pop("d1_databases")
