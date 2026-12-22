@@ -1,0 +1,59 @@
+{
+  "version": "VSE-001A1",
+  "status": "partial",
+  "scope": "Three evidenced VideoObjects; OG repair is separate from video index remediation.",
+  "videos": [
+    {
+      "page": "notes/the-snow-that-came-before-christmas.html",
+      "video": "christmas-front",
+      "name": "Winter Solstice 2026 — Clearing the front steps and walkway",
+      "description": "Original home-camera footage of clearing the snowy front steps and walkway in Calgary on the winter solstice.",
+      "thumbnailUrl": "https://runlu.ca/notes/media/christmas-2026/front-steps-poster.webp",
+      "uploadDate": "2026-12-21",
+      "duration": "PT44.333S",
+      "contentUrl": "https://runlu.ca/notes/media/christmas-2026/front-steps.mp4"
+    },
+    {
+      "page": "notes/the-snow-that-came-before-christmas.html",
+      "video": "christmas-driveway",
+      "name": "Winter Solstice 2026 — Clearing the driveway",
+      "description": "Original home-camera footage of clearing the snowy driveway in Calgary on December 21, 2026.",
+      "thumbnailUrl": "https://runlu.ca/notes/media/christmas-2026/driveway-poster.webp",
+      "uploadDate": "2026-12-21",
+      "duration": "PT31S",
+      "contentUrl": "https://runlu.ca/notes/media/christmas-2026/driveway.mp4"
+    },
+    {
+      "page": "book/the-glass-throne.html",
+      "video": "glass-throne-teaser",
+      "name": "The Email — THE GLASS THRONE teaser",
+      "description": "The original English-language teaser for RUNLU’s corporate suspense novel THE GLASS THRONE.",
+      "thumbnailUrl": "https://runlu.ca/assets/books/the-glass-throne-teaser-poster.webp",
+      "uploadDate": "2026-12-06",
+      "contentUrl": "https://media.runlu.ca/videos/2026/The_Email_Teaser_EN_iPhone.mp4"
+    }
+  ],
+  "pending": [
+    {
+      "page": "notes/one-trip-then-another.html",
+      "contentUrl": "https://media.runlu.ca/videos/2026/one-trip-then-another.mp4",
+      "reason": "Need matching frame and verified first publication date; 2026-09-13 is recording date only."
+    },
+    {
+      "page": "music/videos/index.html",
+      "contentUrl": "https://media.runlu.ca/videos/2026/half-a-life-of-storms-lyric-mv-v1-1.mp4",
+      "reason": "Need representative frame from actual release; dynamic release.mjs player; publish commit #638 (2026-12-18)."
+    },
+    {
+      "page": "music/videos/index.html",
+      "contentUrl": "https://media.runlu.ca/videos/2026/still-seasons-left-to-sow-lyric-mv-v2.mp4",
+      "reason": "Need representative frame from actual release; publish commit a90c4d8 (2026-12-18)."
+    }
+  ],
+  "evidence": {
+    "christmas": "PR #666 public assets; frame times 6s and 9s, exact encoded dimensions and durations. Original video bytes unchanged.",
+    "glass": "PR #572 67caa5a0ccf49f5a579af5d80ac046bcf5eae18f published teaser 2026-12-06; repository poster blob d892525ec5cbdbdf5f9d8e1b8b34461b5e12d990. Duration omitted pending probe.",
+    "squirrel": "Old OG image path did not exist in pinned repository; root runlu-hero.png exists. Brand social card only, not a video thumbnail.",
+    "policy": "https://developers.google.com/search/docs/appearance/video; https://developers.google.com/search/docs/appearance/structured-data/video; supplemental video pages may not qualify for video results. GSC affected URL list not verified."
+  }
+}
