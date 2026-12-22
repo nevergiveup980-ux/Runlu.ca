@@ -183,6 +183,13 @@ jobs:
           python3 geo/generate.py
           python3 geo/generate_entity.py
           git diff --exit-code
+      - name: Upload offline fact review preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: runlu-geo-fact-review-offline
+          path: /tmp/geo-observation-preview.html
+          retention-days: 3
+          if-no-files-found: error
       - name: Verify candidate formats
         run: |
           python3 -m json.tool geo/preview/runlu-entity.candidate.json > /dev/null
