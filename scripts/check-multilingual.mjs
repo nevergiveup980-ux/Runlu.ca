@@ -1,6 +1,7 @@
 import '../flooring-demo/language.js';
 import fs from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 
 const root = process.cwd();
 // Product builds, diagnostics, redirects, archived prototypes, and standalone
@@ -70,6 +71,31 @@ for (const file of pages) {
       if (!Object.hasOwn(words, key)) failures.push(`${rel}: missing demo translation key ${key}`);
     }
     if (!edition.includes('src="./language.js"')) failures.push(`${rel}: standalone language catalog is not loaded`);
+    continue;
+  }
+  // F09-A15: one English publication, five anchored introduction sections.
+  // Validate its complete scope instead of treating the anchors as site-wide editions.
+  if (rel === 'book/the-last-civilization.html') {
+    const edition = fs.readFileSync(file, 'utf8');
+    const nav = edition.match(/<nav\b[^>]*id="tlc-languages"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
+    const sections = [...edition.matchAll(/<section id="([^"]+)" lang="([^"]+)">([\s\S]*?)<\/section>/g)];
+    const languages = ['en','zh-Hans','zh-Hant','fr','es'];
+    const notices = ['published novel is in English','正式出版的小说为英语版','正式出版的小說為英語版','roman publié est en anglais','novela se ha publicado en inglés'];
+    const stores = ['https://books.apple.com/ca/book/the-last-civilization/id6849636415','https://books.google.com/books/about/THE_LAST_CIVILIZATION.html?id=lvxBEgAAQBAJ'];
+    if (sections.length!==5 || /<section[^>]+hidden/.test(edition)) failures.push(rel+': five progressive sections required');
+    for (const [i, lang] of languages.entries()) {
+      const match=sections.find(m=>m[1]===lang&&m[2]===lang);
+      if (!nav.includes('lang="'+lang+'" href="#'+lang+'"') || !match || !match[3].includes(notices[i]) || !/<h2>[^<]+<\/h2>/.test(match[3]) || !stores.every(url=>match[3].includes('href="'+url+'"'))) failures.push(rel+': incomplete introduction '+lang);
+    }
+    const canonical='https://runlu.ca/book/the-last-civilization.html';
+    const cover='assets/books/the-last-civilization/cover-en.jpg';
+    if (!edition.includes('rel="canonical" href="'+canonical+'"') || !edition.includes('src="the-last-civilization.js"') || !edition.includes('src="../'+cover+'"')) failures.push(rel+': canonical/script/cover missing');
+    const structured=edition.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    try {
+      const data=JSON.parse(structured?.[1]||'');
+      if (data['@type']!=='Book'||data.inLanguage!=='en'||data.url!==canonical||!stores.every(u=>data.sameAs.includes(u))) failures.push(rel+': wrong publication identity');
+    } catch { failures.push(rel+': invalid Book JSON-LD'); }
+    if (!fs.existsSync(path.join(root,cover)) || createHash('sha256').update(fs.readFileSync(path.join(root,cover))).digest('hex')!=='5f6021f9711484daba2e27ae750b12aa832f5dbf37c76ab93837b26fbee97dc2') failures.push(rel+': original cover hash mismatch');
     continue;
   }
   // RSF-005 owns five independent reading editions.
