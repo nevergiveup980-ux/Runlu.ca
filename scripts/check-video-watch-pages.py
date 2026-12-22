@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Validate dedicated RUNLU video watch pages against the verified VSE manifest."""
+import json
+from pathlib import Path
+from html.parser import HTMLParser
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.tags = []
+        self.feed((ROOT / path).read_text(encoding="utf-8"))
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+    def of(self, tag):
+        return [a for t, a in self.tags if t == tag]
+
+manifest = json.loads((ROOT / "docs/video-seo/vse-001a1-evidence.json").read_text(encoding="utf-8"))["videos"]
+assert len(manifest) == 6
+ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "v": "http://www.google.com/schemas/sitemap-video/1.1"}
+entries = ET.parse(ROOT / "sitemap-video.xml").findall("s:url", ns)
+assert len(entries) == 6
+by_url = {e.findtext("s:loc", namespaces=ns): e for e in entries}
+regular = {e.text for e in ET.parse(ROOT / "sitemap.xml").findall("s:url/s:loc", ns)}
+assert "https://runlu.ca/watch/" in regular
+assert "Sitemap: https://runlu.ca/sitemap-video.xml" in (ROOT / "robots.txt").read_text()
+directory = Page("watch/index.html")
+assert not directory.of("video")
+for item in manifest:
+    slug = item["video"]
+    path = f"watch/{slug}.html"
+    url = f"https://runlu.ca/{path}"
+    page = Page(path)
+    player, = page.of("video")
+    assert player["src"] == item["contentUrl"] and player["poster"] == item["thumbnailUrl"]
+    assert all(k in player for k in ("controls", "playsinline"))
+    assert not any(k in player for k in ("hidden", "autoplay"))
+    assert any(x.get("href") == url for x in page.of("link") if x.get("rel") == "canonical")
+    assert any(x.get("content") == item["thumbnailUrl"] for x in page.of("meta") if x.get("property") == "og:image")
+    for tag in ("h1", "p"):
+        assert all(page.of(tag)[0].get("data-" + lang) for lang in ("en","zh","fr","es"))
+    assert any("data-runlu-language-select" in x for x in page.of("select"))
+    assert any(x.get("src","").startswith("/runlu-language.js") for x in page.of("script"))
+    html = (ROOT / path).read_text()
+    ld = json.loads(html.split('<script type="application/ld+json">',1)[1].split("</script>",1)[0])
+    assert ld["@type"] == "VideoObject"
+    for key, value in item.items():
+        if key not in ("page","video"):
+            assert ld[key] == value
+    assert ("duration" in ld) == ("duration" in item)
+    assert url in regular and url in by_url
+    video = by_url[url].find("v:video", ns)
+    for k, source in (("thumbnail_loc","thumbnailUrl"), ("title","name"), ("description","description"), ("content_loc","contentUrl")):
+        assert video.findtext("v:"+k, namespaces=ns) == item[source]
+    assert any(a.get("href") == "/"+path for a in Page(item["page"]).of("a"))
+    assert any(a.get("href") == "/"+path for a in directory.of("a"))
+    assert any(a.get("href") == "/watch/" for a in page.of("a"))
+    assert any(a.get("href") == ("/music/videos/" if item["page"] == "music/videos/index.html" else "/"+item["page"]) for a in page.of("a"))
+    print("PASS", slug)
+assert len({item["thumbnailUrl"] for item in manifest}) == 6
+print("PASS: six watch pages, four languages, reciprocal links, sitemap and verified metadata")
