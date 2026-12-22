@@ -41,7 +41,7 @@ for(const [,attrs] of directory.matchAll(/<h3([^>]*)>/g)){
   for(const lang of ['en','zh','fr','es']) assert.match(attrs,new RegExp('data-'+lang+'="[^"]+"'));
 }
 assert.doesNotMatch(directory,/control\/|pulse\.runlu\.ca|warehouse-v8\/|<script|<iframe/);
-assert.match(html,/runlu-home-directory\.css\?v=20261221-rde001/);
+assert.match(html,/runlu-home-directory\.css\?v=20261222-rde001b/);
 const directoryCss=read('runlu-home-directory.css');
 assert.match(directoryCss,/:focus-visible/);
 assert.match(directoryCss,/max-width:760px/);
