@@ -22,3 +22,19 @@
 @media(max-width:760px){.home-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-directory-group{padding:12px}.runlu-home .hero-content{padding:20px 0 24px}.runlu-home-directory{padding-top:20px}}
 @media(max-width:340px){.home-directory-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.runlu-home-directory a{scroll-behavior:auto}}
+
+/* RDE-001B: public navigation mirrors the discovery directory; private entry points remain separate. */
+.runlu-home #mobileMenu.rde-mobile-menu{gap:0;padding-top:8px;background:#faf8f1;color:#172d42}
+.runlu-home #mobileMenu.rde-mobile-menu a{opacity:1;overflow-wrap:anywhere;line-height:1.35}
+.runlu-home #mobileMenu .rde-menu-home{font-weight:700;border-bottom:1px solid var(--line)}
+.runlu-home #mobileMenu .rde-menu-group summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;line-height:1.35}
+.runlu-home #mobileMenu .rde-menu-group summary::-webkit-details-marker{display:none}
+.runlu-home #mobileMenu .rde-menu-group summary::after{content:'+';color:#78602e;font-size:1.1rem;flex:none}
+.runlu-home #mobileMenu .rde-menu-group[open] summary::after{content:'−'}
+.runlu-home #mobileMenu .rde-menu-group a{color:#42566b}
+.runlu-home #mobileMenu .rde-menu-admin{margin:8px 0 0;padding:12px 12px 8px;border:1px solid #ded8c9;border-radius:12px;background:#f1ede4}
+.runlu-home #mobileMenu .rde-menu-admin h2{margin:0;font-size:.83rem;color:#5b503c}
+.runlu-home #mobileMenu .rde-menu-admin a{font-weight:650;padding-inline:0}
+.runlu-home #mobileMenu .rde-menu-admin p{font-size:.75rem;color:#635947;margin:0}
+.runlu-home #mobileMenu a:focus-visible,.runlu-home #mobileMenu summary:focus-visible{outline:3px solid #8c682b;outline-offset:-3px;border-radius:4px}
+@media(max-width:480px){.runlu-home #mobileMenu.rde-mobile-menu{top:72px;max-height:calc(100dvh - 72px)}}
