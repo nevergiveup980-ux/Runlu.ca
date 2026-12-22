@@ -24,3 +24,47 @@ assert.match(css, /:focus-visible/);
 assert.match(css, /prefers-reduced-motion/);
 assert.match(css, /max-width:760px/);
 console.log('RUNLU Discovery smoke checks passed');
+
+/* RDE-001 public directory: stable paths, complete labels and preserved homepage. */
+const directory = html.match(/<section class="runlu-home-directory"[\s\S]*?(?=    <nav class="runlu-quick-paths")/)?.[0];
+assert.ok(directory, 'public directory before quick paths');
+assert.equal((directory.match(/class="home-directory-group"/g)||[]).length, 6);
+const expectedDirectory = ["book/","notes.html","short-fiction.html","poetry.html","workplace-literature.html","knowledge/","frontiers.html","everyday-research/","guanshi.html","health.html","wellness.html","chronicle.html","our-canadian-years.html","music/","play/","digital.html","build.html","lab.html","goods.html","forum.html","about-runlu.html","timeline.html","#contact"];
+const directoryLinks = [...directory.matchAll(/<li><a href="([^"]+)"([^>]*)>/g)];
+assert.deepEqual(directoryLinks.map(m=>m[1]),expectedDirectory);
+for(const [,href,attrs] of directoryLinks){
+  if(href.startsWith('#')) assert.ok(html.includes('id="'+href.slice(1)+'"'),href);
+  else assert.ok(fs.existsSync(path.join(root,href)),href);
+  for(const lang of ['en','zh','fr','es']) assert.match(attrs,new RegExp('data-'+lang+'="[^"]+"'));
+}
+for(const [,attrs] of directory.matchAll(/<h3([^>]*)>/g)){
+  for(const lang of ['en','zh','fr','es']) assert.match(attrs,new RegExp('data-'+lang+'="[^"]+"'));
+}
+assert.doesNotMatch(directory,/control\/|pulse\.runlu\.ca|warehouse-v8\/|<script|<iframe/);
+assert.match(html,/runlu-home-directory\.css\?v=20261222-rde001b/);
+const directoryCss=read('runlu-home-directory.css');
+assert.match(directoryCss,/:focus-visible/);
+assert.match(directoryCss,/max-width:760px/);
+assert.match(directoryCss,/min-height:44px/);
+console.log('RDE-001: six groups, 23 local destinations and four-language labels verified');
+
+/* RDE-001B mobile menu: all original links, mirrored groups, private shortcuts. */
+const mobile = html.match(/<nav id="mobileMenu"[\s\S]*?<\/nav>/)?.[0];
+assert.ok(mobile);
+const mobileGroups = [...mobile.matchAll(/<details class="rde-menu-group">([\s\S]*?)<\/details>/g)];
+assert.equal(mobileGroups.length,6);
+const mobilePublicLinks = mobileGroups.flatMap(m=>[...m[1].matchAll(/<a href="([^"]+)"/g)].map(a=>a[1]));
+assert.deepEqual(mobilePublicLinks.filter(h=>expectedDirectory.includes(h)),expectedDirectory);
+for (const href of ['#top','#studio','#current','#about','account.html']) assert.ok(mobile.includes('href="'+href+'"'),href);
+const admin=mobile.match(/<div class="rde-menu-admin"[\s\S]*?<\/div>/)?.[0];
+assert.ok(admin);
+for(const href of ['https://pulse.runlu.ca/','control/']){
+  assert.equal([...admin.matchAll(/href="([^"]+)"/g)].filter(m=>m[1]===href).length,1);
+  assert.ok(html.slice(html.indexOf('<footer class="site-footer">')).includes('href="'+href+'"'));
+}
+for(const m of mobile.matchAll(/<(?:a|summary|h2|p)\b([^>]*)>/g)){
+  for(const lang of ['en','zh','fr','es']) assert.match(m[1],new RegExp('data-'+lang+'="[^"]+"'));
+}
+assert.match(mobile,/data-everyday-research/);
+assert.doesNotMatch(admin,/<iframe|<script|data-token|data-key/);
+console.log('RDE-001B mobile menu: six mirrored groups, retained shortcuts and separate private entry points verified');

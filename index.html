@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="runlu-sage.css?v=20261002" />
   <link rel="stylesheet" href="runlu-discovery.css?v=20261024" />
   <link rel="stylesheet" href="runlu-quick-paths.css?v=20261024b" />
+  <link rel="stylesheet" href="runlu-home-directory.css?v=20261222-rde001b" />
 </head>
 <body class="runlu-home">
   <header class="site-header">
@@ -104,40 +105,63 @@
     </div>
   </header>
 
-  <nav id="mobileMenu" class="mobile-menu" aria-label="Mobile navigation">
-    <div class="mobile-destinations">
+  <nav id="mobileMenu" class="mobile-menu rde-mobile-menu" aria-label="Mobile navigation">
+    <a class="rde-menu-home" href="#top" data-en="Home" data-zh="首页" data-fr="Accueil" data-es="Inicio">Home</a>
+    <details class="rde-menu-group">
+      <summary data-en="Read &amp; reflect" data-zh="阅读与思考" data-fr="Lire et réfléchir" data-es="Leer y reflexionar">Read &amp; reflect</summary>
       <a href="book/" data-en="Books" data-zh="书籍" data-fr="Livres" data-es="Libros">Books</a>
-      <a href="play/" data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU">RUNLU PLAY</a>
-      <a href="digital.html" data-en="Digital" data-zh="数字产品" data-fr="Numérique" data-es="Digital">Digital</a>
-    </div>
-    <details>
-      <summary data-en="Reading" data-zh="阅读" data-fr="Lecture" data-es="Lectura">Reading</summary>
-      <a href="notes.html" data-en="Stories" data-zh="润庐故事" data-fr="Histoires" data-es="Historias">Stories</a>
-      <a href="short-fiction.html" data-en="Short Fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short Fiction</a>
-      <a href="poetry.html" data-en="Poetry" data-zh="润庐诗苑" data-fr="Poésie" data-es="Poesía">Poetry</a>
-      <a href="chronicle.html" data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</a>
+      <a href="notes.html" data-en="Stories" data-zh="润庐故事" data-fr="Récits" data-es="Historias">Stories</a>
+      <a href="short-fiction.html" data-en="Short fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short fiction</a>
+      <a href="poetry.html" data-en="Poetry" data-zh="诗歌" data-fr="Poésie" data-es="Poesía">Poetry</a>
+      <a href="workplace-literature.html" data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a>
+
     </details>
-    <details>
-      <summary data-en="Explore" data-zh="探索" data-fr="Explorer" data-es="Explorar">Explore</summary>
-      <a href="frontiers.html" data-en="View" data-zh="前沿" data-fr="Horizons" data-es="Fronteras">View</a>
+    <details class="rde-menu-group">
+      <summary data-en="Learn &amp; discover" data-zh="学习与探索" data-fr="Apprendre et découvrir" data-es="Aprender y descubrir">Learn &amp; discover</summary>
       <a href="knowledge/" data-en="Knowledge" data-zh="知识库" data-fr="Connaissances" data-es="Conocimiento">Knowledge</a>
-      <a href="everyday-research/" data-everyday-research data-en="Everyday Research" data-zh="润庐生活研究所" data-fr="Études du quotidien" data-es="Estudios de la vida cotidiana">Everyday Research</a>
-      <a href="health.html" data-en="Health" data-zh="健康" data-fr="Santé" data-es="Salud">Health</a>
-      <a href="guanshi.html" data-en="Foresight" data-zh="观势" data-fr="Foresight" data-es="Foresight">Foresight</a>
-      <a href="music/" data-en="Music Studio" data-zh="润庐音乐工作室" data-fr="Studio musical" data-es="Estudio musical">Music Studio</a>
-      <a href="lab.html" data-en="Lab" data-zh="实验室" data-fr="Laboratoire" data-es="Laboratorio">Lab</a>
+      <a href="frontiers.html" data-en="Frontiers" data-zh="前沿" data-fr="Frontières" data-es="Fronteras">Frontiers</a>
+      <a href="everyday-research/" data-everyday-research data-en="Everyday Research" data-zh="生活研究所" data-fr="Études du quotidien" data-es="Estudios cotidianos">Everyday Research</a>
+      <a href="guanshi.html" data-en="Foresight" data-zh="观势" data-fr="Prospective" data-es="Prospectiva">Foresight</a>
+
     </details>
-    <details>
-      <summary data-en="About RUNLU" data-zh="关于润庐" data-fr="À propos de RUNLU" data-es="Acerca de RUNLU">About RUNLU</summary>
-      <a href="#current" data-en="Now" data-zh="此刻" data-fr="Actualités" data-es="Actualidad">Now</a>
+    <details class="rde-menu-group">
+      <summary data-en="Live well" data-zh="健康与生活" data-fr="Bien vivre" data-es="Vivir bien">Live well</summary>
+      <a href="health.html" data-en="Health" data-zh="健康" data-fr="Santé" data-es="Salud">Health</a>
+      <a href="wellness.html" data-en="Wellness" data-zh="养生" data-fr="Bien-être" data-es="Bienestar">Wellness</a>
+      <a href="chronicle.html" data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</a>
+      <a href="our-canadian-years.html" data-en="Our Canadian Years" data-zh="我们的加拿大岁月" data-fr="Nos années canadiennes" data-es="Nuestros años en Canadá">Our Canadian Years</a>
+
+    </details>
+    <details class="rde-menu-group">
+      <summary data-en="Listen &amp; play" data-zh="音乐与游戏" data-fr="Écouter et jouer" data-es="Escuchar y jugar">Listen &amp; play</summary>
+      <a href="music/" data-en="Music Studio" data-zh="音乐工作室" data-fr="Studio musical" data-es="Estudio musical">Music Studio</a>
+      <a href="play/" data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU">RUNLU PLAY</a>
+
+    </details>
+    <details class="rde-menu-group">
+      <summary data-en="Create &amp; use" data-zh="创造与实用工具" data-fr="Créer et utiliser" data-es="Crear y utilizar">Create &amp; use</summary>
+      <a href="digital.html" data-en="Digital products" data-zh="数字产品" data-fr="Produits numériques" data-es="Productos digitales">Digital products</a>
+      <a href="build.html" data-en="Build" data-zh="创造" data-fr="Créer" data-es="Crear">Build</a>
+      <a href="lab.html" data-en="Lab" data-zh="实验室" data-fr="Laboratoire" data-es="Laboratorio">Lab</a>
+      <a href="goods.html" data-en="Objects" data-zh="润庐物件" data-fr="Objets" data-es="Objetos">Objects</a>
       <a href="#studio" data-en="Studio" data-zh="作品" data-fr="Studio" data-es="Estudio">Studio</a>
-      <a href="goods.html" data-en="Goods" data-zh="润庐物件" data-fr="Objets" data-es="Objetos">Goods</a>
-      <a href="timeline.html" data-en="Timeline" data-zh="时间线" data-fr="Chronologie" data-es="Cronología">Timeline</a>
+    </details>
+    <details class="rde-menu-group">
+      <summary data-en="Connect &amp; explore RUNLU" data-zh="交流与了解润庐" data-fr="Échanger et découvrir RUNLU" data-es="Conectar y conocer RUNLU">Connect &amp; explore RUNLU</summary>
       <a href="forum.html" data-en="Forum" data-zh="论坛" data-fr="Forum" data-es="Foro">Forum</a>
-      <a href="#about" data-en="About" data-zh="关于" data-fr="À propos" data-es="Acerca de">About</a>
+      <a href="about-runlu.html" data-en="About RUNLU" data-zh="关于润庐" data-fr="À propos de RUNLU" data-es="Acerca de RUNLU">About RUNLU</a>
+      <a href="timeline.html" data-en="Timeline" data-zh="时间线" data-fr="Chronologie" data-es="Cronología">Timeline</a>
       <a href="#contact" data-en="Contact" data-zh="联系" data-fr="Contact" data-es="Contacto">Contact</a>
+      <a href="#current" data-en="Now" data-zh="此刻" data-fr="Actualités" data-es="Actualidad">Now</a>
+      <a href="#about" data-en="About" data-zh="关于" data-fr="À propos" data-es="Acerca de">About</a>
     </details>
     <a class="account-nav-link" href="account.html" data-en="Sign in" data-zh="登录" data-fr="Connexion" data-es="Iniciar sesión">Sign in</a>
+    <div class="rde-menu-admin" aria-labelledby="rdeAdminTitle">
+      <h2 id="rdeAdminTitle" data-en="Administration" data-zh="管理中心" data-fr="Administration" data-es="Administración">Administration</h2>
+      <a href="https://pulse.runlu.ca/" data-en="RUNLU PULSE ↗" data-zh="RUNLU PULSE · 访问统计 ↗" data-fr="RUNLU PULSE ↗" data-es="RUNLU PULSE ↗">RUNLU PULSE ↗</a>
+      <a href="control/" data-en="Control Center" data-zh="润庐控制中心" data-fr="Centre de contrôle" data-es="Centro de control">Control Center</a>
+      <p data-en="Private access" data-zh="授权访问" data-fr="Accès privé" data-es="Acceso privado">Private access</p>
+    </div>
   </nav>
 
   <main id="top">
@@ -164,6 +188,68 @@
           <a class="button secondary" href="#philosophy" data-en="Our Philosophy" data-zh="润庐哲学" data-fr="Notre philosophie" data-es="Nuestra filosofía">Our Philosophy</a>
           <a class="button secondary" href="#studio" data-en="Selected Works" data-zh="查看作品" data-fr="Œuvres choisies" data-es="Obras seleccionadas">Selected Works</a>
         </div>
+      </div>
+    </section>
+
+    <section class="runlu-home-directory" id="home-directory" aria-labelledby="homeDirectoryTitle">
+      <div class="home-directory-head">
+        <h2 id="homeDirectoryTitle" data-en="Explore RUNLU" data-zh="探索润庐" data-fr="Explorer RUNLU" data-es="Explora RUNLU">Explore RUNLU</h2>
+        <a href="#latest-reading" data-en="Selected reading ↓" data-zh="精选阅读 ↓" data-fr="Lectures choisies ↓" data-es="Lecturas seleccionadas ↓">Selected reading ↓</a>
+      </div>
+      <div class="home-directory-grid">
+        <section class="home-directory-group">
+          <h3 data-en="Read &amp; reflect" data-zh="阅读与思考" data-fr="Lire et réfléchir" data-es="Leer y reflexionar">Read &amp; reflect</h3>
+          <ul>
+            <li><a href="book/" data-en="Books" data-zh="书籍" data-fr="Livres" data-es="Libros">Books</a></li>
+            <li><a href="notes.html" data-en="Stories" data-zh="润庐故事" data-fr="Récits" data-es="Historias">Stories</a></li>
+            <li><a href="short-fiction.html" data-en="Short fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short fiction</a></li>
+            <li><a href="poetry.html" data-en="Poetry" data-zh="诗歌" data-fr="Poésie" data-es="Poesía">Poetry</a></li>
+            <li><a href="workplace-literature.html" data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a></li>
+          </ul>
+        </section>
+        <section class="home-directory-group">
+          <h3 data-en="Learn &amp; discover" data-zh="学习与探索" data-fr="Apprendre et découvrir" data-es="Aprender y descubrir">Learn &amp; discover</h3>
+          <ul>
+            <li><a href="knowledge/" data-en="Knowledge" data-zh="知识库" data-fr="Connaissances" data-es="Conocimiento">Knowledge</a></li>
+            <li><a href="frontiers.html" data-en="Frontiers" data-zh="前沿" data-fr="Frontières" data-es="Fronteras">Frontiers</a></li>
+            <li><a href="everyday-research/" data-en="Everyday Research" data-zh="生活研究所" data-fr="Études du quotidien" data-es="Estudios cotidianos">Everyday Research</a></li>
+            <li><a href="guanshi.html" data-en="Foresight" data-zh="观势" data-fr="Prospective" data-es="Prospectiva">Foresight</a></li>
+          </ul>
+        </section>
+        <section class="home-directory-group">
+          <h3 data-en="Live well" data-zh="健康与生活" data-fr="Bien vivre" data-es="Vivir bien">Live well</h3>
+          <ul>
+            <li><a href="health.html" data-en="Health" data-zh="健康" data-fr="Santé" data-es="Salud">Health</a></li>
+            <li><a href="wellness.html" data-en="Wellness" data-zh="养生" data-fr="Bien-être" data-es="Bienestar">Wellness</a></li>
+            <li><a href="chronicle.html" data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</a></li>
+            <li><a href="our-canadian-years.html" data-en="Our Canadian Years" data-zh="我们的加拿大岁月" data-fr="Nos années canadiennes" data-es="Nuestros años en Canadá">Our Canadian Years</a></li>
+          </ul>
+        </section>
+        <section class="home-directory-group">
+          <h3 data-en="Listen &amp; play" data-zh="音乐与游戏" data-fr="Écouter et jouer" data-es="Escuchar y jugar">Listen &amp; play</h3>
+          <ul>
+            <li><a href="music/" data-en="Music Studio" data-zh="音乐工作室" data-fr="Studio musical" data-es="Estudio musical">Music Studio</a></li>
+            <li><a href="play/" data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU">RUNLU PLAY</a></li>
+          </ul>
+        </section>
+        <section class="home-directory-group">
+          <h3 data-en="Create &amp; use" data-zh="创造与实用工具" data-fr="Créer et utiliser" data-es="Crear y utilizar">Create &amp; use</h3>
+          <ul>
+            <li><a href="digital.html" data-en="Digital products" data-zh="数字产品" data-fr="Produits numériques" data-es="Productos digitales">Digital products</a></li>
+            <li><a href="build.html" data-en="Build" data-zh="创造" data-fr="Créer" data-es="Crear">Build</a></li>
+            <li><a href="lab.html" data-en="Lab" data-zh="实验室" data-fr="Laboratoire" data-es="Laboratorio">Lab</a></li>
+            <li><a href="goods.html" data-en="Objects" data-zh="润庐物件" data-fr="Objets" data-es="Objetos">Objects</a></li>
+          </ul>
+        </section>
+        <section class="home-directory-group">
+          <h3 data-en="Connect &amp; explore RUNLU" data-zh="交流与了解润庐" data-fr="Échanger et découvrir RUNLU" data-es="Conectar y conocer RUNLU">Connect &amp; explore RUNLU</h3>
+          <ul>
+            <li><a href="forum.html" data-en="Forum" data-zh="论坛" data-fr="Forum" data-es="Foro">Forum</a></li>
+            <li><a href="about-runlu.html" data-en="About RUNLU" data-zh="关于润庐" data-fr="À propos de RUNLU" data-es="Acerca de RUNLU">About RUNLU</a></li>
+            <li><a href="timeline.html" data-en="Timeline" data-zh="时间线" data-fr="Chronologie" data-es="Cronología">Timeline</a></li>
+            <li><a href="#contact" data-en="Contact" data-zh="联系" data-fr="Contact" data-es="Contacto">Contact</a></li>
+          </ul>
+        </section>
       </div>
     </section>
 
