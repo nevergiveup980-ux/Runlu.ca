@@ -6,12 +6,14 @@
   const select=document.getElementById("language");
   const key="runlu_site_language";
   const traditionalKey="runlu_anthem_language_hant";
+  let currentLanguage="en";
   function read(){try{
     const shared=localStorage.getItem(key);
-    return shared==="zh"&&localStorage.getItem(traditionalKey)==="1"?"zh-Hant":shared;
-  }catch{return "en";}}
+    return shared==="zh"&&localStorage.getItem(traditionalKey)==="1"?"zh-Hant":shared||currentLanguage;
+  }catch{return currentLanguage;}}
   function apply(value,remember=false){
-    const lang=Object.hasOwn(languages,value)?value:"en";
+    const lang=Object.prototype.hasOwnProperty.call(languages,value)?value:"en";
+    currentLanguage=lang;
     document.documentElement.lang=languages[lang];
     document.documentElement.dataset.runluLanguage=lang;
     select.value=lang;
@@ -53,6 +55,7 @@
     if(kind==="poster"){media.poster=url;media.hidden=false;card.querySelector(".media-placeholder").hidden=true;return;}
     media.pause();
     media.src=url;media.hidden=false;
+    media.load();
     if(kind==="video")card.querySelector(".media-placeholder").hidden=true;
   }
   players.forEach(player=>player.addEventListener("play",()=>players.filter(other=>other!==player).forEach(other=>other.pause())));
@@ -84,13 +87,15 @@
       video.hidden=false;
       card.querySelector(".media-placeholder").hidden=true;
       card.querySelector(".public-controls").hidden=false;
-      [video,audio].forEach(media=>media.addEventListener("error",()=>{error.hidden=false;}));
+      [video,audio].forEach(media=>media.addEventListener("error",()=>{error.hidden=false;card.querySelector('[data-open="'+media.dataset.media+'"]').hidden=false;}));
       card.querySelectorAll("[data-open]").forEach(button=>{
         button.addEventListener("click",()=>{
           error.hidden=true;
           bindMedia(card,button.dataset.open,edition[button.dataset.open]);
-          button.hidden=true;
-        },{once:true});
+          const player=button.dataset.open==="video"?video:audio;
+          const attempt=player.play();
+          if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>{error.hidden=false;});
+        });
       });
     });
     return;
