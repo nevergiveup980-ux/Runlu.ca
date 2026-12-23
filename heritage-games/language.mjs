@@ -142,6 +142,23 @@ export const copy = {
     'La règle du passage s’inspire de souvenirs d’enfance et de jeux populaires apparentés. La variante du chemin le plus court est une proposition expérimentale.',
     'La regla de abrir paso se inspira en recuerdos de infancia y juegos populares afines. La variante del camino más corto es una propuesta experimental.',
   ],
+  threeVersion: ['RHG-014 · Three-move candidate', 'RHG-014 · 夹挑顶候选规则', 'RHG-014 · Variante à trois prises', 'RHG-014 · Variante de tres capturas'],
+  threeReplay: ['RHG-014 comeback with the push rule. The original 99-ply record above uses the earlier pinch-and-split rules.',
+    '此逆转棋谱采用 RHG-014 顶子规则。上方原 99 手棋谱采用旧版夹挑规则。',
+    'Remontée RHG-014 avec la poussée. La partie en 99 coups ci-dessus suit les anciennes règles.',
+    'Remontada RHG-014 con empuje. La partida de 99 jugadas anterior sigue las reglas antiguas.'],
+  threeRules: [
+    'Push: your moved piece and an adjacent ally must be consecutive in a straight line with an opposing piece at one end. Both links must be drawn. Check every direction from the moved piece, convert each target once and do not chain conversions.',
+    '顶子：刚移动的棋子和相邻己子必须连续，与位于一端的敌子共线；两段均须有实际棋线。一次检查各方向，每枚敌子只转换一次，不连锁。',
+    'Poussée : le pion déplacé et un allié adjacent doivent se suivre en ligne droite avec un adversaire à une extrémité. Les deux traits doivent être tracés. Vérifiez toutes les directions, convertissez chaque cible une seule fois et sans enchaînement.',
+    'Empuje: la ficha movida y una aliada adyacente deben quedar seguidas en línea recta con una rival en un extremo. Ambos tramos deben estar trazados. Revisa todas las direcciones y convierte cada objetivo una vez, sin reacciones en cadena.',
+  ],
+  threeSource: [
+    'Related source: Tancheng County Gazetteer, §8. The candidate also draws on memories from Xiazhang, Tai’an; the digital details are experimental.',
+    '相似民间棋资料：《郯城县志》第八节。候选规则另参考泰安夏张童年记忆，数字版细节为实验复原。',
+    'Source apparentée : chronique du district de Tancheng, §8. La variante s’inspire aussi de souvenirs de Xiazhang (Tai’an) ; les détails numériques sont expérimentaux.',
+    'Fuente afín: crónica del distrito de Tancheng, §8. La variante también se inspira en recuerdos de Xiazhang (Tai’an); los detalles digitales son experimentales.',
+  ],
   herdRules: [
     'Move along a line to an adjacent empty point. Pinch one opposing piece between two of yours or move between two opposing pieces to convert them. The last opposing piece is protected. The pen opens when either side has only one piece. Trap the last opposing piece at the far tip of the pen to win. If the last piece is blocked away from the tip, the stronger side must move along a line to free it in one move when possible. The experimental extension uses the shortest sequence of opening moves. The lone piece then plays normally and can counterattack. The chase ends when both sides again have several pieces. Other stalemates and threefold repetition are draws.',
     '沿线走到相邻空点。把一枚对方棋子夹在两枚己方棋子之间，或走到两枚对方棋子之间，可将其转换为己方棋子。对方最后一子受保护。任一方只剩一子时开放牛蛋。将对方最后一子困在牛蛋最外尖角即可获胜。最后一子若在尖角以外被堵，由优势方沿连线让路，优先一步打开。无法一步打开时，预览采用所需步数最少的连续让路，作为实验提案。打开后由单子方正常走棋，仍可夹挑反击。双方恢复多子时退出赶牛阶段。其他僵局或三次重复判和。',
