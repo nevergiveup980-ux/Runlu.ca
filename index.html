@@ -46,8 +46,42 @@
   <link rel="stylesheet" href="styles.css?v=20261213-home-nav" />
   <link rel="stylesheet" href="runlu-sage.css?v=20261002" />
   <link rel="stylesheet" href="runlu-discovery.css?v=20261024" />
-  <link rel="stylesheet" href="runlu-quick-paths.css?v=20261024b" />
-  <link rel="stylesheet" href="runlu-home-directory.css?v=20261222-rde001b" />
+  <link rel="stylesheet" href="runlu-quick-paths.css?v=20261222-rde003d" />
+  <link rel="stylesheet" href="runlu-home-directory.css?v=20261222-rde003c" />
+  <style id="rde003b-heading-wrap">
+    /* RDE-003B: balance homepage display headings without changing their wording. */
+    .runlu-home .hero h1,
+    .runlu-home .section h2,
+    .runlu-home .field-index-head h2 {
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+    .runlu-home .field-index-head > div {
+      min-width: 0;
+      max-width: 100%;
+    }
+    /* Desktop: reserve heading width and avoid relying on balancing alone. */
+    @media (min-width: 761px) {
+      .runlu-home #thanksgiving-2026 .field-index-head > div {
+        flex: 1 1 0;
+      }
+      .runlu-home #thanksgiving-2026 .field-index-head > a {
+        flex: 0 1 auto;
+        max-width: 35%;
+      }
+      .runlu-home #thanksgiving-2026 .field-index-head h2 {
+        max-width: 100%;
+        font-size: clamp(2rem, 3.8vw, 3.5rem);
+        line-height: 1.12;
+      }
+    }
+    @media (max-width: 760px) {
+      .runlu-home #thanksgiving-2026 .field-index-head h2 {
+        font-size: clamp(2rem, 8vw, 3.5rem);
+        line-height: 1.12;
+      }
+    }
+  </style>
 </head>
 <body class="runlu-home">
   <header class="site-header">
@@ -62,7 +96,7 @@
           <a href="notes.html" data-en="Stories" data-zh="润庐故事" data-fr="Récits" data-es="Historias">Stories</a>
           <a href="short-fiction.html" data-en="Short fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short fiction</a>
           <a href="poetry.html" data-en="Poetry" data-zh="诗歌" data-fr="Poésie" data-es="Poesía">Poetry</a>
-          <a href="workplace-literature.html" data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a>
+          <a href="workplace-literature.html" data-workplace-literature data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a>
           <a href="chronicle.html" data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</a>
           <a href="our-canadian-years.html" data-en="Our Canadian Years" data-zh="我们的加拿大岁月" data-fr="Nos années canadiennes" data-es="Nuestros años en Canadá">Our Canadian Years</a>
         </div>
@@ -117,7 +151,7 @@
       <a href="notes.html" data-en="Stories" data-zh="润庐故事" data-fr="Récits" data-es="Historias">Stories</a>
       <a href="short-fiction.html" data-en="Short fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short fiction</a>
       <a href="poetry.html" data-en="Poetry" data-zh="诗歌" data-fr="Poésie" data-es="Poesía">Poetry</a>
-      <a href="workplace-literature.html" data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a>
+      <a href="workplace-literature.html" data-workplace-literature data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a>
     </details>
     <details class="rde-menu-group">
       <summary data-en="Learn &amp; discover" data-zh="学习与探索" data-fr="Apprendre et découvrir" data-es="Aprender y descubrir">Learn &amp; discover</summary>
@@ -201,11 +235,11 @@
           <h3 data-en="Read &amp; reflect" data-zh="阅读与思考" data-fr="Lire et réfléchir" data-es="Leer y reflexionar">Read &amp; reflect</h3>
           <ul>
             <li><a href="read.html" data-en="Read portal" data-zh="阅读门户" data-fr="Portail de lecture" data-es="Portal de lectura">Read portal</a></li>
-            <li><a href="book/" data-en="Books" data-zh="书籍" data-fr="Livres" data-es="Libros">Books</a></li>
+            <li><a class="home-directory-priority" href="book/" data-en="Books" data-zh="书籍" data-fr="Livres" data-es="Libros">Books</a></li>
             <li><a href="notes.html" data-en="Stories" data-zh="润庐故事" data-fr="Récits" data-es="Historias">Stories</a></li>
             <li><a href="short-fiction.html" data-en="Short fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short fiction</a></li>
             <li><a href="poetry.html" data-en="Poetry" data-zh="诗歌" data-fr="Poésie" data-es="Poesía">Poetry</a></li>
-            <li><a href="workplace-literature.html" data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a></li>
+            <li><a href="workplace-literature.html" data-workplace-literature data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a></li>
           </ul>
         </section>
         <section class="home-directory-group">
@@ -238,7 +272,7 @@
           <ul>
             <li><a href="build.html" data-en="Build portal" data-zh="创造门户" data-fr="Portail de création" data-es="Portal de creación">Build portal</a></li>
             <li><a href="#studio" data-en="Studio &amp; works" data-zh="工坊与作品" data-fr="Studio et œuvres" data-es="Estudio y obras">Studio &amp; works</a></li>
-            <li><a href="digital.html" data-en="Digital products" data-zh="数字产品" data-fr="Produits numériques" data-es="Productos digitales">Digital products</a></li>
+            <li><a class="home-directory-priority" href="digital.html" data-en="Digital products" data-zh="数字产品" data-fr="Produits numériques" data-es="Productos digitales">Digital products</a></li>
             <li><a href="lab.html" data-en="Lab" data-zh="实验室" data-fr="Laboratoire" data-es="Laboratorio">Lab</a></li>
             <li><a href="goods.html" data-en="Objects" data-zh="润庐物件" data-fr="Objets" data-es="Objetos">Objects</a></li>
           </ul>
@@ -651,6 +685,7 @@
   <!-- GA4 consent pilot paused: no visitor analytics loaded pending privacy-first replacement. -->
   <script src="runlu-language.js?v=20261031-collaborate"></script>
   <script type="module" src="everyday-research/language.mjs"></script>
+  <script src="workplace-literature-language.js"></script>
   <script src="runlu-discovery.js?v=20261024" defer></script>
   <script src="script.js?v=20260907-foresight-nav-2"></script>
   <script src="commerce-config.js?v=1.1"></script>
