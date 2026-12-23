@@ -95,3 +95,5 @@ body.immersive .scene-controls{flex-shrink:0}
 #background-name:empty{display:none}
 #background-tools{box-shadow:none}
 body.immersive #background-tools{flex-shrink:0}
+
+.track-binding{display:grid;gap:9px;border-top:1px solid #40515b;padding-top:12px}.track-binding p{margin:0;overflow-wrap:anywhere}.track-binding button{width:100%}

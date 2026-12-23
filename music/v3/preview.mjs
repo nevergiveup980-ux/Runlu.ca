@@ -7,6 +7,7 @@ import {appendMovies,movieNeighbor} from './movie-queue.mjs';
 import {createMovieStorage,maySaveMovie} from './movie-storage.mjs';
 import {validTrack,importTracks} from './local-track-library.mjs';
 import {createTrackStorage} from './track-storage.mjs';
+import {createBackgroundBindings} from './background-bindings.mjs';
 import {createPreviewLanguage,errorKey,translate} from './preview-language.mjs';
 const $=id=>document.getElementById(id),audio=$('audio'),video=$('video');
 let currentTrackName='',url=null,disposeMovie=null,disposeBackground=null,lines=[],marks=[],timeline=[],reader=()=>[0,0,0],active=null;
@@ -21,6 +22,28 @@ try{controller=createVisualController($('canvas'),audio,{readBands:()=>reader(),
 catch(e){fail(e,'visualError');}
 $('scene').onchange=()=>{try{clearBackground();controller?.setMode($('scene').value);}catch(e){fail(e,'visualError');}};
 const background=$('background-video');
+let store=null,tracks=[],selected=null,busy=false,libraryKey='libraryLoading',importState=null;
+let movieKey='movieChoose',movieQueue=[],movieIndex=-1,movieImport=null,movieStore=null,movieSaveKey=null,movieBusy=false,movieLoading=true,movieGeneration=0;
+let bindingStorage;try{bindingStorage=window.localStorage;}catch{}
+const bindings=createBackgroundBindings(bindingStorage);
+let backgroundFile=null,backgroundMovieId=null,bindingKey='bindingChoose',bindingBusy=false;
+const bindingSelect=$('background-saved');
+function renderBinding(){
+ const t=(key,params)=>translate(locale.language,key,params);
+ const bound=bindings.get(selected),saved=movieStore?.list()||[],previous=bindingSelect.value;
+ const record=saved.find(x=>x.id===bound);
+ bindingSelect.replaceChildren(new Option(t('bindingChooseMovie'),''),...saved.map(x=>new Option(x.name,x.id)));
+ bindingSelect.value=saved.some(x=>x.id===previous)?previous:(record?.id||'');
+ const eligible=tracks.some(x=>x.id===selected&&x.persistent),locked=bindingBusy||movieBusy||movieLoading||busy;
+ bindingSelect.disabled=!eligible||locked||!saved.length;
+ $('background-bind').disabled=!eligible||locked||!bindingSelect.value;
+ $('background-save-bind').disabled=!eligible||locked||!backgroundFile||!!backgroundMovieId||!movieStore?.available;
+ $('background-unbind').disabled=!bound||locked;
+ $('binding-current').textContent=record?t('bindingCurrent',{name:record.name}):t(bound?'bindingMissing':'bindingNone');
+ $('binding-status').textContent=t(bindingKey);
+}
+function bindingStatus(key){bindingKey=key;renderBinding();}
+
 let backgroundName='',backgroundKey='backgroundIdle',backgroundGeneration=0,backgroundLastTime=null,backgroundLastMotion=0;
 function renderBackground(){
  $('background-name').textContent=backgroundName;
@@ -30,10 +53,10 @@ function renderBackground(){
 }
 function clearBackground(key='backgroundIdle'){
  ++backgroundGeneration;disposeBackground?.();disposeBackground=null;
- background.hidden=true;backgroundName='';backgroundKey=key;backgroundLastTime=null;backgroundLastMotion=0;
- controller?.setEnabled(true);renderBackground();
+ background.hidden=true;backgroundName='';backgroundKey=key;backgroundLastTime=null;backgroundLastMotion=0;backgroundFile=null;backgroundMovieId=null;
+ controller?.setEnabled(true);renderBackground();renderBinding();
 }
-window.addEventListener('runlu:v3-language-applied',renderBackground);
+window.addEventListener('runlu:v3-language-applied',()=>{renderBackground();renderBinding();});
 renderBackground();
 background.addEventListener('loadedmetadata',()=>{
  if(!disposeBackground)return;
@@ -51,22 +74,58 @@ audio.addEventListener('pause',()=>{backgroundLastTime=null;backgroundState('bac
 audio.addEventListener('playing',()=>{backgroundLastMotion=performance.now();if(backgroundKey!=='backgroundBlocked')backgroundState('backgroundWaiting');});
 audio.addEventListener('timeupdate',()=>{if(!audio.paused&&backgroundKey==='backgroundActive'&&performance.now()-backgroundLastMotion>2500)backgroundState('backgroundWaiting');});
 $('background-resume').onclick=()=>playAudio();
-$('background-clear').onclick=()=>clearBackground();
-$('background-file').onchange=()=>{
- const f=$('background-file').files[0];if(!f)return;
- try{validateMovie(f);}catch(e){backgroundKey=errorKey(e,'mp4');renderBackground();$('background-file').value='';return;}
+$('background-clear').onclick=()=>{clearBackground();bindingStatus('bindingChoose');};
+function activateBackground(f,movieId=null){
  clearBackground();const generation=backgroundGeneration;
  try{
-  backgroundName=f.name;backgroundKey='backgroundLoading';
-  background.hidden=false;
+  backgroundFile=f;backgroundMovieId=movieId;
+  backgroundName=f.name;backgroundKey='backgroundLoading';background.hidden=false;
   disposeBackground=attachMovie(background,f,{audio,loop:true,onError:()=>{if(generation===backgroundGeneration)clearBackground('backgroundFailed');},onBlocked:()=>{if(generation===backgroundGeneration)backgroundState('backgroundBlocked');}});
-  disposeBackground.resume();
-  renderBackground();
+  disposeBackground.resume();renderBackground();renderBinding();
  }catch{clearBackground('backgroundFailed');}
+}
+$('background-file').onchange=()=>{
+ const f=$('background-file').files[0];if(!f)return;
+ try{validateMovie(f);activateBackground(f);bindingStatus('bindingChoose');}
+ catch(e){backgroundKey=errorKey(e,'mp4');renderBackground();}
  finally{$('background-file').value='';}
 };
+async function restoreBinding(track){
+ clearBackground();const generation=backgroundGeneration;
+ const id=bindings.get(track);
+ if(!id||!movieStore)return;
+ bindingStatus('bindingLoading');
+ try{
+  const f=await movieStore.load(id);
+  if(generation!==backgroundGeneration||selected!==track||bindings.get(track)!==id)return;
+  activateBackground(f,id);bindingStatus(bindings.durable?'bindingSaved':'bindingTemporary');
+ }catch{if(generation===backgroundGeneration&&selected===track)bindingStatus('bindingMissing');}
+}
+bindingSelect.onchange=renderBinding;
+$('background-bind').onclick=async()=>{
+ const track=selected,id=bindingSelect.value;
+ if(!track||!id||!tracks.some(x=>x.id===track&&x.persistent)||bindingBusy||movieBusy)return;
+ bindingStatus(bindings.set(track,id)?'bindingSaved':'bindingTemporary');await restoreBinding(track);
+};
+$('background-save-bind').onclick=async()=>{
+ const track=selected,f=backgroundFile,generation=backgroundGeneration;
+ if(!track||!f||!tracks.some(x=>x.id===track&&x.persistent)||!movieStore?.available||bindingBusy||movieBusy)return;
+ if(!maySaveMovie(movieStore.bytes,f.size)){bindingStatus('movieLimit');return;}
+ bindingBusy=true;bindingStatus('movieSaving');renderMovie();
+ try{
+  const record=await movieStore.save(f);
+  movieQueue.push({...record,savedId:record.id,file:null});
+  if(!tracks.some(x=>x.id===track)){bindingStatus('bindingChoose');return;}
+  const durable=bindings.set(track,record.id);
+  if(selected===track&&generation===backgroundGeneration){backgroundMovieId=record.id;bindingStatus(durable?'bindingSaved':'bindingTemporary');}
+ }catch{bindingStatus('movieSaveFailed');}
+ finally{bindingBusy=false;renderMovie();renderBinding();}
+};
+$('background-unbind').onclick=()=>{
+ if(!selected||bindingBusy||movieBusy)return;
+ const durable=bindings.removeTrack(selected);clearBackground();bindingStatus(durable?'bindingRemoved':'bindingTemporary');
+};
 // Keep playback usable even when IndexedDB is disabled or full.
-let store=null,tracks=[],selected=null,busy=false,libraryKey='libraryLoading',importState=null;
 const trackSelect=$('tracks'),removeButton=$('remove-track'),playButton=$('play-toggle'),seek=$('seek');
 const mode=$('play-mode');
 function formatTime(time){if(!Number.isFinite(time)||time<0)return '0:00';const n=Math.floor(time);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
@@ -119,7 +178,7 @@ function renderLibrary(){
  $('track-status').textContent=t(temporary?'libraryMixed':libraryKey,{n:saved,temp:temporary});
  const report=$('import-status');report.hidden=!importState;
  report.textContent=importState?t(importState.key,importState.params):'';
- renderTransport();
+ renderTransport();renderBinding();
 }
 function loadAudio(blob,name){
  currentTrackName=name;
@@ -130,7 +189,7 @@ function loadAudio(blob,name){
 function chooseTrack(id){
  const track=tracks.find(t=>t.id===id);
  if(!track)return;
- selected=id;loadAudio(track.blob,track.name);renderLibrary();
+ selected=id;loadAudio(track.blob,track.name);bindingKey='bindingChoose';restoreBinding(id);renderLibrary();
 }
 window.addEventListener('runlu:v3-language-applied',renderLibrary);
 renderLibrary();
@@ -167,7 +226,7 @@ removeButton.onclick=async()=>{
  if(busy||selected===null||!store||!window.confirm(translate(locale.language,'libraryRemove')))return;
  busy=true;const id=selected;$('file').disabled=true;renderLibrary();
  try{
-  await store.remove(id);tracks=store.list();selected=null;
+  await store.remove(id);bindings.removeTrack(id);tracks=store.list();selected=null;clearBackground();
   audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null;currentTrackName='';
   lines=[];marks=[];timeline=[];$('lyrics').value='';$('cue').textContent='';playback('noMedia');libraryKey='libraryCount';
  }catch{libraryKey='libraryFailed';}
@@ -194,7 +253,7 @@ for(const [media,other,playing,error] of [[audio,video,'playing','audioError'],[
  media.addEventListener('ended',()=>{if(active===media)playback('ended');});
  media.addEventListener('error',()=>{if(active===media)playback(error);});
 }
-let movieKey='movieChoose',movieQueue=[],movieIndex=-1,movieImport=null,movieStore=null,movieSaveKey=null,movieBusy=false,movieLoading=true,movieGeneration=0;
+
 const movieList=$('movie-list');
 function renderMovie(){
  const t=(key,params)=>translate(locale.language,key,params);
@@ -206,14 +265,14 @@ function renderMovie(){
   $(id).disabled=movieBusy||movieNeighbor(movieQueue.length,movieIndex,direction)===null;
   $(id).setAttribute('aria-label',t(label));
  }
- $('movie-remove').disabled=movieBusy||movieIndex<0;
+ $('movie-remove').disabled=movieBusy||bindingBusy||movieIndex<0;
  const selected=movieQueue[movieIndex];
- $('movie-save').disabled=movieBusy||movieLoading||!movieStore?.available||!selected?.file||!!selected.savedId;
+ $('movie-save').disabled=movieBusy||bindingBusy||movieLoading||!movieStore?.available||!selected?.file||!!selected.savedId;
  $('movie').disabled=movieBusy;
  $('movie-storage').textContent=movieLoading?t('libraryLoading'):movieStore?.available?t('movieCollection',{n:movieStore.list().length,size:(movieStore.bytes/1048576).toFixed(1)}):t('movieStorageUnavailable');
  $('movie-save-status').hidden=!movieSaveKey;$('movie-save-status').textContent=movieSaveKey?t(movieSaveKey):'';
  const report=$('movie-import');report.hidden=!movieImport;
- report.textContent=movieImport?t('movieBatch',{...movieImport,total:movieQueue.length}):'';
+ report.textContent=movieImport?t('movieBatch',{...movieImport,total:movieQueue.length}):'';renderBinding();
 }
 function movieStatus(key){movieKey=key;renderMovie();}
 window.addEventListener('runlu:v3-language-applied',renderMovie);
@@ -222,7 +281,7 @@ createMovieStorage().then(store=>{
  movieStore=store;
  // Restore metadata only. Never interrupt a song or movie already playing.
  movieQueue.push(...store.list().map(record=>({...record,savedId:record.id,file:null})));
-}).catch(()=>{}).finally(()=>{movieLoading=false;renderMovie();});
+}).catch(()=>{}).finally(()=>{movieLoading=false;renderMovie();if(selected&&bindings.get(selected)&&!backgroundFile)restoreBinding(selected);});
 $('open-cinema').onclick=()=>{
  document.body.classList.remove('immersive');renderTransport();
  $('movie-tools').open=true;$('movie-tools').scrollIntoView({block:'start',behavior:'smooth'});
@@ -261,7 +320,7 @@ for(const [id,direction] of [['movie-prev',-1],['movie-next',1]])$(id).onclick=(
  if(next!==null)selectMovie(next,!video.paused&&!video.ended);
 };
 $('movie-save').onclick=async()=>{
- const entry=movieQueue[movieIndex];if(movieBusy||!entry?.file||entry.savedId||!movieStore?.available)return;
+ const entry=movieQueue[movieIndex];if(movieBusy||bindingBusy||!entry?.file||entry.savedId||!movieStore?.available)return;
  if(!maySaveMovie(movieStore.bytes,entry.file.size)){movieSaveKey='movieLimit';renderMovie();return;}
  movieBusy=true;movieSaveKey='movieSaving';renderMovie();
  try{const record=await movieStore.save(entry.file);entry.savedId=record.id;movieSaveKey='movieSaved';}
@@ -269,12 +328,12 @@ $('movie-save').onclick=async()=>{
  finally{movieBusy=false;renderMovie();}
 };
 $('movie-remove').onclick=async()=>{
- if(movieBusy||movieIndex<0)return;
+ if(movieBusy||bindingBusy||movieIndex<0)return;
  const index=movieIndex,entry=movieQueue[index];
  if(entry.savedId&&!window.confirm(translate(locale.language,'movieRemoveSaved')))return;
  movieBusy=true;renderMovie();
  try{
-  if(entry.savedId)await movieStore.remove(entry.savedId);
+  if(entry.savedId){await movieStore.remove(entry.savedId);const linked=bindings.get(selected)===entry.savedId;bindings.removeMovie(entry.savedId);if(backgroundMovieId===entry.savedId||linked)clearBackground();bindingStatus('bindingChoose');}
   ++movieGeneration;movieQueue=movieQueue.filter((_,i)=>i!==index);
   disposeMovie?.();disposeMovie=null;movieIndex=-1;movieImport=null;movieSaveKey=null;
   if(movieQueue.length)selectMovie(Math.min(index,movieQueue.length-1));

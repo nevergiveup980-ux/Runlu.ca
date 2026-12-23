@@ -195,6 +195,22 @@ with TemporaryDirectory() as directory:
                 assert page.evaluate("!document.querySelector('audio').paused")
                 assert page.locator('#song-title').inner_text()=='synthetic-tone'
                 page.wait_for_function("document.querySelector('#tracks').options.length===4&&!document.querySelector('#tracks').disabled")
+                # Bind one saved film to two different stable song IDs. No duplicate movie bytes.
+                page.locator('#background-tools summary').click() if not page.locator('#background-tools').evaluate('(d)=>d.open') else None
+                page.locator('#background-saved').select_option(label='second-film.mp4')
+                page.locator('#background-bind').click()
+                page.wait_for_function("document.querySelector('#binding-status').textContent==='音畫關聯已儲存於本瀏覽器'")
+                page.wait_for_function("document.querySelector('#background-name').textContent==='second-film.mp4'")
+                assert page.evaluate("!document.querySelector('audio').paused")
+                page.locator('#tracks').select_option(label='second.mp3')
+                assert page.locator('#background-video').is_hidden()
+                page.locator('#tracks').select_option(label='third.mp3')
+                page.locator('#background-saved').select_option(label='second-film.mp4')
+                page.locator('#background-bind').click()
+                page.wait_for_function("document.querySelector('#background-name').textContent==='second-film.mp4'")
+                page.locator('#tracks').select_option(label='synthetic-tone.mp3')
+                page.wait_for_function("document.querySelector('#background-name').textContent==='second-film.mp4'")
+                assert page.locator('#movie-list option').count()==3
                 context=page.context
                 reopened=context.new_page()
                 reopened.on('pageerror',lambda e:errors.append(str(e)))
@@ -205,6 +221,8 @@ with TemporaryDirectory() as directory:
                 page.wait_for_function("document.querySelector('#movie-list').options.length===2")
                 assert page.locator('#movie-list option').last.inner_text()=='second-film.mp4 · 已收藏'
                 assert page.locator('#video').is_hidden()
+                page.wait_for_function("document.querySelector('#song-title').textContent==='third'&&document.querySelector('#background-name').textContent==='second-film.mp4'")
+                assert page.locator('#background-video').evaluate('(v)=>v.muted')
                 page.locator('#movie-list').select_option('0')
                 page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)")
                 page.evaluate("document.querySelector('#video').play()")
@@ -215,6 +233,9 @@ with TemporaryDirectory() as directory:
                 page.once('dialog',lambda d:d.accept())
                 page.locator('#movie-remove').click()
                 page.wait_for_function("document.querySelector('#movie-list').options.length===1")
+                assert page.locator('#background-video').is_hidden()
+                page.locator('#tracks').select_option(label='synthetic-tone.mp3')
+                assert page.locator('#background-video').is_hidden()
                 page.wait_for_function("document.querySelector('#tracks').options.length===4")
                 page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
                 assert page.evaluate("document.querySelector('audio').paused")
@@ -241,6 +262,15 @@ with TemporaryDirectory() as directory:
                 page.wait_for_function("document.querySelector('#tracks').options.length===3")
                 assert page.locator('#tracks option').last.inner_text()=='third.mp3'
                 assert page.locator('#tracks option').nth(1).inner_text()=='second.mp3'
+                page.locator('#background-tools summary').click()
+                page.locator('#background-file').set_input_files(str(movie))
+                page.wait_for_function("!document.querySelector('#background-save-bind').disabled")
+                page.locator('#background-save-bind').click()
+                page.wait_for_function("document.querySelector('#binding-status').textContent==='音畫關聯已儲存於本瀏覽器'")
+                page.wait_for_function("document.querySelector('#movie-list').options.length===2")
+                page.locator('#background-unbind').click()
+                assert page.locator('#background-video').is_hidden()
+                assert page.locator('#movie-list option').count()==2
                 assert not errors,errors
                 assert not remote,remote
                 context.close()
