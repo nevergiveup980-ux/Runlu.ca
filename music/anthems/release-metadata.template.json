@@ -1,0 +1,60 @@
+{
+  "status": "candidate_not_published",
+  "indexingApproved": false,
+  "collection": {
+    "title": {
+      "en": "RUNLU Founding Anthems",
+      "zh-CN": "润庐创立主题曲",
+      "zh-Hant": "潤廬創立主題曲",
+      "fr": "Hymnes fondateurs de RUNLU",
+      "es": "Himnos fundacionales de RUNLU"
+    },
+    "description": {
+      "en": "Two original songs at the heart of RUNLU: music and film about finding the strength to grow from within.",
+      "zh-CN": "两首润庐创立主题曲，以音乐与影像传递由内而生的力量。",
+      "zh-Hant": "兩首潤廬創立主題曲，以音樂與影像傳遞由內而生的力量。",
+      "fr": "Deux chansons originales au cœur de RUNLU : la musique et le cinéma pour évoquer la force de grandir de l’intérieur.",
+      "es": "Dos canciones originales en el corazón de RUNLU: música y cine sobre la fuerza de crecer desde dentro."
+    },
+    "canonicalUrl": null,
+    "openGraphImage": null
+  },
+  "editions": [
+    {
+      "id": "en",
+      "formalTitle": "RISE FROM WITHIN",
+      "inLanguage": "en",
+      "localizedDescription": {
+        "en": "The English-language RUNLU founding music film.",
+        "zh-CN": "润庐创立主题曲的英语音乐电影。",
+        "zh-Hant": "潤廬創立主題曲的英語音樂電影。",
+        "fr": "Le film musical fondateur de RUNLU en anglais.",
+        "es": "La película musical fundacional de RUNLU en inglés."
+      },
+      "watchUrl": null,
+      "contentUrl": null,
+      "audioUrl": null,
+      "thumbnailUrl": null,
+      "uploadDate": null,
+      "duration": "PT4M50.304S"
+    },
+    {
+      "id": "zh",
+      "formalTitle": "由内而生",
+      "inLanguage": "zh-CN",
+      "localizedDescription": {
+        "en": "The Chinese-language RUNLU founding music film.",
+        "zh-CN": "润庐创立主题曲的中文音乐电影。",
+        "zh-Hant": "潤廬創立主題曲的中文音樂電影。",
+        "fr": "Le film musical fondateur de RUNLU en chinois.",
+        "es": "La película musical fundacional de RUNLU en chino."
+      },
+      "watchUrl": null,
+      "contentUrl": null,
+      "audioUrl": null,
+      "thumbnailUrl": null,
+      "uploadDate": null,
+      "duration": "PT4M50.568S"
+    }
+  ]
+}

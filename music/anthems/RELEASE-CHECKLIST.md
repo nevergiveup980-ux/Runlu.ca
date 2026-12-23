@@ -1,4 +1,4 @@
-# RA-PUB-001A · publication gate
+# RUNLU Founding Anthems · publication gate
 This page is an unpublished candidate. No film, recording, original poster,
 private URL, VideoObject, canonical URL, sitemap entry, or social metadata
 has been activated. The three discovery links are hidden by design.
@@ -18,16 +18,27 @@ the existing checks. Run actual HTTP range and playback tests before activation.
 Remove noindex and expose discovery links only as part of that separate
 approved release. Never place a private archive URL or signed URL in public code.
 
+## Five-language metadata and future expansion
+The adjacent release-metadata.template.json is an inert planning document,
+not a runtime asset or structured-data source. It contains the two formal
+titles, original recording languages and five interface-language descriptions.
+The durations come from the privately verified original films. Null URLs and publication date are intentional; do not invent values.
+After verification and approval fill them with actual public watch/media
+URLs, stable original-frame thumbnails, actual publication date; recheck the verified ISO-8601 duration against the final public bytes. Use the verified fields for VideoObject, localized
+title/description, Open Graph and video sitemap entries. Do not mark the
+interface locales as recording languages. Preserve the exact formal titles.
+For a later work, add a distinct stable edition ID and its own actual metadata;
+the runtime gate denies playback unless all displayed edition IDs are unique
+and all have valid approved public assets.
+
 ## Private review
-Save index.html, anthems.css, release.js and anthems.js alongside one another
-and open the HTML from local files; the local picker never uploads selected
-files. Select the verified original MP4, audio derivative, and frame-based
-poster from the private media package. Language preference uses the existing shared RUNLU language script, standard selector and
-RUNLU shared key; Traditional Chinese is scoped to the ant­hems page, without
-introducing an incompatible global language code. A downloadable standalone
-preview can inline these source files. The public candidate has no selectors,
-no source URL and no media network requests. Native controls provide fullscreen
-on supporting browsers. Physical iPhone acceptance remains separate.
+The owner-only preview is built and delivered separately, with local-media
+controls or embedded review excerpts; those controls and engineering
+instructions do not belong to the formal visitor page. Preserve the separate
+five-language and physical iPhone acceptance evidence.
+The formal candidate retains its noindex directive, hides all media and
+discovery entries, and has no public media load until explicit release.
+Native controls provide fullscreen on supporting browsers.
 
 ## Private PULSE plan (not implemented)
 On public release, subject to separate approval, emit aggregate click-to-play

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1423">
   <meta name="robots" content="noindex, nofollow">
-  <title>RUNLU ANTHEMS · Release candidate</title>
+  <title>RUNLU Founding Anthems</title>
   <link rel="stylesheet" href="anthems.css">
 </head>
 <body data-anthem-page>
@@ -21,7 +21,6 @@
         <option value="es" lang="es">Español</option>
       </select>
     </div>
-    <noscript><p>JavaScript is disabled in this viewer. Open this page in Safari or another full browser. / 当前预览不支持脚本，请在 Safari 浏览器打开。</p></noscript>
   </header>
   <main>
     <nav class="breadcrumbs">
@@ -30,16 +29,17 @@
     </nav>
     <section class="anthem-hero">
       <p class="eyebrow" data-en="ORIGINAL MUSIC · CINEMA" data-zh="原创音乐 · 电影" data-zh-hant="原創音樂 · 電影" data-fr="MUSIQUE ORIGINALE · CINÉMA" data-es="MÚSICA ORIGINAL · CINE">ORIGINAL MUSIC · CINEMA</p>
-      <h1>RUNLU ANTHEMS</h1>
+      <h1 data-en="RUNLU Founding Anthems" data-zh="润庐创立主题曲" data-zh-hant="潤廬創立主題曲" data-fr="Hymnes fondateurs de RUNLU" data-es="Himnos fundacionales de RUNLU">RUNLU Founding Anthems</h1>
       <p class="lead" data-en="A place to grow from within." data-zh="让生命，从内而生。" data-zh-hant="讓生命，從內而生。" data-fr="Un lieu pour grandir de l’intérieur." data-es="Un lugar para crecer desde dentro.">A place to grow from within.</p>
-      <p data-en="Original music in two languages, brought together through cinema." data-zh="两种语言的原创音乐，以电影相聚。" data-zh-hant="兩種語言的原創音樂，以電影相聚。" data-fr="Des compositions originales en deux langues, réunies par le cinéma." data-es="Música original en dos idiomas, reunida a través del cine.">Original music in two languages, brought together through cinema.</p>
+      <p data-en="Two original songs at the heart of RUNLU: music and film about finding the strength to grow from within." data-zh="两首润庐创立主题曲，以音乐与影像传递由内而生的力量。" data-zh-hant="兩首潤廬創立主題曲，以音樂與影像傳遞由內而生的力量。" data-fr="Deux chansons originales au cœur de RUNLU : la musique et le cinéma pour évoquer la force de grandir de l’intérieur." data-es="Dos canciones originales en el corazón de RUNLU: música y cine sobre la fuerza de crecer desde dentro.">Two original songs at the heart of RUNLU: music and film about finding the strength to grow from within.</p>
     </section>
-    <p class="status" id="release-pending" role="status" data-en="Publication is pending final approval. Public playback is not available." data-zh="尚待最终发布批准，暂未开放公开播放。" data-zh-hant="尚待最終發布批准，暫未開放公開播放。" data-fr="Publication en attente de validation finale. Lecture publique indisponible." data-es="Publicación pendiente de aprobación final. Reproducción pública no disponible.">Publication is pending final approval. Public playback is not available.</p>
-    <p class="status" id="private-notice" hidden data-en="Private review · Selected local files stay on this device and are not uploaded. Fullscreen is available through the video controls." data-zh="私有验收 · 所选本地文件仅在本机播放，不会上传。可通过视频控件全屏播放。" data-zh-hant="私有驗收 · 所選本地檔案僅在本機播放，不會上傳。可透過影片控制項全螢幕播放。" data-fr="Évaluation privée · Les fichiers locaux sélectionnés restent sur cet appareil et ne sont pas transférés. Le plein écran est accessible dans les commandes vidéo." data-es="Revisión privada · Los archivos locales seleccionados permanecen en este dispositivo y no se suben. La pantalla completa está disponible en los controles de vídeo.">Private review · Selected local files stay on this device and are not uploaded. Fullscreen is available through the video controls.</p>
-    <section class="anthem-grid" aria-label="Music collection">
+    <p class="status" id="release-pending" role="status" data-en="The films and recordings are not yet available here." data-zh="电影与歌曲暂未开放播放。" data-zh-hant="電影與歌曲暫未開放播放。" data-fr="Les films et les enregistrements ne sont pas encore disponibles ici." data-es="Las películas y las grabaciones aún no están disponibles aquí.">The films and recordings are not yet available here.</p>
+    <h2 id="collection-title" data-en="The founding collection" data-zh="创立主题曲系列" data-zh-hant="創立主題曲系列" data-fr="La collection fondatrice" data-es="La colección fundacional">The founding collection</h2>
+    <section class="anthem-grid" aria-labelledby="collection-title">
       <!-- The language of the recording is independent of the interface language. -->
       <article class="anthem-card" data-edition="en">
-        <h2 data-en="English recording" data-zh="英语版本" data-zh-hant="英語版本" data-fr="Version anglaise" data-es="Versión en inglés">English recording</h2>
+        <h3 lang="en">RISE FROM WITHIN</h3>
+        <p class="edition-label" data-en="English recording" data-zh="英语版本" data-zh-hant="英語版本" data-fr="Version anglaise" data-es="Versión en inglés">English recording</p>
         <div class="cinema">
           <video controls playsinline preload="none" hidden data-media="video"></video>
           <p class="media-placeholder" data-en="Video awaiting release" data-zh="影片等待发布" data-zh-hant="影片等待發布" data-fr="Film en attente de publication" data-es="Película pendiente de publicación">Video awaiting release</p>
@@ -49,15 +49,11 @@
           <button type="button" data-open="video" data-en="Load video" data-zh="载入影片" data-zh-hant="載入影片" data-fr="Charger la vidéo" data-es="Cargar vídeo">Load video</button>
           <button type="button" data-open="audio" data-en="Load audio" data-zh="载入音频" data-zh-hant="載入音訊" data-fr="Charger l’audio" data-es="Cargar audio">Load audio</button>
         </div>
-        <div class="pickers" hidden>
-          <label><span data-en="Select full local MP4" data-zh="选择本地完整 MP4" data-zh-hant="選擇本機完整 MP4" data-fr="Choisir un MP4 local complet" data-es="Elegir MP4 local completo">Select full local MP4</span><input type="file" accept="video/mp4,.mp4" data-pick="video"></label>
-          <label><span data-en="Select local audio" data-zh="选择本地音频" data-zh-hant="選擇本機音訊" data-fr="Choisir un fichier audio local" data-es="Elegir audio local">Select local audio</span><input type="file" accept="audio/*,.m4a,.mp3" data-pick="audio"></label>
-          <label><span data-en="Select local film still" data-zh="选择本地电影剧照" data-zh-hant="選擇本機電影劇照" data-fr="Choisir une image fixe du film" data-es="Elegir un fotograma local">Select local film still</span><input type="file" accept="image/jpeg,image/webp,.jpg,.webp" data-pick="poster"></label>
-        </div>
-        <p class="media-error" role="alert" hidden data-en="Playback could not start. Tap the native play control, try loading again, or select a compatible local file." data-zh="未能开始播放。请点播放器的播放键、重新载入，或选择兼容的本地文件。" data-zh-hant="未能開始播放。請點選播放器的播放鍵、重新載入，或選擇相容的本機檔案。" data-fr="Lecture impossible. Touchez le bouton de lecture, rechargez ou choisissez un fichier local compatible." data-es="No se pudo reproducir. Pulse reproducir, vuelva a cargar o elija un archivo local compatible.">Playback could not start. Tap the native play control, try loading again, or select a compatible local file.</p>
+        <p class="media-error" role="alert" hidden data-en="Playback could not start. Try the playback control again." data-zh="未能开始播放，请再次使用播放控件。" data-zh-hant="未能開始播放，請再次使用播放控制項。" data-fr="La lecture n’a pas démarré. Réessayez avec les commandes de lecture." data-es="La reproducción no se ha iniciado. Vuelva a intentarlo con los controles de reproducción.">Playback could not start. Try the playback control again.</p>
       </article>
       <article class="anthem-card" data-edition="zh">
-        <h2 data-en="Chinese recording" data-zh="中文版本" data-zh-hant="中文版本" data-fr="Version chinoise" data-es="Versión en chino">Chinese recording</h2>
+        <h3 lang="zh-CN">由内而生</h3>
+        <p class="edition-label" data-en="Chinese recording" data-zh="中文版本" data-zh-hant="中文版本" data-fr="Version chinoise" data-es="Versión en chino">Chinese recording</p>
         <div class="cinema">
           <video controls playsinline preload="none" hidden data-media="video"></video>
           <p class="media-placeholder" data-en="Video awaiting release" data-zh="影片等待发布" data-zh-hant="影片等待發布" data-fr="Film en attente de publication" data-es="Película pendiente de publicación">Video awaiting release</p>
@@ -67,12 +63,7 @@
           <button type="button" data-open="video" data-en="Load video" data-zh="载入影片" data-zh-hant="載入影片" data-fr="Charger la vidéo" data-es="Cargar vídeo">Load video</button>
           <button type="button" data-open="audio" data-en="Load audio" data-zh="载入音频" data-zh-hant="載入音訊" data-fr="Charger l’audio" data-es="Cargar audio">Load audio</button>
         </div>
-        <div class="pickers" hidden>
-          <label><span data-en="Select full local MP4" data-zh="选择本地完整 MP4" data-zh-hant="選擇本機完整 MP4" data-fr="Choisir un MP4 local complet" data-es="Elegir MP4 local completo">Select full local MP4</span><input type="file" accept="video/mp4,.mp4" data-pick="video"></label>
-          <label><span data-en="Select local audio" data-zh="选择本地音频" data-zh-hant="選擇本機音訊" data-fr="Choisir un fichier audio local" data-es="Elegir audio local">Select local audio</span><input type="file" accept="audio/*,.m4a,.mp3" data-pick="audio"></label>
-          <label><span data-en="Select local film still" data-zh="选择本地电影剧照" data-zh-hant="選擇本機電影劇照" data-fr="Choisir une image fixe du film" data-es="Elegir un fotograma local">Select local film still</span><input type="file" accept="image/jpeg,image/webp,.jpg,.webp" data-pick="poster"></label>
-        </div>
-        <p class="media-error" role="alert" hidden data-en="Playback could not start. Tap the native play control, try loading again, or select a compatible local file." data-zh="未能开始播放。请点播放器的播放键、重新载入，或选择兼容的本地文件。" data-zh-hant="未能開始播放。請點選播放器的播放鍵、重新載入，或選擇相容的本機檔案。" data-fr="Lecture impossible. Touchez le bouton de lecture, rechargez ou choisissez un fichier local compatible." data-es="No se pudo reproducir. Pulse reproducir, vuelva a cargar o elija un archivo local compatible.">Playback could not start. Tap the native play control, try loading again, or select a compatible local file.</p>
+        <p class="media-error" role="alert" hidden data-en="Playback could not start. Try the playback control again." data-zh="未能开始播放，请再次使用播放控件。" data-zh-hant="未能開始播放，請再次使用播放控制項。" data-fr="La lecture n’a pas démarré. Réessayez avec les commandes de lecture." data-es="La reproducción no se ha iniciado. Vuelva a intentarlo con los controles de reproducción.">Playback could not start. Try the playback control again.</p>
       </article>
     </section>
   </main>

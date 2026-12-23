@@ -20,8 +20,10 @@
     const attr=lang==="zh-Hant"?"data-zh-hant":"data-"+lang;
     document.querySelectorAll("[data-en]").forEach(el=>{el.textContent=el.getAttribute(attr)||el.getAttribute("data-en");});
     for(const card of document.querySelectorAll("[data-edition]")){
-      card.querySelectorAll("[data-media]").forEach(media=>media.setAttribute("aria-label",card.querySelector("h2").textContent));
+      card.querySelectorAll("[data-media]").forEach(media=>media.setAttribute("aria-label",card.querySelector("h3")?.textContent||card.querySelector("h2")?.textContent||""));
     }
+    const heading=document.querySelector?.("h1");
+    if(heading)document.title=heading.textContent;
     if(remember){try{
       localStorage.setItem(key,lang==="zh-Hant"?"zh":lang);
       localStorage.setItem(traditionalKey,lang==="zh-Hant"?"1":"0");
@@ -41,18 +43,10 @@
   // Restore the local Traditional Chinese preference only after that initialization.
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>apply(read()),{once:true});
   window.addEventListener("pageshow",()=>apply(read()));
-  const local=location.protocol==="file:"||document.body.dataset.privateReview==="true"&&["localhost","127.0.0.1"].includes(location.hostname);
-  const owned=new Map();
   const players=[...document.querySelectorAll("[data-media]")];
-  function allowed(file,kind){
-    if(kind==="video")return /\.mp4$/i.test(file.name);
-    if(kind==="audio")return /^audio\//.test(file.type)||/\.(m4a|mp3|aac|wav)$/i.test(file.name);
-    return /\.(jpg|jpeg|webp)$/i.test(file.name);
-  }
   function bindMedia(card,kind,url){
     const video=card.querySelector('[data-media="video"]');
     const media=kind==="audio"?card.querySelector('[data-media="audio"]'):video;
-    if(kind==="poster"){media.poster=url;media.hidden=false;card.querySelector(".media-placeholder").hidden=true;return;}
     media.pause();
     media.src=url;media.hidden=false;
     media.load();
@@ -72,9 +66,10 @@
     }catch{return false;}
   }
   const release=window.RUNLUAnthemRelease;
-  const valid=release?.approved===true&&["en","zh"].every(id=>
-    ["video","audio","poster"].every(kind=>publicURL(release.editions?.[id]?.[kind],kind)));
-  if(!local){
+  const cards=[...document.querySelectorAll("[data-edition]")];
+  const ids=cards.map(card=>card.dataset.edition);
+  const valid=release?.approved===true&&ids.includes("en")&&ids.includes("zh")&&new Set(ids).size===ids.length&&
+    ids.every(id=>["video","audio","poster"].every(kind=>publicURL(release.editions?.[id]?.[kind],kind)));
     if(!valid)return;
     document.getElementById("release-pending").hidden=true;
     document.querySelectorAll("[data-edition]").forEach(card=>{
@@ -98,27 +93,4 @@
         });
       });
     });
-    return;
-  }
-  document.getElementById("private-notice").hidden=false;
-  document.getElementById("release-pending").hidden=true;
-
-  document.querySelectorAll("[data-edition]").forEach(card=>{
-    card.querySelector(".pickers").hidden=false;
-    const error=card.querySelector(".media-error");
-    card.querySelectorAll("[data-media]").forEach(media=>media.addEventListener("error",()=>{error.hidden=false;}));
-    card.querySelectorAll("[data-pick]").forEach(input=>{
-      input.addEventListener("change",()=>{
-        const file=input.files?.[0];
-        if(!file)return;
-        if(!allowed(file,input.dataset.pick)){error.hidden=false;return;}
-        error.hidden=true;
-        const old=owned.get(input),url=URL.createObjectURL(file);
-        bindMedia(card,input.dataset.pick,url);
-        owned.set(input,url);
-        if(old)URL.revokeObjectURL(old);
-      });
-    });
-  });
-  window.addEventListener("pagehide",event=>{if(!event.persisted)owned.forEach(url=>URL.revokeObjectURL(url));});
 })();
