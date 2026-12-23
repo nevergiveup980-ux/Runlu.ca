@@ -3,7 +3,8 @@ import {createSpectrumAdapter} from './audio-spectrum.mjs';
 import {lyricLines,markLine,buildEstimatedTimeline} from './lyric-calibration.mjs';
 import {frameAt} from './lyric-timeline.mjs';
 import {attachMovie} from './movie-playback.mjs';
-import {openTrackLibrary,validTrack,saveTrack,listTracks,removeTrack,importTracks} from './local-track-library.mjs';
+import {validTrack,importTracks} from './local-track-library.mjs';
+import {createTrackStorage} from './track-storage.mjs';
 import {createPreviewLanguage,errorKey,translate} from './preview-language.mjs';
 const $=id=>document.getElementById(id),audio=$('audio'),video=$('video');
 let currentTrackName='',url=null,disposeMovie=null,lines=[],marks=[],timeline=[],reader=()=>[0,0,0],active=null;
@@ -18,7 +19,7 @@ try{controller=createVisualController($('canvas'),audio,{readBands:()=>reader(),
 catch(e){fail(e,'visualError');}
 $('scene').onchange=()=>{try{controller?.setMode($('scene').value);}catch(e){fail(e,'visualError');}};
 // Keep playback usable even when IndexedDB is disabled or full.
-let db=null,tracks=[],selected=null,busy=false,libraryKey='libraryLoading',importState=null;
+let store=null,tracks=[],selected=null,busy=false,libraryKey='libraryLoading',importState=null;
 const trackSelect=$('tracks'),removeButton=$('remove-track'),playButton=$('play-toggle'),seek=$('seek');
 const mode=$('play-mode');
 function formatTime(time){if(!Number.isFinite(time)||time<0)return '0:00';const n=Math.floor(time);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
@@ -62,11 +63,13 @@ audio.addEventListener('ended',()=>queueMicrotask(()=>moveTrack(1,true)));
 function renderLibrary(){
  const t=(key,params)=>translate(locale.language,key,params);
  const placeholder=new Option(t('libraryChoose'), '');
- trackSelect.replaceChildren(placeholder,...tracks.map(track=>new Option(track.name,String(track.id))));
+ trackSelect.replaceChildren(placeholder,...tracks.map(track=>new Option(track.name+(track.persistent?'':' · '+t('temporaryTrack')),String(track.id))));
  trackSelect.value=selected===null?'':String(selected);
  trackSelect.disabled=busy||!tracks.length;
- removeButton.disabled=busy||selected===null||!db;
- $('track-status').textContent=t(libraryKey,{n:tracks.length});
+ removeButton.disabled=busy||selected===null||!store;
+ const saved=tracks.filter(track=>track.persistent).length;
+ const temporary=tracks.length-saved;
+ $('track-status').textContent=t(temporary?'libraryMixed':libraryKey,{n:saved,temp:temporary});
  const report=$('import-status');report.hidden=!importState;
  report.textContent=importState?t(importState.key,importState.params):'';
  renderTransport();
@@ -85,10 +88,10 @@ function chooseTrack(id){
 window.addEventListener('runlu:v3-language-applied',renderLibrary);
 renderLibrary();
 document.body.classList.remove('no-custom');
-const opened=openTrackLibrary().then(async value=>{
- db=value;tracks=await listTracks(db);libraryKey='libraryCount';
+const opened=createTrackStorage().then(value=>{
+ store=value;tracks=store.list();libraryKey=store.persistentAvailable?'libraryCount':'libraryFailed';
  if(!busy&&tracks.length)chooseTrack(tracks.at(-1).id);
-}).catch(()=>{libraryKey='libraryFailed';db=null;}).finally(renderLibrary);
+}).catch(()=>{libraryKey='libraryFailed';}).finally(renderLibrary);
 $('file').onchange=async()=>{
  const files=Array.from($('file').files);if(!files.length||busy)return;
  const first=files.find(validTrack);
@@ -101,22 +104,23 @@ $('file').onchange=async()=>{
  try{
   await opened;
   const result=await importTracks(files,f=>{
-   if(!db)throw Error('Storage unavailable');
-   return saveTrack(db,f);
+   if(!store)throw Error('Storage unavailable');
+   return store.save(f);
   },params=>{importState={key:'batchProgress',params};renderLibrary();});
-  if(initial)selected=result.items.find(item=>item.file===first)?.id??null;
-  importState={key:'batchReport',params:result};
-  if(db)tracks=await listTracks(db);
-  libraryKey=db?'libraryCount':'libraryFailed';
+  if(initial)selected=result.items.find(item=>item.file===first)?.id?.id??null;
+  const temporary=result.items.filter(item=>!item.id.persistent).length;
+  importState={key:temporary?'batchMixed':'batchReport',params:{...result,saved:result.saved-temporary,temp:temporary}};
+  if(store)tracks=store.list();
+  libraryKey=store?.persistentAvailable?'libraryCount':'libraryFailed';
  }catch{libraryKey='libraryFailed';}
  finally{busy=false;$('file').disabled=false;$('file').value='';renderLibrary();}
 };
-trackSelect.onchange=()=>{if(trackSelect.value)chooseTrack(Number(trackSelect.value));else renderLibrary();};
+trackSelect.onchange=()=>{if(trackSelect.value)chooseTrack(trackSelect.value);else renderLibrary();};
 removeButton.onclick=async()=>{
- if(busy||selected===null||!db||!window.confirm(translate(locale.language,'libraryRemove')))return;
+ if(busy||selected===null||!store||!window.confirm(translate(locale.language,'libraryRemove')))return;
  busy=true;const id=selected;$('file').disabled=true;renderLibrary();
  try{
-  await removeTrack(db,id);tracks=await listTracks(db);selected=null;
+  await store.remove(id);tracks=store.list();selected=null;
   audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null;currentTrackName='';
   lines=[];marks=[];timeline=[];$('lyrics').value='';$('cue').textContent='';playback('noMedia');libraryKey='libraryCount';
  }catch{libraryKey='libraryFailed';}

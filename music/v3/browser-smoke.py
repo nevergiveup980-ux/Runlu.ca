@@ -165,5 +165,36 @@ with TemporaryDirectory() as directory:
                 assert not remote,remote
                 context.close()
                 print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, original-audio MP4, reopened library, deletion, custom transport, batch import with invalid file, active playback retained, immersion, previous/next, layout, no external requests',flush=True)
+        # Inject the actual failure mode: IndexedDB inaccessible in an otherwise live page.
+        for cache_available in (True,False):
+            context=browser.new_context(viewport={'width':390,'height':844})
+            context.add_init_script("Object.defineProperty(window,'indexedDB',{get(){throw new DOMException('blocked','SecurityError')}});")
+            if not cache_available:
+                context.add_init_script("Object.defineProperty(window,'caches',{get(){throw new DOMException('blocked','SecurityError')}});")
+            page=context.new_page()
+            errors=[]
+            page.on('pageerror',lambda e:errors.append(str(e)))
+            page.goto(f'http://127.0.0.1:{server.server_port}/music/v3/preview.html')
+            page.locator('#file').set_input_files([
+                {'name':'一首.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()},
+                {'name':'second.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()}])
+            page.wait_for_function("document.querySelector('#tracks').options.length===3&&!document.querySelector('#file').disabled")
+            expected='Saved 2 · skipped 0 · failed 0' if cache_available else 'Saved 0 · temporary 2 · skipped 0 · failed 0'
+            assert page.locator('#import-status').inner_text()==expected
+            page.locator('#play-toggle').click()
+            page.wait_for_function("document.querySelector('audio').currentTime>0.1")
+            page.locator('#next').click()
+            page.wait_for_function("document.querySelector('#song-title').textContent==='second'")
+            page.wait_for_function("document.querySelector('audio').currentTime>0.1")
+            page.reload()
+            page.wait_for_function("document.querySelector('#track-status').textContent!== 'Opening local library…'")
+            assert page.locator('#tracks option').count()==(3 if cache_available else 1)
+            if cache_available:
+                assert page.locator('#tracks option').nth(1).inner_text()=='一首.mp3'
+                page.locator('#play-toggle').click()
+                page.wait_for_function("document.querySelector('audio').currentTime>0.1")
+            assert not errors,errors
+            context.close()
+            print('PASS IndexedDB blocked: '+('persistent CacheStorage fallback, Unicode and reopen' if cache_available else 'temporary multi-song fallback with honest reload loss'),flush=True)
         browser.close()
     server.shutdown()
