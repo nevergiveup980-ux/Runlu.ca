@@ -52,6 +52,7 @@
     {n:'050',href:'view-050-knowledge-worth-keeping.html',date:'29 NOV 2026',en:"In a Fast-Moving World, What Knowledge Is Worth Keeping?",zh:"当世界越来越快，什么样的知识值得留下？",fr:"Dans un monde qui s’accélère, quels savoirs méritent d’être conservés ?",es:"En un mundo cada vez más acelerado, ¿qué conocimientos merece la pena conservar?"},
     {n:'051',href:'view-051-todays-secrets-tomorrows-computers.html',date:'9 DEC 2026',en:"When Today's Secrets Must Withstand Tomorrow's Computers",zh:"当今天的秘密，需要抵御明天的计算机",fr:"Quand les secrets d’aujourd’hui doivent résister aux ordinateurs de demain",es:"Cuando los secretos de hoy deben resistir a los ordenadores del mañana"},
     {n:'052',href:'view-052-forgetting-and-memory.html',date:'14 DEC 2026',en:"Forgetting May Be a Form of Life’s Wisdom",zh:"遗忘，也许是生命的一种智慧",fr:"L’oubli, une forme de sagesse du vivant",es:"El olvido, una forma de sabiduría de la vida"},
+    {n:'053',href:'view-053-when-an-ancient-epic-speaks-again.html',date:'23 DEC 2026',en:"When an Ancient Epic Speaks Again After Millennia",zh:"当一部沉睡数千年的史诗，再次开口说话",fr:"Quand une épopée millénaire retrouve sa voix",es:"Cuando una epopeya milenaria vuelve a hablar"},
   ];
   if (typeof module !== 'undefined' && module.exports && typeof document === 'undefined') {
     module.exports = entries;
