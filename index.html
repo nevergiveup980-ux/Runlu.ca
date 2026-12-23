@@ -46,8 +46,44 @@
   <link rel="stylesheet" href="styles.css?v=20261213-home-nav" />
   <link rel="stylesheet" href="runlu-sage.css?v=20261002" />
   <link rel="stylesheet" href="runlu-discovery.css?v=20261024" />
-  <link rel="stylesheet" href="runlu-quick-paths.css?v=20261024b" />
-  <link rel="stylesheet" href="runlu-home-directory.css?v=20261222-rde001b" />
+  <link rel="stylesheet" href="runlu-quick-paths.css?v=20261222-rde003d" />
+  <link rel="stylesheet" href="runlu-home-directory.css?v=20261222-rde003c" />
+  <style id="rde003b-heading-wrap">
+    /* RDE-003B: balance homepage display headings without changing their wording. */
+    .runlu-home .hero h1,
+    .runlu-home .section h2,
+    .runlu-home .field-index-head h2 {
+      overflow-wrap: break-word;
+      text-wrap: balance;
+    }
+    .runlu-home .field-index-head > div {
+      min-width: 0;
+      max-width: 100%;
+    }
+    /* Keep Chinese lexical groups together, allowing emergency wrapping on exceptionally narrow screens. */
+    html[lang^="zh"] .runlu-home #thanksgiving-2026 .rde-title-phrase {display:inline-block;max-width:100%}
+    /* Desktop: reserve heading width and avoid relying on balancing alone. */
+    @media (min-width: 761px) {
+      .runlu-home #thanksgiving-2026 .field-index-head > div {
+        flex: 1 1 0;
+      }
+      .runlu-home #thanksgiving-2026 .field-index-head > a {
+        flex: 0 1 auto;
+        max-width: 35%;
+      }
+      .runlu-home #thanksgiving-2026 .field-index-head h2 {
+        max-width: 100%;
+        font-size: clamp(2rem, 3.8vw, 3.5rem);
+        line-height: 1.12;
+      }
+    }
+    @media (max-width: 760px) {
+      .runlu-home #thanksgiving-2026 .field-index-head h2 {
+        font-size: clamp(2rem, 8vw, 3.5rem);
+        line-height: 1.12;
+      }
+    }
+  </style>
 </head>
 <body class="runlu-home">
   <header class="site-header">
@@ -62,7 +98,7 @@
           <a href="notes.html" data-en="Stories" data-zh="润庐故事" data-fr="Récits" data-es="Historias">Stories</a>
           <a href="short-fiction.html" data-en="Short fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short fiction</a>
           <a href="poetry.html" data-en="Poetry" data-zh="诗歌" data-fr="Poésie" data-es="Poesía">Poetry</a>
-          <a href="workplace-literature.html" data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a>
+          <a href="workplace-literature.html" data-workplace-literature data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a>
           <a href="chronicle.html" data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</a>
           <a href="our-canadian-years.html" data-en="Our Canadian Years" data-zh="我们的加拿大岁月" data-fr="Nos années canadiennes" data-es="Nuestros años en Canadá">Our Canadian Years</a>
         </div>
@@ -117,7 +153,7 @@
       <a href="notes.html" data-en="Stories" data-zh="润庐故事" data-fr="Récits" data-es="Historias">Stories</a>
       <a href="short-fiction.html" data-en="Short fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short fiction</a>
       <a href="poetry.html" data-en="Poetry" data-zh="诗歌" data-fr="Poésie" data-es="Poesía">Poetry</a>
-      <a href="workplace-literature.html" data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a>
+      <a href="workplace-literature.html" data-workplace-literature data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a>
     </details>
     <details class="rde-menu-group">
       <summary data-en="Learn &amp; discover" data-zh="学习与探索" data-fr="Apprendre et découvrir" data-es="Aprender y descubrir">Learn &amp; discover</summary>
@@ -201,11 +237,11 @@
           <h3 data-en="Read &amp; reflect" data-zh="阅读与思考" data-fr="Lire et réfléchir" data-es="Leer y reflexionar">Read &amp; reflect</h3>
           <ul>
             <li><a href="read.html" data-en="Read portal" data-zh="阅读门户" data-fr="Portail de lecture" data-es="Portal de lectura">Read portal</a></li>
-            <li><a href="book/" data-en="Books" data-zh="书籍" data-fr="Livres" data-es="Libros">Books</a></li>
+            <li><a class="home-directory-priority" href="book/" data-en="Books" data-zh="书籍" data-fr="Livres" data-es="Libros">Books</a></li>
             <li><a href="notes.html" data-en="Stories" data-zh="润庐故事" data-fr="Récits" data-es="Historias">Stories</a></li>
             <li><a href="short-fiction.html" data-en="Short fiction" data-zh="短篇小说" data-fr="Fictions courtes" data-es="Relatos breves">Short fiction</a></li>
             <li><a href="poetry.html" data-en="Poetry" data-zh="诗歌" data-fr="Poésie" data-es="Poesía">Poetry</a></li>
-            <li><a href="workplace-literature.html" data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a></li>
+            <li><a href="workplace-literature.html" data-workplace-literature data-en="Workplace literature" data-zh="职场文学" data-fr="Littérature du travail" data-es="Literatura laboral">Workplace literature</a></li>
           </ul>
         </section>
         <section class="home-directory-group">
@@ -238,7 +274,7 @@
           <ul>
             <li><a href="build.html" data-en="Build portal" data-zh="创造门户" data-fr="Portail de création" data-es="Portal de creación">Build portal</a></li>
             <li><a href="#studio" data-en="Studio &amp; works" data-zh="工坊与作品" data-fr="Studio et œuvres" data-es="Estudio y obras">Studio &amp; works</a></li>
-            <li><a href="digital.html" data-en="Digital products" data-zh="数字产品" data-fr="Produits numériques" data-es="Productos digitales">Digital products</a></li>
+            <li><a class="home-directory-priority" href="digital.html" data-en="Digital products" data-zh="数字产品" data-fr="Produits numériques" data-es="Productos digitales">Digital products</a></li>
             <li><a href="lab.html" data-en="Lab" data-zh="实验室" data-fr="Laboratoire" data-es="Laboratorio">Lab</a></li>
             <li><a href="goods.html" data-en="Objects" data-zh="润庐物件" data-fr="Objets" data-es="Objetos">Objects</a></li>
           </ul>
@@ -265,7 +301,7 @@
       <a href="#digital-preview" data-en="Digital" data-zh="数字作品" data-fr="Numérique" data-es="Digital">Digital</a>
       <a href="#contact" data-en="Contact" data-zh="联系" data-fr="Contact" data-es="Contacto">Contact</a>
     </nav>
-<section class="section" id="thanksgiving-2026"><div class="field-index-head"><div><p class="section-kicker">RUNLU · THANKSGIVING 2026</p><h2 data-en="Grateful for the Chance to Begin Again" data-zh="感恩，仍有重新出发的机会" data-fr="Reconnaissant de pouvoir recommencer" data-es="Agradecido por la oportunidad de volver a empezar">Grateful for the Chance to Begin Again</h2></div><a href="notes/grateful-to-begin-again.html" data-en="Read the reflection →" data-zh="阅读感恩节随笔 →" data-fr="Lire le récit →" data-es="Leer la reflexión →">Read the reflection →</a></div></section><section id="latest-reading" class="section"><div class="field-index-head"><div><p class="section-kicker" data-en="SELECTED READING" data-zh="精选阅读" data-fr="SÉLECTION DE LECTURES" data-es="LECTURAS SELECCIONADAS">SELECTED READING</p><h2  data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</h2></div><a href="chronicle.html" data-en="All Chronicle stories →" data-zh="全部润庐纪事 →" data-fr="Toute la chronique →" data-es="Toda la crónica →">All Chronicle stories →</a></div><div class="field-grid"><!-- chronicle-feature --><a class="field-card" href="chronicle/runlu-wool-beanies-2026.html"><span class="field-no">RUNLU CHRONICLE</span><h3 data-en="RUNLU Wool Beanies · Five in Charcoal Grey" data-zh="RUNLU 羊毛针织帽 · 五顶深灰色实物" data-fr="Bonnets RUNLU · Cinq pièces gris anthracite" data-es="Gorros RUNLU · Cinco piezas gris antracita">RUNLU Wool Beanies · Five in Charcoal Grey</h3><p data-en="Five matching knit beanies with the RUNLU red-and-gold crest, documented as real pieces for wear and gifting." data-zh="五顶统一深灰色针织帽，配红金圆形润庐徽章，记录真实成品与赠礼心意。" data-fr="Cinq bonnets avec l’écusson rouge et or de RUNLU, conservés dans les archives de la marque." data-es="Cinco gorros con el emblema rojo y dorado de RUNLU, documentados como piezas reales.">Five matching knit beanies with the RUNLU red-and-gold crest, documented as real pieces for wear and gifting.</p></a><!-- /chronicle-feature --><a class="field-card" href="chronicle/008-one-weekend-three-milestones.html"><h3  data-en="One Weekend, Three Milestones" data-zh="一个长周末，三次突破" data-fr="Un week-end, trois étapes" data-es="Un fin de semana, tres hitos">One Weekend, Three Milestones</h3><p  data-en="A game, a book, and a new working path." data-zh="一个游戏、一本书，以及一条新的工作路径。" data-fr="Un jeu, un livre et une nouvelle façon de travailler." data-es="Un juego, un libro y una nueva forma de trabajar.">A game, a book, and a new working path.</p></a><a class="field-card" href="chronicle/007-the-snow-before-thanksgiving.html"><h3  data-en="The Snow Before Thanksgiving" data-zh="雪落在感恩节之前" data-fr="La neige avant Thanksgiving" data-es="La nieve antes de Acción de Gracias">The Snow Before Thanksgiving</h3><p  data-en="Calgary’s first snowfall · 11 October 2026" data-zh="卡尔加里的第一场雪 · 2026年10月11日" data-fr="Première neige à Calgary · 11 octobre 2026" data-es="Primera nevada en Calgary · 11 de octubre de 2026">Calgary’s first snowfall · 11 October 2026</p></a></div></section>
+<section class="section" id="thanksgiving-2026"><div class="field-index-head"><div><p class="section-kicker">RUNLU · THANKSGIVING 2026</p><h2><span class="rde-title-phrase" data-en="Grateful for the Chance " data-zh="感恩，仍有" data-fr="Reconnaissant de pouvoir " data-es="Agradecido por la oportunidad ">Grateful for the Chance </span><span class="rde-title-phrase" data-en="to Begin Again" data-zh="重新出发的机会" data-fr="recommencer" data-es="de volver a empezar">to Begin Again</span></h2></div><a href="notes/grateful-to-begin-again.html" data-en="Read the reflection →" data-zh="阅读感恩节随笔 →" data-fr="Lire le récit →" data-es="Leer la reflexión →">Read the reflection →</a></div></section><section id="latest-reading" class="section"><div class="field-index-head"><div><p class="section-kicker" data-en="SELECTED READING" data-zh="精选阅读" data-fr="SÉLECTION DE LECTURES" data-es="LECTURAS SELECCIONADAS">SELECTED READING</p><h2  data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</h2></div><a href="chronicle.html" data-en="All Chronicle stories →" data-zh="全部润庐纪事 →" data-fr="Toute la chronique →" data-es="Toda la crónica →">All Chronicle stories →</a></div><div class="field-grid"><!-- chronicle-feature --><a class="field-card" href="chronicle/runlu-wool-beanies-2026.html"><span class="field-no">RUNLU CHRONICLE</span><h3 data-en="RUNLU Wool Beanies · Five in Charcoal Grey" data-zh="RUNLU 羊毛针织帽 · 五顶深灰色实物" data-fr="Bonnets RUNLU · Cinq pièces gris anthracite" data-es="Gorros RUNLU · Cinco piezas gris antracita">RUNLU Wool Beanies · Five in Charcoal Grey</h3><p data-en="Five matching knit beanies with the RUNLU red-and-gold crest, documented as real pieces for wear and gifting." data-zh="五顶统一深灰色针织帽，配红金圆形润庐徽章，记录真实成品与赠礼心意。" data-fr="Cinq bonnets avec l’écusson rouge et or de RUNLU, conservés dans les archives de la marque." data-es="Cinco gorros con el emblema rojo y dorado de RUNLU, documentados como piezas reales.">Five matching knit beanies with the RUNLU red-and-gold crest, documented as real pieces for wear and gifting.</p></a><!-- /chronicle-feature --><a class="field-card" href="chronicle/008-one-weekend-three-milestones.html"><h3  data-en="One Weekend, Three Milestones" data-zh="一个长周末，三次突破" data-fr="Un week-end, trois étapes" data-es="Un fin de semana, tres hitos">One Weekend, Three Milestones</h3><p  data-en="A game, a book, and a new working path." data-zh="一个游戏、一本书，以及一条新的工作路径。" data-fr="Un jeu, un livre et une nouvelle façon de travailler." data-es="Un juego, un libro y una nueva forma de trabajar.">A game, a book, and a new working path.</p></a><a class="field-card" href="chronicle/007-the-snow-before-thanksgiving.html"><h3  data-en="The Snow Before Thanksgiving" data-zh="雪落在感恩节之前" data-fr="La neige avant Thanksgiving" data-es="La nieve antes de Acción de Gracias">The Snow Before Thanksgiving</h3><p  data-en="Calgary’s first snowfall · 11 October 2026" data-zh="卡尔加里的第一场雪 · 2026年10月11日" data-fr="Première neige à Calgary · 11 octobre 2026" data-es="Primera nevada en Calgary · 11 de octubre de 2026">Calgary’s first snowfall · 11 October 2026</p></a></div></section>
     <section id="philosophy" class="section philosophy-section">
       <div class="section-kicker" data-en="Philosophy of RUNLU" data-zh="RUNLU 的哲学">Philosophy of RUNLU</div>
       <div class="brand-poem" aria-label="RUNLU brand thought">
@@ -651,6 +687,7 @@
   <!-- GA4 consent pilot paused: no visitor analytics loaded pending privacy-first replacement. -->
   <script src="runlu-language.js?v=20261031-collaborate"></script>
   <script type="module" src="everyday-research/language.mjs"></script>
+  <script src="workplace-literature-language.js"></script>
   <script src="runlu-discovery.js?v=20261024" defer></script>
   <script src="script.js?v=20260907-foresight-nav-2"></script>
   <script src="commerce-config.js?v=1.1"></script>
