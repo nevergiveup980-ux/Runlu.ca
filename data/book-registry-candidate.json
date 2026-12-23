@@ -1,0 +1,724 @@
+{
+  "schema_version": 1,
+  "mode": "offline_candidate",
+  "source_commit": "18cff9a6b3c1fbccdc6ec68c78fa6324ec72eb26",
+  "scope": "Eight homepage cards and all direct Apple/Google links on homepage book section and book index. Other linked detail pages, Readmoo, historical editions and unpublished works require separate census. Publication states reflect site claims only. No live verification.",
+  "works": [
+    {
+      "id": "the-last-civilization",
+      "titles": {
+        "en": "THE LAST CIVILIZATION",
+        "zh": "最后的文明",
+        "fr": "THE LAST CIVILIZATION",
+        "es": "THE LAST CIVILIZATION",
+        "zh-tw": "最後的文明"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": {
+        "cover": "assets/books/the-last-civilization/cover-en.webp",
+        "links": [
+          "book/#the-last-civilization",
+          "https://books.apple.com/ca/book/the-last-civilization/id6849636415",
+          "https://books.google.com/books/about/THE_LAST_CIVILIZATION.html?id=lvxBEgAAQBAJ"
+        ],
+        "localized_copy": [
+          {
+            "tag": "div",
+            "text": "RUNLU PUBLISHING · NEW RELEASE",
+            "languages": {
+              "en": "RUNLU PUBLISHING · NEW RELEASE",
+              "zh": "RUNLU PUBLISHING · 新书",
+              "fr": "RUNLU PUBLISHING · NOUVEAUTÉ",
+              "es": "RUNLU PUBLISHING · NOVEDAD",
+              "zh-tw": "RUNLU PUBLISHING · 新書"
+            }
+          },
+          {
+            "tag": "h2",
+            "text": "THE LAST CIVILIZATION",
+            "languages": {
+              "en": "THE LAST CIVILIZATION",
+              "zh": "最后的文明",
+              "fr": "THE LAST CIVILIZATION",
+              "es": "THE LAST CIVILIZATION",
+              "zh-tw": "最後的文明"
+            }
+          },
+          {
+            "tag": "p",
+            "text": "A Future No One Owns",
+            "languages": {
+              "en": "A Future No One Owns",
+              "zh": "THE LAST CIVILIZATION · A Future No One Owns",
+              "fr": "A Future No One Owns",
+              "es": "A Future No One Owns",
+              "zh-tw": "THE LAST CIVILIZATION · A Future No One Owns"
+            }
+          },
+          {
+            "tag": "p",
+            "text": "English-language ebook · John Zhang",
+            "languages": {
+              "en": "English-language ebook · John Zhang",
+              "zh": "英文电子书 · John Zhang",
+              "fr": "Livre numérique en anglais · John Zhang",
+              "es": "Libro electrónico en inglés · John Zhang",
+              "zh-tw": "英文電子書 · John Zhang"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "View book details",
+            "languages": {
+              "en": "View book details",
+              "zh": "查看书籍详情",
+              "fr": "Voir le livre",
+              "es": "Ver el libro",
+              "zh-tw": "查看書籍詳情"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Buy on Apple Books",
+            "languages": {
+              "en": "Buy on Apple Books",
+              "zh": "在 Apple Books 购买",
+              "fr": "Acheter sur Apple Books",
+              "es": "Comprar en Apple Books",
+              "zh-tw": "在 Apple Books 購買"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Preview or buy on Google Books",
+            "languages": {
+              "en": "Preview or buy on Google Books",
+              "zh": "Google Books 试读或购买",
+              "fr": "Lire un extrait ou acheter sur Google Books",
+              "es": "Leer una muestra o comprar en Google Books",
+              "zh-tw": "Google Books 試讀或購買"
+            }
+          }
+        ]
+      },
+      "store_links": [
+        "https://books.apple.com/ca/book/the-last-civilization/id6849636415",
+        "https://books.google.com/books/about/THE_LAST_CIVILIZATION.html?id=lvxBEgAAQBAJ"
+      ]
+    },
+    {
+      "id": "the-seasons-within",
+      "titles": {
+        "en": "The Seasons Within",
+        "zh": "心田四季——半生风雨，余岁耕春",
+        "fr": "Les saisons intérieures",
+        "es": "Las estaciones interiores",
+        "zh-tw": "心田四季——半生風雨，餘歲耕春"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": {
+        "cover": "assets/books/the-seasons-within/cover-zh.jpg",
+        "links": [
+          "book/#the-seasons-within",
+          "poetry.html#chapter-index",
+          "https://books.google.com/books/about/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3.html?id=DOA_EgAAQBAJ",
+          "https://books.apple.com/ca/book/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3/id6847960026"
+        ],
+        "localized_copy": [
+          {
+            "tag": "h2",
+            "text": "The Seasons Within",
+            "languages": {
+              "en": "The Seasons Within",
+              "zh": "心田四季——半生风雨，余岁耕春",
+              "fr": "Les saisons intérieures",
+              "es": "Las estaciones interiores",
+              "zh-tw": "心田四季——半生風雨，餘歲耕春"
+            }
+          },
+          {
+            "tag": "p",
+            "text": "96 poems in eight parts · Simplified Chinese ebook · Google Books release: December 16, 2026",
+            "languages": {
+              "en": "96 poems in eight parts · Simplified Chinese ebook · Google Books release: December 16, 2026",
+              "zh": "八辑九十六首 · 简体中文电子书 · Google Books 2026年12月16日发行",
+              "fr": "96 poèmes en huit parties · Livre numérique en chinois simplifié · Google Books : paru le 16 décembre 2026",
+              "es": "96 poemas en ocho partes · Libro electrónico en chino simplificado · Google Books: publicado el 16 de diciembre de 2026",
+              "zh-tw": "八輯九十六首 · 簡體中文電子書 · Google Books 2026年12月16日發行"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Explore the published collection",
+            "languages": {
+              "en": "Explore the published collection",
+              "zh": "了解正式出版诗集",
+              "fr": "Découvrir le recueil publié",
+              "es": "Descubrir la colección publicada",
+              "zh-tw": "了解正式出版詩集"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Read selected poems free",
+            "languages": {
+              "en": "Read selected poems free",
+              "zh": "免费阅读精选诗歌",
+              "fr": "Lire gratuitement des poèmes choisis",
+              "es": "Leer gratis poemas seleccionados",
+              "zh-tw": "免費閱讀精選詩歌"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Preview or buy on Google Books",
+            "languages": {
+              "en": "Preview or buy on Google Books",
+              "zh": "Google Books 试读或购买",
+              "fr": "Lire un extrait ou acheter sur Google Books",
+              "es": "Leer una muestra o comprar en Google Books",
+              "zh-tw": "Google Books 試讀或購買"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Buy on Apple Books",
+            "languages": {
+              "en": "Buy on Apple Books",
+              "zh": "在 Apple Books 购买",
+              "fr": "Acheter sur Apple Books",
+              "es": "Comprar en Apple Books",
+              "zh-tw": "在 Apple Books 購買"
+            }
+          },
+          {
+            "tag": "p",
+            "text": "Apple Books (Canada): released December 15, 2026 · CA$4.99",
+            "languages": {
+              "en": "Apple Books (Canada): released December 15, 2026 · CA$4.99",
+              "zh": "Apple Books 加拿大区：2026年12月15日发行 · CA$4.99",
+              "fr": "Apple Books (Canada) : paru le 15 décembre 2026 · 4,99 $ CA",
+              "es": "Apple Books (Canadá): publicado el 15 de diciembre de 2026 · 4,99 CAD",
+              "zh-tw": "Apple Books 加拿大區：2026年12月15日發行 · CA$4.99"
+            }
+          }
+        ]
+      },
+      "store_links": [
+        "https://books.google.com/books/about/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3.html?id=DOA_EgAAQBAJ",
+        "https://books.apple.com/ca/book/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3/id6847960026"
+      ]
+    },
+    {
+      "id": "if-i-had-won-that-night",
+      "titles": {
+        "en": "IF I HAD WON THAT NIGHT",
+        "zh": "如果那一夜我中了头奖",
+        "fr": "IF I HAD WON THAT NIGHT",
+        "es": "IF I HAD WON THAT NIGHT"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": {
+        "cover": "assets/books/if-i-had-won-that-night/cover-en.webp",
+        "links": [
+          "book/if-i-had-won-that-night.html",
+          "https://books.apple.com/ca/book/if-i-had-won-that-night/id6843468408",
+          "https://books.google.com/books/about/IF_I_HAD_WON_THAT_NIGHT.html?id=Jlc5EgAAQBAJ"
+        ],
+        "localized_copy": [
+          {
+            "tag": "div",
+            "text": "RUNLU PUBLISHING · DECEMBER RELEASE",
+            "languages": {
+              "en": "RUNLU PUBLISHING · DECEMBER RELEASE",
+              "zh": "RUNLU PUBLISHING · 十二月出版",
+              "fr": "RUNLU PUBLISHING · PARUTION DE DÉCEMBRE",
+              "es": "RUNLU PUBLISHING · PUBLICACIÓN DE DICIEMBRE"
+            }
+          },
+          {
+            "tag": "p",
+            "text": "One Man. Two Lives. Twenty Years.",
+            "languages": {
+              "en": "One Man. Two Lives. Twenty Years.",
+              "zh": "一个人，两种人生，二十年。",
+              "fr": "Un homme. Deux vies. Vingt ans.",
+              "es": "Un hombre. Dos vidas. Veinte años."
+            }
+          },
+          {
+            "tag": "p",
+            "text": "Literary fiction · English-language ebook",
+            "languages": {
+              "en": "Literary fiction · English-language ebook",
+              "zh": "文学小说 · 英文电子书",
+              "fr": "Fiction littéraire · Livre numérique en anglais",
+              "es": "Ficción literaria · Libro electrónico en inglés"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Explore the new novel",
+            "languages": {
+              "en": "Explore the new novel",
+              "zh": "了解这部新书",
+              "fr": "Découvrir le nouveau roman",
+              "es": "Descubrir la nueva novela"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Buy on Apple Books",
+            "languages": {
+              "en": "Buy on Apple Books",
+              "zh": "在 Apple Books 购买",
+              "fr": "Acheter sur Apple Books",
+              "es": "Comprar en Apple Books"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Preview on Google Books",
+            "languages": {
+              "en": "Preview on Google Books",
+              "zh": "在 Google Books 试读",
+              "fr": "Feuilleter sur Google Books",
+              "es": "Leer una muestra en Google Books"
+            }
+          }
+        ]
+      },
+      "store_links": [
+        "https://books.apple.com/ca/book/if-i-had-won-that-night/id6843468408",
+        "https://books.google.com/books/about/IF_I_HAD_WON_THAT_NIGHT.html?id=Jlc5EgAAQBAJ"
+      ]
+    },
+    {
+      "id": "the-rain-between-two-verdicts",
+      "titles": {
+        "en": "THE RAIN BETWEEN TWO VERDICTS",
+        "zh": "《两次判决之间的雨》",
+        "fr": "La pluie entre deux verdicts",
+        "es": "La lluvia entre dos veredictos"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": {
+        "cover": "assets/books/the-rain-between-two-verdicts/cover-en.webp",
+        "links": [
+          "book/#the-rain-between-two-verdicts",
+          "https://books.apple.com/ca/book/the-rain-between-two-verdicts/id6842637436",
+          "https://books.google.com/books/about/THE_RAIN_BETWEEN_TWO_VERDICTS.html?id=Y7A3EgAAQBAJ"
+        ],
+        "localized_copy": [
+          {
+            "tag": "h3",
+            "text": "THE RAIN BETWEEN TWO VERDICTS",
+            "languages": {
+              "en": "THE RAIN BETWEEN TWO VERDICTS",
+              "zh": "《两次判决之间的雨》",
+              "fr": "La pluie entre deux verdicts",
+              "es": "La lluvia entre dos veredictos"
+            }
+          },
+          {
+            "tag": "p",
+            "text": "THE NINTH TRACE · John Zhang · Book Two · English-language ebook · Released December 3, 2026",
+            "languages": {
+              "en": "THE NINTH TRACE · John Zhang · Book Two · English-language ebook · Released December 3, 2026",
+              "zh": "THE NINTH TRACE · John Zhang · 第二部 · 电子书正文为英文 · 2026年12月3日发行",
+              "fr": "THE NINTH TRACE · John Zhang · Tome 2 · Livre numérique en anglais · Paru le 3 décembre 2026",
+              "es": "THE NINTH TRACE · John Zhang · Libro 2 · Libro electrónico en inglés · Publicado el 3 de diciembre de 2026"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Explore Book Two →",
+            "languages": {
+              "en": "Explore Book Two →",
+              "zh": "了解第二部 →",
+              "fr": "Découvrir le tome 2 →",
+              "es": "Explorar el libro 2 →"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Buy on Apple Books ↗",
+            "languages": {
+              "en": "Buy on Apple Books ↗",
+              "zh": "在 Apple Books 购买 ↗",
+              "fr": "Acheter sur Apple Books ↗",
+              "es": "Comprar en Apple Books ↗"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Read or buy on Google Books ↗",
+            "languages": {
+              "en": "Read or buy on Google Books ↗",
+              "zh": "Google Books 试读或购买 ↗",
+              "fr": "Lire ou acheter sur Google Books ↗",
+              "es": "Leer o comprar en Google Books ↗"
+            }
+          }
+        ]
+      },
+      "store_links": [
+        "https://books.apple.com/ca/book/the-rain-between-two-verdicts/id6842637436",
+        "https://books.google.com/books/about/THE_RAIN_BETWEEN_TWO_VERDICTS.html?id=Y7A3EgAAQBAJ"
+      ]
+    },
+    {
+      "id": "the-days-after-the-jackpot",
+      "titles": {
+        "en": "THE DAYS AFTER THE JACKPOT",
+        "zh": "六千万之后",
+        "fr": "THE DAYS AFTER THE JACKPOT",
+        "es": "THE DAYS AFTER THE JACKPOT"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": {
+        "cover": "assets/books/the-days-after-the-jackpot/cover-en.webp",
+        "links": [
+          "book/#the-days-after-the-jackpot",
+          "https://play.google.com/store/books/details?id=arY1EgAAQBAJ"
+        ],
+        "localized_copy": [
+          {
+            "tag": "p",
+            "text": "THE DAYS AFTER THE JACKPOT — John Zhang · English ebook · 80 chapters · 749 pages · Available on Google Play Books as of December 1, 2026.",
+            "languages": {
+              "en": "THE DAYS AFTER THE JACKPOT — John Zhang · English ebook · 80 chapters · 749 pages · Available on Google Play Books as of December 1, 2026.",
+              "zh": "《六千万之后》 — John Zhang · 英文电子书 · 80章 · 749页 · 2026年12月1日确认在 Google Play Books 上线。",
+              "fr": "THE DAYS AFTER THE JACKPOT — John Zhang · Livre numérique en anglais · 80 chapitres · 749 pages · Disponible sur Google Play Books au 1er décembre 2026.",
+              "es": "THE DAYS AFTER THE JACKPOT — John Zhang · Libro electrónico en inglés · 80 capítulos · 749 páginas · Disponible en Google Play Books desde el 1 de diciembre de 2026."
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Explore the novel →",
+            "languages": {
+              "en": "Explore the novel →",
+              "zh": "了解《六千万之后》 →",
+              "fr": "Découvrir le roman →",
+              "es": "Descubrir la novela →"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Buy on Google Play Books ↗",
+            "languages": {
+              "en": "Buy on Google Play Books ↗",
+              "zh": "在 Google Play 图书购买 ↗",
+              "fr": "Acheter sur Google Play Livres ↗",
+              "es": "Comprar en Google Play Libros ↗"
+            }
+          }
+        ]
+      },
+      "store_links": [
+        "https://play.google.com/store/books/details?id=arY1EgAAQBAJ"
+      ]
+    },
+    {
+      "id": "the-man-in-the-last-frame",
+      "titles": {
+        "en": "THE MAN IN THE LAST FRAME",
+        "zh": "THE MAN IN THE LAST FRAME",
+        "fr": "THE MAN IN THE LAST FRAME",
+        "es": "THE MAN IN THE LAST FRAME"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": {
+        "cover": "assets/books/the-man-in-the-last-frame/cover-en.webp",
+        "links": [
+          "book/#the-ninth-trace",
+          "https://books.google.com/books/about/THE_MAN_IN_THE_LAST_FRAME.html?id=rj41EgAAQBAJ",
+          "https://books.apple.com/ca/book/the-man-in-the-last-frame/id6840823508"
+        ],
+        "localized_copy": [
+          {
+            "tag": "p",
+            "text": "THE MAN IN THE LAST FRAME — Book 01 · A Scottish Mystery Novel · John Zhang · English ebook · 605 pages · Published November 29, 2026 on Google Play Books (66 countries and regions); now also available on Apple Books (51 storefronts).",
+            "languages": {
+              "en": "THE MAN IN THE LAST FRAME — Book 01 · A Scottish Mystery Novel · John Zhang · English ebook · 605 pages · Published November 29, 2026 on Google Play Books (66 countries and regions); now also available on Apple Books (51 storefronts).",
+              "zh": "THE MAN IN THE LAST FRAME — 第一册 · 苏格兰悬疑小说 · John Zhang · 英文电子书 · 605页 · 2026年11月29日于 Google Play Books 正式发行（66个国家及地区）；现亦已在 Apple Books（51个商店）上架。",
+              "fr": "THE MAN IN THE LAST FRAME — Tome 1 · Roman policier écossais · John Zhang · Livre numérique en anglais · 605 pages · Paru le 29 novembre 2026 sur Google Play Books (66 pays et régions) ; également disponible sur Apple Books (51 boutiques).",
+              "es": "THE MAN IN THE LAST FRAME — Libro 1 · Novela de misterio escocesa · John Zhang · Libro electrónico en inglés · 605 páginas · Publicado el 29 de noviembre de 2026 en Google Play Books (66 países y regiones); también disponible en Apple Books (51 tiendas)."
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Explore THE NINTH TRACE →",
+            "languages": {
+              "en": "Explore THE NINTH TRACE →",
+              "zh": "探索 THE NINTH TRACE →",
+              "fr": "Découvrir THE NINTH TRACE →",
+              "es": "Explorar THE NINTH TRACE →"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Read or buy on Google Books ↗",
+            "languages": {
+              "en": "Read or buy on Google Books ↗",
+              "zh": "Google Books 试读或购买 ↗",
+              "fr": "Lire ou acheter sur Google Books ↗",
+              "es": "Leer o comprar en Google Books ↗"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Read or buy on Apple Books ↗",
+            "languages": {
+              "en": "Read or buy on Apple Books ↗",
+              "zh": "Apple Books 试读或购买 ↗",
+              "fr": "Lire ou acheter sur Apple Books ↗",
+              "es": "Leer o comprar en Apple Books ↗"
+            }
+          }
+        ]
+      },
+      "store_links": [
+        "https://books.google.com/books/about/THE_MAN_IN_THE_LAST_FRAME.html?id=rj41EgAAQBAJ",
+        "https://books.apple.com/ca/book/the-man-in-the-last-frame/id6840823508"
+      ]
+    },
+    {
+      "id": "the-house-that-kept-his-name",
+      "titles": {
+        "en": "The House That Kept His Name",
+        "zh": "The House That Kept His Name",
+        "fr": "The House That Kept His Name",
+        "es": "The House That Kept His Name"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": {
+        "cover": null,
+        "links": [
+          "book/",
+          "https://books.apple.com/ca/book/id6833597691",
+          "https://books.google.com/books/about/The_House_That_Kept_His_Name.html?id=j-YqEgAAQBAJ"
+        ],
+        "localized_copy": [
+          {
+            "tag": "p",
+            "text": "The House That Kept His Name, John Zhang’s 60-chapter English literary novel, is now published on Apple Books and Google Play Books.",
+            "languages": {
+              "en": "The House That Kept His Name, John Zhang’s 60-chapter English literary novel, is now published on Apple Books and Google Play Books.",
+              "zh": "John Zhang 原创60章英文文学长篇《The House That Kept His Name》，现已在 Apple Books 与 Google Play Books 正式上架。",
+              "fr": "The House That Kept His Name, roman littéraire anglais de 60 chapitres de John Zhang, est disponible sur Apple Books et Google Play Books.",
+              "es": "The House That Kept His Name, novela literaria inglesa de 60 capítulos de John Zhang, ya está publicada en Apple Books y Google Play Books."
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Explore the RUNLU BOOKS shelf →",
+            "languages": {
+              "en": "Explore the RUNLU BOOKS shelf →",
+              "zh": "浏览 RUNLU BOOKS 润庐书架 →",
+              "fr": "Explorer la bibliothèque RUNLU BOOKS →",
+              "es": "Explorar la biblioteca RUNLU BOOKS →"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "New novel · Apple Books ↗",
+            "languages": {
+              "en": "New novel · Apple Books ↗",
+              "zh": "新书 · Apple Books ↗",
+              "fr": "Nouveau roman · Apple Books ↗",
+              "es": "Nueva novela · Apple Books ↗"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "New novel · Google Play Books ↗",
+            "languages": {
+              "en": "New novel · Google Play Books ↗",
+              "zh": "新书 · Google Play Books ↗",
+              "fr": "Nouveau roman · Google Play Books ↗",
+              "es": "Nueva novela · Google Play Books ↗"
+            }
+          }
+        ]
+      },
+      "store_links": [
+        "https://books.apple.com/ca/book/id6833597691",
+        "https://books.google.com/books/about/The_House_That_Kept_His_Name.html?id=j-YqEgAAQBAJ"
+      ]
+    },
+    {
+      "id": "if-i-come-back-dont-believe-me",
+      "titles": {
+        "en": "If I Come Back, Don’t Believe Me",
+        "zh": "如果我回来，别相信我",
+        "fr": "If I Come Back, Don’t Believe Me",
+        "es": "If I Come Back, Don’t Believe Me"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": {
+        "cover": null,
+        "links": [
+          "book/if-i-come-back-dont-believe-me.html",
+          "https://books.apple.com/us/book/id6813309136",
+          "https://books.apple.com/us/book/id6813337658"
+        ],
+        "localized_copy": [
+          {
+            "tag": "p",
+            "text": "If I Come Back, Don’t Believe Me by John Zhang is now live on Apple Books in both English and Simplified Chinese, with each edition distributed across 51 storefronts.",
+            "languages": {
+              "en": "If I Come Back, Don’t Believe Me by John Zhang is now live on Apple Books in both English and Simplified Chinese, with each edition distributed across 51 storefronts.",
+              "zh": "John Zhang 的《如果我回来，别相信我》英文版与简体中文版现已同时登陆 Apple Books，两种版本均覆盖 51 个商店。",
+              "fr": "If I Come Back, Don’t Believe Me de John Zhang est maintenant disponible sur Apple Books en anglais et en chinois simplifié, chaque édition étant distribuée dans 51 boutiques.",
+              "es": "If I Come Back, Don’t Believe Me, de John Zhang, ya está disponible en Apple Books en inglés y chino simplificado; ambas ediciones se distribuyen en 51 tiendas."
+            }
+          },
+          {
+            "tag": "a",
+            "text": "View the RUNLU book page →",
+            "languages": {
+              "en": "View the RUNLU book page →",
+              "zh": "查看 RUNLU 作品页 →",
+              "fr": "Voir la page du livre RUNLU →",
+              "es": "Ver la página del libro RUNLU →"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "English edition on Apple Books ↗",
+            "languages": {
+              "en": "English edition on Apple Books ↗",
+              "zh": "英文版 · Apple Books ↗",
+              "fr": "Édition anglaise · Apple Books ↗",
+              "es": "Edición inglesa · Apple Books ↗"
+            }
+          },
+          {
+            "tag": "a",
+            "text": "Simplified Chinese edition ↗",
+            "languages": {
+              "en": "Simplified Chinese edition ↗",
+              "zh": "简体中文版 · Apple Books ↗",
+              "fr": "Édition chinoise simplifiée ↗",
+              "es": "Edición en chino simplificado ↗"
+            }
+          }
+        ]
+      },
+      "store_links": [
+        "https://books.apple.com/us/book/id6813309136",
+        "https://books.apple.com/us/book/id6813337658"
+      ]
+    },
+    {
+      "id": "what-we-left-unsaid-that-year",
+      "titles": {
+        "en": "What We Left Unsaid That Year",
+        "zh": "那年，我们没有说完的话",
+        "fr": "Ce que nous n’avons pas dit cette année-là",
+        "es": "Lo que nos quedó por decir aquel año"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": null,
+      "store_links": [
+        "https://books.apple.com/us/book/id6838112195",
+        "https://books.google.com/books?id=ZPAxEgAAQBAJ",
+        "https://play.google.com/store/books/details?id=ZPAxEgAAQBAJ"
+      ]
+    },
+    {
+      "id": "the-lost-meridian",
+      "titles": {
+        "en": "THE LOST MERIDIAN",
+        "zh": "失落经纬",
+        "fr": "Le Méridien Perdu",
+        "es": "El Meridiano Perdido"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": null,
+      "store_links": [
+        "https://books.apple.com/ca/book/the-lost-meridian/id6832426219",
+        "https://play.google.com/store/books/details?id=mxsqEgAAQBAJ&gl=CA"
+      ]
+    },
+    {
+      "id": "the-glass-throne",
+      "titles": {
+        "en": "THE GLASS THRONE",
+        "zh": "玻璃王座",
+        "fr": "THE GLASS THRONE",
+        "es": "THE GLASS THRONE"
+      },
+      "publication_state": "listed_in_snapshot",
+      "homepage_card": null,
+      "store_links": [
+        "https://books.apple.com/us/book/id6822104658"
+      ]
+    }
+  ],
+  "catalog_direct_store_links": [
+    "https://books.apple.com/ca/book/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3/id6847960026",
+    "https://books.apple.com/ca/book/id6833597691",
+    "https://books.apple.com/ca/book/if-i-had-won-that-night/id6843468408",
+    "https://books.apple.com/ca/book/the-last-civilization/id6849636415",
+    "https://books.apple.com/ca/book/the-lost-meridian/id6832426219",
+    "https://books.apple.com/ca/book/the-man-in-the-last-frame/id6840823508",
+    "https://books.apple.com/ca/book/the-rain-between-two-verdicts/id6842637436",
+    "https://books.apple.com/us/book/id6822104658",
+    "https://books.apple.com/us/book/id6838112195",
+    "https://books.google.com/books/about/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3.html?id=DOA_EgAAQBAJ",
+    "https://books.google.com/books/about/IF_I_HAD_WON_THAT_NIGHT.html?id=Jlc5EgAAQBAJ",
+    "https://books.google.com/books/about/THE_LAST_CIVILIZATION.html?id=lvxBEgAAQBAJ",
+    "https://books.google.com/books/about/THE_MAN_IN_THE_LAST_FRAME.html?id=rj41EgAAQBAJ",
+    "https://books.google.com/books/about/THE_RAIN_BETWEEN_TWO_VERDICTS.html?id=Y7A3EgAAQBAJ",
+    "https://books.google.com/books/about/The_House_That_Kept_His_Name.html?id=j-YqEgAAQBAJ",
+    "https://books.google.com/books?id=ZPAxEgAAQBAJ",
+    "https://play.google.com/store/books/details?id=ZPAxEgAAQBAJ",
+    "https://play.google.com/store/books/details?id=arY1EgAAQBAJ",
+    "https://play.google.com/store/books/details?id=mxsqEgAAQBAJ&gl=CA"
+  ],
+  "catalog_all_links": [
+    "../index.html",
+    "../index.html",
+    "../notes.html",
+    "https://books.apple.com/ca/book/the-last-civilization/id6849636415",
+    "https://books.google.com/books/about/THE_LAST_CIVILIZATION.html?id=lvxBEgAAQBAJ",
+    "https://books.google.com/books/about/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3.html?id=DOA_EgAAQBAJ",
+    "https://books.apple.com/ca/book/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3/id6847960026",
+    "../poetry.html#chapter-index",
+    "if-i-had-won-that-night.html",
+    "https://books.apple.com/ca/book/if-i-had-won-that-night/id6843468408",
+    "https://books.google.com/books/about/IF_I_HAD_WON_THAT_NIGHT.html?id=Jlc5EgAAQBAJ",
+    "https://play.google.com/store/books/details?id=arY1EgAAQBAJ",
+    "#the-man-in-the-last-frame",
+    "#the-rain-between-two-verdicts",
+    "https://books.google.com/books/about/THE_MAN_IN_THE_LAST_FRAME.html?id=rj41EgAAQBAJ",
+    "https://books.apple.com/ca/book/the-man-in-the-last-frame/id6840823508",
+    "https://books.apple.com/ca/book/the-rain-between-two-verdicts/id6842637436",
+    "https://books.google.com/books/about/THE_RAIN_BETWEEN_TWO_VERDICTS.html?id=Y7A3EgAAQBAJ",
+    "#the-man-in-the-last-frame",
+    "https://books.apple.com/us/book/id6838112195",
+    "https://play.google.com/store/books/details?id=ZPAxEgAAQBAJ",
+    "https://books.google.com/books?id=ZPAxEgAAQBAJ",
+    "https://books.apple.com/ca/book/id6833597691",
+    "https://books.google.com/books/about/The_House_That_Kept_His_Name.html?id=j-YqEgAAQBAJ",
+    "https://books.apple.com/ca/book/the-lost-meridian/id6832426219",
+    "https://play.google.com/store/books/details?id=mxsqEgAAQBAJ&gl=CA",
+    "lost-meridian/",
+    "the-universe-within-us.html",
+    "https://books.apple.com/us/book/id6822104658",
+    "the-glass-throne.html",
+    "my-name-was-missing-from-the-will.html",
+    "at-4-am-the-city-erased-me.html",
+    "if-i-come-back-dont-believe-me.html",
+    "the-lie-closest-to-you.html",
+    "wind-beyond-walls.html",
+    "../after-threshold/",
+    "../last-one-to-leave/",
+    "../night-has-warmth/",
+    "../evidence/",
+    "luzhong-yaqu/",
+    "tomorrow-protocol/"
+  ]
+}
