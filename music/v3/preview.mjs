@@ -21,23 +21,36 @@ try{controller=createVisualController($('canvas'),audio,{readBands:()=>reader(),
 catch(e){fail(e,'visualError');}
 $('scene').onchange=()=>{try{clearBackground();controller?.setMode($('scene').value);}catch(e){fail(e,'visualError');}};
 const background=$('background-video');
-let backgroundName='',backgroundKey='backgroundIdle',backgroundGeneration=0;
+let backgroundName='',backgroundKey='backgroundIdle',backgroundGeneration=0,backgroundLastTime=null,backgroundLastMotion=0;
 function renderBackground(){
  $('background-name').textContent=backgroundName;
  $('background-status').textContent=translate(locale.language,backgroundKey);
  $('background-clear').disabled=!disposeBackground;
+ $('background-resume').hidden=!disposeBackground||!['backgroundBlocked','backgroundReady','backgroundWaiting'].includes(backgroundKey);
 }
 function clearBackground(key='backgroundIdle'){
  ++backgroundGeneration;disposeBackground?.();disposeBackground=null;
- background.hidden=true;backgroundName='';backgroundKey=key;
+ background.hidden=true;backgroundName='';backgroundKey=key;backgroundLastTime=null;backgroundLastMotion=0;
  controller?.setEnabled(true);renderBackground();
 }
 window.addEventListener('runlu:v3-language-applied',renderBackground);
 renderBackground();
 background.addEventListener('loadedmetadata',()=>{
  if(!disposeBackground)return;
- backgroundKey='backgroundActive';background.hidden=false;controller?.setEnabled(false);renderBackground();
+ backgroundKey=audio.paused?'backgroundReady':'backgroundWaiting';background.hidden=false;controller?.setEnabled(false);renderBackground();
 });
+function backgroundState(key){if(!disposeBackground||backgroundKey===key)return;backgroundKey=key;renderBackground();}
+background.addEventListener('timeupdate',()=>{
+ if(!disposeBackground||background.seeking||background.paused||audio.paused||audio.seeking)return;
+ const t=background.currentTime;
+ if(backgroundLastTime!==null&&Math.abs(t-backgroundLastTime)>.015){backgroundLastMotion=performance.now();backgroundState('backgroundActive');}
+ backgroundLastTime=t;
+});
+background.addEventListener('waiting',()=>{if(!audio.paused&&backgroundKey!=='backgroundBlocked')backgroundState('backgroundWaiting');});
+audio.addEventListener('pause',()=>{backgroundLastTime=null;backgroundState('backgroundReady');});
+audio.addEventListener('playing',()=>{backgroundLastMotion=performance.now();if(backgroundKey!=='backgroundBlocked')backgroundState('backgroundWaiting');});
+audio.addEventListener('timeupdate',()=>{if(!audio.paused&&backgroundKey==='backgroundActive'&&performance.now()-backgroundLastMotion>2500)backgroundState('backgroundWaiting');});
+$('background-resume').onclick=()=>playAudio();
 $('background-clear').onclick=()=>clearBackground();
 $('background-file').onchange=()=>{
  const f=$('background-file').files[0];if(!f)return;
@@ -45,7 +58,9 @@ $('background-file').onchange=()=>{
  clearBackground();const generation=backgroundGeneration;
  try{
   backgroundName=f.name;backgroundKey='backgroundLoading';
-  disposeBackground=attachMovie(background,f,{audio,loop:true,onError:()=>{if(generation===backgroundGeneration)clearBackground('backgroundFailed');}});
+  background.hidden=false;
+  disposeBackground=attachMovie(background,f,{audio,loop:true,onError:()=>{if(generation===backgroundGeneration)clearBackground('backgroundFailed');},onBlocked:()=>{if(generation===backgroundGeneration)backgroundState('backgroundBlocked');}});
+  disposeBackground.resume();
   renderBackground();
  }catch{clearBackground('backgroundFailed');}
  finally{$('background-file').value='';}
@@ -71,7 +86,7 @@ function renderTransport(){
  $('immersive').textContent=t(immersive?'exitImmersive':'immersive');
  $('immersive').setAttribute('aria-pressed',String(immersive));
 }
-function playAudio(){if(url)audio.play().catch(()=>playback('audioError'));}
+function playAudio(){if(url){audio.play().catch(()=>playback('audioError'));disposeBackground?.resume();}}
 playButton.onclick=()=>{if(audio.paused||audio.ended)playAudio();else audio.pause();};
 seek.oninput=()=>{if(!seek.disabled)audio.currentTime=Number(seek.value)/1000*audio.duration;};
 function moveTrack(direction,automatic=false){
