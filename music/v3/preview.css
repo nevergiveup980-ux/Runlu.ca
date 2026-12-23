@@ -74,3 +74,10 @@ body.immersive .scene-controls{flex-shrink:0}
 @media(max-width:760px){main{padding:16px 12px 20px}.masthead{margin-bottom:15px;gap:10px}.layout{grid-template-columns:minmax(0,1fr);gap:15px}.player{padding:13px;gap:11px}.brandmark{width:40px;height:40px;font-size:24px}.languages{margin-left:auto}.languages button,.languages select{font-size:12px}.library{padding:16px}.buttons{gap:28px}.stage{border-radius:12px}}
 @media(max-width:360px){.scene-controls{grid-template-columns:1fr}.masthead{align-items:flex-start}.languages{margin-left:0}.player-heading{gap:6px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+#open-cinema{width:100%;border-color:#8b7045;color:var(--gold);background:#172633}
+#movie-tools{scroll-margin-top:12px}
+#movie-status,#movie-name{font-size:13px;overflow-wrap:anywhere;margin:0;color:var(--gold)}
+#movie-name:empty{display:none}
+#video{max-height:70vh;background:#050b12;object-fit:contain;display:block}
+#video[hidden]{display:none}

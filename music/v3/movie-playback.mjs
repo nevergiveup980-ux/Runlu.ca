@@ -1,5 +1,8 @@
 export function validateMovie(file){
- if(!file||!Number.isFinite(file.size)||file.size<12||file.size>512*1024*1024||!(file.type==='video/mp4'||(!file.type&&/\.mp4$/i.test(file.name||''))))throw Error('Select an MP4 up to 512 MiB');
+ const type=(file?.type||'').toLowerCase().split(';')[0].trim();
+ const ext=/\.(mp4|mov)$/i.test(file?.name||'');
+ const accepted=['video/mp4','video/quicktime','video/x-quicktime','video/mov'].includes(type);
+ if(!file||!Number.isFinite(file.size)||file.size<12||file.size>512*1024*1024||!(accepted||((!type||type==='application/octet-stream')&&ext)))throw Error('Select an MP4 or MOV up to 512 MiB');
 }
 export function syncDecision(audio,video,tolerance=.35){
  if(!Number.isFinite(audio.currentTime)||!Number.isFinite(video.duration)||video.duration<=0)return {pause:true,seek:null};
@@ -9,7 +12,12 @@ export function syncDecision(audio,video,tolerance=.35){
 // A muted background follows the audio clock; standalone movies retain original sound.
 export function attachMovie(video,file,{audio=null,onError=()=>{}}={}){
  validateMovie(file);
- const url=URL.createObjectURL(file);
+ const type=(file.type||'').toLowerCase();
+ let mime=!type||type==='application/octet-stream'?(/\.mov$/i.test(file.name||'')?'video/quicktime':'video/mp4'):type;
+ // Some browsers expose an MP4 demuxer for H.264/AAC QuickTime containers but no QuickTime MIME handler.
+ if(['video/quicktime','video/x-quicktime','video/mov'].includes(mime)&&!video.canPlayType?.(mime)&&video.canPlayType?.('video/mp4'))mime='video/mp4';
+ const source=mime===type?file:file.slice(0,file.size,mime);
+ const url=URL.createObjectURL(source);
  let disposed=false,pending=false;
  const follow=()=>{
   if(disposed||!audio)return;

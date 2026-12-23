@@ -19,10 +19,12 @@ with TemporaryDirectory() as directory:
     temp=Path(directory)
     tone=SRC/'fixtures/synthetic-tone.mp3'
     movie=SRC/'fixtures/synthetic-movie.mp4'
+    quicktime=SRC/'fixtures/synthetic-movie.mov'
     # Fixed, locally generated synthetic fixtures; verify bytes before playback.
     import hashlib
     assert hashlib.sha256(tone.read_bytes()).hexdigest()=='e4cf592afe0349da7f14e8120b087af7b0b6a0b5f916cd30ac48ef9ec15c6460'
     assert hashlib.sha256(movie.read_bytes()).hexdigest()=='5ae6a718e2f7baadafcda3dc0989e63f3736e9167aed7da58bbf09a5fb5843b2'
+    assert hashlib.sha256(quicktime.read_bytes()).hexdigest()=='33eb33ca847bd326069195c35fddc86fdf4cbd10a68bc29a62bd4de07131d76f'
     offline=temp/'preview.html'
     run('python3',str(SRC/'build-offline-preview.py'),str(offline))
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
@@ -105,12 +107,24 @@ with TemporaryDirectory() as directory:
                 page.wait_for_function("document.querySelector('#cue').textContent==='world'")
                 page.wait_for_function("parseFloat(document.querySelector('#cue span').style.getPropertyValue('--progress'))>0")
                 assert page.locator('#cue span').count()==1
-                page.locator('#movie-tools summary').click()
+                page.locator('#open-cinema').click()
+                assert page.locator('#movie-tools').evaluate('(d)=>d.open')
                 page.locator('#movie').set_input_files(str(movie))
                 page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
                 page.evaluate("document.querySelector('video').play()")
                 page.wait_for_function("document.querySelector('video').currentTime>0.2")
                 assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('video').muted")
+                # Actual QuickTime container, not a renamed MP4. Reject an unrelated file without losing the loaded film.
+                page.locator('#movie').set_input_files({'name':'portrait-preview.mov','mimeType':'video/quicktime','buffer':quicktime.read_bytes()})
+                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)&&document.querySelector('#movie-status').textContent==='電影已就緒 · 點擊播放'")
+                assert page.locator('#movie-name').inner_text()=='portrait-preview.mov'
+                page.evaluate("document.querySelector('video').play()")
+                page.wait_for_function("document.querySelector('video').currentTime>0.2")
+                assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('video').muted")
+                old_movie=page.locator('video').evaluate('(v)=>v.src')
+                page.locator('#movie').set_input_files({'name':'bad.txt','mimeType':'text/plain','buffer':b'invalid movie file'})
+                assert page.locator('video').evaluate('(v)=>v.src')==old_movie
+                assert page.locator('#movie-status').inner_text()=='請選擇不超過 512 MiB 的 MP4 或 MOV'
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 # A second import persists separately; close the page and reopen the same origin.
                 assert page.locator('#file').get_attribute('multiple') is not None
@@ -164,7 +178,7 @@ with TemporaryDirectory() as directory:
                 assert not errors,errors
                 assert not remote,remote
                 context.close()
-                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, original-audio MP4, reopened library, deletion, custom transport, batch import with invalid file, active playback retained, immersion, previous/next, layout, no external requests',flush=True)
+                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, original-audio MP4 and QuickTime MOV, reopened library, deletion, custom transport, batch import with invalid file, active playback retained, immersion, previous/next, layout, no external requests',flush=True)
         # Inject the actual failure mode: IndexedDB inaccessible in an otherwise live page.
         for cache_available in (True,False):
             context=browser.new_context(viewport={'width':390,'height':844})

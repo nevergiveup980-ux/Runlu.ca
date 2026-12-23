@@ -42,7 +42,11 @@ const rows={
  localAudio:['Load local audio first','请先载入本地音频','請先載入本機音訊','Chargez d’abord un audio local','Carga primero un audio local'],
  audioContext:['Audio context not running','音频分析尚未运行','音訊分析尚未執行','Le contexte audio est inactif','El contexto de audio no está activo'],
  spectrumFail:['Could not enable live spectrum','无法开启真实频谱','無法開啟真實頻譜','Impossible d’activer le spectre réel','No se pudo activar el espectro real'],
- mp4:['Select an MP4 up to 512 MiB','请选择不超过 512 MiB 的 MP4','請選擇不超過 512 MiB 的 MP4','Sélectionnez un MP4 de 512 Mio maximum','Selecciona un MP4 de hasta 512 MiB'],
+ mp4:['Select an MP4 or MOV up to 512 MiB','请选择不超过 512 MiB 的 MP4 或 MOV','請選擇不超過 512 MiB 的 MP4 或 MOV','Sélectionnez un MP4 ou MOV de 512 Mio maximum','Selecciona un MP4 o MOV de hasta 512 MiB'],
+ movieChoose:['Choose MP4 or MOV · original sound','选择 MP4 或 MOV · 保留原声','選擇 MP4 或 MOV · 保留原聲','Choisir MP4 ou MOV · son original','Elegir MP4 o MOV · sonido original'],
+ movieLoading:['Loading movie…','正在载入电影…','正在載入電影…','Chargement du film…','Cargando película…'],
+ movieReady:['Movie ready · tap Play','电影已就绪 · 点击播放','電影已就緒 · 點擊播放','Film prêt · appuyez sur Lire','Película lista · pulsa Reproducir'],
+ movieCodec:['This movie could not be decoded. Try MP4 (H.264/AAC).','当前浏览器无法解码这部电影，请尝试 MP4（H.264/AAC）。','目前瀏覽器無法解碼此電影，請嘗試 MP4（H.264/AAC）。','Ce film ne peut pas être décodé. Essayez MP4 (H.264/AAC).','No se pudo decodificar la película. Prueba MP4 (H.264/AAC).'],
  videoError:['Movie playback failed','音乐电影播放失败','音樂電影播放失敗','Échec de la lecture du clip','Error al reproducir el vídeo'],
  audioError:['Audio playback failed','音频播放失败','音訊播放失敗','Échec de la lecture audio','Error al reproducir el audio'],
  visualError:['Visual animation unavailable','动态画面不可用','動態畫面無法使用','Animation indisponible','Animación no disponible'],
@@ -77,7 +81,7 @@ const errors=new Map([
  ['Invalid mark','invalidMark'],['Marks must increase','increasing'],['Complete all marks first','finishMarks'],
  ['Invalid line timing','timing'],['Invalid timeline','timing'],['Invalid units','timing'],['Invalid unit','timing'],['Text mismatch','timing'],
  ['Audio analysis unavailable','analysis'],['Only local blob audio supported','localAudio'],['Audio context not running','audioContext'],
- ['Select an MP4 up to 512 MiB','mp4'],['Movie playback failed','videoError'],['Unknown scene','unknownScene'],['Canvas unavailable','visualError']
+ ['Select an MP4 or MOV up to 512 MiB','mp4'],['Movie playback failed','videoError'],['Unknown scene','unknownScene'],['Canvas unavailable','visualError']
 ]);
 export function errorKey(error,fallback='unknown'){
  const message=error?.message;

@@ -2,7 +2,7 @@ import {createVisualController,visualModes} from './visual-controller.mjs';
 import {createSpectrumAdapter} from './audio-spectrum.mjs';
 import {lyricLines,markLine,buildEstimatedTimeline} from './lyric-calibration.mjs';
 import {frameAt} from './lyric-timeline.mjs';
-import {attachMovie} from './movie-playback.mjs';
+import {attachMovie,validateMovie} from './movie-playback.mjs';
 import {validTrack,importTracks} from './local-track-library.mjs';
 import {createTrackStorage} from './track-storage.mjs';
 import {createPreviewLanguage,errorKey,translate} from './preview-language.mjs';
@@ -147,5 +147,27 @@ for(const [media,other,playing,error] of [[audio,video,'playing','audioError'],[
  media.addEventListener('ended',()=>{if(active===media)playback('ended');});
  media.addEventListener('error',()=>{if(active===media)playback(error);});
 }
-$('movie').onchange=()=>{try{const f=$('movie').files[0];if(!f)return;audio.pause();disposeMovie?.();disposeMovie=attachMovie(video,f,{onError:e=>fail(e,'videoError')});active=video;video.hidden=false;playback('movieLoaded');}catch(e){fail(e,'videoError');}};
+let movieKey='movieChoose';
+function renderMovie(){ $('movie-status').textContent=translate(locale.language,movieKey); }
+function movieStatus(key){movieKey=key;renderMovie();}
+window.addEventListener('runlu:v3-language-applied',renderMovie);
+renderMovie();
+$('open-cinema').onclick=()=>{
+ document.body.classList.remove('immersive');renderTransport();
+ $('movie-tools').open=true;$('movie-tools').scrollIntoView({block:'start',behavior:'smooth'});
+};
+video.addEventListener('loadedmetadata',()=>{movieStatus('movieReady');});
+video.addEventListener('play',()=>{movieStatus('moviePlaying');});
+video.addEventListener('pause',()=>{if(video.currentSrc&&!video.ended&&movieKey==='moviePlaying')movieStatus('paused');});
+video.addEventListener('ended',()=>{movieStatus('ended');});
+$('movie').onchange=()=>{
+ const f=$('movie').files[0];if(!f)return;
+ try{validateMovie(f);}catch(e){movieStatus(errorKey(e,'mp4'));$('movie').value='';return;}
+ try{
+  audio.pause();disposeMovie?.();active=video;
+  disposeMovie=attachMovie(video,f,{onError:()=>{movieStatus('movieCodec');playback('videoError');}});
+  $('movie-name').textContent=f.name;video.hidden=false;movieStatus('movieLoading');playback('movieLoaded');
+ }catch(e){movieStatus(errorKey(e,'videoError'));}
+ finally{$('movie').value='';}
+};
 window.addEventListener('pagehide',e=>{if(e.persisted)return;controller?.dispose();disposeMovie?.();if(url)URL.revokeObjectURL(url);});
