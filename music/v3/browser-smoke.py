@@ -31,7 +31,8 @@ with TemporaryDirectory() as directory:
         browser=pw.chromium.launch(executable_path=CHROME,headless=True,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
         for url,key in [(f'http://127.0.0.1:{server.server_port}/music/v3/preview.html','runlu_site_language'),(offline.as_uri(),'runlu_music_v3_offline_language')]:
             for width in (390,1280):
-                page=browser.new_page(viewport={'width':width,'height':844})
+                context=browser.new_context(viewport={'width':width,'height':844})
+                page=context.new_page()
                 errors=[]
                 remote=[]
                 page.on('pageerror',lambda e:errors.append(str(e)))
@@ -63,6 +64,7 @@ with TemporaryDirectory() as directory:
                 assert page.locator('#status').inner_text()=='Sélectionnez un MP3 de 50 Mio maximum'
                 page.locator('#file').set_input_files(str(tone))
                 page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
+                page.wait_for_function("document.querySelector('#track-status').textContent==='1 titres enregistrés'")
                 page.evaluate("document.querySelector('audio').play()")
                 page.wait_for_function("document.querySelector('audio').currentTime > 0.3")
                 before=page.evaluate("({t:document.querySelector('audio').currentTime,src:document.querySelector('audio').src})")
@@ -88,15 +90,42 @@ with TemporaryDirectory() as directory:
                 page.locator('#finish').click()
                 assert page.locator('#status').inner_text()=='預估時間軸已產生'
                 page.wait_for_function("document.querySelector('#cue').textContent==='world'")
+                page.wait_for_function("parseFloat(document.querySelector('#cue span').style.getPropertyValue('--progress'))>0")
+                assert page.locator('#cue span').count()==1
                 page.locator('#movie').set_input_files(str(movie))
                 page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
                 page.evaluate("document.querySelector('video').play()")
                 page.wait_for_function("document.querySelector('video').currentTime>0.2")
                 assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('video').muted")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                # A second import persists separately; close the page and reopen the same origin.
+                page.locator('#file').set_input_files({'name':'second.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()})
+                page.wait_for_function("document.querySelector('#tracks').options.length===3&&!document.querySelector('#tracks').disabled")
+                context=page.context
+                reopened=context.new_page()
+                reopened.on('pageerror',lambda e:errors.append(str(e)))
+                reopened.on('request',lambda req:remote.append(req.url) if req.url.startswith(('http:','https:')) and not req.url.startswith('http://127.0.0.1:') else None)
+                page.close()
+                page=reopened
+                page.goto(url)
+                page.wait_for_function("document.querySelector('#tracks').options.length===3")
+                page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
+                assert page.evaluate("document.querySelector('audio').paused")
+                page.locator('#tracks').select_option(label='synthetic-tone.mp3')
+                page.evaluate("document.querySelector('audio').play()")
+                page.wait_for_function("document.querySelector('audio').currentTime>0.3")
+                page.once('dialog',lambda d:d.dismiss())
+                page.locator('#remove-track').click()
+                assert page.locator('#tracks option').count()==3
+                page.once('dialog',lambda d:d.accept())
+                page.locator('#remove-track').click()
+                page.wait_for_function("document.querySelector('#tracks').options.length===2")
+                page.reload()
+                page.wait_for_function("document.querySelector('#tracks').options.length===2")
+                assert page.locator('#tracks option').last.inner_text()=='second.mp3'
                 assert not errors,errors
                 assert not remote,remote
-                page.close()
-                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks, original-audio MP4, layout, no external requests',flush=True)
+                context.close()
+                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, original-audio MP4, reopened library, deletion, layout, no external requests',flush=True)
         browser.close()
     server.shutdown()

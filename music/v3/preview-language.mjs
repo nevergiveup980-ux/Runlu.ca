@@ -2,6 +2,12 @@
 export const languages=Object.freeze(['en','zh','zh-Hant','fr','es']);
 export const preferenceKey='runlu_music_v3_traditional';
 const rows={
+ libraryLoading:['Opening local library…','正在打开本地曲库…','正在開啟本機曲庫…','Ouverture de la bibliothèque…','Abriendo la biblioteca…'],
+ libraryCount:['{n} saved songs','已保存 {n} 首歌曲','已儲存 {n} 首歌曲','{n} titres enregistrés','{n} canciones guardadas'],
+ libraryFailed:['Local saving unavailable; playback still works','本地保存不可用，仍可播放','本機儲存不可用，仍可播放','Enregistrement local indisponible ; lecture possible','Guardado local no disponible; puedes reproducir'],
+ librarySaving:['Saving locally…','正在本地保存…','正在本機儲存…','Enregistrement local…','Guardando localmente…'],
+ libraryRemove:['Remove this song from this browser? Your original file is unaffected.','从本浏览器移除此歌曲？原始文件不受影响。','從本瀏覽器移除此歌曲？原始檔案不受影響。','Retirer ce titre du navigateur ? Le fichier original reste intact.','¿Quitar esta canción del navegador? El archivo original no cambia.'],
+ libraryChoose:['Choose a saved song','选择已保存的歌曲','選擇已儲存的歌曲','Choisir un titre enregistré','Elige una canción guardada'],
  ambient:['Ambient visuals','环境动画','環境動畫','Animation ambiante','Animación ambiental'],
  mp3:['Select MP3 up to 50 MiB','请选择不超过 50 MiB 的 MP3','請選擇不超過 50 MiB 的 MP3','Sélectionnez un MP3 de 50 Mio maximum','Selecciona un MP3 de hasta 50 MiB'],
  spectrum:['Live spectrum enabled','真实频谱已开启','真實頻譜已開啟','Spectre réel activé','Espectro real activado'],
@@ -89,6 +95,7 @@ export function createPreviewLanguage({doc=document,win=window,storage}={}){
   button.setAttribute('aria-label',translate(lang,'traditional'));
   button.setAttribute('aria-pressed',String(lang==='zh-Hant'));
   renderStatus();
+  win.dispatchEvent?.(new Event('runlu:v3-language-applied'));
  }
  function onShared(e){writeTraditional(storage,false);apply(e.detail.language);}
  function onTraditional(){writeTraditional(storage,true);apply('zh-Hant');}

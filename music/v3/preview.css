@@ -1,3 +1,7 @@
 :root{color-scheme:dark;font:16px system-ui;background:#10231c;color:#f1e4c6}main{max-width:720px;margin:auto;padding:20px;display:grid;gap:14px}h1{font-size:1.5rem;letter-spacing:.12em}audio,canvas,video,textarea{width:100%;box-sizing:border-box}canvas,video{border-radius:12px}button,select,input,textarea{font:inherit}button,select{padding:10px}label{display:grid;gap:8px}#cue{min-height:3em;text-align:center;font-size:1.4rem;color:#e6c17b;white-space:pre-wrap}video[hidden]{display:none}
 /* Keep the independent review layout within narrow mobile viewports. */
 main{grid-template-columns:minmax(0,1fr);box-sizing:border-box}main>*{min-width:0}input[type=file]{max-width:100%;min-width:0}
+
+.library{display:grid;gap:8px;padding:12px;border:1px solid #647468;border-radius:12px}
+.library p{margin:0;font-size:.9rem}.library small{color:#b7c6bb}.library select{width:100%;text-overflow:ellipsis}
+#cue span{color:#aeb9ad;background:linear-gradient(90deg,#f4cb7a var(--progress,0%),#aeb9ad var(--progress,0%));background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
