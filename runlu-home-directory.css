@@ -38,3 +38,13 @@
 .runlu-home #mobileMenu .rde-menu-admin p{font-size:.75rem;color:#635947;margin:0}
 .runlu-home #mobileMenu a:focus-visible,.runlu-home #mobileMenu summary:focus-visible{outline:3px solid #8c682b;outline-offset:-3px;border-radius:4px}
 @media(max-width:480px){.runlu-home #mobileMenu.rde-mobile-menu{top:72px;max-height:calc(100dvh - 72px)}}
+
+/* RDE-003C: two curated public directory entrances; no change to layout or links. */
+.runlu-home-directory .home-directory-priority{
+  font-weight:700;
+  color:#172d42;
+  background:#f0eadc;
+  border-radius:5px;
+  padding-inline:8px;
+}
+.runlu-home-directory .home-directory-priority::after{color:#765923}
