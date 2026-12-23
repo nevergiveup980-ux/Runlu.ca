@@ -1,0 +1,25 @@
+{
+  "revision": "4d2322ce933734d228960de37b51910c04b8711a",
+  "algorithm": "SHA-256",
+  "assets": {
+    "heritage-games/rhg006.mjs": "8e298436f104967a7d38701c6a10975a744ccb092ca418ffa5b3a91f3df6fa08",
+    "heritage-games/tutorial.mjs": "8e80a8004df988dfca6cd2c85559af236243eaccaa8fb65ac05d0d70b390a52f",
+    "heritage-games/language.mjs": "9fe0e6eda2cbebd92a058544a1127f4f35cf86f54bb300460fa093616c382e62",
+    "heritage-games/board.mjs": "ded449a7e3702fdb3b0426ecf9575869e0ce3f5ae96e8fc229573e74a3620243",
+    "heritage-games/comeback-record.mjs": "115f0e5c44f017129a8bfd07eff66dd71f8d977ac89bc35b980c30b6fcef7a14",
+    "heritage-games/COMEBACK-REPLAY.md": "b341976ccef34d581d25a9c6002f40a1db7aeb398ea39808cd7d17d24bd40586",
+    "heritage-games/rhg006.test.mjs": "11eb3a490cd6e7bccc2a9413c5e4dfacb3068c16453cbe0c1c2916210130aaf6",
+    "heritage-games/tutorial.test.mjs": "e2583bec5981e9d05307fd1806a1e60266d698a8d49817f28390a32d1c6254c7",
+    "heritage-games/comeback.test.mjs": "49b98eceb07eee40144e48b23750f30edd07a1f9faabeaf1efcb9a37762b5ffd",
+    "heritage-games/gomoku/engine.mjs": "9299c79982ee86027c46ce812dbc96658fe36758f0871a2ba14867bf1b811bf8",
+    "heritage-games/gomoku/lessons.mjs": "08055086dcb13a7b02c6c24fc24fecdd8a7068015886634c92a6769e37b3b524",
+    "heritage-games/gomoku/language.mjs": "07f568643e060f7db3f73ed22f147789608b63fefe88255a0318fb8fa5f96dcc",
+    "heritage-games/gomoku/board.mjs": "1988e18d7541c63f302897a5aaba33f6b29bde10a3a622cd669df187a0a95005",
+    "heritage-games/gomoku/test.mjs": "6b84969b06cba6ddd041b76aa5328774275eafa1c42ab60437acf78bd1963351",
+    "heritage-games/gomoku/tactical.test.mjs": "8da9e044ff1bcc13b8403deb5227b2b8a9df5a2a9438d8b36f32878c555d42e0",
+    "heritage-games/gomoku/lessons.test.mjs": "c06a5e60a27860fa6d25a8e533b78314691ae02576dc919fe33c6ec0a9e59463",
+    "heritage-games/gomoku/integration.test.mjs": "a80fe23dda8997cb5a462356bebfc121c4d2ed1da99cb04efcdf9193484a1adb",
+    "assets/runlu-rising-drop.svg": "d85875fc176f18c74d9c8983e244a6bf8826aaa89c0c5eb4c77eb76ecded11c3"
+  },
+  "bundle": "1f356695ee3e223e0799be705b8e9dbaca37eb2a80061d951b8154f814b84725"
+}
