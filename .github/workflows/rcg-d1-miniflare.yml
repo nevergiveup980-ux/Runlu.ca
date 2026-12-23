@@ -2,7 +2,7 @@ name: RCG D1 Miniflare integration
 on:
   push:
     branches: [rcg-001-chat-garden]
-    paths: ['core/rcg-d1-*','core/rcg-session-cookie.js','database/rcg-d1-preview-schema.sql','database/rcg-d1-grant-ledger-draft.sql','.github/workflows/rcg-d1-miniflare.yml']
+    paths: ['core/rcg-d1-*','core/rcg-session-cookie.js','database/rcg-d1-preview-schema.sql','database/rcg-d1-grant-ledger-draft.sql','tests/rcg-12l-security-miniflare.mjs','.github/workflows/rcg-d1-miniflare.yml']
 permissions:
   contents: read
 jobs:
@@ -178,3 +178,7 @@ jobs:
         run: |
           export MF_ENTRY="$RUNNER_TEMP/rcg-local/node_modules/miniflare/dist/src/index.js"
           timeout 120s node --experimental-default-type=module tests/rcg-scheduled-miniflare.mjs
+      - name: RCG-001H-12L security and release separation
+        run: |
+          export MF_ENTRY="$RUNNER_TEMP/rcg-local/node_modules/miniflare/dist/src/index.js"
+          timeout 120s node --experimental-default-type=module tests/rcg-12l-security-miniflare.mjs

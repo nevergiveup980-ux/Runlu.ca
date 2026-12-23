@@ -319,3 +319,138 @@ test("ledger rejection before advertised deadline preserves drafts in five langu
   await expect(page.locator("#message")).toHaveValue("Ledger closed, keep draft");
  }
 });
+
+// 12L. Actual browser loading the independent preview entry point with the
+// backend boundary intercepted. No external requests or real user records.
+const historyAssets=["chat.html","chat.css","chat-i18n.js","chat-history.js","chat-api.js","chat-rooms.js","chat-controller.js","chat.js","chat-runtime.js","chat-refresh.js","chat-preview-bootstrap.js"];
+const fixtureRooms={general:"c1000000-0000-4000-8000-000000000005",life:"c1000000-0000-4000-8000-000000000006",creativity:"c1000000-0000-4000-8000-000000000007",wellness:"c1000000-0000-4000-8000-000000000008"};
+const historyTranslations={
+ en:["Loading message history…","No messages in this space yet.","Unable to load history.","Try again","Deleted message","Earlier message (not loaded)"],
+ "zh-Hans":["正在加载历史留言…","这个园地还没有留言。","无法加载历史留言。","重试","留言已删除","较早留言（尚未载入）"],
+ "zh-Hant":["正在載入歷史留言…","這個園地還沒有留言。","無法載入歷史留言。","重試","留言已刪除","較早留言（尚未載入）"],
+ fr:["Chargement de l’historique…","Aucun message dans cet espace pour le moment.","Impossible de charger l’historique.","Réessayer","Message supprimé","Message antérieur (non chargé)"],
+ es:["Cargando el historial…","Aún no hay mensajes en este espacio.","No se pudo cargar el historial.","Reintentar","Mensaje eliminado","Mensaje anterior (sin cargar)"]
+};
+async function routeReadonlyFixture(page,host="rcg.test",mode="isolated-preview"){
+ const fs=require("node:fs");
+ const calls=[],readiness={count:0,enabled:false,mode};let unblock;const initial=new Promise(resolve=>unblock=resolve);
+ let failOlder=true,delayOnce=true;
+ const row=(id,body,more={})=>({id,nickname:"Synthetic",body,created_at:"2026-12-20T00:00:00.000Z",...more});
+ const rows=Array.from({length:30},(_,i)=>row("general-"+i,"General synthetic "+i));
+ rows[0]={...rows[0],reply_to:"older-parent"};
+ rows[1]={...rows[1],nickname:null,body:null,deleted:true};
+ rows[2]={...rows[2],reply_to:"general-1"};
+ await page.route("https://"+host+"/**",async route=>{
+  const pathname=new URL(route.request().url()).pathname;
+  if(pathname==="/api/rcg-preview-ready"){
+   readiness.count++;const now=Date.now();
+   return route.fulfill({json:{enabled:readiness.enabled,mode:readiness.mode,...(readiness.enabled?{writeUntilUtc:new Date(now+60000).toISOString(),serverNowUtc:new Date(now).toISOString()}: {})}});
+  }
+  if(pathname==="/api/rcg-chat"){
+   const p=route.request().postDataJSON();calls.push(p);
+   if(p.action!=="history")return route.fulfill({status:503,json:{error:"preview_read_only"}});
+   if(p.room===fixtureRooms.general){
+    if(delayOnce){delayOnce=false;await initial;}
+    if(p.before){
+     if(failOlder){failOlder=false;return route.fulfill({status:503,json:{error:"request_failed"}});}
+     return route.fulfill({json:{messages:[row("older-parent","Older stored parent",{nickname:"Parent"}),row("older-second","Older second")]}});
+    }
+    return route.fulfill({json:{messages:rows}});
+   }
+   if(p.room===fixtureRooms.life)return route.fulfill({json:{messages:[row("life-only","Life synthetic")]}});
+   return route.fulfill({json:{messages:[]}});
+  }
+  const file=pathname.slice(1);
+  if(historyAssets.includes(file))return route.fulfill({body:fs.readFileSync(file),contentType:file.endsWith(".js")?"application/javascript":file.endsWith(".css")?"text/css":"text/html"});
+  return route.fulfill({status:404,body:"Not found"});
+ });
+ return {calls,readiness,unblock};
+}
+for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+ test("12L cold private readonly history, pagination, five languages and lock, "+viewport.width+"px",async({page})=>{
+  await page.setViewportSize(viewport);
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  const {calls,readiness,unblock}=await routeReadonlyFixture(page);
+  await page.goto("https://rcg.test/chat.html");
+  await expect(page.locator("#rcg-history-text")).toHaveText(historyTranslations.en[0]);
+  await expect(page.locator("#history")).toHaveAttribute("aria-busy","true");
+  await expect(page.locator("#rcg-history-static")).toBeHidden();
+  await expect(page.locator("#rcg-static-rooms")).toBeHidden();
+  await expect(page.locator("#garden-compose button")).toBeDisabled();
+  unblock();
+  await expect(page.locator(".garden-message")).toHaveCount(30);
+  await expect(page.locator("#rcg-history-state")).toBeHidden();
+  await expect(page.locator(".reply-context").first()).toContainText(historyTranslations.en[5]);
+  await expect(page.locator(".reply-context").last()).toContainText(historyTranslations.en[4]);
+  await page.locator("#message").fill("Never submitted");
+  // The first older-page request deliberately fails. Existing rows stay
+  // visible, and localized error/retry controls are distinct from empty state.
+  await page.locator(".older-messages").click();
+  await expect(page.locator("#rcg-history-retry")).toBeVisible();
+  for(const [lang,words] of Object.entries(historyTranslations)){
+   await page.locator("#garden-language").selectOption(lang);
+   await expect(page.locator("#rcg-history-text")).toContainText(words[2]);
+   await expect(page.locator("#rcg-history-retry")).toHaveText(words[3]);
+   await expect(page.locator(".garden-message")).toHaveCount(30);
+   await expect(page.locator(".garden-message").nth(1)).toHaveText(words[4]);
+   await expect(page.locator(".reply-context").first()).toContainText(words[5]);
+   await expect(page.locator(".reply-context").last()).toContainText(words[4]);
+   for(const action of await page.locator(".message-actions button").all())await expect(action).toBeDisabled();
+   await expect(page.locator("#garden-compose button")).toBeDisabled();
+   await expect(page.locator("#rcg-readonly-notice")).toHaveText(readOnlyLabels[lang]);
+   await expect(page.locator("#message")).toHaveValue("Never submitted");
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+  }
+  await page.locator("#rcg-history-retry").click();
+  await expect(page.locator(".garden-message")).toHaveCount(32);
+  await expect(page.locator(".reply-context").first()).toContainText("Parent");
+  await expect(page.locator("#rcg-history-state")).toBeHidden();
+  await expect(page.locator(".older-messages")).toHaveCount(0);
+  const paged=calls.filter(x=>x.before);
+  expect(paged).toHaveLength(2);
+  expect(paged.every(x=>x.before.id==="general-29"&&x.before.time==="2026-12-20T00:00:00.000Z")).toBe(true);
+  await page.locator('[data-room="6"]').click();
+  await expect(page.locator(".message-body")).toHaveText("Life synthetic");
+  await expect(page.locator("#message")).toHaveValue("");
+  for(const key of ["7","8"]){
+   await page.locator('[data-room="'+key+'"]').click();
+   await expect(page.locator(".garden-message")).toHaveCount(0);
+   for(const [lang,words] of Object.entries(historyTranslations)){
+    await page.locator("#garden-language").selectOption(lang);
+    await expect(page.locator("#rcg-history-state")).toBeVisible();
+    await expect(page.locator("#rcg-history-text")).toHaveText(words[1]);
+    await expect(page.locator("#rcg-history-retry")).toBeHidden();
+   }
+  }
+  await page.locator('[data-room="5"]').click();
+  await expect(page.locator(".garden-message")).toHaveCount(30);
+  await expect(page.locator("#message")).toHaveValue("Never submitted");
+  // An initially read-only mount may not reopen without explicit fresh load.
+  readiness.enabled=true;
+  await page.evaluate(()=>{window.dispatchEvent(new Event("online"));document.dispatchEvent(new Event("visibilitychange"));document.querySelector("#garden-compose").dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));});
+  await expect(page.locator("#garden-compose button")).toBeDisabled();
+  await expect(page.locator("#message")).toHaveValue("Never submitted");
+  expect(readiness.count).toBe(1);
+  expect(calls.every(c=>c.action==="history")).toBe(true);
+  expect(new Set(calls.map(c=>c.room))).toEqual(new Set(Object.values(fixtureRooms)));
+  expect(errors).toEqual([]);
+ });
+}
+test("12L static/public and unverified response never mount API history",async({page})=>{
+ const localCalls=[];page.on("request",r=>{if(r.url().includes("/api/rcg"))localCalls.push(r.url());});
+ await page.goto(url);await expect(page.locator("#rcg-history-static")).toBeVisible();
+ expect(localCalls).toEqual([]);
+ const publicFixture=await routeReadonlyFixture(page,"runlu.ca");
+ publicFixture.readiness.enabled=true;
+ await page.goto("https://runlu.ca/chat.html");
+ await expect(page.locator("#rcg-readonly-notice")).toBeVisible();
+ await expect(page.locator("#rcg-history-static")).toBeVisible();
+ expect(publicFixture.readiness.count).toBe(0);
+ expect(publicFixture.calls).toEqual([]);
+ const unknown=await routeReadonlyFixture(page,"unknown.test","public");
+ await page.goto("https://unknown.test/chat.html");
+ await expect.poll(()=>unknown.readiness.count).toBe(1);
+ await expect(page.locator("#rcg-history-static")).toBeVisible();
+ await expect(page.locator("#garden-compose button")).toBeDisabled();
+ expect(unknown.calls).toEqual([]);
+});

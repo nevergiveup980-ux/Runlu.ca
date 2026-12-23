@@ -4,7 +4,7 @@ export const COMMIT_MARGIN_MS=60*1000;
 // An immutable release identity embedded in the audited build; not a self-referential Git commit SHA.
 // A future write-capable release MUST use a new identity and an independently reviewed grant.
 // No environment value can substitute for this build constant.
-export const RELEASE_ID="7a9c2644af38c0a49dae0316efde87968fe4c059fdaf8b05c6503569fab63f49";
+export const RELEASE_ID="a15fd781d8388d17c7127067b6273f01e227e02dd4c76fe87e45bda6e5ea3e9c";
 const parseUtc=value=>{
  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value))return null;
  const n=Date.parse(value);

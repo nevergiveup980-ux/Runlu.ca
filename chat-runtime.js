@@ -1,13 +1,16 @@
 (()=>{"use strict";
 // Explicit activation only; static preview never invokes this module.
-function mount(api,{autoRefresh=false,refreshInterval=15000,checkWrites=null}={}){
+function mount(api,{autoRefresh=false,refreshInterval=15000,checkWrites=null,readOnly=false}={}){
  const form=document.querySelector("#garden-compose"),message=document.querySelector("#message"),nickname=document.querySelector("#nickname"),post=form.querySelector("button"),history=document.querySelector("#history"),buttons=[...document.querySelectorAll(".room-choice")],language=document.querySelector("#garden-language");
  const status=document.createElement("p");status.setAttribute("role","status");form.before(status);
- let restricted=false,writeLocked=false;
+ let restricted=false,writeLocked=readOnly===true;
+ const staticNotice=document.querySelector("#rcg-history-static"),roomNotice=document.querySelector("#rcg-static-rooms"),historyNotice=document.querySelector("#rcg-history-state"),historyText=document.querySelector("#rcg-history-text"),historyRetry=document.querySelector("#rcg-history-retry");
+ if(staticNotice)staticNotice.hidden=true;
+ if(roomNotice)roomNotice.hidden=true;
  const readOnlyNotice=document.querySelector("#rcg-readonly-notice");
- if(readOnlyNotice)readOnlyNotice.hidden=true;
+ if(readOnlyNotice)readOnlyNotice.hidden=!writeLocked;
  function lockWrites(){
-  writeLocked=true;post.disabled=true;forget.hidden=true;
+  writeLocked=true;post.disabled=true;forget.hidden=true;closeReport?.();++stateEpoch;stateAbort?.abort();
   if(readOnlyNotice)readOnlyNotice.hidden=false;
   delete document.documentElement.dataset.rcgPreviewActive;
   renderState(controller.snapshot());
@@ -23,7 +26,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000,checkWrites=null}={}
   status.textContent=e?.message||"request_failed";
  }
  const restrictionNotice={en:'Posting is restricted. You may delete your own messages.', 'zh-Hans':'发言受限，仍可删除本人留言。','zh-Hant':'發言受限，仍可刪除本人留言。',fr:'Publication restreinte. Vous pouvez supprimer vos messages.',es:'Publicación restringida. Puedes eliminar tus mensajes.'};
- let issued=false,sending=false,disposed=false,selected="5",checking=typeof api.status==="function";
+ let issued=false,sending=false,disposed=false,selected="5",checking=!writeLocked&&typeof api.status==="function";
  const forget=document.createElement("button");forget.type="button";forget.hidden=true;forget.textContent="Forget this device";form.after(forget);
  const reacted=new Set(),ownedIds=new Set();let stateEpoch=0;let stateAbort=null;
  const labels={en:["Forget this device","Report reason: spam, harassment, privacy, unsafe, other","Sign in with a nickname first","Report submitted"],"zh-Hans":["退出匿名身份","举报原因（请输入 spam、harassment、privacy、unsafe 或 other）","请先使用昵称发表留言","举报已提交"],"zh-Hant":["退出匿名身分","舉報原因（請輸入 spam、harassment、privacy、unsafe 或 other）","請先使用暱稱發表留言","舉報已提交"],fr:["Oublier cet appareil","Motif : spam, harassment, privacy, unsafe, other","Publiez d’abord avec un pseudonyme","Signalement envoyé"],es:["Olvidar este dispositivo","Motivo: spam, harassment, privacy, unsafe, other","Publica primero con un apodo","Denuncia enviada"]};
@@ -59,25 +62,39 @@ function mount(api,{autoRefresh=false,refreshInterval=15000,checkWrites=null}={}
  }
  async function removeOwn(id){
   if(disposed||checking||writeLocked||!issued||!ownedIds.has(id)||pending.has(id))return;
-  const confirmText={en:'Delete this message permanently?', 'zh-Hans':'永久删除这条留言？','zh-Hant':'永久刪除這條留言？',fr:'Supprimer définitivement ce message ?',es:'¿Eliminar este mensaje permanentemente?'};
+  const confirmText={en:'Remove the message body from view? A deletion record may remain.', 'zh-Hans':'从留言区移除正文？删除记录可能保留。','zh-Hant':'從留言區移除正文？刪除紀錄可能保留。',fr:'Retirer le contenu du message ? Une trace de suppression peut rester.',es:'¿Retirar el contenido del mensaje? Puede conservarse un registro de eliminación.'};
   if(!window.confirm(confirmText[language.value]||confirmText.en))return;
   if(!await canWrite()||pending.has(id)||checking||!issued)return;
   pending.add(id);
   try{const r=await api.remove(id);if(r.deleted!==true)throw Error('invalid_response');ownedIds.delete(id);if(!disposed)await controller.refresh();}catch(e){if(!disposed)mutationError(e);}finally{pending.delete(id);}
  }
  const communityActions={ownedIds,reacted,onDelete:typeof api.remove==='function'?removeOwn:undefined,onReact:typeof api.react==="function"?id=>community(id,"react"):undefined,onReport:typeof api.report==="function"?id=>community(id,"report"):undefined};
+ const historyWords={
+  en:["Loading message history…","No messages in this space yet.","Unable to load history. Previously loaded messages, if any, remain visible.","Try again"],
+  "zh-Hans":["正在加载历史留言…","这个园地还没有留言。","无法加载历史留言。已经载入的留言（如有）仍然可见。","重试"],
+  "zh-Hant":["正在載入歷史留言…","這個園地還沒有留言。","無法載入歷史留言。已載入的留言（如有）仍可見。","重試"],
+  fr:["Chargement de l’historique…","Aucun message dans cet espace pour le moment.","Impossible de charger l’historique. Les messages déjà chargés restent visibles.","Réessayer"],
+  es:["Cargando el historial…","Aún no hay mensajes en este espacio.","No se pudo cargar el historial. Los mensajes ya cargados siguen visibles.","Reintentar"]
+ };
  function renderState(state){
-  window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,...(writeLocked?{onDelete:undefined,onReact:undefined,onReport:undefined}:restricted?{onReact:undefined,onReport:undefined}:{}),hasMore:state.more,onOlder:()=>controller.older(),onReply:(restricted||writeLocked)?undefined:id=>{controller.setReply(id);message.focus();}});
+  const w=historyWords[language.value]||historyWords.en;
+  history.setAttribute("aria-busy",String(state.busy));
+  if(historyNotice&&historyText&&historyRetry){
+   historyNotice.hidden=!state.error&&state.loaded&&!state.busy&&state.rows.length>0;
+   historyText.textContent=state.error?w[2]:state.busy||!state.loaded?w[0]:w[1];
+   historyRetry.hidden=!state.error;historyRetry.disabled=state.busy;historyRetry.textContent=w[3];
+  }
+  window.RunluChatHistory.render(history,state.rows,{lang:language.value,...communityActions,...(writeLocked?{onDelete:undefined,onReact:undefined,onReport:undefined}:restricted?{onReact:undefined,onReport:undefined}:{}),hasMore:state.more,onOlder:state.busy?undefined:()=>controller.older(),onReply:(restricted||writeLocked)?undefined:id=>{controller.setReply(id);message.focus();}});
  }
  async function restoreStates(state){
   const epoch=++stateEpoch;stateAbort?.abort();stateAbort=null;
-  if(disposed||checking||!issued||typeof api.messageState!=="function")return;
+  if(disposed||writeLocked||checking||!issued||typeof api.messageState!=="function")return;
   const ids=state.rows.filter(r=>!r.deleted).map(r=>r.id);
   const abort=new AbortController();stateAbort=abort;
   try{
    const rows=[];
    for(let i=0;i<ids.length;i+=30){const result=await api.messageState(ids.slice(i,i+30),abort.signal);if(!Array.isArray(result.states))throw Error("invalid_response");rows.push(...result.states);}
-   if(disposed||checking||!issued||epoch!==stateEpoch)return;
+   if(disposed||writeLocked||checking||!issued||epoch!==stateEpoch)return;
    for(const id of ids){ownedIds.delete(id);reacted.delete(id);}
    for(const row of rows){if(!ids.includes(row.message_id)||pending.has(row.message_id))continue;if(row.owned===true)ownedIds.add(row.message_id);if(row.reacted===true)reacted.add(row.message_id);}
    renderState(controller.snapshot());
@@ -85,12 +102,13 @@ function mount(api,{autoRefresh=false,refreshInterval=15000,checkWrites=null}={}
  }
  const controller=window.RunluChatController.create(api,state=>{
   if(disposed)return;
-  status.textContent=state.error||(restricted?(restrictionNotice[language.value]||restrictionNotice.en):"");
+  status.textContent=restricted?(restrictionNotice[language.value]||restrictionNotice.en):"";
   renderState(state);if(!state.busy)void restoreStates(state);
  });
  const select=key=>{selected=key;const room=window.RunluChatRooms.get(key);if(room)return controller.selectRoom(room.id);};
  const listeners=[];
  function listen(el,event,fn){el.addEventListener(event,fn);listeners.push(()=>el.removeEventListener(event,fn));}
+ if(historyRetry)listen(historyRetry,"click",()=>controller.retry());
  for(const button of buttons)listen(button,"click",()=>select(button.dataset.room));
  forget.textContent=words()[0];
  listen(language,"change",()=>{forget.textContent=words()[0];renderState(controller.snapshot());if(restricted)status.textContent=restrictionNotice[language.value]||restrictionNotice.en;});
@@ -109,7 +127,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000,checkWrites=null}={}
   }catch(e){if(!disposed)mutationError(e);}
   finally{sending=false;if(!disposed)post.disabled=restricted||writeLocked;}
  }
- listen(form,"submit",submit);post.type="submit";post.disabled=checking;
+ listen(form,"submit",submit);post.type="submit";post.disabled=checking||writeLocked;
  async function restore(){
   try{const s=await api.status();if(disposed)return;if(s.valid===true&&typeof s.nickname==="string"){issued=true;restricted=s.blocked===true;nickname.value=s.nickname;nickname.readOnly=true;forget.hidden=writeLocked||typeof api.revoke!=="function";}else if(s.valid!==false)throw Error("invalid_response");}
   catch(e){if(!disposed){status.textContent=e?.message||"request_failed";return;}}
@@ -126,7 +144,9 @@ function mount(api,{autoRefresh=false,refreshInterval=15000,checkWrites=null}={}
  select(buttons.find(b=>b.getAttribute("aria-pressed")==="true")?.dataset.room||"5");
  let lastStatusCheck=0;
  async function pollActive(){
-  if(disposed||sending||checking||pending.size||closeReport)return;
+  if(disposed)return;
+  if(writeLocked||checking)return controller.poll();
+  if(sending||pending.size||closeReport)return;
   if(issued&&typeof api.status==="function"&&Date.now()-lastStatusCheck>=60000){
    lastStatusCheck=Date.now();checking=true;post.disabled=true;
    try{
@@ -146,7 +166,7 @@ function mount(api,{autoRefresh=false,refreshInterval=15000,checkWrites=null}={}
   return controller.poll();
  }
  const refresh=autoRefresh?window.RunluChatRefresh.start(pollActive,{interval:refreshInterval}):null;
- return Object.freeze({lockWrites,dispose(){disposed=true;refresh?.dispose();++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;if(readOnlyNotice)readOnlyNotice.hidden=false;status.remove();forget.remove();}});
+ return Object.freeze({lockWrites,dispose(){disposed=true;refresh?.dispose();++stateEpoch;stateAbort?.abort();closeReport?.();controller.dispose();api.clearIdentity();listeners.forEach(fn=>fn());post.disabled=true;if(readOnlyNotice)readOnlyNotice.hidden=false;if(staticNotice)staticNotice.hidden=false;if(roomNotice)roomNotice.hidden=false;if(historyNotice)historyNotice.hidden=true;history.replaceChildren();history.removeAttribute("aria-busy");status.remove();forget.remove();}});
 }
 window.RunluChatRuntime=Object.freeze({mount});
 })();
