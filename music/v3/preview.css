@@ -97,3 +97,5 @@ body.immersive .scene-controls{flex-shrink:0}
 body.immersive #background-tools{flex-shrink:0}
 
 .track-binding{display:grid;gap:9px;border-top:1px solid #40515b;padding-top:12px}.track-binding p{margin:0;overflow-wrap:anywhere}.track-binding button{width:100%}
+
+#background-save-bind:not(:disabled){background:#dfbd74;color:#10202c;font-weight:700;border-color:#f5dc9b}

@@ -27,20 +27,27 @@ let movieKey='movieChoose',movieQueue=[],movieIndex=-1,movieImport=null,movieSto
 let bindingStorage;try{bindingStorage=window.localStorage;}catch{}
 const bindings=createBackgroundBindings(bindingStorage);
 let backgroundFile=null,backgroundMovieId=null,bindingKey='bindingChoose',bindingBusy=false;
-const bindingSelect=$('background-saved');
+const bindingSelect=$('background-saved'),sessionFilms=new Map();
+let filmSequence=0;
+function registerSessionFilm(file){
+ for(const [id,record] of sessionFilms)if(record.file===file)return id;
+ const id='session:film-'+(++filmSequence);sessionFilms.set(id,{id,name:file.name,file});return id;
+}
+function availableFilms(){return [...(movieStore?.list()||[]),...sessionFilms.values()];}
+
 function renderBinding(){
  const t=(key,params)=>translate(locale.language,key,params);
- const bound=bindings.get(selected),saved=movieStore?.list()||[],previous=bindingSelect.value;
+ const bound=bindings.get(selected),saved=availableFilms(),previous=bindingSelect.value;
  const record=saved.find(x=>x.id===bound);
- bindingSelect.replaceChildren(new Option(t('bindingChooseMovie'),''),...saved.map(x=>new Option(x.name,x.id)));
+ bindingSelect.replaceChildren(new Option(t('bindingChooseMovie'),''),...saved.map(x=>new Option(x.name+(x.id.startsWith('session:')?' · '+t('temporaryTrack'):''),x.id)));
  bindingSelect.value=saved.some(x=>x.id===previous)?previous:(record?.id||'');
- const eligible=tracks.some(x=>x.id===selected&&x.persistent),locked=bindingBusy||movieBusy||movieLoading||busy;
+ const eligible=tracks.some(x=>x.id===selected),locked=bindingBusy||movieBusy||busy;
  bindingSelect.disabled=!eligible||locked||!saved.length;
  $('background-bind').disabled=!eligible||locked||!bindingSelect.value;
- $('background-save-bind').disabled=!eligible||locked||!backgroundFile||!!backgroundMovieId||!movieStore?.available;
+ $('background-save-bind').disabled=!eligible||locked||!backgroundFile||(!!bound&&backgroundMovieId===bound);
  $('background-unbind').disabled=!bound||locked;
  $('binding-current').textContent=record?t('bindingCurrent',{name:record.name}):t(bound?'bindingMissing':'bindingNone');
- $('binding-status').textContent=t(bindingKey);
+ $('binding-status').textContent=t(bindingKey==='bindingChoose'&&!eligible?'bindingSelectSong':bindingKey);
 }
 function bindingStatus(key){bindingKey=key;renderBinding();}
 
@@ -93,37 +100,41 @@ $('background-file').onchange=()=>{
 async function restoreBinding(track){
  clearBackground();const generation=backgroundGeneration;
  const id=bindings.get(track);
- if(!id||!movieStore)return;
+ if(!id)return;
  bindingStatus('bindingLoading');
  try{
-  const f=await movieStore.load(id);
+  const f=id.startsWith('session:')?sessionFilms.get(id)?.file:await movieStore?.load(id);
+  if(!f)throw Error('Film missing');
   if(generation!==backgroundGeneration||selected!==track||bindings.get(track)!==id)return;
-  activateBackground(f,id);bindingStatus(bindings.durable?'bindingSaved':'bindingTemporary');
+  activateBackground(f,id);bindingStatus(bindings.isSaved(track)?'bindingSaved':'bindingTemporary');
  }catch{if(generation===backgroundGeneration&&selected===track)bindingStatus('bindingMissing');}
 }
 bindingSelect.onchange=renderBinding;
 $('background-bind').onclick=async()=>{
  const track=selected,id=bindingSelect.value;
- if(!track||!id||!tracks.some(x=>x.id===track&&x.persistent)||bindingBusy||movieBusy)return;
+ if(!track||!id||!tracks.some(x=>x.id===track)||bindingBusy||movieBusy)return;
  bindingStatus(bindings.set(track,id)?'bindingSaved':'bindingTemporary');await restoreBinding(track);
 };
 $('background-save-bind').onclick=async()=>{
  const track=selected,f=backgroundFile,generation=backgroundGeneration;
- if(!track||!f||!tracks.some(x=>x.id===track&&x.persistent)||!movieStore?.available||bindingBusy||movieBusy)return;
- if(!maySaveMovie(movieStore.bytes,f.size)){bindingStatus('movieLimit');return;}
- bindingBusy=true;bindingStatus('movieSaving');renderMovie();
+ const song=tracks.find(x=>x.id===track);
+ if(!track||!f||!song||bindingBusy||movieBusy)return;
+ bindingBusy=true;bindingStatus('bindingLoading');renderMovie();
  try{
-  const record=await movieStore.save(f);
-  movieQueue.push({...record,savedId:record.id,file:null});
-  if(!tracks.some(x=>x.id===track)){bindingStatus('bindingChoose');return;}
-  const durable=bindings.set(track,record.id);
-  if(selected===track&&generation===backgroundGeneration){backgroundMovieId=record.id;bindingStatus(durable?'bindingSaved':'bindingTemporary');}
- }catch{bindingStatus('movieSaveFailed');}
- finally{bindingBusy=false;renderMovie();renderBinding();}
+  let id=backgroundMovieId;
+  // A failed or unavailable persistent write must never prevent a usable session link.
+  if(!id&&song.persistent&&movieStore?.available&&maySaveMovie(movieStore.bytes,f.size)){
+   try{const record=await movieStore.save(f);id=record.id;movieQueue.push({...record,savedId:id,file:null});}catch{}
+  }
+  if(!id)id=registerSessionFilm(f);
+  if(!tracks.some(x=>x.id===track))return;
+  const durable=bindings.set(track,id);
+  if(selected===track&&generation===backgroundGeneration){backgroundMovieId=id;bindingStatus(durable?'bindingSaved':'bindingTemporary');}
+ }finally{bindingBusy=false;renderMovie();renderBinding();}
 };
 $('background-unbind').onclick=()=>{
  if(!selected||bindingBusy||movieBusy)return;
- const durable=bindings.removeTrack(selected);clearBackground();bindingStatus(durable?'bindingRemoved':'bindingTemporary');
+ const durable=bindings.removeTrack(selected);clearBackground();bindingStatus(durable?'bindingRemoved':'bindingRemovedTemporary');
 };
 // Keep playback usable even when IndexedDB is disabled or full.
 const trackSelect=$('tracks'),removeButton=$('remove-track'),playButton=$('play-toggle'),seek=$('seek');
@@ -304,7 +315,7 @@ async function selectMovie(index,play=false){
 }
 $('movie').onchange=()=>{
  const files=Array.from($('movie').files);if(!files.length)return;
- const result=appendMovies([],files);const first=movieQueue.length;movieQueue.push(...result.queue.map(file=>({name:file.name,size:file.size,file,savedId:null})));
+ const result=appendMovies([],files);const first=movieQueue.length;movieQueue.push(...result.queue.map(file=>({name:file.name,size:file.size,file,savedId:null,sessionId:registerSessionFilm(file)})));
  movieImport={added:result.added,skipped:result.skipped};
  if(movieIndex<0&&result.added)selectMovie(first);
  else if(!result.added)movieStatus('mp4');
@@ -334,6 +345,7 @@ $('movie-remove').onclick=async()=>{
  movieBusy=true;renderMovie();
  try{
   if(entry.savedId){await movieStore.remove(entry.savedId);const linked=bindings.get(selected)===entry.savedId;bindings.removeMovie(entry.savedId);if(backgroundMovieId===entry.savedId||linked)clearBackground();bindingStatus('bindingChoose');}
+  if(entry.sessionId){const linked=bindings.get(selected)===entry.sessionId;bindings.removeMovie(entry.sessionId);sessionFilms.delete(entry.sessionId);if(backgroundMovieId===entry.sessionId||linked)clearBackground();bindingStatus('bindingChoose');}
   ++movieGeneration;movieQueue=movieQueue.filter((_,i)=>i!==index);
   disposeMovie?.();disposeMovie=null;movieIndex=-1;movieImport=null;movieSaveKey=null;
   if(movieQueue.length)selectMovie(Math.min(index,movieQueue.length-1));

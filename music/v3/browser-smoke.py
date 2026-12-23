@@ -276,11 +276,14 @@ with TemporaryDirectory() as directory:
                 context.close()
                 print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, batch original-audio MP4 and QuickTime MOV, movie queue switching/removal, opt-in movie save and restore, silent looping cinematic background, reopened library, deletion, custom transport, batch import with invalid file, active playback retained, immersion, previous/next, layout, no external requests',flush=True)
         # Inject the actual failure mode: IndexedDB inaccessible in an otherwise live page.
-        for cache_available in (True,False):
+        for cache_available,write_blocked in ((True,False),(False,False),(True,True)):
+            persistent=cache_available and not write_blocked
             context=browser.new_context(viewport={'width':390,'height':844})
             context.add_init_script("Object.defineProperty(window,'indexedDB',{get(){throw new DOMException('blocked','SecurityError')}});")
             if not cache_available:
                 context.add_init_script("Object.defineProperty(window,'caches',{get(){throw new DOMException('blocked','SecurityError')}});")
+            if write_blocked:
+                context.add_init_script("Cache.prototype.put=()=>Promise.reject(new DOMException('denied','QuotaExceededError'));")
             page=context.new_page()
             errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
@@ -289,7 +292,7 @@ with TemporaryDirectory() as directory:
                 {'name':'一首.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()},
                 {'name':'second.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()}])
             page.wait_for_function("document.querySelector('#tracks').options.length===3&&!document.querySelector('#file').disabled")
-            expected='Saved 2 · skipped 0 · failed 0' if cache_available else 'Saved 0 · temporary 2 · skipped 0 · failed 0'
+            expected='Saved 2 · skipped 0 · failed 0' if persistent else 'Saved 0 · temporary 2 · skipped 0 · failed 0'
             assert page.locator('#import-status').inner_text()==expected
             page.locator('#play-toggle').click()
             page.wait_for_function("document.querySelector('audio').currentTime>0.1")
@@ -298,30 +301,54 @@ with TemporaryDirectory() as directory:
             page.wait_for_function("document.querySelector('audio').currentTime>0.1")
             page.locator('#movie').set_input_files({'name':'电影.mov','mimeType':'video/quicktime','buffer':quicktime.read_bytes()})
             page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)")
-            if cache_available:
+            if persistent:
                 page.locator('#movie-save').click()
                 page.wait_for_function("document.querySelector('#movie-save-status').textContent==='Movie saved locally'")
             else:
-                assert page.locator('#movie-save').is_disabled()
-                assert 'unavailable' in page.locator('#movie-storage').inner_text()
+                if write_blocked:
+                    page.locator('#movie-save').click()
+                    page.wait_for_function("document.querySelector('#movie-save-status').textContent==='Could not save; movie remains temporary'")
+                else:
+                    assert page.locator('#movie-save').is_disabled()
+                    assert 'unavailable' in page.locator('#movie-storage').inner_text()
                 page.evaluate("document.querySelector('#video').play()")
                 page.wait_for_function("document.querySelector('#video').currentTime>0.1")
+            if not persistent:
+                # Reproduce iPhone report: 0 saved songs; movie storage denied; link must still be clickable.
+                page.locator('#background-tools summary').click()
+                page.locator('#background-file').set_input_files(str(movie))
+                page.wait_for_function("!document.querySelector('#background-save-bind').disabled")
+                page.locator('#background-save-bind').click()
+                page.wait_for_function("document.querySelector('#binding-status').textContent.includes('Linked for this session')")
+                page.locator('#tracks').select_option(label='一首.mp3 · Temporary')
+                assert page.locator('#background-video').is_hidden()
+                page.locator('#background-saved').select_option(label='synthetic-movie.mp4 · Temporary')
+                page.locator('#background-bind').click()
+                page.wait_for_function("document.querySelector('#background-name').textContent==='synthetic-movie.mp4'")
+                page.locator('#tracks').select_option(label='second.mp3 · Temporary')
+                page.wait_for_function("document.querySelector('#background-name').textContent==='synthetic-movie.mp4'")
+                page.locator('#play-toggle').click()
+                page.wait_for_function("!document.querySelector('#background-video').paused")
+                page.locator('#background-unbind').click()
+                assert page.locator('#background-video').is_hidden()
+                page.locator('#tracks').select_option(label='一首.mp3 · Temporary')
+                page.wait_for_function("document.querySelector('#background-name').textContent==='synthetic-movie.mp4'")
             page.reload()
             page.wait_for_function("document.querySelector('#movie-storage').textContent!=='Opening local library…'")
-            assert page.locator('#movie-list option').count()==(2 if cache_available else 1)
-            if cache_available:
+            assert page.locator('#movie-list option').count()==(2 if persistent else 1)
+            if persistent:
                 page.locator('#movie-list').select_option('0')
                 page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)")
                 page.evaluate("document.querySelector('#video').play()")
                 page.wait_for_function("document.querySelector('#video').currentTime>0.1")
             page.wait_for_function("document.querySelector('#track-status').textContent!== 'Opening local library…'")
-            assert page.locator('#tracks option').count()==(3 if cache_available else 1)
-            if cache_available:
+            assert page.locator('#tracks option').count()==(3 if persistent else 1)
+            if persistent:
                 assert page.locator('#tracks option').nth(1).inner_text()=='一首.mp3'
                 page.locator('#play-toggle').click()
                 page.wait_for_function("document.querySelector('audio').currentTime>0.1")
             assert not errors,errors
             context.close()
-            print('PASS IndexedDB blocked: '+('persistent CacheStorage fallback, Unicode and reopen' if cache_available else 'temporary multi-song fallback with honest reload loss'),flush=True)
+            print('PASS IndexedDB blocked: '+('persistent CacheStorage fallback, Unicode and reopen' if persistent else 'temporary multi-song and film binding fallback with honest reload loss'),flush=True)
         browser.close()
     server.shutdown()
