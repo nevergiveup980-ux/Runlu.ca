@@ -1,0 +1,1412 @@
+{
+  "schema_version": 2,
+  "mode": "offline_candidate",
+  "source_commit": "508cf235bea0b68af0d07161c53b49dc357bd120",
+  "scope": "Homepage plus book index and 15 directly linked book detail pages; site claims not live verification. Includes series grouped as records, not a distinct edition count. Other repository paths and off-site records not exhaustively searched.",
+  "sources": [
+    {
+      "path": "index.html",
+      "sha": "56bff6a3ad1ac1572ff954e4925c37a9073022f0",
+      "storefront_urls": [
+        "https://books.apple.com/ca/book/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3/id6847960026",
+        "https://books.apple.com/ca/book/id6833597691",
+        "https://books.apple.com/ca/book/if-i-had-won-that-night/id6843468408",
+        "https://books.apple.com/ca/book/the-last-civilization/id6849636415",
+        "https://books.apple.com/ca/book/the-man-in-the-last-frame/id6840823508",
+        "https://books.apple.com/ca/book/the-rain-between-two-verdicts/id6842637436",
+        "https://books.apple.com/us/book/id6813309136",
+        "https://books.apple.com/us/book/id6813337658",
+        "https://books.google.com/books/about/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3.html?id=DOA_EgAAQBAJ",
+        "https://books.google.com/books/about/IF_I_HAD_WON_THAT_NIGHT.html?id=Jlc5EgAAQBAJ",
+        "https://books.google.com/books/about/THE_LAST_CIVILIZATION.html?id=lvxBEgAAQBAJ",
+        "https://books.google.com/books/about/THE_MAN_IN_THE_LAST_FRAME.html?id=rj41EgAAQBAJ",
+        "https://books.google.com/books/about/THE_RAIN_BETWEEN_TWO_VERDICTS.html?id=Y7A3EgAAQBAJ",
+        "https://books.google.com/books/about/The_House_That_Kept_His_Name.html?id=j-YqEgAAQBAJ",
+        "https://play.google.com/store/books/details?id=arY1EgAAQBAJ"
+      ]
+    },
+    {
+      "path": "book/index.html",
+      "sha": "1efdc94fe4fb2962dcec89361da292b8e604896f",
+      "storefront_urls": [
+        "https://books.apple.com/ca/book/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3/id6847960026",
+        "https://books.apple.com/ca/book/id6833597691",
+        "https://books.apple.com/ca/book/if-i-had-won-that-night/id6843468408",
+        "https://books.apple.com/ca/book/the-last-civilization/id6849636415",
+        "https://books.apple.com/ca/book/the-lost-meridian/id6832426219",
+        "https://books.apple.com/ca/book/the-man-in-the-last-frame/id6840823508",
+        "https://books.apple.com/ca/book/the-rain-between-two-verdicts/id6842637436",
+        "https://books.apple.com/us/book/id6822104658",
+        "https://books.apple.com/us/book/id6838112195",
+        "https://books.google.com/books/about/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3.html?id=DOA_EgAAQBAJ",
+        "https://books.google.com/books/about/IF_I_HAD_WON_THAT_NIGHT.html?id=Jlc5EgAAQBAJ",
+        "https://books.google.com/books/about/THE_LAST_CIVILIZATION.html?id=lvxBEgAAQBAJ",
+        "https://books.google.com/books/about/THE_MAN_IN_THE_LAST_FRAME.html?id=rj41EgAAQBAJ",
+        "https://books.google.com/books/about/THE_RAIN_BETWEEN_TWO_VERDICTS.html?id=Y7A3EgAAQBAJ",
+        "https://books.google.com/books/about/The_House_That_Kept_His_Name.html?id=j-YqEgAAQBAJ",
+        "https://books.google.com/books?id=ZPAxEgAAQBAJ",
+        "https://play.google.com/store/books/details?id=ZPAxEgAAQBAJ",
+        "https://play.google.com/store/books/details?id=arY1EgAAQBAJ",
+        "https://play.google.com/store/books/details?id=mxsqEgAAQBAJ&gl=CA"
+      ]
+    },
+    {
+      "path": "book/if-i-had-won-that-night.html",
+      "sha": "d78f0ea9b98edebf4699b8bdf8f777ff0162291b",
+      "storefront_urls": [
+        "https://books.apple.com/ca/book/if-i-had-won-that-night/id6843468408",
+        "https://books.google.com/books/about/IF_I_HAD_WON_THAT_NIGHT.html?id=Jlc5EgAAQBAJ",
+        "https://play.google.com/store/books/details?id=Jlc5EgAAQBAJ&gl=CA"
+      ]
+    },
+    {
+      "path": "book/lost-meridian/index.html",
+      "sha": "bafe38aaf38994c780deb04006aeb64de5586a64",
+      "storefront_urls": [
+        "https://books.apple.com/ca/book/the-lost-meridian/id6832426219",
+        "https://play.google.com/store/books/details?id=mxsqEgAAQBAJ&gl=CA"
+      ]
+    },
+    {
+      "path": "book/the-universe-within-us.html",
+      "sha": "1b1edcce2fc7cd6e7d62c771cf00fb7e104aab22",
+      "storefront_urls": [
+        "https://books.apple.com/ca/book/%E4%BA%BA%E6%98%AF%E4%B8%80%E4%B8%AA%E5%B0%8F%E5%AE%87%E5%AE%99/id6830441180",
+        "https://books.apple.com/ca/book/the-universe-within-us/id6830452188",
+        "https://books.google.com/books/about/%E4%BA%BA%E6%98%AF%E4%B8%80%E4%B8%AA%E5%B0%8F%E5%AE%87%E5%AE%99.html?id=gmQlEgAAQBAJ",
+        "https://books.google.com/books/about/THE_UNIVERSE_WITHIN_US.html?id=8YwmEgAAQBAJ",
+        "https://readmoo.com/book/210510304000101"
+      ]
+    },
+    {
+      "path": "book/the-glass-throne.html",
+      "sha": "30a86396193fd8b59aeb2c27f859547065b3f079",
+      "storefront_urls": [
+        "https://books.apple.com/ca/book/the-glass-throne/id6821470921",
+        "https://books.apple.com/us/book/id6822104658",
+        "https://play.google.com/store/books/details/John_Zhang_THE_GLASS_THRONE?id=JwkmEgAAQBAJ"
+      ]
+    },
+    {
+      "path": "book/my-name-was-missing-from-the-will.html",
+      "sha": "c55f60a5ac2a164ac00bb73d7ee8d18396674f9d",
+      "storefront_urls": []
+    },
+    {
+      "path": "book/at-4-am-the-city-erased-me.html",
+      "sha": "b7626d597be3f087f037105724e5f7bc0df4e593",
+      "storefront_urls": [
+        "https://books.apple.com/us/book/id6813751321",
+        "https://books.apple.com/us/book/id6813754851"
+      ]
+    },
+    {
+      "path": "book/if-i-come-back-dont-believe-me.html",
+      "sha": "1b9adb56e388c2b8faff0e8072d6f268fc264b06",
+      "storefront_urls": [
+        "https://books.apple.com/us/book/id6813309136",
+        "https://books.apple.com/us/book/id6813337658"
+      ]
+    },
+    {
+      "path": "book/the-lie-closest-to-you.html",
+      "sha": "8c6d4bea1d2415976ecf1bbe8bb6c3ddeca12a17",
+      "storefront_urls": []
+    },
+    {
+      "path": "book/wind-beyond-walls.html",
+      "sha": "52642ea714a13ab13e707cbdbef6d01cbfd285cc",
+      "storefront_urls": [
+        "https://books.apple.com/us/book/id6808072654"
+      ]
+    },
+    {
+      "path": "after-threshold/index.html",
+      "sha": "02f9ce10b40a5dfe1285bdc710c83211b349ab2a",
+      "storefront_urls": [
+        "https://books.apple.com/us/book/id6809232326"
+      ]
+    },
+    {
+      "path": "last-one-to-leave/index.html",
+      "sha": "0a39ebad7e85416c120d8995a0cce038988a01f7",
+      "storefront_urls": []
+    },
+    {
+      "path": "night-has-warmth/index.html",
+      "sha": "12c4cdc7f2c470addb3624fb6a253f2a64029a31",
+      "storefront_urls": []
+    },
+    {
+      "path": "evidence/index.html",
+      "sha": "f9054f94b1426ac618b96ae243287a820c951d35",
+      "storefront_urls": [
+        "https://books.apple.com/us/book/id6809072250"
+      ]
+    },
+    {
+      "path": "book/luzhong-yaqu/index.html",
+      "sha": "c343ed89582b0413fda7120f9a310e87b4551eac",
+      "storefront_urls": []
+    },
+    {
+      "path": "book/tomorrow-protocol/index.html",
+      "sha": "ac76eb0546eeb2d7ce05093046c4d047b6d3efdc",
+      "storefront_urls": []
+    }
+  ],
+  "works": [
+    {
+      "id": "the-last-civilization",
+      "kind": "work",
+      "titles": {
+        "en": "THE LAST CIVILIZATION",
+        "zh": "最后的文明",
+        "fr": "THE LAST CIVILIZATION",
+        "es": "THE LAST CIVILIZATION",
+        "zh-tw": "最後的文明"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "index.html",
+        "book/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6849636415",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/ca/book/the-last-civilization/id6849636415"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:lvxBEgAAQBAJ",
+          "edition_language": "en",
+          "urls": [
+            "https://books.google.com/books/about/THE_LAST_CIVILIZATION.html?id=lvxBEgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": true,
+      "live_verified": false,
+      "evidence_note": "Publication/listing claim and direct storefront URL in candidate source. No new storefront verification.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "index.html",
+          "src": "assets/books/the-last-civilization/cover-en.webp"
+        }
+      ]
+    },
+    {
+      "id": "the-seasons-within",
+      "kind": "work",
+      "titles": {
+        "en": "The Seasons Within",
+        "zh": "心田四季——半生风雨，余岁耕春",
+        "fr": "Les saisons intérieures",
+        "es": "Las estaciones interiores",
+        "zh-tw": "心田四季——半生風雨，餘歲耕春"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "index.html",
+        "book/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6847960026",
+          "edition_language": "zh-Hans",
+          "urls": [
+            "https://books.apple.com/ca/book/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3/id6847960026"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:DOA_EgAAQBAJ",
+          "edition_language": "zh-Hans",
+          "urls": [
+            "https://books.google.com/books/about/%E5%BF%83%E7%94%B0%E5%9B%9B%E5%AD%A3.html?id=DOA_EgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": true,
+      "live_verified": false,
+      "evidence_note": "Publication/listing claim and direct storefront URL in candidate source. No new storefront verification.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "index.html",
+          "src": "assets/books/the-seasons-within/cover-zh.jpg"
+        }
+      ]
+    },
+    {
+      "id": "if-i-had-won-that-night",
+      "kind": "work",
+      "titles": {
+        "en": "IF I HAD WON THAT NIGHT",
+        "zh": "如果那一夜我中了头奖",
+        "fr": "IF I HAD WON THAT NIGHT",
+        "es": "IF I HAD WON THAT NIGHT"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "index.html",
+        "book/index.html",
+        "book/if-i-had-won-that-night.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6843468408",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/ca/book/if-i-had-won-that-night/id6843468408"
+          ],
+          "source_paths": [
+            "book/if-i-had-won-that-night.html",
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:Jlc5EgAAQBAJ",
+          "edition_language": "en",
+          "urls": [
+            "https://books.google.com/books/about/IF_I_HAD_WON_THAT_NIGHT.html?id=Jlc5EgAAQBAJ",
+            "https://play.google.com/store/books/details?id=Jlc5EgAAQBAJ&gl=CA"
+          ],
+          "source_paths": [
+            "book/if-i-had-won-that-night.html",
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": true,
+      "live_verified": false,
+      "evidence_note": "Publication/listing claim and direct storefront URL in candidate source. No new storefront verification.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "index.html",
+          "src": "assets/books/if-i-had-won-that-night/cover-en.webp"
+        },
+        {
+          "source": "book/if-i-had-won-that-night.html",
+          "src": "../assets/books/if-i-had-won-that-night/cover-en.webp"
+        }
+      ]
+    },
+    {
+      "id": "the-rain-between-two-verdicts",
+      "kind": "work",
+      "titles": {
+        "en": "THE RAIN BETWEEN TWO VERDICTS",
+        "zh": "《两次判决之间的雨》",
+        "fr": "La pluie entre deux verdicts",
+        "es": "La lluvia entre dos veredictos"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "index.html",
+        "book/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6842637436",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/ca/book/the-rain-between-two-verdicts/id6842637436"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:Y7A3EgAAQBAJ",
+          "edition_language": "en",
+          "urls": [
+            "https://books.google.com/books/about/THE_RAIN_BETWEEN_TWO_VERDICTS.html?id=Y7A3EgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": true,
+      "live_verified": false,
+      "evidence_note": "Publication/listing claim and direct storefront URL in candidate source. No new storefront verification.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "index.html",
+          "src": "assets/books/the-rain-between-two-verdicts/cover-en.webp"
+        }
+      ]
+    },
+    {
+      "id": "the-days-after-the-jackpot",
+      "kind": "work",
+      "titles": {
+        "en": "THE DAYS AFTER THE JACKPOT",
+        "zh": "六千万之后",
+        "fr": "THE DAYS AFTER THE JACKPOT",
+        "es": "THE DAYS AFTER THE JACKPOT"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "index.html",
+        "book/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "google:arY1EgAAQBAJ",
+          "edition_language": "en",
+          "urls": [
+            "https://play.google.com/store/books/details?id=arY1EgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": true,
+      "live_verified": false,
+      "evidence_note": "Publication/listing claim and direct storefront URL in candidate source. No new storefront verification.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "index.html",
+          "src": "assets/books/the-days-after-the-jackpot/cover-en.webp"
+        }
+      ]
+    },
+    {
+      "id": "the-man-in-the-last-frame",
+      "kind": "work",
+      "titles": {
+        "en": "THE MAN IN THE LAST FRAME",
+        "zh": "THE MAN IN THE LAST FRAME",
+        "fr": "THE MAN IN THE LAST FRAME",
+        "es": "THE MAN IN THE LAST FRAME"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "index.html",
+        "book/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6840823508",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/ca/book/the-man-in-the-last-frame/id6840823508"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:rj41EgAAQBAJ",
+          "edition_language": "en",
+          "urls": [
+            "https://books.google.com/books/about/THE_MAN_IN_THE_LAST_FRAME.html?id=rj41EgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": true,
+      "live_verified": false,
+      "evidence_note": "Publication/listing claim and direct storefront URL in candidate source. No new storefront verification.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "index.html",
+          "src": "assets/books/the-man-in-the-last-frame/cover-en.webp"
+        }
+      ]
+    },
+    {
+      "id": "the-house-that-kept-his-name",
+      "kind": "work",
+      "titles": {
+        "en": "The House That Kept His Name",
+        "zh": "The House That Kept His Name",
+        "fr": "The House That Kept His Name",
+        "es": "The House That Kept His Name"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "index.html",
+        "book/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6833597691",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/ca/book/id6833597691"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:j-YqEgAAQBAJ",
+          "edition_language": "en",
+          "urls": [
+            "https://books.google.com/books/about/The_House_That_Kept_His_Name.html?id=j-YqEgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": true,
+      "live_verified": false,
+      "evidence_note": "Publication/listing claim and direct storefront URL in candidate source. No new storefront verification.",
+      "unresolved_editions": [],
+      "image_references_unverified": []
+    },
+    {
+      "id": "if-i-come-back-dont-believe-me",
+      "kind": "work",
+      "titles": {
+        "en": "If I Come Back, Don’t Believe Me",
+        "zh": "如果我回来，别相信我",
+        "fr": "If I Come Back, Don’t Believe Me",
+        "es": "If I Come Back, Don’t Believe Me"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "index.html",
+        "book/index.html",
+        "book/if-i-come-back-dont-believe-me.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6813309136",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/us/book/id6813309136"
+          ],
+          "source_paths": [
+            "book/if-i-come-back-dont-believe-me.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "apple:6813337658",
+          "edition_language": "zh-Hans",
+          "urls": [
+            "https://books.apple.com/us/book/id6813337658"
+          ],
+          "source_paths": [
+            "book/if-i-come-back-dont-believe-me.html",
+            "index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": true,
+      "live_verified": false,
+      "evidence_note": "Publication/listing claim and direct storefront URL in candidate source. No new storefront verification.",
+      "unresolved_editions": [],
+      "image_references_unverified": []
+    },
+    {
+      "id": "what-we-left-unsaid-that-year",
+      "kind": "work",
+      "titles": {
+        "en": "What We Left Unsaid That Year",
+        "zh": "那年，我们没有说完的话",
+        "fr": "Ce que nous n’avons pas dit cette année-là",
+        "es": "Lo que nos quedó por decir aquel año"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "book/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6838112195",
+          "edition_language": "zh-Hans",
+          "urls": [
+            "https://books.apple.com/us/book/id6838112195"
+          ],
+          "source_paths": [
+            "book/index.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:ZPAxEgAAQBAJ",
+          "edition_language": "zh-Hans",
+          "urls": [
+            "https://books.google.com/books?id=ZPAxEgAAQBAJ",
+            "https://play.google.com/store/books/details?id=ZPAxEgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Simplified Chinese edition has direct Apple and Google links; catalog says Traditional Chinese passed Readmoo review, not verified sale.",
+      "unresolved_editions": [
+        {
+          "edition": "Traditional Chinese / Readmoo",
+          "state": "review_passed_availability_unconfirmed"
+        }
+      ],
+      "image_references_unverified": []
+    },
+    {
+      "id": "the-lost-meridian",
+      "kind": "work_and_series",
+      "titles": {
+        "en": "THE LOST MERIDIAN",
+        "zh": "失落经纬",
+        "fr": "Le Méridien Perdu",
+        "es": "El Meridiano Perdido"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "book/index.html",
+        "book/lost-meridian/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6832426219",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/ca/book/the-lost-meridian/id6832426219"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "book/lost-meridian/index.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:mxsqEgAAQBAJ",
+          "edition_language": "en",
+          "urls": [
+            "https://play.google.com/store/books/details?id=mxsqEgAAQBAJ&gl=CA"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "book/lost-meridian/index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "English 210-chapter standalone is distinct from Chinese five volumes. Catalog reports volumes I–IV available and V passed review; detail says all five passed review. Individual storefront identities unavailable.",
+      "unresolved_editions": [
+        {
+          "edition": "Chinese volumes I–IV",
+          "state": "site_claim_without_storefront",
+          "count": 4
+        },
+        {
+          "edition": "Chinese volume V",
+          "state": "review_passed_availability_unconfirmed",
+          "count": 1
+        }
+      ],
+      "image_references_unverified": [
+        {
+          "source": "book/lost-meridian/index.html",
+          "src": "cover-flagship.jpg?v=20260912-5"
+        }
+      ],
+      "volumes": [
+        {
+          "number": 1,
+          "edition_language": "zh",
+          "store_state": "site_claim_without_storefront"
+        },
+        {
+          "number": 2,
+          "edition_language": "zh",
+          "store_state": "site_claim_without_storefront"
+        },
+        {
+          "number": 3,
+          "edition_language": "zh",
+          "store_state": "site_claim_without_storefront"
+        },
+        {
+          "number": 4,
+          "edition_language": "zh",
+          "store_state": "site_claim_without_storefront"
+        },
+        {
+          "number": 5,
+          "edition_language": "zh",
+          "store_state": "review_passed_availability_unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "the-glass-throne",
+      "kind": "work",
+      "titles": {
+        "en": "THE GLASS THRONE",
+        "zh": "玻璃王座",
+        "fr": "THE GLASS THRONE",
+        "es": "THE GLASS THRONE"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "book/index.html",
+        "book/the-glass-throne.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6821470921",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/ca/book/the-glass-throne/id6821470921"
+          ],
+          "source_paths": [
+            "book/the-glass-throne.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "apple:6822104658",
+          "edition_language": "zh-Hans",
+          "urls": [
+            "https://books.apple.com/us/book/id6822104658"
+          ],
+          "source_paths": [
+            "book/index.html",
+            "book/the-glass-throne.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:JwkmEgAAQBAJ",
+          "edition_language": "en",
+          "urls": [
+            "https://play.google.com/store/books/details/John_Zhang_THE_GLASS_THRONE?id=JwkmEgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/the-glass-throne.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "English original and separate Simplified Chinese adaptation, both described as available; detail has English Apple/Google and Chinese Apple URLs.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "book/the-glass-throne.html",
+          "src": "../assets/books/FF7B40F9-A0DC-4E94-AB8C-C4C1B44792A2.png"
+        }
+      ]
+    },
+    {
+      "id": "the-universe-within-us",
+      "kind": "work",
+      "titles": {
+        "en": "The Universe Within Us",
+        "zh": "人是一个小宇宙",
+        "fr": "The Universe Within Us",
+        "es": "The Universe Within Us"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "book/index.html",
+        "book/the-universe-within-us.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6830441180",
+          "edition_language": "zh",
+          "urls": [
+            "https://books.apple.com/ca/book/%E4%BA%BA%E6%98%AF%E4%B8%80%E4%B8%AA%E5%B0%8F%E5%AE%87%E5%AE%99/id6830441180"
+          ],
+          "source_paths": [
+            "book/the-universe-within-us.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "apple:6830452188",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/ca/book/the-universe-within-us/id6830452188"
+          ],
+          "source_paths": [
+            "book/the-universe-within-us.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:8YwmEgAAQBAJ",
+          "edition_language": "en",
+          "urls": [
+            "https://books.google.com/books/about/THE_UNIVERSE_WITHIN_US.html?id=8YwmEgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/the-universe-within-us.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "google:gmQlEgAAQBAJ",
+          "edition_language": "zh",
+          "urls": [
+            "https://books.google.com/books/about/%E4%BA%BA%E6%98%AF%E4%B8%80%E4%B8%AA%E5%B0%8F%E5%AE%87%E5%AE%99.html?id=gmQlEgAAQBAJ"
+          ],
+          "source_paths": [
+            "book/the-universe-within-us.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "readmoo:210510304000101",
+          "edition_language": "zh",
+          "urls": [
+            "https://readmoo.com/book/210510304000101"
+          ],
+          "source_paths": [
+            "book/the-universe-within-us.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Detail explicitly separates English Apple/Google from Chinese Apple/Google/Readmoo. Catalog aggregate wording must not imply English Readmoo availability.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "book/the-universe-within-us.html",
+          "src": "../assets/books/universe-within-us-en.jpg"
+        },
+        {
+          "source": "book/the-universe-within-us.html",
+          "src": "../assets/books/universe-within-us-zh.jpg"
+        }
+      ]
+    },
+    {
+      "id": "my-name-was-missing-from-the-will",
+      "kind": "work",
+      "titles": {
+        "en": "My Name Was Missing from the Will",
+        "zh": "我的名字不在遗嘱里",
+        "fr": "Mon nom ne figurait pas dans le testament",
+        "es": "Mi nombre no estaba en el testamento"
+      },
+      "state": "site_claim_without_storefront",
+      "source_paths": [
+        "book/index.html",
+        "book/my-name-was-missing-from-the-will.html"
+      ],
+      "offers": [],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Catalog and detail claim Apple Books publication in 51 stores; no direct URL.",
+      "unresolved_editions": [],
+      "image_references_unverified": []
+    },
+    {
+      "id": "at-4-am-the-city-erased-me",
+      "kind": "work",
+      "titles": {
+        "en": "At 4 A.M., the City Erased Me",
+        "zh": "凌晨四点，城市删除了我",
+        "fr": "At 4 A.M., the City Erased Me",
+        "es": "At 4 A.M., the City Erased Me"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "book/index.html",
+        "book/at-4-am-the-city-erased-me.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6813751321",
+          "edition_language": "zh-Hans",
+          "urls": [
+            "https://books.apple.com/us/book/id6813751321"
+          ],
+          "source_paths": [
+            "book/at-4-am-the-city-erased-me.html"
+          ],
+          "availability": "not_live_verified"
+        },
+        {
+          "platform_id": "apple:6813754851",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/us/book/id6813754851"
+          ],
+          "source_paths": [
+            "book/at-4-am-the-city-erased-me.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Separate English and Simplified Chinese Apple listings.",
+      "unresolved_editions": [],
+      "image_references_unverified": []
+    },
+    {
+      "id": "the-lie-closest-to-you",
+      "kind": "work",
+      "titles": {
+        "en": "The Lie Closest to You",
+        "zh": "离你最近的谎言",
+        "fr": "The Lie Closest to You",
+        "es": "The Lie Closest to You"
+      },
+      "state": "site_claim_without_storefront",
+      "source_paths": [
+        "book/index.html",
+        "book/the-lie-closest-to-you.html"
+      ],
+      "offers": [],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Detail claims English Apple publication and historical verification dated 2026-09-14; direct link missing.",
+      "unresolved_editions": [],
+      "image_references_unverified": []
+    },
+    {
+      "id": "wind-beyond-walls",
+      "kind": "work",
+      "titles": {
+        "en": "The Wind Beyond the Walls",
+        "zh": "庐外有风",
+        "fr": "Le Vent au-delà des murs",
+        "es": "El viento más allá de los muros"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "book/index.html",
+        "book/wind-beyond-walls.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6808072654",
+          "edition_language": "en",
+          "urls": [
+            "https://books.apple.com/us/book/id6808072654"
+          ],
+          "source_paths": [
+            "book/wind-beyond-walls.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "English Apple Books edition, four-language web serial is not four published editions.",
+      "unresolved_editions": [],
+      "image_references_unverified": []
+    },
+    {
+      "id": "after-the-threshold",
+      "kind": "work",
+      "titles": {
+        "en": "After the Threshold",
+        "zh": "临界之后",
+        "fr": "Après le seuil",
+        "es": "Después del umbral"
+      },
+      "state": "site_claim_with_storefront",
+      "source_paths": [
+        "book/index.html",
+        "after-threshold/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6809232326",
+          "edition_language": null,
+          "urls": [
+            "https://books.apple.com/us/book/id6809232326"
+          ],
+          "source_paths": [
+            "after-threshold/index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Detail claims Apple Books publication and contains store link; edition language not independently established.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "after-threshold/index.html",
+          "src": "/after-threshold/att-cover-web-v3.webp?v=20260907-2"
+        }
+      ]
+    },
+    {
+      "id": "the-last-one-to-leave",
+      "kind": "work",
+      "titles": {
+        "en": "The Last One to Leave",
+        "zh": "最后一个下班的人",
+        "fr": "The Last One to Leave",
+        "es": "The Last One to Leave"
+      },
+      "state": "completed_publication_unconfirmed",
+      "source_paths": [
+        "book/index.html",
+        "last-one-to-leave/index.html"
+      ],
+      "offers": [],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Complete Chinese original, developing multilingual web presentation; no store evidence.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "last-one-to-leave/index.html",
+          "src": "/last-one-to-leave/covers/cover-en.webp"
+        }
+      ]
+    },
+    {
+      "id": "warmth-in-the-night",
+      "kind": "series",
+      "titles": {
+        "en": "Warmth in the Night",
+        "zh": "夜色有温度",
+        "fr": "La chaleur de la nuit",
+        "es": "Calor en la noche"
+      },
+      "state": "completed_publication_unconfirmed",
+      "source_paths": [
+        "book/index.html",
+        "night-has-warmth/index.html"
+      ],
+      "offers": [],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Five-volume Chinese and English manuscripts complete; French and Spanish opening previews only. Store status unconfirmed.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "night-has-warmth/index.html",
+          "src": "/night-has-warmth/cover-v2.webp"
+        }
+      ],
+      "volumes": [
+        {
+          "number": 1,
+          "manuscript_languages": [
+            "en",
+            "zh"
+          ],
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 2,
+          "manuscript_languages": [
+            "en",
+            "zh"
+          ],
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 3,
+          "manuscript_languages": [
+            "en",
+            "zh"
+          ],
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 4,
+          "manuscript_languages": [
+            "en",
+            "zh"
+          ],
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 5,
+          "manuscript_languages": [
+            "en",
+            "zh"
+          ],
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "all-the-evidence-was-there",
+      "kind": "work",
+      "titles": {
+        "en": "All the Evidence Was There",
+        "zh": "错序：所有证据都在",
+        "fr": "Toutes les preuves étaient là",
+        "es": "Todas las pruebas estaban allí"
+      },
+      "state": "storefront_link_only",
+      "source_paths": [
+        "book/index.html",
+        "evidence/index.html"
+      ],
+      "offers": [
+        {
+          "platform_id": "apple:6809072250",
+          "edition_language": null,
+          "urls": [
+            "https://books.apple.com/us/book/id6809072250"
+          ],
+          "source_paths": [
+            "evidence/index.html"
+          ],
+          "availability": "not_live_verified"
+        }
+      ],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Apple Books link on detail page, but no explicit publication-state claim in the scoped catalog row or detail body.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "evidence/index.html",
+          "src": "/evidence/cover-apple.jpg?v=20260907-2"
+        }
+      ]
+    },
+    {
+      "id": "within-the-hut-quiet-elegance",
+      "kind": "work",
+      "titles": {
+        "en": "Within the Hut: Quiet Elegance",
+        "zh": "庐中雅趣",
+        "fr": "Dans la demeure : élégance tranquille",
+        "es": "En la morada: elegancia serena"
+      },
+      "state": "explicitly_unpublished",
+      "source_paths": [
+        "book/index.html",
+        "book/luzhong-yaqu/index.html"
+      ],
+      "offers": [],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Detail explicitly states completed manuscript, not yet published; four-language web preview.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "book/luzhong-yaqu/index.html",
+          "src": "cover-en.svg"
+        }
+      ]
+    },
+    {
+      "id": "the-tomorrow-protocol",
+      "kind": "series",
+      "titles": {
+        "en": "The Tomorrow Protocol",
+        "zh": "明日协议",
+        "fr": "Le Protocole de demain",
+        "es": "El Protocolo del Mañana"
+      },
+      "state": "conflicting_publication_evidence",
+      "source_paths": [
+        "book/index.html",
+        "book/tomorrow-protocol/index.html"
+      ],
+      "offers": [],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Catalog says published on Apple Books, 14-volume series; detail confirms completion only and separates store publication. No individual store links. Do not assert publication or nonpublication.",
+      "unresolved_editions": [],
+      "image_references_unverified": [
+        {
+          "source": "book/tomorrow-protocol/index.html",
+          "src": "cover-en.svg"
+        }
+      ],
+      "volumes": [
+        {
+          "number": 1,
+          "titles": {
+            "en": "The Last Notification",
+            "zh": "最后一则通知",
+            "fr": "La dernière notification",
+            "es": "La última notificación"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 2,
+          "titles": {
+            "en": "The Permission Engine",
+            "zh": "许可引擎",
+            "fr": "Le moteur de permission",
+            "es": "El motor del permiso"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 3,
+          "titles": {
+            "en": "The Quiet Consensus",
+            "zh": "静默共识",
+            "fr": "Le consensus silencieux",
+            "es": "El consenso silencioso"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 4,
+          "titles": {
+            "en": "The Curated World",
+            "zh": "被筛选的世界",
+            "fr": "Le monde filtré",
+            "es": "El mundo filtrado"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 5,
+          "titles": {
+            "en": "The Unasked Question",
+            "zh": "未曾问出的问题",
+            "fr": "La question non posée",
+            "es": "La pregunta no formulada"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 6,
+          "titles": {
+            "en": "The Common Story",
+            "zh": "共同叙事",
+            "fr": "L’histoire commune",
+            "es": "La historia común"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 7,
+          "titles": {
+            "en": "Whoever Acts First",
+            "zh": "谁先行动",
+            "fr": "Celui qui agit le premier",
+            "es": "Quien actúe primero"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 8,
+          "titles": {
+            "en": "The Binding Promise",
+            "zh": "有约束力的承诺",
+            "fr": "La promesse contraignante",
+            "es": "La promesa vinculante"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 9,
+          "titles": {
+            "en": "What We Owe",
+            "zh": "我们所欠的",
+            "fr": "Ce que nous devons",
+            "es": "Lo que debemos"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 10,
+          "titles": {
+            "en": "Who Deserves What",
+            "zh": "谁应得什么",
+            "fr": "Qui mérite quoi",
+            "es": "Quién merece qué"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 11,
+          "titles": {
+            "en": "What Counts as Better",
+            "zh": "什么才算更好",
+            "fr": "Ce qui compte comme meilleur",
+            "es": "Qué cuenta como mejor"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 12,
+          "titles": {
+            "en": "What Are We For",
+            "zh": "我们为何存在",
+            "fr": "À quoi servons-nous ?",
+            "es": "¿Para qué estamos?"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 13,
+          "titles": {
+            "en": "Who Are We Now",
+            "zh": "如今我们是谁",
+            "fr": "Qui sommes-nous maintenant ?",
+            "es": "¿Quiénes somos ahora?"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        },
+        {
+          "number": 14,
+          "titles": {
+            "en": "Who Speaks for Us",
+            "zh": "谁替我们发言",
+            "fr": "Qui parle pour nous ?",
+            "es": "¿Quién habla por nosotros?"
+          },
+          "manuscript_state": "series_claim_complete",
+          "store_state": "unconfirmed"
+        }
+      ]
+    },
+    {
+      "id": "a-report-without-lies",
+      "kind": "work",
+      "titles": {
+        "en": "A Report Without Lies",
+        "zh": "没有谎言的报告",
+        "fr": "Un rapport sans mensonges",
+        "es": "Un informe sin mentiras"
+      },
+      "state": "site_claim_without_storefront",
+      "source_paths": [
+        "book/index.html"
+      ],
+      "offers": [],
+      "homepage_card": false,
+      "live_verified": false,
+      "evidence_note": "Catalog claims Chinese Apple listing across 51 stores, Google Play status pending; no Apple direct URL.",
+      "unresolved_editions": [],
+      "image_references_unverified": []
+    }
+  ],
+  "open_issues": [
+    {
+      "work": "the-tomorrow-protocol",
+      "issue": "Publication claim unsupported by detail-page storefront evidence; require volume-level documentation."
+    },
+    {
+      "work": "the-lost-meridian",
+      "issue": "Need direct links and availability per Chinese volume, especially volume V."
+    },
+    {
+      "work": "what-we-left-unsaid-that-year",
+      "issue": "Readmoo review does not establish sale; need direct link/status."
+    },
+    {
+      "work": "the-universe-within-us",
+      "issue": "Catalog aggregate wording may suggest English Readmoo; detail says Chinese only."
+    },
+    {
+      "work": "a-report-without-lies",
+      "issue": "Apple direct link absent; Google status unconfirmed."
+    },
+    {
+      "work": "my-name-was-missing-from-the-will",
+      "issue": "Apple direct link absent."
+    },
+    {
+      "work": "the-lie-closest-to-you",
+      "issue": "Apple direct link absent."
+    },
+    {
+      "work": "all-the-evidence-was-there",
+      "issue": "Store link exists but current publication status not established."
+    },
+    {
+      "work": "the-ninth-trace",
+      "issue": "Scoped site shows Book I and II only; reconcile any other volumes with author evidence before listing."
+    }
+  ],
+  "series_relationships": [
+    {
+      "series": "THE NINTH TRACE",
+      "known_work_ids": [
+        "the-man-in-the-last-frame",
+        "the-rain-between-two-verdicts"
+      ],
+      "coverage": "scoped_site_only"
+    }
+  ]
+}
