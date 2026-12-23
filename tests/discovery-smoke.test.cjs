@@ -30,8 +30,11 @@ const directory = html.match(/<section class="runlu-home-directory"[\s\S]*?(?=  
 assert.ok(directory, 'public directory before quick paths');
 assert.equal((directory.match(/class="home-directory-group"/g)||[]).length, 6);
 const expectedDirectory = ["read.html","book/","notes.html","short-fiction.html","poetry.html","workplace-literature.html","knowledge/","frontiers.html","everyday-research/","guanshi.html","health.html","wellness.html","chronicle.html","our-canadian-years.html","music/","play/","build.html","#studio","digital.html","lab.html","goods.html","forum.html","about-runlu.html","timeline.html","#current","#contact"];
-const directoryLinks = [...directory.matchAll(/<li><a href="([^"]+)"([^>]*)>/g)];
+const directoryLinks = [...directory.matchAll(/<li><a\b[^>]*?\bhref="([^"]+)"([^>]*)>/g)];
 assert.deepEqual(directoryLinks.map(m=>m[1]),expectedDirectory);
+const priorityLinks = [...directory.matchAll(/<li><a\s+class="home-directory-priority"\s+href="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(priorityLinks,['book/','digital.html']);
+assert.equal((directory.match(/home-directory-priority/g)||[]).length,2);
 for(const [,href,attrs] of directoryLinks){
   if(href.startsWith('#')) assert.ok(html.includes('id="'+href.slice(1)+'"'),href);
   else assert.ok(fs.existsSync(path.join(root,href)),href);
@@ -41,7 +44,7 @@ for(const [,attrs] of directory.matchAll(/<h3([^>]*)>/g)){
   for(const lang of ['en','zh','fr','es']) assert.match(attrs,new RegExp('data-'+lang+'="[^"]+"'));
 }
 assert.doesNotMatch(directory,/control\/|pulse\.runlu\.ca|warehouse-v8\/|<script|<iframe/);
-assert.match(html,/runlu-home-directory\.css\?v=20261222-rde001b/);
+assert.match(html,/runlu-home-directory\.css\?v=20261222-rde003c/);
 const directoryCss=read('runlu-home-directory.css');
 assert.match(directoryCss,/:focus-visible/);
 assert.match(directoryCss,/max-width:760px/);
