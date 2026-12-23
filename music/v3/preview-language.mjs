@@ -2,6 +2,18 @@
 export const languages=Object.freeze(['en','zh','zh-Hant','fr','es']);
 export const preferenceKey='runlu_music_v3_traditional';
 const rows={
+ play:['Play','播放','播放','Lire','Reproducir'],
+ pause:['Pause','暂停','暫停','Pause','Pausa'],
+ previous:['Previous song','上一曲','上一曲','Titre précédent','Canción anterior'],
+ next:['Next song','下一曲','下一曲','Titre suivant','Canción siguiente'],
+ seek:['Playback position','播放进度','播放進度','Position de lecture','Posición de reproducción'],
+ order:['Play in order','顺序播放','順序播放','Dans l’ordre','En orden'],
+ loopAll:['Repeat all','列表循环','清單循環','Répéter tout','Repetir todo'],
+ loopOne:['Repeat song','单曲循环','單曲循環','Répéter le titre','Repetir canción'],
+ shuffle:['Shuffle','随机播放','隨機播放','Aléatoire','Aleatorio'],
+ immersive:['Immersive','沉浸','沉浸','Immersion','Inmersión'],
+ exitImmersive:['Exit immersive','退出沉浸','退出沉浸','Quitter l’immersion','Salir de inmersión'],
+ noTrack:['Choose a song','选择一首歌曲','選擇一首歌曲','Choisir un titre','Elige una canción'],
  libraryLoading:['Opening local library…','正在打开本地曲库…','正在開啟本機曲庫…','Ouverture de la bibliothèque…','Abriendo la biblioteca…'],
  libraryCount:['{n} saved songs','已保存 {n} 首歌曲','已儲存 {n} 首歌曲','{n} titres enregistrés','{n} canciones guardadas'],
  libraryFailed:['Local saving unavailable; playback still works','本地保存不可用，仍可播放','本機儲存不可用，仍可播放','Enregistrement local indisponible ; lecture possible','Guardado local no disponible; puedes reproducir'],

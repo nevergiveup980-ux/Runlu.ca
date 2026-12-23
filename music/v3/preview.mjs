@@ -6,7 +6,7 @@ import {attachMovie} from './movie-playback.mjs';
 import {openTrackLibrary,validTrack,saveTrack,listTracks,removeTrack} from './local-track-library.mjs';
 import {createPreviewLanguage,errorKey,translate} from './preview-language.mjs';
 const $=id=>document.getElementById(id),audio=$('audio'),video=$('video');
-let url=null,disposeMovie=null,lines=[],marks=[],timeline=[],reader=()=>[0,0,0],active=null;
+let currentTrackName='',url=null,disposeMovie=null,lines=[],marks=[],timeline=[],reader=()=>[0,0,0],active=null;
 for(const mode of visualModes){const o=document.createElement('option');o.value=mode;o.textContent=mode;$('scene').append(o);}
 const locale=createPreviewLanguage();
 const status=(key,params)=>locale.setStatus(key,params);
@@ -19,7 +19,46 @@ catch(e){fail(e,'visualError');}
 $('scene').onchange=()=>{try{controller?.setMode($('scene').value);}catch(e){fail(e,'visualError');}};
 // Keep playback usable even when IndexedDB is disabled or full.
 let db=null,tracks=[],selected=null,busy=false,libraryKey='libraryLoading';
-const trackSelect=$('tracks'),removeButton=$('remove-track');
+const trackSelect=$('tracks'),removeButton=$('remove-track'),playButton=$('play-toggle'),seek=$('seek');
+const mode=$('play-mode');
+function formatTime(time){if(!Number.isFinite(time)||time<0)return '0:00';const n=Math.floor(time);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
+function renderTransport(){
+ const t=key=>translate(locale.language,key);
+ const loaded=!!url,playing=loaded&&!audio.paused&&!audio.ended;
+ $('song-title').textContent=currentTrackName?currentTrackName.replace(/\.mp3$/i,''):t('noTrack');
+ playButton.disabled=!loaded;playButton.textContent=playing?'❚❚':'▶';
+ playButton.setAttribute('aria-label',t(playing?'pause':'play'));
+ for(const id of ['previous','next']){$(id).disabled=busy||tracks.length<2;$(id).setAttribute('aria-label',t(id));}
+ seek.disabled=!loaded||!Number.isFinite(audio.duration)||audio.duration<=0;
+ seek.value=seek.disabled?0:Math.round(audio.currentTime/audio.duration*1000);
+ seek.setAttribute('aria-label',t('seek'));seek.setAttribute('aria-valuetext',formatTime(audio.currentTime)+' / '+formatTime(audio.duration));
+ $('elapsed').textContent=formatTime(audio.currentTime);$('duration').textContent=formatTime(audio.duration);
+ for(const option of mode.options)option.textContent=t(option.value);
+ const immersive=document.body.classList.contains('immersive');
+ $('immersive').textContent=t(immersive?'exitImmersive':'immersive');
+ $('immersive').setAttribute('aria-pressed',String(immersive));
+}
+function playAudio(){if(url)audio.play().catch(()=>playback('audioError'));}
+playButton.onclick=()=>{if(audio.paused||audio.ended)playAudio();else audio.pause();};
+seek.oninput=()=>{if(!seek.disabled)audio.currentTime=Number(seek.value)/1000*audio.duration;};
+function moveTrack(direction,automatic=false){
+ if(busy||!tracks.length)return;
+ const index=tracks.findIndex(t=>t.id===selected),type=mode.value;
+ if(automatic&&type==='loopOne'){if(url){audio.currentTime=0;playAudio();}return;}
+ if(automatic&&index<0)return;
+ let target=index+direction;
+ if(type==='shuffle'&&tracks.length>1){const choices=tracks.map((_,i)=>i).filter(i=>i!==index);target=choices[Math.floor(Math.random()*choices.length)];}
+ else if(automatic&&type==='order'&&target>=tracks.length)return;
+ else target=(target+tracks.length)%tracks.length;
+ chooseTrack(tracks[target].id);playAudio();
+}
+$('previous').onclick=()=>moveTrack(-1);
+$('next').onclick=()=>moveTrack(1);
+$('immersive').onclick=()=>{document.body.classList.toggle('immersive');renderTransport();};
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('immersive')){document.body.classList.remove('immersive');renderTransport();}});
+for(const event of ['loadedmetadata','durationchange','timeupdate','seeked','play','pause','ended','emptied'])audio.addEventListener(event,renderTransport);
+audio.addEventListener('ended',()=>queueMicrotask(()=>moveTrack(1,true)));
+
 function renderLibrary(){
  const t=(key,params)=>translate(locale.language,key,params);
  const placeholder=new Option(t('libraryChoose'), '');
@@ -28,19 +67,22 @@ function renderLibrary(){
  trackSelect.disabled=busy||!tracks.length;
  removeButton.disabled=busy||selected===null||!db;
  $('track-status').textContent=t(libraryKey,{n:tracks.length});
+ renderTransport();
 }
-function loadAudio(blob){
+function loadAudio(blob,name){
+ currentTrackName=name;
  active=audio;audio.pause();video.pause();if(url)URL.revokeObjectURL(url);
  url=URL.createObjectURL(blob);audio.src=url;lines=[];marks=[];timeline=[];
- $('lyrics').value='';$('cue').textContent='';playback('audioLoaded');
+ $('lyrics').value='';$('cue').textContent='';playback('audioLoaded');renderTransport();
 }
 function chooseTrack(id){
  const track=tracks.find(t=>t.id===id);
  if(!track)return;
- selected=id;loadAudio(track.blob);renderLibrary();
+ selected=id;loadAudio(track.blob,track.name);renderLibrary();
 }
 window.addEventListener('runlu:v3-language-applied',renderLibrary);
 renderLibrary();
+document.body.classList.remove('no-custom');
 const opened=openTrackLibrary().then(async value=>{
  db=value;tracks=await listTracks(db);libraryKey='libraryCount';
  if(!busy&&tracks.length)chooseTrack(tracks.at(-1).id);
@@ -48,7 +90,7 @@ const opened=openTrackLibrary().then(async value=>{
 $('file').onchange=async()=>{
  const f=$('file').files[0];if(!f)return;
  if(!validTrack(f)){status('mp3');return;}
- busy=true;selected=null;loadAudio(f);libraryKey='librarySaving';renderLibrary();
+ busy=true;selected=null;loadAudio(f,f.name);libraryKey='librarySaving';renderLibrary();
  $('file').disabled=true;
  try{
   await opened;if(!db)throw Error('Storage unavailable');
@@ -62,7 +104,7 @@ removeButton.onclick=async()=>{
  busy=true;const id=selected;$('file').disabled=true;renderLibrary();
  try{
   await removeTrack(db,id);tracks=await listTracks(db);selected=null;
-  audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null;
+  audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null;currentTrackName='';
   lines=[];marks=[];timeline=[];$('lyrics').value='';$('cue').textContent='';playback('noMedia');libraryKey='libraryCount';
  }catch{libraryKey='libraryFailed';}
  finally{busy=false;$('file').disabled=false;renderLibrary();}

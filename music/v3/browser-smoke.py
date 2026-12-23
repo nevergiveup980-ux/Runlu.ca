@@ -39,6 +39,7 @@ with TemporaryDirectory() as directory:
                 page.on('request',lambda req:remote.append(req.url) if req.url.startswith(('http:','https:')) and not req.url.startswith('http://127.0.0.1:') else None)
                 page.goto(url)
                 page.locator('#scene').select_option('winter')
+                page.locator('#lyric-tools summary').click()
                 page.locator('#lyrics').fill('hello\nworld')
                 page.locator('#prepare').click()
                 assert page.locator('#status').inner_text()=='2 lines ready'
@@ -65,8 +66,19 @@ with TemporaryDirectory() as directory:
                 page.locator('#file').set_input_files(str(tone))
                 page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
                 page.wait_for_function("document.querySelector('#track-status').textContent==='1 titres enregistrés'")
-                page.evaluate("document.querySelector('audio').play()")
+                page.locator('#play-toggle').click()
                 page.wait_for_function("document.querySelector('audio').currentTime > 0.3")
+                assert page.locator('#song-title').inner_text()=='synthetic-tone'
+                assert page.locator('#play-toggle').get_attribute('aria-label')=='Pause'
+                page.locator('#immersive').click()
+                assert page.locator('body').evaluate("(b)=>b.classList.contains('immersive')")
+                page.keyboard.press('Escape')
+                assert not page.locator('body').evaluate("(b)=>b.classList.contains('immersive')")
+                page.locator('#play-toggle').click()
+                assert page.evaluate("document.querySelector('audio').paused")
+                page.locator('#seek').evaluate("(r)=>{r.value=200;r.dispatchEvent(new Event('input'));}")
+                page.wait_for_function("document.querySelector('audio').currentTime>1")
+                page.locator('#play-toggle').click()
                 before=page.evaluate("({t:document.querySelector('audio').currentTime,src:document.querySelector('audio').src})")
                 page.locator('#scene').select_option('winter')
                 page.locator('#traditional').click()
@@ -82,6 +94,7 @@ with TemporaryDirectory() as directory:
                     page.locator('#scene').select_option(mode)
                     assert page.locator('#scene').input_value()==mode
                 # Mark two lyric lines while playing; estimated timeline must display on seek.
+                page.locator('#lyric-tools summary').click()
                 page.locator('#lyrics').fill('hello\nworld')
                 page.locator('#prepare').click()
                 page.locator('#mark').click()
@@ -92,6 +105,7 @@ with TemporaryDirectory() as directory:
                 page.wait_for_function("document.querySelector('#cue').textContent==='world'")
                 page.wait_for_function("parseFloat(document.querySelector('#cue span').style.getPropertyValue('--progress'))>0")
                 assert page.locator('#cue span').count()==1
+                page.locator('#movie-tools summary').click()
                 page.locator('#movie').set_input_files(str(movie))
                 page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
                 page.evaluate("document.querySelector('video').play()")
@@ -112,7 +126,17 @@ with TemporaryDirectory() as directory:
                 page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
                 assert page.evaluate("document.querySelector('audio').paused")
                 page.locator('#tracks').select_option(label='synthetic-tone.mp3')
-                page.evaluate("document.querySelector('audio').play()")
+                page.locator('#next').click()
+                page.wait_for_function("document.querySelector('#song-title').textContent==='second'")
+                page.wait_for_function("document.querySelector('audio').currentTime>0.1")
+                page.locator('#previous').click()
+                page.wait_for_function("document.querySelector('#song-title').textContent==='synthetic-tone'")
+                page.wait_for_function("document.querySelector('audio').currentTime>0.1")
+                page.locator('#play-toggle').click()
+                page.locator('#play-mode').select_option('loopOne')
+                assert page.locator('#play-mode').input_value()=='loopOne'
+                page.locator('#play-mode').select_option('order')
+                page.locator('#play-toggle').click()
                 page.wait_for_function("document.querySelector('audio').currentTime>0.3")
                 page.once('dialog',lambda d:d.dismiss())
                 page.locator('#remove-track').click()
@@ -126,6 +150,6 @@ with TemporaryDirectory() as directory:
                 assert not errors,errors
                 assert not remote,remote
                 context.close()
-                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, original-audio MP4, reopened library, deletion, layout, no external requests',flush=True)
+                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, original-audio MP4, reopened library, deletion, custom transport, immersion, previous/next, layout, no external requests',flush=True)
         browser.close()
     server.shutdown()
