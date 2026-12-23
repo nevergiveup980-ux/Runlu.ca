@@ -114,17 +114,36 @@ with TemporaryDirectory() as directory:
                 page.evaluate("document.querySelector('video').play()")
                 page.wait_for_function("document.querySelector('video').currentTime>0.2")
                 assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('video').muted")
-                # Actual QuickTime container, not a renamed MP4. Reject an unrelated file without losing the loaded film.
-                page.locator('#movie').set_input_files({'name':'portrait-preview.mov','mimeType':'video/quicktime','buffer':quicktime.read_bytes()})
-                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)&&document.querySelector('#movie-status').textContent==='電影已就緒 · 點擊播放'")
-                assert page.locator('#movie-name').inner_text()=='portrait-preview.mov'
-                page.evaluate("document.querySelector('video').play()")
+                # Batch import genuine MOV plus MP4, with an invalid file. Current movie keeps playing.
+                assert page.locator('#movie').get_attribute('multiple') is not None
+                old_movie=page.locator('video').evaluate('(v)=>v.src')
+                page.locator('#movie').set_input_files([
+                    {'name':'portrait-preview.mov','mimeType':'video/quicktime','buffer':quicktime.read_bytes()},
+                    {'name':'second-film.mp4','mimeType':'video/mp4','buffer':movie.read_bytes()},
+                    {'name':'bad.txt','mimeType':'text/plain','buffer':b'invalid movie file'}])
+                assert page.locator('#movie-list option').count()==4
+                assert page.locator('#movie-import').inner_text()=='已匯入 2 部 · 略過 1 部 · 清單共 3 部'
+                assert page.locator('video').evaluate('(v)=>v.src')==old_movie
+                assert page.evaluate("!document.querySelector('video').paused")
+                page.locator('#movie-next').click()
+                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)&&document.querySelector('#movie-name').textContent==='portrait-preview.mov'")
                 page.wait_for_function("document.querySelector('video').currentTime>0.2")
                 assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('video').muted")
+                page.locator('#movie-list').select_option(label='second-film.mp4')
+                page.wait_for_function("document.querySelector('video').currentTime>0.2")
+                assert page.locator('#movie-name').inner_text()=='second-film.mp4'
+                assert page.locator('#movie-next').is_disabled()
+                page.locator('#movie-prev').click()
+                page.wait_for_function("document.querySelector('video').currentTime>0.2")
+                assert page.locator('#movie-name').inner_text()=='portrait-preview.mov'
                 old_movie=page.locator('video').evaluate('(v)=>v.src')
                 page.locator('#movie').set_input_files({'name':'bad.txt','mimeType':'text/plain','buffer':b'invalid movie file'})
                 assert page.locator('video').evaluate('(v)=>v.src')==old_movie
                 assert page.locator('#movie-status').inner_text()=='請選擇不超過 512 MiB 的 MP4 或 MOV'
+                page.locator('#movie-remove').click()
+                assert page.locator('#movie-list option').count()==3
+                assert page.locator('#movie-name').inner_text()=='second-film.mp4'
+                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 # A second import persists separately; close the page and reopen the same origin.
                 assert page.locator('#file').get_attribute('multiple') is not None
@@ -149,6 +168,8 @@ with TemporaryDirectory() as directory:
                 page.close()
                 page=reopened
                 page.goto(url)
+                assert page.locator('#movie-list option').count()==1
+                assert page.locator('#video').is_hidden()
                 page.wait_for_function("document.querySelector('#tracks').options.length===4")
                 page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
                 assert page.evaluate("document.querySelector('audio').paused")
@@ -178,7 +199,7 @@ with TemporaryDirectory() as directory:
                 assert not errors,errors
                 assert not remote,remote
                 context.close()
-                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, original-audio MP4 and QuickTime MOV, reopened library, deletion, custom transport, batch import with invalid file, active playback retained, immersion, previous/next, layout, no external requests',flush=True)
+                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, batch original-audio MP4 and QuickTime MOV, movie queue switching/removal, reopened library, deletion, custom transport, batch import with invalid file, active playback retained, immersion, previous/next, layout, no external requests',flush=True)
         # Inject the actual failure mode: IndexedDB inaccessible in an otherwise live page.
         for cache_available in (True,False):
             context=browser.new_context(viewport={'width':390,'height':844})
