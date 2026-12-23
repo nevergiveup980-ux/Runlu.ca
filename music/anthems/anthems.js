@@ -26,7 +26,18 @@
     }catch{}}
   }
   apply(read());
-  select.addEventListener("change",()=>apply(select.value,true));
+  // Keep the common website controller and key for the four standard locales.
+  // Traditional Chinese is an anthem-only presentation overlay on the shared zh locale.
+  // Handle this select in capture phase so the common handler never normalizes zh-Hant to en.
+  select.addEventListener("change",event=>{
+    const requested=select.value;
+    event.stopImmediatePropagation();
+    try{window.RUNLULanguage?.set(requested==="zh-Hant"?"zh":requested);}catch{}
+    apply(requested,true);
+  },true);
+  // The common script binds and applies its four locales on DOMContentLoaded first.
+  // Restore the local Traditional Chinese preference only after that initialization.
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>apply(read()),{once:true});
   window.addEventListener("pageshow",()=>apply(read()));
   const local=location.protocol==="file:"||document.body.dataset.privateReview==="true"&&["localhost","127.0.0.1"].includes(location.hostname);
   const owned=new Map();

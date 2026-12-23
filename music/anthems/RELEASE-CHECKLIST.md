@@ -22,7 +22,7 @@ approved release. Never place a private archive URL or signed URL in public code
 Save index.html, anthems.css, release.js and anthems.js alongside one another
 and open the HTML from local files; the local picker never uploads selected
 files. Select the verified original MP4, audio derivative, and frame-based
-poster from the private media package. Language preference uses the existing
+poster from the private media package. Language preference uses the existing shared RUNLU language script, standard selector and
 RUNLU shared key; Traditional Chinese is scoped to the ant­hems page, without
 introducing an incompatible global language code. A downloadable standalone
 preview can inline these source files. The public candidate has no selectors,
