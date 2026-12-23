@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1423">
+  <meta name="robots" content="noindex, nofollow">
+  <title>RUNLU ANTHEMS · Release candidate</title>
+  <link rel="stylesheet" href="anthems.css">
+</head>
+<body data-anthem-page>
+  <header class="anthem-header">
+    <a href="../../index.html" class="brand" data-en="RUNLU home" data-zh="RUNLU 首页" data-zh-hant="RUNLU 首頁" data-fr="Accueil RUNLU" data-es="Inicio RUNLU">RUNLU home</a>
+    <div class="language">
+      <label for="language" data-en="Language" data-zh="语言" data-zh-hant="語言" data-fr="Langue" data-es="Idioma">Language</label>
+      <select id="language">
+        <option value="en" lang="en">English</option>
+        <option value="zh" lang="zh-CN">简体中文</option>
+        <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="es" lang="es">Español</option>
+      </select>
+    </div>
+  </header>
+  <main>
+    <nav class="breadcrumbs">
+      <a href="../" data-en="← Music Studio" data-zh="← 音乐工作室" data-zh-hant="← 音樂工作室" data-fr="← Studio musical" data-es="← Estudio musical">← Music Studio</a>
+      <a href="../../about-runlu.html" data-en="About RUNLU" data-zh="关于润庐" data-zh-hant="關於潤廬" data-fr="À propos de RUNLU" data-es="Acerca de RUNLU">About RUNLU</a>
+    </nav>
+    <section class="anthem-hero">
+      <p class="eyebrow" data-en="ORIGINAL MUSIC · CINEMA" data-zh="原创音乐 · 电影" data-zh-hant="原創音樂 · 電影" data-fr="MUSIQUE ORIGINALE · CINÉMA" data-es="MÚSICA ORIGINAL · CINE">ORIGINAL MUSIC · CINEMA</p>
+      <h1>RUNLU ANTHEMS</h1>
+      <p class="lead" data-en="A place to grow from within." data-zh="让生命，从内而生。" data-zh-hant="讓生命，從內而生。" data-fr="Un lieu pour grandir de l’intérieur." data-es="Un lugar para crecer desde dentro.">A place to grow from within.</p>
+      <p data-en="Original music in two languages, brought together through cinema." data-zh="两种语言的原创音乐，以电影相聚。" data-zh-hant="兩種語言的原創音樂，以電影相聚。" data-fr="Des compositions originales en deux langues, réunies par le cinéma." data-es="Música original en dos idiomas, reunida a través del cine.">Original music in two languages, brought together through cinema.</p>
+    </section>
+    <p class="status" id="release-pending" role="status" data-en="Publication is pending final approval. Public playback is not available." data-zh="尚待最终发布批准，暂未开放公开播放。" data-zh-hant="尚待最終發布批准，暫未開放公開播放。" data-fr="Publication en attente de validation finale. Lecture publique indisponible." data-es="Publicación pendiente de aprobación final. Reproducción pública no disponible.">Publication is pending final approval. Public playback is not available.</p>
+    <p class="status" id="private-notice" hidden data-en="Private review · Selected local files stay on this device and are not uploaded. Fullscreen is available through the video controls." data-zh="私有验收 · 所选本地文件仅在本机播放，不会上传。可通过视频控件全屏播放。" data-zh-hant="私有驗收 · 所選本地檔案僅在本機播放，不會上傳。可透過影片控制項全螢幕播放。" data-fr="Évaluation privée · Les fichiers locaux sélectionnés restent sur cet appareil et ne sont pas transférés. Le plein écran est accessible dans les commandes vidéo." data-es="Revisión privada · Los archivos locales seleccionados permanecen en este dispositivo y no se suben. La pantalla completa está disponible en los controles de vídeo.">Private review · Selected local files stay on this device and are not uploaded. Fullscreen is available through the video controls.</p>
+    <section class="anthem-grid" aria-label="Music collection">
+      <!-- The language of the recording is independent of the interface language. -->
+      <article class="anthem-card" data-edition="en">
+        <h2 data-en="English recording" data-zh="英语版本" data-zh-hant="英語版本" data-fr="Version anglaise" data-es="Versión en inglés">English recording</h2>
+        <div class="cinema">
+          <video controls playsinline preload="none" hidden data-media="video"></video>
+          <p class="media-placeholder" data-en="Video awaiting release" data-zh="影片等待发布" data-zh-hant="影片等待發布" data-fr="Film en attente de publication" data-es="Película pendiente de publicación">Video awaiting release</p>
+        </div>
+        <audio controls preload="none" hidden data-media="audio"></audio>
+        <div class="public-controls" hidden>
+          <button type="button" data-open="video" data-en="Load video" data-zh="载入影片" data-zh-hant="載入影片" data-fr="Charger la vidéo" data-es="Cargar vídeo">Load video</button>
+          <button type="button" data-open="audio" data-en="Load audio" data-zh="载入音频" data-zh-hant="載入音訊" data-fr="Charger l’audio" data-es="Cargar audio">Load audio</button>
+        </div>
+        <div class="pickers" hidden>
+          <label><span data-en="Select full local MP4" data-zh="选择本地完整 MP4" data-zh-hant="選擇本機完整 MP4" data-fr="Choisir un MP4 local complet" data-es="Elegir MP4 local completo">Select full local MP4</span><input type="file" accept="video/mp4,.mp4" data-pick="video"></label>
+          <label><span data-en="Select local audio" data-zh="选择本地音频" data-zh-hant="選擇本機音訊" data-fr="Choisir un fichier audio local" data-es="Elegir audio local">Select local audio</span><input type="file" accept="audio/*,.m4a,.mp3" data-pick="audio"></label>
+          <label><span data-en="Select local film still" data-zh="选择本地电影剧照" data-zh-hant="選擇本機電影劇照" data-fr="Choisir une image fixe du film" data-es="Elegir un fotograma local">Select local film still</span><input type="file" accept="image/jpeg,image/webp,.jpg,.webp" data-pick="poster"></label>
+        </div>
+        <p class="media-error" role="alert" hidden data-en="Playback or file selection failed. Please select a compatible local file." data-zh="播放或文件选择失败，请选择兼容的本地文件。" data-zh-hant="播放或檔案選擇失敗，請選擇相容的本機檔案。" data-fr="Échec de lecture ou de sélection. Choisissez un fichier local compatible." data-es="Falló la reproducción o la selección. Elija un archivo local compatible.">Playback or file selection failed. Please select a compatible local file.</p>
+      </article>
+      <article class="anthem-card" data-edition="zh">
+        <h2 data-en="Chinese recording" data-zh="中文版本" data-zh-hant="中文版本" data-fr="Version chinoise" data-es="Versión en chino">Chinese recording</h2>
+        <div class="cinema">
+          <video controls playsinline preload="none" hidden data-media="video"></video>
+          <p class="media-placeholder" data-en="Video awaiting release" data-zh="影片等待发布" data-zh-hant="影片等待發布" data-fr="Film en attente de publication" data-es="Película pendiente de publicación">Video awaiting release</p>
+        </div>
+        <audio controls preload="none" hidden data-media="audio"></audio>
+        <div class="public-controls" hidden>
+          <button type="button" data-open="video" data-en="Load video" data-zh="载入影片" data-zh-hant="載入影片" data-fr="Charger la vidéo" data-es="Cargar vídeo">Load video</button>
+          <button type="button" data-open="audio" data-en="Load audio" data-zh="载入音频" data-zh-hant="載入音訊" data-fr="Charger l’audio" data-es="Cargar audio">Load audio</button>
+        </div>
+        <div class="pickers" hidden>
+          <label><span data-en="Select full local MP4" data-zh="选择本地完整 MP4" data-zh-hant="選擇本機完整 MP4" data-fr="Choisir un MP4 local complet" data-es="Elegir MP4 local completo">Select full local MP4</span><input type="file" accept="video/mp4,.mp4" data-pick="video"></label>
+          <label><span data-en="Select local audio" data-zh="选择本地音频" data-zh-hant="選擇本機音訊" data-fr="Choisir un fichier audio local" data-es="Elegir audio local">Select local audio</span><input type="file" accept="audio/*,.m4a,.mp3" data-pick="audio"></label>
+          <label><span data-en="Select local film still" data-zh="选择本地电影剧照" data-zh-hant="選擇本機電影劇照" data-fr="Choisir une image fixe du film" data-es="Elegir un fotograma local">Select local film still</span><input type="file" accept="image/jpeg,image/webp,.jpg,.webp" data-pick="poster"></label>
+        </div>
+        <p class="media-error" role="alert" hidden data-en="Playback or file selection failed. Please select a compatible local file." data-zh="播放或文件选择失败，请选择兼容的本地文件。" data-zh-hant="播放或檔案選擇失敗，請選擇相容的本機檔案。" data-fr="Échec de lecture ou de sélection. Choisissez un fichier local compatible." data-es="Falló la reproducción o la selección. Elija un archivo local compatible.">Playback or file selection failed. Please select a compatible local file.</p>
+      </article>
+    </section>
+  </main>
+  <footer><a href="../../index.html">RUNLU · 润庐</a><span data-en="Built quietly. Made to endure." data-zh="安静构建，长久使用。" data-zh-hant="安靜構建，長久使用。" data-fr="Conçu avec discrétion. Fait pour durer." data-es="Creado en silencio. Hecho para perdurar.">Built quietly. Made to endure.</span></footer>
+  <script src="release.js" defer></script>
+  <script src="anthems.js" defer></script>
+</body>
+</html>
