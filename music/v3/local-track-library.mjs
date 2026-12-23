@@ -27,3 +27,18 @@ export function saveTrack(db,file){
 }
 export function listTracks(db){return transaction(db,'readonly',store=>store.getAll());}
 export function removeTrack(db,id){return transaction(db,'readwrite',store=>store.delete(id));}
+
+// Commit each valid file in its own transaction, so one bad file cannot undo earlier saves.
+export const importTracks=async (files,write,onProgress=()=>{})=>{
+ const result={total:files.length,done:0,saved:0,skipped:0,failed:0,items:[]};
+ for(const file of files){
+  if(!validTrack(file))result.skipped++;
+  else{
+   try{const id=await write(file);result.saved++;result.items.push({file,id});}
+   catch{result.failed++;}
+  }
+  result.done++;
+  onProgress({...result,items:undefined});
+ }
+ return result;
+}

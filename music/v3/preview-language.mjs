@@ -14,6 +14,8 @@ const rows={
  immersive:['Immersive','沉浸','沉浸','Immersion','Inmersión'],
  exitImmersive:['Exit immersive','退出沉浸','退出沉浸','Quitter l’immersion','Salir de inmersión'],
  noTrack:['Choose a song','选择一首歌曲','選擇一首歌曲','Choisir un titre','Elige una canción'],
+ batchProgress:['Importing {done}/{total} · saved {saved}','导入中 {done}/{total} · 已保存 {saved} 首','匯入中 {done}/{total} · 已儲存 {saved} 首','Importation {done}/{total} · {saved} enregistré(s)','Importando {done}/{total} · {saved} guardada(s)'],
+ batchReport:['Saved {saved} · skipped {skipped} · failed {failed}','已保存 {saved} 首 · 跳过 {skipped} 首 · 失败 {failed} 首','已儲存 {saved} 首 · 略過 {skipped} 首 · 失敗 {failed} 首','{saved} enregistré(s) · {skipped} ignoré(s) · {failed} échec(s)','{saved} guardada(s) · {skipped} omitida(s) · {failed} fallida(s)'],
  libraryLoading:['Opening local library…','正在打开本地曲库…','正在開啟本機曲庫…','Ouverture de la bibliothèque…','Abriendo la biblioteca…'],
  libraryCount:['{n} saved songs','已保存 {n} 首歌曲','已儲存 {n} 首歌曲','{n} titres enregistrés','{n} canciones guardadas'],
  libraryFailed:['Local saving unavailable; playback still works','本地保存不可用，仍可播放','本機儲存不可用，仍可播放','Enregistrement local indisponible ; lecture possible','Guardado local no disponible; puedes reproducir'],

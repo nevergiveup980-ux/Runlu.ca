@@ -113,8 +113,21 @@ with TemporaryDirectory() as directory:
                 assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('video').muted")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 # A second import persists separately; close the page and reopen the same origin.
-                page.locator('#file').set_input_files({'name':'second.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()})
-                page.wait_for_function("document.querySelector('#tracks').options.length===3&&!document.querySelector('#tracks').disabled")
+                assert page.locator('#file').get_attribute('multiple') is not None
+                # Start the first song again before importing several files at once.
+                page.locator('#play-toggle').click()
+                page.wait_for_function("!document.querySelector('audio').paused")
+                source=page.locator('audio').evaluate("(a)=>a.src")
+                page.locator('#file').set_input_files([
+                    {'name':'second.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()},
+                    {'name':'skip.txt','mimeType':'text/plain','buffer':b'not mp3'},
+                    {'name':'third.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()}])
+                page.wait_for_function("document.querySelector('#tracks').options.length===4&&!document.querySelector('#tracks').disabled")
+                assert page.locator('#import-status').inner_text()=='已儲存 2 首 · 略過 1 首 · 失敗 0 首'
+                assert page.locator('audio').evaluate("(a)=>a.src")==source
+                assert page.evaluate("!document.querySelector('audio').paused")
+                assert page.locator('#song-title').inner_text()=='synthetic-tone'
+                page.wait_for_function("document.querySelector('#tracks').options.length===4&&!document.querySelector('#tracks').disabled")
                 context=page.context
                 reopened=context.new_page()
                 reopened.on('pageerror',lambda e:errors.append(str(e)))
@@ -122,7 +135,7 @@ with TemporaryDirectory() as directory:
                 page.close()
                 page=reopened
                 page.goto(url)
-                page.wait_for_function("document.querySelector('#tracks').options.length===3")
+                page.wait_for_function("document.querySelector('#tracks').options.length===4")
                 page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
                 assert page.evaluate("document.querySelector('audio').paused")
                 page.locator('#tracks').select_option(label='synthetic-tone.mp3')
@@ -140,16 +153,17 @@ with TemporaryDirectory() as directory:
                 page.wait_for_function("document.querySelector('audio').currentTime>0.3")
                 page.once('dialog',lambda d:d.dismiss())
                 page.locator('#remove-track').click()
-                assert page.locator('#tracks option').count()==3
+                assert page.locator('#tracks option').count()==4
                 page.once('dialog',lambda d:d.accept())
                 page.locator('#remove-track').click()
-                page.wait_for_function("document.querySelector('#tracks').options.length===2")
+                page.wait_for_function("document.querySelector('#tracks').options.length===3")
                 page.reload()
-                page.wait_for_function("document.querySelector('#tracks').options.length===2")
-                assert page.locator('#tracks option').last.inner_text()=='second.mp3'
+                page.wait_for_function("document.querySelector('#tracks').options.length===3")
+                assert page.locator('#tracks option').last.inner_text()=='third.mp3'
+                assert page.locator('#tracks option').nth(1).inner_text()=='second.mp3'
                 assert not errors,errors
                 assert not remote,remote
                 context.close()
-                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, original-audio MP4, reopened library, deletion, custom transport, immersion, previous/next, layout, no external requests',flush=True)
+                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, original-audio MP4, reopened library, deletion, custom transport, batch import with invalid file, active playback retained, immersion, previous/next, layout, no external requests',flush=True)
         browser.close()
     server.shutdown()
