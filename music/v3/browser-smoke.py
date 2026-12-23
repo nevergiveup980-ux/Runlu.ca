@@ -95,6 +95,26 @@ with TemporaryDirectory() as directory:
                 for mode in ('waves','particles','landscape','spring','summer','autumn','winter','cosmos'):
                     page.locator('#scene').select_option(mode)
                     assert page.locator('#scene').input_value()==mode
+                # Muted cinematic motion must follow music without replacing the audio or the standalone cinema.
+                page.locator('#background-tools summary').click()
+                page.locator('#background-file').set_input_files({'name':'background.mov','mimeType':'video/quicktime','buffer':quicktime.read_bytes()})
+                page.wait_for_function("!document.querySelector('#background-video').hidden&&!document.querySelector('#background-video').paused")
+                assert page.evaluate("document.querySelector('#background-video').muted&&document.querySelector('#background-video').loop&&!document.querySelector('audio').paused")
+                assert page.locator('audio').evaluate('(a)=>a.src')==before['src']
+                page.locator('#play-toggle').click()
+                page.wait_for_function("document.querySelector('audio').paused&&document.querySelector('#background-video').paused")
+                page.evaluate("document.querySelector('audio').currentTime=document.querySelector('#background-video').duration+0.9")
+                page.wait_for_function("Math.abs(document.querySelector('#background-video').currentTime-0.9)<0.4")
+                page.locator('#play-toggle').click()
+                page.wait_for_function("!document.querySelector('#background-video').paused")
+                assert page.evaluate("document.querySelector('#background-video').muted")
+                source=page.locator('#background-video').evaluate('(v)=>v.src')
+                page.locator('#background-file').set_input_files({'name':'bad.txt','mimeType':'text/plain','buffer':b'invalid background'})
+                assert page.locator('#background-video').evaluate('(v)=>v.src')==source
+                page.locator('#scene').select_option('winter')
+                assert page.locator('#background-video').is_hidden()
+                assert page.evaluate("!document.querySelector('audio').paused")
+                page.evaluate("document.querySelector('audio').currentTime=1")
                 # Mark two lyric lines while playing; estimated timeline must display on seek.
                 page.locator('#lyric-tools summary').click()
                 page.locator('#lyrics').fill('hello\nworld')
@@ -110,40 +130,40 @@ with TemporaryDirectory() as directory:
                 page.locator('#open-cinema').click()
                 assert page.locator('#movie-tools').evaluate('(d)=>d.open')
                 page.locator('#movie').set_input_files(str(movie))
-                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
-                page.evaluate("document.querySelector('video').play()")
-                page.wait_for_function("document.querySelector('video').currentTime>0.2")
-                assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('video').muted")
+                page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)")
+                page.evaluate("document.querySelector('#video').play()")
+                page.wait_for_function("document.querySelector('#video').currentTime>0.2")
+                assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('#video').muted")
                 # Batch import genuine MOV plus MP4, with an invalid file. Current movie keeps playing.
                 assert page.locator('#movie').get_attribute('multiple') is not None
-                old_movie=page.locator('video').evaluate('(v)=>v.src')
+                old_movie=page.locator('#video').evaluate('(v)=>v.src')
                 page.locator('#movie').set_input_files([
                     {'name':'portrait-preview.mov','mimeType':'video/quicktime','buffer':quicktime.read_bytes()},
                     {'name':'second-film.mp4','mimeType':'video/mp4','buffer':movie.read_bytes()},
                     {'name':'bad.txt','mimeType':'text/plain','buffer':b'invalid movie file'}])
                 assert page.locator('#movie-list option').count()==4
                 assert page.locator('#movie-import').inner_text()=='已匯入 2 部 · 略過 1 部 · 清單共 3 部'
-                assert page.locator('video').evaluate('(v)=>v.src')==old_movie
-                assert page.evaluate("!document.querySelector('video').paused")
+                assert page.locator('#video').evaluate('(v)=>v.src')==old_movie
+                assert page.evaluate("!document.querySelector('#video').paused")
                 page.locator('#movie-next').click()
-                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)&&document.querySelector('#movie-name').textContent==='portrait-preview.mov'")
-                page.wait_for_function("document.querySelector('video').currentTime>0.2")
-                assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('video').muted")
+                page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)&&document.querySelector('#movie-name').textContent==='portrait-preview.mov'")
+                page.wait_for_function("document.querySelector('#video').currentTime>0.2")
+                assert page.evaluate("document.querySelector('audio').paused&&!document.querySelector('#video').muted")
                 page.locator('#movie-list').select_option(label='second-film.mp4')
-                page.wait_for_function("document.querySelector('video').currentTime>0.2")
+                page.wait_for_function("document.querySelector('#video').currentTime>0.2")
                 assert page.locator('#movie-name').inner_text()=='second-film.mp4'
                 assert page.locator('#movie-next').is_disabled()
                 page.locator('#movie-prev').click()
-                page.wait_for_function("document.querySelector('video').currentTime>0.2")
+                page.wait_for_function("document.querySelector('#video').currentTime>0.2")
                 assert page.locator('#movie-name').inner_text()=='portrait-preview.mov'
-                old_movie=page.locator('video').evaluate('(v)=>v.src')
+                old_movie=page.locator('#video').evaluate('(v)=>v.src')
                 page.locator('#movie').set_input_files({'name':'bad.txt','mimeType':'text/plain','buffer':b'invalid movie file'})
-                assert page.locator('video').evaluate('(v)=>v.src')==old_movie
+                assert page.locator('#video').evaluate('(v)=>v.src')==old_movie
                 assert page.locator('#movie-status').inner_text()=='請選擇不超過 512 MiB 的 MP4 或 MOV'
                 page.locator('#movie-remove').click()
                 assert page.locator('#movie-list option').count()==3
                 assert page.locator('#movie-name').inner_text()=='second-film.mp4'
-                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
+                page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)")
                 page.locator('#movie-save').click()
                 page.wait_for_function("document.querySelector('#movie-save-status').textContent==='電影已收藏至本機'")
                 assert page.locator('#movie-save').is_disabled()
@@ -176,9 +196,9 @@ with TemporaryDirectory() as directory:
                 assert page.locator('#movie-list option').last.inner_text()=='second-film.mp4 · 已收藏'
                 assert page.locator('#video').is_hidden()
                 page.locator('#movie-list').select_option('0')
-                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
-                page.evaluate("document.querySelector('video').play()")
-                page.wait_for_function("document.querySelector('video').currentTime>0.1")
+                page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)")
+                page.evaluate("document.querySelector('#video').play()")
+                page.wait_for_function("document.querySelector('#video').currentTime>0.1")
                 page.once('dialog',lambda d:d.dismiss())
                 page.locator('#movie-remove').click()
                 assert page.locator('#movie-list option').count()==2
@@ -214,7 +234,7 @@ with TemporaryDirectory() as directory:
                 assert not errors,errors
                 assert not remote,remote
                 context.close()
-                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, batch original-audio MP4 and QuickTime MOV, movie queue switching/removal, opt-in movie save and restore, reopened library, deletion, custom transport, batch import with invalid file, active playback retained, immersion, previous/next, layout, no external requests',flush=True)
+                print(f'PASS {key} at {width}px: five languages, preference, MP3, changing canvas pixels, eight scenes, lyric marks and sweep, batch original-audio MP4 and QuickTime MOV, movie queue switching/removal, opt-in movie save and restore, silent looping cinematic background, reopened library, deletion, custom transport, batch import with invalid file, active playback retained, immersion, previous/next, layout, no external requests',flush=True)
         # Inject the actual failure mode: IndexedDB inaccessible in an otherwise live page.
         for cache_available in (True,False):
             context=browser.new_context(viewport={'width':390,'height':844})
@@ -237,23 +257,23 @@ with TemporaryDirectory() as directory:
             page.wait_for_function("document.querySelector('#song-title').textContent==='second'")
             page.wait_for_function("document.querySelector('audio').currentTime>0.1")
             page.locator('#movie').set_input_files({'name':'电影.mov','mimeType':'video/quicktime','buffer':quicktime.read_bytes()})
-            page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
+            page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)")
             if cache_available:
                 page.locator('#movie-save').click()
                 page.wait_for_function("document.querySelector('#movie-save-status').textContent==='Movie saved locally'")
             else:
                 assert page.locator('#movie-save').is_disabled()
                 assert 'unavailable' in page.locator('#movie-storage').inner_text()
-                page.evaluate("document.querySelector('video').play()")
-                page.wait_for_function("document.querySelector('video').currentTime>0.1")
+                page.evaluate("document.querySelector('#video').play()")
+                page.wait_for_function("document.querySelector('#video').currentTime>0.1")
             page.reload()
             page.wait_for_function("document.querySelector('#movie-storage').textContent!=='Opening local library…'")
             assert page.locator('#movie-list option').count()==(2 if cache_available else 1)
             if cache_available:
                 page.locator('#movie-list').select_option('0')
-                page.wait_for_function("Number.isFinite(document.querySelector('video').duration)")
-                page.evaluate("document.querySelector('video').play()")
-                page.wait_for_function("document.querySelector('video').currentTime>0.1")
+                page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)")
+                page.evaluate("document.querySelector('#video').play()")
+                page.wait_for_function("document.querySelector('#video').currentTime>0.1")
             page.wait_for_function("document.querySelector('#track-status').textContent!== 'Opening local library…'")
             assert page.locator('#tracks option').count()==(3 if cache_available else 1)
             if cache_available:

@@ -4,13 +4,13 @@ export function validateMovie(file){
  const accepted=['video/mp4','video/quicktime','video/x-quicktime','video/mov'].includes(type);
  if(!file||!Number.isFinite(file.size)||file.size<12||file.size>512*1024*1024||!(accepted||((!type||type==='application/octet-stream')&&ext)))throw Error('Select an MP4 or MOV up to 512 MiB');
 }
-export function syncDecision(audio,video,tolerance=.35){
+export function syncDecision(audio,video,tolerance=.35,loop=false){
  if(!Number.isFinite(audio.currentTime)||!Number.isFinite(video.duration)||video.duration<=0)return {pause:true,seek:null};
- const target=Math.min(audio.currentTime,video.duration);
- return {pause:audio.paused||audio.ended||audio.currentTime>=video.duration,seek:Math.abs(video.currentTime-target)>tolerance?target:null};
+ const target=loop?Math.max(0,audio.currentTime)%video.duration:Math.min(audio.currentTime,video.duration);
+ return {pause:audio.paused||audio.ended||audio.seeking===true||(!loop&&audio.currentTime>=video.duration),seek:Math.abs(video.currentTime-target)>tolerance?target:null};
 }
 // A muted background follows the audio clock; standalone movies retain original sound.
-export function attachMovie(video,file,{audio=null,onError=()=>{}}={}){
+export function attachMovie(video,file,{audio=null,loop=false,onError=()=>{}}={}){
  validateMovie(file);
  const type=(file.type||'').toLowerCase();
  let mime=!type||type==='application/octet-stream'?(/\.mov$/i.test(file.name||'')?'video/quicktime':'video/mp4'):type;
@@ -21,17 +21,18 @@ export function attachMovie(video,file,{audio=null,onError=()=>{}}={}){
  let disposed=false,pending=false;
  const follow=()=>{
   if(disposed||!audio)return;
-  const d=syncDecision(audio,video);
+  const d=syncDecision(audio,video,.35,loop);
   if(d.seek!==null)video.currentTime=d.seek;
   if(d.pause)video.pause();
-  else if(video.paused&&!pending){pending=true;Promise.resolve(video.play()).catch(e=>{if(!disposed)onError(e)}).finally(()=>{pending=false;if(disposed||audio.paused||audio.ended)video.pause()});}
+  else if(video.paused&&!pending){pending=true;Promise.resolve(video.play()).catch(e=>{if(!disposed&&e?.name!=='AbortError')onError(e)}).finally(()=>{pending=false;if(!disposed&&(audio.paused||audio.ended||audio.seeking))video.pause()});}
  };
- const events=['play','pause','seeking','seeked','timeupdate','ended','ratechange'];
+ const events=['play','playing','pause','seeking','seeked','timeupdate','ended','ratechange','loadedmetadata','emptied'];
+ const wait=()=>{if(!disposed)video.pause();};
  const rate=()=>{if(audio)video.playbackRate=audio.playbackRate;follow();};
  const fail=()=>onError(video.error||Error('Movie playback failed'));
- video.pause();video.muted=!!audio;video.playsInline=true;video.controls=!audio;video.loop=false;video.preload='metadata';
+ video.pause();video.muted=!!audio;video.playsInline=true;video.controls=!audio;video.loop=!!audio&&loop;video.preload='metadata';
  video.addEventListener('error',fail);video.addEventListener('loadedmetadata',rate);
- if(audio)for(const event of events)audio.addEventListener(event,rate);
+ if(audio){for(const event of events)audio.addEventListener(event,rate);audio.addEventListener('waiting',wait);}
  video.src=url;
- return ()=>{if(disposed)return;disposed=true;if(audio)for(const event of events)audio.removeEventListener(event,rate);video.removeEventListener('error',fail);video.removeEventListener('loadedmetadata',rate);video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);};
+ return ()=>{if(disposed)return;disposed=true;if(audio){for(const event of events)audio.removeEventListener(event,rate);audio.removeEventListener('waiting',wait);}video.removeEventListener('error',fail);video.removeEventListener('loadedmetadata',rate);video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);};
 }

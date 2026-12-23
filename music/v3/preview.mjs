@@ -2,14 +2,14 @@ import {createVisualController,visualModes} from './visual-controller.mjs';
 import {createSpectrumAdapter} from './audio-spectrum.mjs';
 import {lyricLines,markLine,buildEstimatedTimeline} from './lyric-calibration.mjs';
 import {frameAt} from './lyric-timeline.mjs';
-import {attachMovie} from './movie-playback.mjs';
+import {attachMovie,validateMovie} from './movie-playback.mjs';
 import {appendMovies,movieNeighbor} from './movie-queue.mjs';
 import {createMovieStorage,maySaveMovie} from './movie-storage.mjs';
 import {validTrack,importTracks} from './local-track-library.mjs';
 import {createTrackStorage} from './track-storage.mjs';
 import {createPreviewLanguage,errorKey,translate} from './preview-language.mjs';
 const $=id=>document.getElementById(id),audio=$('audio'),video=$('video');
-let currentTrackName='',url=null,disposeMovie=null,lines=[],marks=[],timeline=[],reader=()=>[0,0,0],active=null;
+let currentTrackName='',url=null,disposeMovie=null,disposeBackground=null,lines=[],marks=[],timeline=[],reader=()=>[0,0,0],active=null;
 for(const mode of visualModes){const o=document.createElement('option');o.value=mode;o.textContent=mode;$('scene').append(o);}
 const locale=createPreviewLanguage();
 const status=(key,params)=>locale.setStatus(key,params);
@@ -19,7 +19,37 @@ const adapter=createSpectrumAdapter();
 let controller;
 try{controller=createVisualController($('canvas'),audio,{readBands:()=>reader(),onError:e=>fail(e,'visualError')});}
 catch(e){fail(e,'visualError');}
-$('scene').onchange=()=>{try{controller?.setMode($('scene').value);}catch(e){fail(e,'visualError');}};
+$('scene').onchange=()=>{try{clearBackground();controller?.setMode($('scene').value);}catch(e){fail(e,'visualError');}};
+const background=$('background-video');
+let backgroundName='',backgroundKey='backgroundIdle',backgroundGeneration=0;
+function renderBackground(){
+ $('background-name').textContent=backgroundName;
+ $('background-status').textContent=translate(locale.language,backgroundKey);
+ $('background-clear').disabled=!disposeBackground;
+}
+function clearBackground(key='backgroundIdle'){
+ ++backgroundGeneration;disposeBackground?.();disposeBackground=null;
+ background.hidden=true;backgroundName='';backgroundKey=key;
+ controller?.setEnabled(true);renderBackground();
+}
+window.addEventListener('runlu:v3-language-applied',renderBackground);
+renderBackground();
+background.addEventListener('loadedmetadata',()=>{
+ if(!disposeBackground)return;
+ backgroundKey='backgroundActive';background.hidden=false;controller?.setEnabled(false);renderBackground();
+});
+$('background-clear').onclick=()=>clearBackground();
+$('background-file').onchange=()=>{
+ const f=$('background-file').files[0];if(!f)return;
+ try{validateMovie(f);}catch(e){backgroundKey=errorKey(e,'mp4');renderBackground();$('background-file').value='';return;}
+ clearBackground();const generation=backgroundGeneration;
+ try{
+  backgroundName=f.name;backgroundKey='backgroundLoading';
+  disposeBackground=attachMovie(background,f,{audio,loop:true,onError:()=>{if(generation===backgroundGeneration)clearBackground('backgroundFailed');}});
+  renderBackground();
+ }catch{clearBackground('backgroundFailed');}
+ finally{$('background-file').value='';}
+};
 // Keep playback usable even when IndexedDB is disabled or full.
 let store=null,tracks=[],selected=null,busy=false,libraryKey='libraryLoading',importState=null;
 const trackSelect=$('tracks'),removeButton=$('remove-track'),playButton=$('play-toggle'),seek=$('seek');
@@ -237,4 +267,4 @@ $('movie-remove').onclick=async()=>{
  }catch{movieSaveKey='movieRemoveFailed';}
  finally{movieBusy=false;renderMovie();}
 };
-window.addEventListener('pagehide',e=>{if(e.persisted)return;controller?.dispose();disposeMovie?.();if(url)URL.revokeObjectURL(url);});
+window.addEventListener('pagehide',e=>{if(e.persisted)return;controller?.dispose();disposeMovie?.();disposeBackground?.();if(url)URL.revokeObjectURL(url);});

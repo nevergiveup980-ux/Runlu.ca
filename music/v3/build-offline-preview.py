@@ -61,7 +61,7 @@ def build(output, commit):
     html=html.replace('<script type="module" src="./preview.mjs"></script>','<script>'+js+'</script>')
     html=html.replace('<body class="no-custom">','<body class="no-custom"><noscript>JavaScript is required. 请使用支持 JavaScript 的浏览器打开本地预览。</noscript>')
     manifest='; '.join(name+'='+hashlib.sha256(source.encode()).hexdigest() for name,source in ordered)
-    html=html.replace('<!doctype html>','<!doctype html>\n<!-- RMS-V3-007H · '+escape(commit)+' · '+manifest+' -->',1)
+    html=html.replace('<!doctype html>','<!doctype html>\n<!-- RMS-V3-007I · '+escape(commit)+' · '+manifest+' -->',1)
     assert not re.search(r'<(?:script|link)\b[^>]*\b(?:src|href)=',html,re.I)
     output.write_text(html,encoding='utf-8')
     print(f'Built {len(ordered)} modules, {output.stat().st_size} bytes')
