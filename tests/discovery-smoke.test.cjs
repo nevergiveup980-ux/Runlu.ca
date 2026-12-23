@@ -84,3 +84,30 @@ for(const href of expectedDirectory){
   assert.deepEqual(desktopLabels.get(href),directoryLabels.get(href),href+' desktop label');
 }
 console.log('RDE-003A: exact desktop placement and consistent four-language public labels verified');
+
+/* RDE-003D: preserve visible shortcuts and language-aware independent editions. */
+const quickCss=read('runlu-quick-paths.css');
+assert.match(quickCss,/flex-wrap:wrap/);
+assert.match(quickCss,/@media\(max-width:760px\)[^\n]+min-height:44px/);
+assert.match(html,/runlu-quick-paths\.css\?v=20261222-rde003d/);
+for(const [page,count] of [['index.html',3],['read.html',1]]){
+  const pageHtml=read(page);
+  assert.equal((pageHtml.match(/href="workplace-literature\.html" data-workplace-literature/g)||[]).length,count);
+  assert.ok(pageHtml.indexOf('workplace-literature-language.js')>pageHtml.indexOf('runlu-language.js'));
+}
+const routeScript=read('workplace-literature-language.js');
+const vm=require('node:vm');
+const routeAnchors=Array.from({length:4},()=>({href:''}));
+let onLanguageChange;
+vm.runInNewContext(routeScript,{
+  document:{querySelectorAll(selector){assert.equal(selector,'[data-workplace-literature]');return routeAnchors;}},
+  window:{RUNLULanguage:{get:()=> 'zh'},addEventListener(name,cb){assert.equal(name,'runlu:languagechange');onLanguageChange=cb;}}
+});
+assert.ok(routeAnchors.every(a=>a.href==='workplace-literature-zh.html'));
+for(const lang of ['en','fr','es','zh']){
+  onLanguageChange({detail:{language:lang}});
+  const expected='workplace-literature'+(lang==='en'?'':'-'+lang)+'.html';
+  assert.ok(fs.existsSync(path.join(root,expected)));
+  assert.ok(routeAnchors.every(a=>a.href===expected));
+}
+console.log('RDE-003D: mobile touch size and independent edition language routes verified');
