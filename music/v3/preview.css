@@ -86,3 +86,5 @@ body.immersive .scene-controls{flex-shrink:0}
 .movie-transport{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:8px}
 .movie-transport button{min-width:0;overflow-wrap:anywhere}
 #movie-import,.movie-note{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin:0}
+
+#movie-storage,#movie-save-status{font-size:12px;margin:0;color:var(--gold);overflow-wrap:anywhere}
