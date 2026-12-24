@@ -1,10 +1,20 @@
 {
   "id": "RM-001",
-  "releaseState": "public-approved-awaiting-provenance",
+  "releaseState": "published",
   "publicationApproved": true,
   "captureDate": null,
-  "uploadDate": null,
-  "firstPublicReleaseEvidence": null,
+  "uploadDate": "2026-12-24T18:50:16Z",
+  "firstPublicReleaseEvidence": {
+    "verifiedFirstPublicationUtc": "2026-12-24T18:50:16Z",
+    "productionCommit": "ae3bc8b9d5eb1b0ada3bbf9251db7a7b4a518c62",
+    "productionWorkflow": "https://github.com/nevergiveup980-ux/Runlu.ca/actions/runs/51647064288",
+    "productionDeploymentId": 8827849343,
+    "productionDeploymentStatusSource": "https://api.github.com/repos/nevergiveup980-ux/Runlu.ca/deployments/8827849343/statuses",
+    "deployJobId": 159643845836,
+    "publishedSource": "https://github.com/nevergiveup980-ux/Runlu.ca/blob/ae3bc8b9d5eb1b0ada3bbf9251db7a7b4a518c62/moments/rm-001.html",
+    "publicPagesVerifiedAtUtc": "2026-12-24T18:50:43Z",
+    "publicationScope": "First formal RUNLU website release of this exact video edition; raw object placement is not publication."
+  },
   "source": {
     "filename": "IMG_5549.mp4",
     "sha256": "b5768a7876e3905df7a56d5da7fc368b3a81ab27a54c44b3976b8a83678e489b",
@@ -32,7 +42,7 @@
     "name": "It Turns Out Poetry Exists in Everyday Life",
     "description": "Clear spring water rises and flows past old roofs and stone railings. A real moment, freely unfolding.",
     "thumbnailUrl": "https://runlu.ca/moments/rm-001-poster.webp",
-    "uploadDate": null,
+    "uploadDate": "2026-12-24T18:50:16Z",
     "duration": "PT42.333S",
     "contentUrl": "https://media.runlu.ca/runlu-moments-rm-001-baimai-spring.mp4"
   },
