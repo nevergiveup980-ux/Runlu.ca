@@ -382,9 +382,12 @@ struct AboutScreen: View {
             Section(store.text("title")) {
                 Image("Brand").resizable().scaledToFit().frame(width: 60, height: 60).accessibilityHidden(true)
                 Link(store.text("website"), destination: URL(string: "https://runlu.ca/")!)
-                Link(store.text("support"), destination: URL(string: "https://runlu.ca/support.html")!)
+                Link(store.text("support"), destination: URL(string: "https://runlu.ca/support/heritage/")!)
             }
-            Section(store.text("privacy")) { Text(store.text("privacyText")) }
+            Section(store.text("privacy")) {
+                Text(store.text("privacyText"))
+                Link(store.text("privacy"), destination: URL(string: "https://runlu.ca/privacy/heritage/")!)
+            }
         }
         .navigationTitle(store.text("about"))
     }
