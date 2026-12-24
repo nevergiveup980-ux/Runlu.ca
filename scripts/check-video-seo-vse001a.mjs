@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 const root=new URL("../",import.meta.url);
 const read=p=>fs.readFileSync(new URL(p,root),"utf8");
 const evidence=JSON.parse(read("docs/video-seo/vse-001a1-evidence.json"));
+const provenance=JSON.parse(read("docs/video-seo/vse-003-date-evidence.json"));
 const origin="https://runlu.ca/";
 const release=read("music/videos/release.mjs");
 const expectedPosters={
@@ -25,7 +26,20 @@ for(const page of new Set(evidence.videos.map(v=>v.page))){
   const o=objects.find(x=>x.contentUrl===v.contentUrl);
   assert.ok(o,v.video);
   for(const k of ["name","description","thumbnailUrl","uploadDate","contentUrl","duration"])assert.equal(o[k],v[k],v.video+":"+k);
-  assert.match(o.uploadDate,/^\d{4}-\d{2}-\d{2}$/);
+  const dateProof=provenance.videos.find(x=>x.video===v.video);
+  assert.ok(dateProof,v.video+": date provenance record");
+  if(dateProof.verifiedFirstPublication){
+   assert.equal(dateProof.verificationStatus,"verified-first-formal-runlu-website-publication");
+   assert.match(o.uploadDate,/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/);
+   assert.equal(o.uploadDate,dateProof.verifiedFirstPublication);
+   assert.ok(dateProof.productionDeploymentStatusSource&&dateProof.publishedSource&&dateProof.productionWorkflow);
+  }else{
+   // Only the exact unresolved historical field may survive. The independent
+   // strict guard still fails for this field: this does not waive the warning.
+   assert.equal(dateProof.verificationStatus,"unresolved-preserve-original-date");
+   assert.equal(o.uploadDate,dateProof.originalDate);
+   assert.match(o.uploadDate,/^\d{4}-\d{2}-\d{2}$/);
+  }
   const thumbnail=new URL(o.thumbnailUrl);assert.equal(thumbnail.origin,"https://runlu.ca");
   const file=fs.readFileSync(new URL(thumbnail.pathname.slice(1),root));
   assert.equal(file.subarray(8,12).toString(),"WEBP");

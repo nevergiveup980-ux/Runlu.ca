@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import unittest
 
@@ -25,6 +26,31 @@ class DateTests(unittest.TestCase):
         page = guard.Page()
         page.feed('<script type="application/ld+json">{"@type":"VideoObject"}</script><script>ignored()</script>')
         self.assertEqual(page.blocks, ['{"@type":"VideoObject"}'])
+
+    def test_evidence_matches_registry_and_pending_exactly(self):
+        root = Path(__file__).resolve().parents[1]
+        facts = json.loads((root / "docs/video-seo/vse-003-date-evidence.json").read_text())
+        registry = json.loads((root / "docs/video-seo/vse-001a1-evidence.json").read_text())
+        self.assertEqual(len(facts["videos"]), 6)
+        self.assertEqual(set(x["video"] for x in facts["videos"]), set(x["video"] for x in registry["videos"]))
+        by_id = {x["video"]: x for x in registry["videos"]}
+        unresolved = []
+        for row in facts["videos"]:
+            actual = by_id[row["video"]]["uploadDate"]
+            if row["verifiedFirstPublication"] is not None:
+                self.assertEqual(row["verificationStatus"], "verified-first-formal-runlu-website-publication")
+                self.assertEqual(actual, row["verifiedFirstPublication"])
+                self.assertIsNone(guard.validate_date(actual))
+                self.assertTrue(row["productionDeploymentStatusSource"])
+                self.assertTrue(row["publishedSource"])
+            else:
+                self.assertEqual(row["verificationStatus"], "unresolved-preserve-original-date")
+                self.assertEqual(actual, row["originalDate"])
+                self.assertIsNotNone(guard.validate_date(actual))  # strict guard intentionally still fails
+                unresolved.append(row["video"])
+        self.assertEqual(unresolved, ["one-trip-then-another"])
+        self.assertIsNone(facts["anthemCandidate"]["uploadDate"])
+        self.assertEqual(facts["anthemCandidate"]["publicationGate"], "closed")
 
 if __name__ == "__main__":
     unittest.main()
