@@ -1,5 +1,5 @@
 {
-  "status": "partial-remediation-one-video-unresolved",
+  "status": "six-formal-website-release-dates-verified",
   "policy": "Verified first formal RUNLU website publication requires first release content and successful production deployment; neither capture date, last-modified, upload, nor merge alone qualifies. No exhaustive worldwide earliest-release claim. Preserve unresolved original date; strict guard remains failing until resolved.",
   "videos": [
     {
@@ -58,16 +58,28 @@
       "originalDate": "2026-09-13",
       "candidateTimestamp": "2026-09-13T17:04:50Z",
       "evidence": "c8bcc50d161a9ea96dfe34822a90ccd1ac5b99f3; earlier Adobe link",
-      "verifiedFirstPublication": null,
+      "verifiedFirstPublication": "2026-09-13T17:05:34Z",
       "observedCurrentHttpLastModifiedUtc": "2026-09-13T17:03:06Z",
       "lastModifiedMeaning": "Current HTTP object metadata, not historical first release; may reflect upload, replacement or rebuild.",
-      "verificationStatus": "unresolved-preserve-original-date",
+      "verificationStatus": "verified-first-formal-runlu-website-publication",
       "earliestPublicPageDeployment": "2026-09-13T16:17:37Z",
       "earliestPublicPageCommit": "a8eff81456cb17af79ae0d21811d45445c016c30",
       "earliestPublicPageWorkflow": "https://github.com/nevergiveup980-ux/Runlu.ca/actions/runs/34768102274",
       "firstR2PageDeployment": "2026-09-13T17:05:34Z",
       "firstR2PageWorkflow": "https://github.com/nevergiveup980-ux/Runlu.ca/actions/runs/34770498450",
-      "decisionEvidence": "The earlier production page used an Adobe share URL. Historical playback/access and initial Adobe-publication timestamp are not independently verified. R2 migration is not first publication. Preserve 2026-09-13 until corroborated."
+      "decisionEvidence": "Contemporaneous owner archive establishes the earlier Adobe page was temporary, the 54MB source was separately edited to an approximately 14MB 854x480 H.264 web edition with fades, and the owner confirmed its upload after current Last-Modified 17:03:06Z. The exact R2 rendition was officially connected in the production commit, successful Pages deploy job finished at 17:05:34Z, and the completion notice followed at 17:06:15Z. This is the first verified formal publication of the edited web edition, not a claim about first public exposure of earlier Adobe footage. Historical private archive retained separately.",
+      "publicationScope": "First formal RUNLU.CA release of the currently described 13.7MB edited R2 web edition, not the preliminary Adobe-linked page or recording. Earlier Adobe playback/access remains unverified; no worldwide-first claim.",
+      "productionCommit": "c8bcc50d161a9ea96dfe34822a90ccd1ac5b99f3",
+      "productionDeploymentId": 6424125133,
+      "productionDeploymentStatusSource": "https://api.github.com/repos/nevergiveup980-ux/Runlu.ca/deployments/6424125133/statuses",
+      "productionWorkflow": "https://github.com/nevergiveup980-ux/Runlu.ca/actions/runs/34770498450",
+      "publishedSource": "https://github.com/nevergiveup980-ux/Runlu.ca/blob/c8bcc50d161a9ea96dfe34822a90ccd1ac5b99f3/notes/one-trip-then-another.html",
+      "historicalArchiveUtc": {
+        "temporaryPagePrepared": "2026-09-13T16:16:57Z",
+        "editedWebRenditionPrepared": "2026-09-13T16:54:52Z",
+        "ownerUploadConfirmation": "2026-09-13T17:03:29Z",
+        "finalPublicReleaseReported": "2026-09-13T17:06:15Z"
+      }
     },
     {
       "video": "half-a-life-of-storms",

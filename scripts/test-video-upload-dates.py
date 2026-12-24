@@ -48,7 +48,7 @@ class DateTests(unittest.TestCase):
                 self.assertEqual(actual, row["originalDate"])
                 self.assertIsNotNone(guard.validate_date(actual))  # strict guard intentionally still fails
                 unresolved.append(row["video"])
-        self.assertEqual(unresolved, ["one-trip-then-another"])
+        self.assertEqual(unresolved, [])
         self.assertIsNone(facts["anthemCandidate"]["uploadDate"])
         self.assertEqual(facts["anthemCandidate"]["publicationGate"], "closed")
 
