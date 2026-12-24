@@ -30,9 +30,12 @@ for path in pages:
    assert all(a.get('data-'+l) for l in ('en','zh','zh-hant','fr','es')), (path,tag,a)
  assert any(a.get('src')=='./moments.js' for a in p.of('script'))
  assert any(a.get('href')=='./moments.css' for a in p.of('link'))
- assert any(a.get('name')=='robots' and a.get('content')=='noindex,nofollow' for a in p.of('meta'))
- # Candidate is deliberately non-indexable until actual release provenance.
- assert not any(a.get('type')=='application/ld+json' for a in p.of('script'))
+ assert any(a.get('name')=='robots' and a.get('content')==('index,follow' if m['releaseState']=='published' else 'noindex,nofollow') for a in p.of('meta'))
+ schema=guard.Page();schema.feed(path.read_text())
+ objects=[v for block in schema.blocks for v in guard.objects(json.loads(block))]
+ if m['releaseState']=='published' and path.name=='rm-001.html':
+  assert objects==[m['videoObjectCandidate']]
+ else: assert not objects
  assert any(a.get('property')=='og:image' and a['content']==m['videoObjectCandidate']['thumbnailUrl'] for a in p.of('meta'))
 film=Page(pages[1]); (v,)=film.of('video')
 assert all(k in v for k in ('controls','playsinline'))
@@ -40,7 +43,7 @@ assert v.get('preload')=='none' and v.get('poster')=='./rm-001-poster.webp'
 assert 'autoplay' not in v
 if m['releaseState']=='private-review':
  assert 'src' not in v and m['publicationApproved'] is False
-elif m['releaseState']=='public-approved-awaiting-provenance':
+elif m['releaseState'] in ('public-approved-awaiting-provenance','published'):
  assert v.get('src')==m['videoObjectCandidate']['contentUrl'] and m['publicationApproved'] is True
  assert m['mediaVerification']['sha256']==m['source']['sha256']
  assert m['mediaVerification']['bytes']==m['source']['bytes']
@@ -49,13 +52,29 @@ else: raise AssertionError('unknown release state')
 assert not Page(pages[0]).of('video')
 assert any(a.get('href')=='./rm-001.html' for a in Page(pages[0]).of('a'))
 assert any(a.get('href')=='./' for a in film.of('a'))
-assert m['uploadDate'] is None and m['firstPublicReleaseEvidence'] is None
-assert m['videoObjectCandidate']['uploadDate'] is None
-assert guard.validate_date(m['videoObjectCandidate']['uploadDate']) is not None
-for s in ['sitemap.xml','sitemap-video.xml']:
- assert 'runlu.ca/moments/' not in (ROOT/s).read_text()
+if m['releaseState']=='published':
+ date=m['uploadDate'];proof=m['firstPublicReleaseEvidence']
+ assert guard.validate_date(date) is None
+ assert date==proof['verifiedFirstPublicationUtc']==m['videoObjectCandidate']['uploadDate']
+ assert proof['productionCommit'] and proof['productionWorkflow'] and proof['deployJobId']
+ assert proof['publicationScope']=='First formal RUNLU website release of this exact video edition; raw object placement is not publication.'
+ ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','v':'http://www.google.com/schemas/sitemap-video/1.1'}
+ regular={e.text for e in ET.parse(ROOT/'sitemap.xml').findall('s:url/s:loc',ns)}
+ assert {m['canonical'],'https://runlu.ca/moments/'}<=regular
+ entries=ET.parse(ROOT/'sitemap-video.xml').findall('s:url',ns)
+ match=[e for e in entries if e.findtext('s:loc',namespaces=ns)==m['canonical']]
+ assert len(match)==1
+ video=match[0].find('v:video',ns)
+ for tag,key in [('thumbnail_loc','thumbnailUrl'),('title','name'),('description','description'),('content_loc','contentUrl'),('publication_date','uploadDate')]:
+  assert video.findtext('v:'+tag,namespaces=ns)==m['videoObjectCandidate'][key]
+ assert 'href="/moments/rm-001.html"' in (ROOT/'watch/index.html').read_text()
+else:
+ assert m['uploadDate'] is None and m['firstPublicReleaseEvidence'] is None
+ assert m['videoObjectCandidate']['uploadDate'] is None
+ assert guard.validate_date(m['videoObjectCandidate']['uploadDate']) is not None
+ for s in ['sitemap.xml','sitemap-video.xml']: assert 'runlu.ca/moments/' not in (ROOT/s).read_text()
 assert 'href="moments/"' in (ROOT/'index.html').read_text()
 assert 'href="/moments/"' in (ROOT/'watch/index.html').read_text()
 assert not list((ROOT/'moments').glob('*.mp4'))
 assert all(v is None for v in m['distribution'].values())
-print('PASS: five-language candidate, original poster hash, publication gate, native controls, SEO guard rejects unset date, legacy sitemaps unchanged, no video committed.')
+print('PASS: five-language candidate, original poster hash, publication gate, native controls, strict date provenance and sitemap gating, no video committed.')
