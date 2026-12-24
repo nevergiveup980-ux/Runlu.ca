@@ -11,7 +11,7 @@ struct HeritageApp: App {
         WindowGroup {
             Home()
                 .environmentObject(store)
-                .environment(\.locale, Locale(identifier: store.language.rawValue))
+                .environment(\.locale, Locale(identifier: store.language.localeIdentifier))
                 .tint(ink)
                 .preferredColorScheme(.light)
         }

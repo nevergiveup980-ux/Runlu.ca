@@ -73,6 +73,56 @@ final class HeritageUITests: XCTestCase {
         XCTAssertTrue(app.buttons["White"].isSelected)
     }
     @MainActor
+    func testFiveLocaleSwitchThroughSettings() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_CA"]
+        app.launch()
+        let locales = [
+            ("简体中文", "设置", "语言", "关闭", "润庐传统棋苑", "憋死牛"),
+            ("繁體中文", "設定", "語言", "關閉", "潤廬傳統棋苑", "憋死牛"),
+            ("Français", "Réglages", "Langue", "Fermer", "RUNLU HERITAGE", "Block the Bull"),
+            ("Español", "Ajustes", "Idioma", "Cerrar", "RUNLU HERITAGE", "Block the Bull"),
+            ("English", "Settings", "Language", "Close", "RUNLU HERITAGE", "Block the Bull")
+        ]
+        var settings = "Settings"
+        var language = "Language"
+        for (label, nextSettings, nextLanguage, close, title, _) in locales {
+            let open = app.buttons[settings].firstMatch
+            XCTAssertTrue(open.waitForExistence(timeout: 10))
+            open.tap()
+            let picker = app.buttons[language].firstMatch
+            if picker.waitForExistence(timeout: 3) { picker.tap() }
+            else {
+                let row = app.staticTexts[language].firstMatch
+                XCTAssertTrue(row.waitForExistence(timeout: 5))
+                row.tap()
+            }
+            let choice = app.buttons[label].firstMatch
+            if choice.waitForExistence(timeout: 3) { choice.tap() }
+            else {
+                let text = app.staticTexts[label].firstMatch
+                XCTAssertTrue(text.waitForExistence(timeout: 5))
+                text.tap()
+            }
+            let closeButton = app.buttons[close].firstMatch
+            XCTAssertTrue(closeButton.waitForExistence(timeout: 8))
+            closeButton.tap()
+            XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
+            XCTAssertTrue(app.buttons[nextSettings].firstMatch.exists)
+            XCTAssertTrue(app.buttons["game-block"].firstMatch.exists)
+            attach(app, name: "home-\(label)")
+            settings = nextSettings
+            language = nextLanguage
+            if label == "繁體中文" {
+                app.terminate()
+                app.launch()
+                XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
+                XCTAssertTrue(app.buttons[nextSettings].firstMatch.exists)
+            }
+        }
+    }
+
+    @MainActor
     private func attach(_ app: XCUIApplication, name: String) {
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = name

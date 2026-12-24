@@ -207,6 +207,61 @@ final class NativeTests: XCTestCase {
     }
 
     @MainActor
+    func testFiveLanguagesAndLegacyArchiveCompatibility() async throws {
+        XCTAssertEqual(Language.allCases, [.en, .zh, .zhHant, .fr, .es])
+        XCTAssertEqual(Language.fromPreferredIdentifier("zh-Hant-HK"), .zhHant)
+        XCTAssertEqual(Language.fromPreferredIdentifier("zh-TW"), .zhHant)
+        XCTAssertEqual(Language.fromPreferredIdentifier("zh-Hans-CN"), .zh)
+        XCTAssertEqual(Language.fromPreferredIdentifier("zh-Hans-TW"), .zh)
+        XCTAssertEqual(Language.fromPreferredIdentifier("fr-CA"), .fr)
+        XCTAssertEqual(Language.fromPreferredIdentifier("es-MX"), .es)
+        XCTAssertEqual(Language.fromPreferredIdentifier("en-CA"), .en)
+        XCTAssertEqual(Language.fromPreferredIdentifier("de-DE"), .en)
+        XCTAssertEqual(Language.zhHant.localized(nativeCopy["title"]!), "潤廬傳統棋苑")
+        XCTAssertEqual(Language.zhHant.localized(nativeCopy["settings"]!), "設定")
+        XCTAssertEqual(Language.zhHant.localized(nativeCopy["board"]!), "棋盤")
+        XCTAssertEqual(Language.zhHant.localized(nativeCopy["haptic"]!), "觸覺回饋")
+        XCTAssertEqual(Language.zhHant.localized(nativeCopy["chaseBlue"]!), "藍方趕牛")
+        XCTAssertEqual(Language.zhHant.localized(nativeCopy["language"]!), "語言")
+        let engine = Engine()
+        let catalog = try await engine.catalog()
+        var strings = Array(nativeCopy.values)
+        for definition in catalog.games.values {
+            strings += [definition.title, definition.rules]
+            for lesson in definition.lessons { strings += [lesson.title, lesson.prompt, lesson.feedback] }
+        }
+        strings += catalog.heritage + catalog.herdPhilosophy + catalog.gomokuPhilosophy + catalog.herdCandidate
+        strings += [catalog.experimental, catalog.reliefSource]
+        for values in strings {
+            XCTAssertEqual(values.count, 4)
+            for (language, index) in [(Language.en, 0), (.zh, 1), (.fr, 2), (.es, 3)] {
+                XCTAssertEqual(language.localized(values), values[index])
+            }
+            XCTAssertFalse(Language.zhHant.localized(values).isEmpty)
+        }
+        XCTAssertEqual(Language.zhHant.localized(catalog.games["herd"]!.title), traditionalChinese(catalog.games["herd"]!.title[1]))
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storage = dir.appendingPathComponent("archive.json")
+        let store = Store(storageURL: storage)
+        store.updateSetting(\.language, .zh)
+        store.open(.herd)
+        try await settle(store)
+        let oldMatch = try XCTUnwrap(store.match)
+        let oldArchive = try Data(contentsOf: storage)
+        XCTAssertEqual(try JSONDecoder().decode(Archive.self, from: oldArchive).language, .zh)
+        store.updateSetting(\.language, .zhHant)
+        let reopened = Store(storageURL: storage)
+        XCTAssertEqual(reopened.language, .zhHant)
+        reopened.open(.herd)
+        try await settle(reopened)
+        XCTAssertEqual(reopened.match?.id, oldMatch.id)
+        XCTAssertEqual(reopened.match?.moves, oldMatch.moves)
+        XCTAssertEqual(reopened.match?.rules, oldMatch.rules)
+        XCTAssertNotNil(Bundle.main.path(forResource: "InfoPlist", ofType: "strings", inDirectory: nil, forLocalization: "zh-Hant"))
+    }
+
+    @MainActor
     private func settle(_ store: Store) async throws {
         let end = ContinuousClock.now + .seconds(10)
         while store.busy && ContinuousClock.now < end {
