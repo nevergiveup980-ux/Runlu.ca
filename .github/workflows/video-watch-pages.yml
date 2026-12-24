@@ -11,3 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/check-video-watch-pages.py
+      - run: python3 scripts/check-anthems-candidate.py
+      - run: node --check music/anthems/anthems.js && node --check music/anthems/release.js && node --check music/anthems/release-gate.js && node --check music/anthems/entry.js
+      - run: node scripts/test-anthems-compat.cjs
