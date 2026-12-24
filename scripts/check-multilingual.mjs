@@ -250,6 +250,23 @@ for (const file of pages) {
     continue;
   }
   const html = fs.readFileSync(file, 'utf8');
+  // Moments uses a scoped five-language selector without changing the legacy
+  // four-language global switcher. Retain every other existing assertion.
+  if (['moments/index.html','moments/rm-001.html'].includes(rel)) {
+    for (const lang of ['en','zh','zh-Hant','fr','es']) {
+      if (!html.includes('value="' + lang + '"')) failures.push(rel + ': missing Moments locale ' + lang);
+    }
+    const scopedTags=[...html.matchAll(/<[^>]*\bdata-en="[^"]*"[^>]*>/g)].map(m=>m[0]);
+    if (!scopedTags.length) failures.push(rel + ': missing Moments content');
+    for (const tag of scopedTags) {
+      for (const lang of ['en','zh','zh-hant','fr','es']) {
+        if (!tag.includes('data-' + lang + '="')) failures.push(rel + ': missing Moments translation ' + lang);
+      }
+    }
+    if (!html.includes('src="./moments.js"') || !html.includes('id="rm-language"')) failures.push(rel + ': missing Moments language wiring');
+    continue;
+  }
+
   for (const match of html.matchAll(/<[^!][^>]*>/g)) {
     const names=[...match[0].matchAll(/\s(data-(?:en|zh|fr|es))=/gi)].map(item=>item[1].toLowerCase());
     const duplicate=names.find((name,index)=>names.indexOf(name)!==index);
