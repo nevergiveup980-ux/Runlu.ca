@@ -26,6 +26,9 @@ approved release. Never place a private archive URL or signed URL in public code
 The adjacent release-metadata.template.json is an inert planning document,
 not a runtime asset or structured-data source. It contains the two formal
 titles, original recording languages and five interface-language descriptions.
+All three candidate pages carry the same five-language AI-assisted music
+and visuals statement; it is an accurate production disclosure, not a claim
+of exclusive rights or verified C2PA credentials.
 The durations come from the privately verified original films. Null URLs and publication date are intentional; do not invent values.
 After verification and approval fill them with actual public watch/media
 URLs, stable original-frame thumbnails, actual publication date; recheck the verified ISO-8601 duration against the final public bytes. Use the verified fields for VideoObject, localized

@@ -18,7 +18,14 @@
     },
     "canonicalUrl": null,
     "openGraphImage": null,
-    "path": "/music/anthems/"
+    "path": "/music/anthems/",
+    "provenanceDisclosure": {
+      "en": "AI-assisted music and visuals; edited and presented by RUNLU.",
+      "zh-CN": "音乐与画面由人工智能辅助制作，润庐剪辑及呈现。",
+      "zh-Hant": "音樂與畫面由人工智慧輔助製作，潤廬剪輯及呈現。",
+      "fr": "Musique et images réalisées avec l’aide de l’IA ; montage et présentation par RUNLU.",
+      "es": "Música e imágenes creadas con ayuda de IA; edición y presentación de RUNLU."
+    }
   },
   "editions": [
     {

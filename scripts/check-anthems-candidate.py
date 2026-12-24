@@ -26,6 +26,7 @@ assert candidate['status']=='candidate_not_published'
 assert set(candidate['collection']['title'])==locales
 assert set(candidate['collection']['description'])==locales
 assert candidate['collection']['path']=='/music/anthems/'
+assert set(candidate['collection']['provenanceDisclosure'])==locales
 assert all(candidate['collection'][k] is None for k in ['canonicalUrl','openGraphImage'])
 editions={e['id']:e for e in candidate['editions']}
 assert set(editions)=={'en','zh'}
@@ -52,6 +53,10 @@ for i,page in enumerate(pages):
     translated=[attrs for tag,attrs in page.tags if 'data-en' in attrs]
     assert len(translated)>10
     translated_count+=len(translated)
+    disclosure=[a for a in page.of('p') if a.get('class')=='provenance-disclosure']
+    assert len(disclosure)==1
+    for loc,key in [('en','en'),('zh','zh-CN'),('zh-hant','zh-Hant'),('fr','fr'),('es','es')]:
+        assert disclosure[0]['data-'+loc]==candidate['collection']['provenanceDisclosure'][key]
     for attrs in translated:
         assert all(attrs.get('data-'+lang) for lang in ['en','zh','zh-hant','fr','es']),attrs
     assert {attrs['value'] for attrs in page.of('option')}=={'en','zh','zh-Hant','fr','es'}
