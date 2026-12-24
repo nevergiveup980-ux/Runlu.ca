@@ -1,7 +1,7 @@
 {
   "id": "RM-001",
-  "releaseState": "private-review",
-  "publicationApproved": false,
+  "releaseState": "public-approved-awaiting-provenance",
+  "publicationApproved": true,
   "captureDate": null,
   "uploadDate": null,
   "firstPublicReleaseEvidence": null,
@@ -34,7 +34,7 @@
     "thumbnailUrl": "https://runlu.ca/moments/rm-001-poster.webp",
     "uploadDate": null,
     "duration": "PT42.333S",
-    "contentUrl": "https://media.runlu.ca/videos/2026/runlu-moments-rm-001-baimai-spring.mp4"
+    "contentUrl": "https://media.runlu.ca/runlu-moments-rm-001-baimai-spring.mp4"
   },
   "canonical": "https://runlu.ca/moments/rm-001.html",
   "locationOwnerProvided": "Baimai Spring, Mingshui Ancient City, Zhangqiu, Jinan, Shandong, China",
@@ -50,5 +50,18 @@
     "tiktok": null,
     "x": null,
     "youtube": null
+  },
+  "mediaVerification": {
+    "url": "https://media.runlu.ca/runlu-moments-rm-001-baimai-spring.mp4",
+    "sha256": "b5768a7876e3905df7a56d5da7fc368b3a81ab27a54c44b3976b8a83678e489b",
+    "bytes": 26530069,
+    "contentType": "video/mp4",
+    "httpRangeStatus": 206,
+    "contentRange": "bytes 0-1023/26530069",
+    "verifiedAtUtc": "2026-12-24T18:47:51Z",
+    "objectLastModifiedUtc": "2026-12-24T18:46:27Z",
+    "storageClass": "Standard",
+    "placementNote": "Dashboard uploaded the approved exact film to a unique bucket-root key despite a prefix search; retain this single verified object rather than duplicate or delete it. The initially proposed videos/2026 path was not used.",
+    "ownerApproval": "2026-12-24, RM-001 publication; exact supplied original"
   }
 }

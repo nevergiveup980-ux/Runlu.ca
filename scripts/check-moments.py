@@ -37,11 +37,18 @@ for path in pages:
 film=Page(pages[1]); (v,)=film.of('video')
 assert all(k in v for k in ('controls','playsinline'))
 assert v.get('preload')=='none' and v.get('poster')=='./rm-001-poster.webp'
-assert 'autoplay' not in v and 'src' not in v
+assert 'autoplay' not in v
+if m['releaseState']=='private-review':
+ assert 'src' not in v and m['publicationApproved'] is False
+elif m['releaseState']=='public-approved-awaiting-provenance':
+ assert v.get('src')==m['videoObjectCandidate']['contentUrl'] and m['publicationApproved'] is True
+ assert m['mediaVerification']['sha256']==m['source']['sha256']
+ assert m['mediaVerification']['bytes']==m['source']['bytes']
+ assert m['mediaVerification']['httpRangeStatus']==206
+else: raise AssertionError('unknown release state')
 assert not Page(pages[0]).of('video')
 assert any(a.get('href')=='./rm-001.html' for a in Page(pages[0]).of('a'))
 assert any(a.get('href')=='./' for a in film.of('a'))
-assert m['releaseState']=='private-review' and m['publicationApproved'] is False
 assert m['uploadDate'] is None and m['firstPublicReleaseEvidence'] is None
 assert m['videoObjectCandidate']['uploadDate'] is None
 assert guard.validate_date(m['videoObjectCandidate']['uploadDate']) is not None
