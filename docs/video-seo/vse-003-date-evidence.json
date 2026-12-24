@@ -1,0 +1,48 @@
+{
+  "status": "pending-first-publication-verification",
+  "policy": "Candidate repository timestamps are not verified first-publication timestamps. Preserve existing uploadDate until corroborated. Do not merge as a warning fix.",
+  "videos": [
+    {
+      "video": "christmas-front",
+      "originalDate": "2026-12-21",
+      "candidateTimestamp": "2026-12-21T20:24:49Z",
+      "evidence": "PR #666 merge",
+      "verifiedFirstPublication": null
+    },
+    {
+      "video": "christmas-driveway",
+      "originalDate": "2026-12-21",
+      "candidateTimestamp": "2026-12-21T20:24:49Z",
+      "evidence": "PR #666 merge",
+      "verifiedFirstPublication": null
+    },
+    {
+      "video": "glass-throne-teaser",
+      "originalDate": "2026-12-06",
+      "candidateTimestamp": "2026-12-07T01:58:30Z",
+      "evidence": "PR #572 merge",
+      "verifiedFirstPublication": null
+    },
+    {
+      "video": "one-trip-then-another",
+      "originalDate": "2026-09-13",
+      "candidateTimestamp": "2026-09-13T17:04:50Z",
+      "evidence": "c8bcc50d161a9ea96dfe34822a90ccd1ac5b99f3; earlier Adobe link",
+      "verifiedFirstPublication": null
+    },
+    {
+      "video": "half-a-life-of-storms",
+      "originalDate": "2026-12-18",
+      "candidateTimestamp": "2026-12-18T12:52:59Z",
+      "evidence": "PR #638 merge",
+      "verifiedFirstPublication": null
+    },
+    {
+      "video": "still-seasons-left-to-sow",
+      "originalDate": "2026-12-18",
+      "candidateTimestamp": "2026-12-18T17:08:45Z",
+      "evidence": "a90c4d8aa77d81fd9c922de636fb41fcc8fbc5fd",
+      "verifiedFirstPublication": null
+    }
+  ]
+}
