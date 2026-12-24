@@ -9,11 +9,12 @@ const directory = fileURLToPath(new URL('..', import.meta.url));
 const revision = '4d2322ce933734d228960de37b51910c04b8711a';
 const scratch = mkdtempSync(join(tmpdir(), 'runlu-heritage-'));
 const sources = [
-  'rhg006.mjs','tutorial.mjs','language.mjs','board.mjs','comeback-record.mjs','COMEBACK-REPLAY.md',
+  'three-move-record.mjs','rhg006.mjs','tutorial.mjs','language.mjs','board.mjs','comeback-record.mjs','COMEBACK-REPLAY.md',
   'rhg006.test.mjs','tutorial.test.mjs','comeback.test.mjs',
   'gomoku/engine.mjs','gomoku/lessons.mjs','gomoku/language.mjs','gomoku/board.mjs',
   'gomoku/test.mjs','gomoku/tactical.test.mjs','gomoku/lessons.test.mjs','gomoku/integration.test.mjs',
 ];
+const shared = new Set(['three-move-record.mjs', 'rhg006.mjs', 'tutorial.mjs', 'language.mjs']);
 const check = process.argv.includes('--check');
 function run(file, args, cwd) {
   const result = spawnSync(file, args, { cwd, maxBuffer: 1024 * 1024 });
@@ -30,7 +31,8 @@ try {
   const entries = {};
   for (const source of sources) {
     const path = 'heritage-games/' + source;
-    const data = run('git', ['show', revision + ':' + path], directory);
+    const data = shared.has(source) ? readFileSync(join(directory, '../..', path))
+      : run('git', ['show', revision + ':' + path], directory);
     entries[path] = hash(data);
     const dest = join(scratch, 'web', source);
     mkdirSync(dirname(dest), { recursive: true });
@@ -42,7 +44,7 @@ try {
   const bundle = run(process.env.ESBUILD || 'esbuild',
     ['bridge.mjs', '--bundle', '--format=iife', '--target=safari13', '--charset=utf8'], scratch);
   output('engine.js', bundle);
-  output('source-lock.json', JSON.stringify({ revision, algorithm: 'SHA-256', assets: entries, bundle: hash(bundle) }, null, 2) + '\n');
+  output('source-lock.json', JSON.stringify({ revision, shared: [...shared], algorithm: 'SHA-256', assets: entries, bundle: hash(bundle) }, null, 2) + '\n');
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

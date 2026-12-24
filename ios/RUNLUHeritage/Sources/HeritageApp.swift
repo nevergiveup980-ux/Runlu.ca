@@ -11,7 +11,7 @@ struct HeritageApp: App {
         WindowGroup {
             Home()
                 .environmentObject(store)
-                .environment(\.locale, Locale(identifier: store.language.rawValue))
+                .environment(\.locale, Locale(identifier: store.language.localeIdentifier))
                 .tint(ink)
                 .preferredColorScheme(.light)
         }
@@ -19,7 +19,7 @@ struct HeritageApp: App {
 }
 
 private enum Route: Hashable {
-    case match(Game), library, about, replay(UUID), comeback
+    case match(Game), library, about, replay(UUID), comeback, threeMoveComeback
 }
 
 struct Home: View {
@@ -63,6 +63,7 @@ struct Home: View {
                             }
                         }
                         NavigationLink(store.text("comeback"), value: Route.comeback)
+                        NavigationLink(store.names(catalog.herdCandidate[0]), value: Route.threeMoveComeback)
                         NavigationLink(store.text("library"), value: Route.library)
                         NavigationLink(store.text("about"), value: Route.about)
                     } else {
@@ -87,6 +88,13 @@ struct Home: View {
                 case .replay(let id):
                     if let record = store.archive.records.first(where: { $0.id == id }) {
                         ReplayScreen(record: record, title: store.text("replay"))
+                    }
+                case .threeMoveComeback:
+                    if let catalog = store.catalog {
+                        let match = Match(id: UUID(uuidString: "00000000-0000-4000-8000-000000000214")!,
+                                          game: .herd, moves: catalog.threeMoveComeback, rules: Match.threeMoves)
+                        ReplayScreen(record: Record(match: match, result: nil, date: .distantPast, favorite: false),
+                                     title: store.names(catalog.herdCandidate[0]))
                     }
                 case .comeback:
                     if let catalog = store.catalog {
@@ -134,7 +142,14 @@ struct MatchScreen: View {
                         positionSection(definition, position)
                         DisclosureGroup(store.text("rules")) {
                             Text(store.names(definition.rules)).frame(maxWidth: .infinity, alignment: .leading)
-                            if game == .herd { Text(store.names(catalog.reliefSource)).font(.footnote) }
+                            if game == .herd {
+                                if store.match?.rules == Match.threeMoves {
+                                    ForEach(catalog.herdCandidate.indices, id: \.self) { index in
+                                        Text(store.names(catalog.herdCandidate[index])).font(.footnote)
+                                    }
+                                }
+                                Text(store.names(catalog.reliefSource)).font(.footnote)
+                            }
                         }
                     } else {
                         ProgressView(store.text("loading"))
@@ -367,9 +382,12 @@ struct AboutScreen: View {
             Section(store.text("title")) {
                 Image("Brand").resizable().scaledToFit().frame(width: 60, height: 60).accessibilityHidden(true)
                 Link(store.text("website"), destination: URL(string: "https://runlu.ca/")!)
-                Link(store.text("support"), destination: URL(string: "https://runlu.ca/support.html")!)
+                Link(store.text("support"), destination: URL(string: "https://runlu.ca/support/heritage/")!)
             }
-            Section(store.text("privacy")) { Text(store.text("privacyText")) }
+            Section(store.text("privacy")) {
+                Text(store.text("privacyText"))
+                Link(store.text("privacy"), destination: URL(string: "https://runlu.ca/privacy/heritage/")!)
+            }
         }
         .navigationTitle(store.text("about"))
     }
@@ -383,9 +401,34 @@ struct SettingsScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                Picker(store.text("language"), selection: binding(\.language)) {
-                    ForEach(Language.allCases) { Text($0.name).tag($0) }
+                // Use an explicit menu button: the automatic Form Picker exposes
+                // a non-interactive label on some iOS versions.
+                Menu {
+                    ForEach(Language.allCases) { language in
+                        Button {
+                            store.updateSetting(\.language, language)
+                        } label: {
+                            if store.language == language {
+                                Label(language.name, systemImage: "checkmark")
+                            } else {
+                                Text(language.name)
+                            }
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Text(store.text("language"))
+                        Spacer()
+                        Text(store.language.name).foregroundStyle(.secondary)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
                 }
+                .accessibilityLabel(store.text("language"))
+                .accessibilityValue(store.language.name)
+                .accessibilityIdentifier("heritage-language-menu")
                 Toggle(store.text("sound"), isOn: binding(\.sound))
                 Toggle(store.text("haptic"), isOn: binding(\.haptic))
                 Toggle(store.text("confirmed"), isOn: binding(\.confirmations))

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { lessons } from './tutorial.mjs';
+import { lessons, threeMoveLessons } from './tutorial.mjs';
+import { threeMoveComeback } from './three-move-record.mjs';
 import { copy, locales, translate } from './language.mjs';
 
-for (const entry of [...Object.values(copy), ...Object.values(lessons).flat().flatMap(step => [step.text, step.title, step.feedback].filter(Boolean))]) {
+for (const entry of [...Object.values(copy), ...[...Object.values(lessons).flat(), ...threeMoveLessons].flatMap(step => [step.text, step.title, step.feedback].filter(Boolean))]) {
   assert.equal(entry.length, locales.length);
   assert(entry.every(value => typeof value === 'string' && value.trim()));
 }
@@ -75,15 +76,16 @@ try {
         await act('.comeback-links a[href="comeback.html"]');
         await page.waitForURL(url('comeback.html'));
         assert.equal(await page.locator('.replay-milestones figure').count(), 3);
-        await act('.replay-details summary');
-        assert.equal(await page.locator('.replay-details tbody tr').count(), 99);
-        assert.deepEqual(await page.locator('.replay-details tbody tr').last().locator('td').allTextContents(),
+        await act('.replay-details:first-of-type summary');
+        assert.equal(await page.locator('.replay-details:first-of-type tbody tr').count(), 99);
+        assert.deepEqual(await page.locator('.replay-details:first-of-type tbody tr').last().locator('td').allTextContents(),
           ['Blue', 'E3→F2', '9 : 1']);
+        assert.equal(await page.locator('.replay-details').nth(1).locator('tbody tr').count(), threeMoveComeback.length);
         for (const lang of locales) {
           await page.selectOption('#lang', lang);
           const t = key => translate(lang, copy[key]);
           assert.equal(await page.locator('h1').textContent(), t('replay'));
-          assert.equal(await page.locator('.replay-details tbody tr').last().locator('td').first().textContent(), t('blue'));
+          assert.equal(await page.locator('.replay-details:first-of-type tbody tr').last().locator('td').first().textContent(), t('blue'));
           assert.deepEqual(await page.locator('figcaption').allTextContents(),
             ['replayCounter', 'replayReverse', 'replayWin'].map(t));
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -129,13 +131,14 @@ try {
       }
       await page.selectOption('#lang', 'en');
       await act('#teach');
-      for (const [i, lesson] of lessons[id].entries()) {
-        assert.match(await page.locator('#lesson').textContent(), new RegExp('^' + (i + 1) + ' / ' + lessons[id].length));
+      const course = id === 'herd' ? [...lessons.herd, ...threeMoveLessons] : lessons.block;
+      for (const [i, lesson] of course.entries()) {
+        assert.match(await page.locator('#lesson').textContent(), new RegExp('^' + (i + 1) + ' / ' + course.length));
         for (const lang of locales) {
           await page.selectOption('#lang', lang);
           const title = lesson.title ? translate(lang, lesson.title) + ' · ' : '';
           assert.equal(await page.locator('#lesson').textContent(),
-            (i + 1) + ' / ' + lessons[id].length + ' · ' + title + translate(lang, lesson.text));
+            (i + 1) + ' / ' + course.length + ' · ' + title + translate(lang, lesson.text));
         }
         await page.selectOption('#lang', 'en');
         await point(lesson.m[1])[input]();
@@ -148,6 +151,7 @@ try {
           await page.selectOption('#lang', 'en');
         }
         await play(lesson.m);
+        if (id === 'herd' && i === 8) assert.match(await point(5).locator('..').getAttribute('aria-label'), /Blue$/);
         if (id === 'herd' && i === 6) {
           assert.match(await page.locator('#status').textContent(), /3 : 7/);
           assert.equal(await page.locator('#chase').isVisible(), false);

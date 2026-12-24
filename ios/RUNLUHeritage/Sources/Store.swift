@@ -4,21 +4,45 @@ import UIKit
 import AVFoundation
 
 enum Language: String, Codable, CaseIterable, Identifiable {
-    case en, zh, fr, es
+    case en, zh, zhHant = "zh-Hant", fr, es
     var id: String { rawValue }
-    var number: Int { Self.allCases.firstIndex(of: self) ?? 0 }
+    // Keep the original four-column catalog contract and persisted values intact.
+    var number: Int {
+        switch self {
+        case .en: 0
+        case .zh, .zhHant: 1
+        case .fr: 2
+        case .es: 3
+        }
+    }
+    var localeIdentifier: String { self == .zh ? "zh-Hans" : rawValue }
+    func localized(_ values: [String]) -> String {
+        guard values.indices.contains(number) else { return values.first ?? "" }
+        let text = values[number]
+        return self == .zhHant ? traditionalChinese(text) : text
+    }
     var name: String {
         switch self {
         case .en: "English"
         case .zh: "简体中文"
+        case .zhHant: "繁體中文"
         case .fr: "Français"
         case .es: "Español"
         }
     }
 
     static var preferred: Language {
-        let prefix = Locale.preferredLanguages.first?.prefix(2).lowercased() ?? "en"
-        return Language(rawValue: prefix) ?? .en
+        fromPreferredIdentifier(Locale.preferredLanguages.first ?? "en")
+    }
+
+    static func fromPreferredIdentifier(_ identifier: String) -> Language {
+        let parts = identifier.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" })
+        if parts.first == "zh" {
+            if parts.contains("hans") { return .zh }
+            if parts.contains("hant") || parts.contains("tw") || parts.contains("hk") || parts.contains("mo") { return .zhHant }
+            return .zh
+        }
+        return Language(rawValue: parts.first.map(String.init) ?? "en") ?? .en
     }
 }
 
@@ -93,7 +117,7 @@ final class Store: ObservableObject {
         return !match.computer || match.human == position.actor
     }
 
-    func names(_ values: [String]) -> String { values[language.number] }
+    func names(_ values: [String]) -> String { language.localized(values) }
     func text(_ key: String) -> String { names(nativeCopy[key] ?? [key, key, key, key]) }
 
     func loadCatalog() async {
@@ -166,7 +190,7 @@ final class Store: ObservableObject {
 
     func open(_ game: Game) {
         run { ticket in
-            let match = self.archive.current[game.rawValue] ?? Match(game: game, computer: true)
+            let match = self.archive.current[game.rawValue] ?? Match(game: game, computer: true, rules: game == .herd ? Match.threeMoves : nil)
             let board = try await self.engine.position(match)
             guard self.generation == ticket else { return }
             self.replay = nil
@@ -181,7 +205,8 @@ final class Store: ObservableObject {
     func restart(computer: Bool? = nil, human: Int? = nil) {
         guard let match, !busy || thinking, lessonIndex == nil, replay == nil else { return }
         let fresh = Match(game: match.game, computer: computer ?? match.computer,
-                          human: human ?? match.human, level: match.level)
+                          human: human ?? match.human, level: match.level,
+                          rules: match.game == .herd ? Match.threeMoves : nil)
         run { ticket in
             let board = try await self.engine.position(fresh)
             guard self.generation == ticket else { return }

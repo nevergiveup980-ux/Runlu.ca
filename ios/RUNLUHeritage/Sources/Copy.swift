@@ -84,3 +84,16 @@ let nativeCopy: [String: [String]] = [
     "loadFailed": ["Could not read the saved data. The file has been kept.", "无法读取存档，原文件已保留。", "Impossible de lire les données. Le fichier a été conservé.", "No se pudieron leer los datos. El archivo se ha conservado."],
     "close": ["Close", "关闭", "Fermer", "Cerrar"]
 ]
+
+// Offline Foundation ICU conversion preserves the frozen rule catalog.
+// Use established Traditional Chinese interface terminology after conversion.
+func traditionalChinese(_ text: String) -> String {
+    let converted = text.applyingTransform(StringTransform("Simplified-Traditional"), reverse: false) ?? text
+    return [
+        ("設置", "設定"), ("觸覺反饋", "觸覺回饋"), ("坐標", "座標"),
+        ("本地", "本機"), ("數據", "資料"), ("賬號", "帳號"),
+        ("鏈接", "連結"), ("支持", "支援"), ("點擊", "點選"),
+        ("設備", "裝置"), ("文件", "檔案"), ("保存", "儲存"),
+        ("復核", "複核")
+    ].reduce(converted) { value, pair in value.replacingOccurrences(of: pair.0, with: pair.1) }
+}
