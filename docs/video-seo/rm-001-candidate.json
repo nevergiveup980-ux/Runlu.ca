@@ -1,0 +1,54 @@
+{
+  "id": "RM-001",
+  "releaseState": "private-review",
+  "publicationApproved": false,
+  "captureDate": null,
+  "uploadDate": null,
+  "firstPublicReleaseEvidence": null,
+  "source": {
+    "filename": "IMG_5549.mp4",
+    "sha256": "b5768a7876e3905df7a56d5da7fc368b3a81ab27a54c44b3976b8a83678e489b",
+    "bytes": 26530069,
+    "durationSeconds": 42.333333,
+    "width": 512,
+    "height": 910,
+    "fps": 30,
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "audioChannels": 2,
+    "audioSampleRate": 48000
+  },
+  "poster": {
+    "path": "moments/rm-001-poster.webp",
+    "sourceTimeSeconds": 8,
+    "sha256": "cdf0f17c028dfaa6a66634b816d4c4486b2a4fb0d52442dd033075ac2a0f2525",
+    "width": 512,
+    "height": 910,
+    "bytes": 109758
+  },
+  "videoObjectCandidate": {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "It Turns Out Poetry Exists in Everyday Life",
+    "description": "Clear spring water rises and flows past old roofs and stone railings. A real moment, freely unfolding.",
+    "thumbnailUrl": "https://runlu.ca/moments/rm-001-poster.webp",
+    "uploadDate": null,
+    "duration": "PT42.333S",
+    "contentUrl": "https://media.runlu.ca/videos/2026/runlu-moments-rm-001-baimai-spring.mp4"
+  },
+  "canonical": "https://runlu.ca/moments/rm-001.html",
+  "locationOwnerProvided": "Baimai Spring, Mingshui Ancient City, Zhangqiu, Jinan, Shandong, China",
+  "localizedTitles": {
+    "en": "It Turns Out Poetry Exists in Everyday Life",
+    "zh": "原来，诗意人间真的存在",
+    "zh-Hant": "原來，詩意人間真的存在",
+    "fr": "La poésie existe vraiment dans la vie quotidienne",
+    "es": "La poesía existe de verdad en la vida cotidiana"
+  },
+  "distribution": {
+    "xiaohongshu": null,
+    "tiktok": null,
+    "x": null,
+    "youtube": null
+  }
+}
