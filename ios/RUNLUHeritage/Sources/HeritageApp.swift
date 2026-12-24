@@ -401,9 +401,34 @@ struct SettingsScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                Picker(store.text("language"), selection: binding(\.language)) {
-                    ForEach(Language.allCases) { Text($0.name).tag($0) }
+                // Use an explicit menu button: the automatic Form Picker exposes
+                // a non-interactive label on some iOS versions.
+                Menu {
+                    ForEach(Language.allCases) { language in
+                        Button {
+                            store.updateSetting(\.language, language)
+                        } label: {
+                            if store.language == language {
+                                Label(language.name, systemImage: "checkmark")
+                            } else {
+                                Text(language.name)
+                            }
+                        }
+                    }
+                } label: {
+                    HStack {
+                        Text(store.text("language"))
+                        Spacer()
+                        Text(store.language.name).foregroundStyle(.secondary)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
                 }
+                .accessibilityLabel(store.text("language"))
+                .accessibilityValue(store.language.name)
+                .accessibilityIdentifier("heritage-language-menu")
                 Toggle(store.text("sound"), isOn: binding(\.sound))
                 Toggle(store.text("haptic"), isOn: binding(\.haptic))
                 Toggle(store.text("confirmed"), isOn: binding(\.confirmations))

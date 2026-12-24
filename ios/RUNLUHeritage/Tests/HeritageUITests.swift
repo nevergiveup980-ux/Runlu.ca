@@ -90,13 +90,11 @@ final class HeritageUITests: XCTestCase {
             let open = app.buttons[settings].firstMatch
             XCTAssertTrue(open.waitForExistence(timeout: 10))
             open.tap()
-            let picker = app.buttons[language].firstMatch
-            if picker.waitForExistence(timeout: 3) { picker.tap() }
-            else {
-                let row = app.staticTexts[language].firstMatch
-                XCTAssertTrue(row.waitForExistence(timeout: 5))
-                row.tap()
-            }
+            let picker = app.buttons["heritage-language-menu"].firstMatch
+            XCTAssertTrue(picker.waitForExistence(timeout: 8))
+            XCTAssertTrue(picker.isHittable)
+            XCTAssertEqual(picker.label, language)
+            picker.tap()
             let choice = app.buttons[label].firstMatch
             if choice.waitForExistence(timeout: 3) { choice.tap() }
             else {
