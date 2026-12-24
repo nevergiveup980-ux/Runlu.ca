@@ -4,6 +4,7 @@
   // local opt-in Traditional Chinese uses the same zh-Hant convention as Living Memories.
   const languages={en:"en",zh:"zh-CN","zh-Hant":"zh-Hant",fr:"fr",es:"es"};
   const select=document.getElementById("language");
+  if(!select)return;
   const key="runlu_site_language";
   const traditionalKey="runlu_anthem_language_hant";
   let currentLanguage="en";
@@ -17,10 +18,12 @@
     document.documentElement.lang=languages[lang];
     document.documentElement.dataset.runluLanguage=lang;
     select.value=lang;
+    const accessibleNames={en:"Choose site language",zh:"选择网站语言","zh-Hant":"選擇網站語言",fr:"Choisir la langue du site",es:"Elegir el idioma del sitio"};
+    select.setAttribute?.("aria-label",accessibleNames[lang]);
     const attr=lang==="zh-Hant"?"data-zh-hant":"data-"+lang;
     document.querySelectorAll("[data-en]").forEach(el=>{el.textContent=el.getAttribute(attr)||el.getAttribute("data-en");});
     for(const card of document.querySelectorAll("[data-edition]")){
-      card.querySelectorAll("[data-media]").forEach(media=>media.setAttribute("aria-label",card.querySelector("h3")?.textContent||card.querySelector("h2")?.textContent||""));
+      card.querySelectorAll("[data-media]").forEach(media=>media.setAttribute("aria-label",card.dataset.mediaTitle||card.querySelector("h3")?.textContent||card.querySelector("h2")?.textContent||""));
     }
     const heading=document.querySelector?.("h1");
     if(heading)document.title=heading.textContent;
@@ -47,50 +50,55 @@
   function bindMedia(card,kind,url){
     const video=card.querySelector('[data-media="video"]');
     const media=kind==="audio"?card.querySelector('[data-media="audio"]'):video;
-    media.pause();
-    media.src=url;media.hidden=false;
-    media.load();
+    if(media.getAttribute("src")!==url){
+      media.pause();
+      media.src=url;
+      media.load();
+    }
+    media.hidden=false;
     if(kind==="video")card.querySelector(".media-placeholder").hidden=true;
   }
   players.forEach(player=>player.addEventListener("play",()=>players.filter(other=>other!==player).forEach(other=>other.pause())));
-  // Publication must be an explicit all-edition release; no query parameter or
-  // private URL can turn it on. No media URL assigned before user intent.
-  function publicURL(value,kind){
-    if(typeof value!=="string")return false;
-    try{
-      const url=new URL(value);
-      const patterns={video:/\.mp4$/,audio:/\.(m4a|mp3)$/,poster:/\.(jpg|webp)$/};
-      return url.origin==="https://media.runlu.ca"&&!url.username&&!url.password&&
-        /^\/(videos|audio|images)\/20[0-9]{2}\/[a-z0-9][a-z0-9.-]*$/.test(url.pathname)&&
-        patterns[kind].test(url.pathname)&&!url.search&&!url.hash;
-    }catch{return false;}
-  }
-  const release=window.RUNLUAnthemRelease;
+  // Both editions must pass the same publication gate, including on a
+  // single-edition watch page. No query parameter, host exception or file URL
+  // enables playback. No film or audio source is assigned before user intent.
+  const editions=window.RUNLUAnthemGate?.validate(window.RUNLUAnthemRelease);
+  if(!editions)return;
   const cards=[...document.querySelectorAll("[data-edition]")];
   const ids=cards.map(card=>card.dataset.edition);
-  const valid=release?.approved===true&&ids.includes("en")&&ids.includes("zh")&&new Set(ids).size===ids.length&&
-    ids.every(id=>["video","audio","poster"].every(kind=>publicURL(release.editions?.[id]?.[kind],kind)));
-    if(!valid)return;
-    document.getElementById("release-pending").hidden=true;
-    document.querySelectorAll("[data-edition]").forEach(card=>{
-      const edition=release.editions[card.dataset.edition];
-      const error=card.querySelector(".media-error");
-      const video=card.querySelector('[data-media="video"]');
-      const audio=card.querySelector('[data-media="audio"]');
-      // Poster is only a lightweight approved still; video/audio remain unloaded.
-      video.poster=edition.poster;
-      video.hidden=false;
-      card.querySelector(".media-placeholder").hidden=true;
-      card.querySelector(".public-controls").hidden=false;
-      [video,audio].forEach(media=>media.addEventListener("error",()=>{error.hidden=false;card.querySelector('[data-open="'+media.dataset.media+'"]').hidden=false;}));
-      card.querySelectorAll("[data-open]").forEach(button=>{
-        button.addEventListener("click",()=>{
-          error.hidden=true;
-          bindMedia(card,button.dataset.open,edition[button.dataset.open]);
-          const player=button.dataset.open==="video"?video:audio;
-          const attempt=player.play();
-          if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>{error.hidden=false;});
-        });
+  if(!ids.length||new Set(ids).size!==ids.length||
+     ids.some(id=>!Object.prototype.hasOwnProperty.call(editions,id)))return;
+  const pending=document.getElementById("release-pending");
+  if(pending)pending.hidden=true;
+  document.querySelectorAll("[data-watch-link]").forEach(link=>{link.hidden=false;});
+  cards.forEach(card=>{
+    const edition=editions[card.dataset.edition];
+    const error=card.querySelector(".media-error");
+    const video=card.querySelector('[data-media="video"]');
+    const audio=card.querySelector('[data-media="audio"]');
+    video.poster=edition.poster;
+    video.hidden=false;
+    card.querySelector(".media-placeholder").hidden=true;
+    card.querySelector(".public-controls").hidden=false;
+    if(!edition.audio){
+      const audioButton=card.querySelector('[data-open="audio"]');
+      if(audioButton)audioButton.hidden=true;
+    }
+    [video,audio].filter(Boolean).forEach(media=>media.addEventListener("error",()=>{
+      error.hidden=false;
+      const button=card.querySelector('[data-open="'+media.dataset.media+'"]');
+      if(button&&edition[media.dataset.media])button.hidden=false;
+    }));
+    card.querySelectorAll("[data-open]").forEach(button=>{
+      const kind=button.dataset.open;
+      if(!edition[kind])return;
+      button.addEventListener("click",()=>{
+        error.hidden=true;
+        bindMedia(card,kind,edition[kind]);
+        const player=kind==="video"?video:audio;
+        const attempt=player.play();
+        if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>{error.hidden=false;});
       });
     });
+  });
 })();

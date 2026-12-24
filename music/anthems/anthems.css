@@ -32,3 +32,8 @@ footer{border-top:1px solid #344152;border-bottom:0;font-size:.9rem;color:var(--
 .public-controls button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .edition-label{color:var(--muted);font-size:.9rem;margin:.3rem 0 1rem}
 #collection-title{margin:2rem 0 1rem}
+.film-link{display:inline-block;margin-top:1rem;font-weight:600}
+.watch-main{max-width:960px}
+.watch-card{padding:1rem}
+.watch-main .anthem-hero{padding-bottom:1rem;max-width:100%}
+.watch-main .cinema{width:100%}

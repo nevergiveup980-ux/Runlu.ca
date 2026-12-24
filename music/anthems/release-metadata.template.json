@@ -17,7 +17,8 @@
       "es": "Dos canciones originales en el corazón de RUNLU: música y cine sobre la fuerza de crecer desde dentro."
     },
     "canonicalUrl": null,
-    "openGraphImage": null
+    "openGraphImage": null,
+    "path": "/music/anthems/"
   },
   "editions": [
     {
@@ -36,7 +37,10 @@
       "audioUrl": null,
       "thumbnailUrl": null,
       "uploadDate": null,
-      "duration": "PT4M50.304S"
+      "duration": "PT4M50.304S",
+      "watchPath": "/watch/runlu-founding-anthem-en.html",
+      "schemaType": "VideoObject",
+      "audioRequired": false
     },
     {
       "id": "zh",
@@ -54,7 +58,10 @@
       "audioUrl": null,
       "thumbnailUrl": null,
       "uploadDate": null,
-      "duration": "PT4M50.568S"
+      "duration": "PT4M50.568S",
+      "watchPath": "/watch/runlu-founding-anthem-zh.html",
+      "schemaType": "VideoObject",
+      "audioRequired": false
     }
   ]
 }

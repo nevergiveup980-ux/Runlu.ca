@@ -4,15 +4,19 @@ private URL, VideoObject, canonical URL, sitemap entry, or social metadata
 has been activated. The three discovery links are hidden by design.
 The final approval is a separate owner decision, not this PR's acceptance.
 
-## VSE-002 release integration (deferred)
+## VSE-002 release integration (prepared, activation deferred)
 After owner release authorization, verify public distribution rights, byte
 hashes, actual public delivery capacity and the final public content URLs.
-Reuse the current video delivery origin and the VSE-002 watch page pattern:
-dedicated watch URL per edition, stable thumbnail derived from the exact
-film, self-canonical, localized descriptions, VideoObject with verified name,
-description, thumbnailUrl, uploadDate, ISO 8601 duration and contentUrl.
-Link both watch pages from this collection and register them in the existing
-video inventory/sitemap, preserving the six published entries. Update the
+Two independent, five-language watch candidates are now staged at
+`/watch/runlu-founding-anthem-en.html` and `/watch/runlu-founding-anthem-zh.html`.
+They remain noindex, nofollow and source-free. Each has a click-to-load
+native player and return navigation. The collection links to both only
+when the shared dual-edition media gate is explicitly approved.
+After approval, reuse the current video delivery origin and VSE-002 pattern:
+self-canonical, real frame thumbnail, localized descriptions, VideoObject
+with verified name, description, thumbnailUrl, uploadDate, ISO 8601 duration,
+inLanguage, and contentUrl. Register both pages in the existing video
+inventory/sitemap, preserving the six published entries. Update the
 VSE source count checks to require the two additions rather than weakening
 the existing checks. Run actual HTTP range and playback tests before activation.
 Remove noindex and expose discovery links only as part of that separate
@@ -29,7 +33,25 @@ title/description, Open Graph and video sitemap entries. Do not mark the
 interface locales as recording languages. Preserve the exact formal titles.
 For a later work, add a distinct stable edition ID and its own actual metadata;
 the runtime gate denies playback unless all displayed edition IDs are unique
-and all have valid approved public assets.
+and they have valid approved public assets. The current validator intentionally
+requires the two known founding editions only; future expansion must update
+the explicit edition allowlist and tests. Independent audio is optional;
+each exact film and its exact frame poster are required.
+
+## Proposed object names (not uploaded, not configured)
+- `videos/2026/runlu-founding-anthem-cn-v3-final.mp4`
+- `videos/2026/runlu-founding-anthem-en-v3-final.mp4`
+- `images/2026/runlu-founding-anthem-cn-v3-final-cover.jpg`
+- `images/2026/runlu-founding-anthem-en-v3-final-cover.jpg`
+
+Independent audio is optional and must not delay the films. The proposed
+paths are not active metadata. Only use them after rights, asset hashes,
+R2 budget and delivery protection have been reviewed and separately approved.
+The gate requires both edition objects and both real-frame posters; it rejects
+private or signed URLs, mismatched categories, duplicate assets, and partial
+release. No video/audio request occurs until the visitor selects that medium.
+Do not test playback by flipping the committed release flag. Use an isolated
+owner-only browser context and serve exact private bytes in that environment.
 
 ## Private review
 The owner-only preview is built and delivered separately, with local-media
