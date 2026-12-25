@@ -2,6 +2,7 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from collections import Counter
+from hashlib import sha256
 import re
 import xml.etree.ElementTree as ET
 
@@ -40,6 +41,8 @@ overview=(ROOT/'wellness.html').read_text(encoding='utf-8'); p=Page();p.feed(ove
 for path in ROUTES.values(): assert path in p.links,f'Missing overview link: {path}'
 for i in range(1,7): assert p.ids.count('season-group-0'+str(i))==1
 assert 'section.hero::before{background-image:none}' in overview,'Wellness forest illustration must not request missing shared hero background'
+index_fingerprint=sha256((ROOT/'wellness-auto-index.js').read_bytes()).hexdigest()[:12]
+assert f'src="wellness-auto-index.js?v={index_fingerprint}"' in overview, 'Version the Wellness index URL using its current content fingerprint to prevent stale CDN/browser assets'
 # The stable section IDs establish completeness; the JS fallback is tested separately in real browser QA.
 assert p.ids.count('season-six-lecture-ten')==1
 print('S06E10: 5 reciprocal locales, garden keys, 5 NIA references each, 6 canonical sitemap entries, overview links and existing forest background verified.')
