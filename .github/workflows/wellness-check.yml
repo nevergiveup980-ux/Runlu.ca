@@ -4,12 +4,20 @@ on:
     branches: [main]
     paths:
       - 'wellness.html'
+      - 'wellness-season-06-10*.html'
+      - 'wellness-auto-index.js'
+      - 'sitemap.xml'
+      - 'scripts/check-wellness-s06e10.py'
       - 'health.html'
       - 'assets/wellness-*.svg'
       - '.github/workflows/wellness-check.yml'
   pull_request:
     paths:
       - 'wellness.html'
+      - 'wellness-season-06-10*.html'
+      - 'wellness-auto-index.js'
+      - 'sitemap.xml'
+      - 'scripts/check-wellness-s06e10.py'
       - 'health.html'
       - 'assets/wellness-*.svg'
       - '.github/workflows/wellness-check.yml'
@@ -67,3 +75,5 @@ jobs:
           ImageChecker().feed(page)
           print('Wellness static checks passed')
           PY
+      - name: Verify Season 6 lesson 10 multilingual release and sitemap
+        run: python3 scripts/check-wellness-s06e10.py
