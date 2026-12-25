@@ -27,6 +27,7 @@ for lang,path in ROUTES.items():
     assert p.canonical==[ORIGIN+path],path
     assert p.alt_count==5 and p.alts==expected_alts,path
     assert p.garden==list('012345') and 'runlu.learning-garden.v1' in html,path
+    assert 'data-runlu-language-select hidden' in html and 'fallback.hidden=true;label.hidden=false;select.hidden=false;' in html, f'Duplicate language UI or progressive fallback missing: {path}'
     assert all(p.ids.count(i)==1 for i in ('learning-garden','garden-count','garden-week','garden-flowers','garden-error')),path
     assert len(set(u for u in p.links if u.startswith('https://www.nia.nih.gov/health/')))==5,path
 
