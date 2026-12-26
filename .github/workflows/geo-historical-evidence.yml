@@ -1,0 +1,37 @@
+name: GEO historical evidence audit
+on:
+  pull_request:
+    paths:
+      - 'geo/**'
+      - '.github/workflows/geo-historical-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify historical anchors
+        run: |
+          python3 geo/test_audit_historical_evidence.py
+          python3 geo/audit_historical_evidence.py > /tmp/geo-historical-evidence.json || { cat /tmp/geo-historical-evidence.json; exit 1; }
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          d=json.load(open('/tmp/geo-historical-evidence.json'))
+          assert Counter(r['category'] for r in d['records'])=={'fact':42,'language':6,'expansion':10}
+          assert d['historicalMatched']==58
+          assert not d['releaseApproved'] and not d['runtimeVerified']
+          print('Historical matches:',d['historicalMatched'],'Current review required:',d['currentReviewRequired'])
+          for r in d['records']:
+              if r['currentStatus']=='review_required': print(r['category'],r['id'],r['path'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geo-historical-evidence
+          path: /tmp/geo-historical-evidence.json
+          retention-days: 3

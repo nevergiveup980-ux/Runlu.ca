@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "status": "review_only",
+  "releaseApproved": false,
+  "sourcePath": "frontiers.html",
+  "sourceBlobSha": "95693fec172d606be5003b4ccb2c9b4727aafc0f",
+  "language": "zh-Hant",
+  "entries": [
+    {
+      "id": 1,
+      "source": "原则",
+      "translation": "原則"
+    },
+    {
+      "id": 2,
+      "source": "全部文章",
+      "translation": "全部文章"
+    },
+    {
+      "id": 3,
+      "source": "实验室",
+      "translation": "實驗室"
+    },
+    {
+      "id": 4,
+      "source": "随笔",
+      "translation": "隨筆"
+    },
+    {
+      "id": 5,
+      "source": "原创思想系列",
+      "translation": "原創思想系列"
+    },
+    {
+      "id": 6,
+      "source": "探索五季原创思想文章，提供中、英、法、西四语版本。",
+      "translation": "探索五季原創思想文章，提供中、英、法、西四語版本。"
+    },
+    {
+      "id": 7,
+      "source": "当普通人遇见人工智能",
+      "translation": "當普通人遇見人工智慧"
+    },
+    {
+      "id": 8,
+      "source": "创造、工作、错误与人的判断。",
+      "translation": "創造、工作、錯誤與人的判斷。"
+    },
+    {
+      "id": 9,
+      "source": "进入第一季完整目录 →",
+      "translation": "進入第一季完整目錄 →"
+    },
+    {
+      "id": 10,
+      "source": "当普通人遇见超级智能",
+      "translation": "當普通人遇見超級智慧"
+    },
+    {
+      "id": 11,
+      "source": "治理、权力、健康、自主与生命的意义。",
+      "translation": "治理、權力、健康、自主與生命的意義。"
+    },
+    {
+      "id": 12,
+      "source": "进入第二季完整目录 →",
+      "translation": "進入第二季完整目錄 →"
+    },
+    {
+      "id": 13,
+      "source": "当人类重新认识自己",
+      "translation": "當人類重新認識自己"
+    },
+    {
+      "id": 14,
+      "source": "智能、意识、尊严与生命的意义。",
+      "translation": "智慧、意識、尊嚴與生命的意義。"
+    },
+    {
+      "id": 15,
+      "source": "进入第三季完整目录 →",
+      "translation": "進入第三季完整目錄 →"
+    },
+    {
+      "id": 16,
+      "source": "当人类重新设计未来",
+      "translation": "當人類重新設計未來"
+    },
+    {
+      "id": 17,
+      "source": "人类的选择、社会制度与技术共同塑造未来。",
+      "translation": "人類的選擇、社會制度與科技共同塑造未來。"
+    },
+    {
+      "id": 18,
+      "source": "进入第四季目录 →",
+      "translation": "進入第四季目錄 →"
+    },
+    {
+      "id": 19,
+      "source": "当文明面临新的选择",
+      "translation": "當文明面臨新的選擇"
+    },
+    {
+      "id": 20,
+      "source": "已发布1讲，共10讲",
+      "translation": "已發布1講，共10講"
+    },
+    {
+      "id": 21,
+      "source": "进入第五季目录 →",
+      "translation": "進入第五季目錄 →"
+    },
+    {
+      "id": 22,
+      "source": "展开第一季各讲链接",
+      "translation": "展開第一季各講連結"
+    },
+    {
+      "id": 23,
+      "source": "第一讲 · 人工智能来了，普通人准备好了吗？ →",
+      "translation": "第一講 · 人工智慧來了，普通人準備好了嗎？ →"
+    },
+    {
+      "id": 24,
+      "source": "第二讲 · 不会编程的人，也能开发软件吗？ →",
+      "translation": "第二講 · 不會寫程式的人，也能開發軟體嗎？ →"
+    },
+    {
+      "id": 25,
+      "source": "第三讲 · 当 AI 成为我的创作伙伴 →",
+      "translation": "第三講 · 當 AI 成為我的創作夥伴 →"
+    },
+    {
+      "id": 26,
+      "source": "第四讲 · 一本书如何从想法走向出版 →",
+      "translation": "第四講 · 一本書如何從想法走向出版 →"
+    },
+    {
+      "id": 27,
+      "source": "第五讲 · 一个人的公司，能拥有多少种能力？ →",
+      "translation": "第五講 · 一個人的公司，能擁有多少種能力？ →"
+    },
+    {
+      "id": 28,
+      "source": "第六讲 · AI 会取代工作，还是改变工作？ →",
+      "translation": "第六講 · AI 會取代工作，還是改變工作？ →"
+    },
+    {
+      "id": 29,
+      "source": "第七讲 · 人工智能也会犯错 →",
+      "translation": "第七講 · 人工智慧也會犯錯 →"
+    },
+    {
+      "id": 30,
+      "source": "第八讲 · 当机器学会创作，人类还剩下什么？ →",
+      "translation": "第八講 · 當機器學會創作，人類還剩下什麼？ →"
+    },
+    {
+      "id": 31,
+      "source": "第九讲 · 技术越强大，人是否越自由？ →",
+      "translation": "第九講 · 科技越強大，人是否越自由？ →"
+    },
+    {
+      "id": 32,
+      "source": "第十讲 · 未来十年，普通人如何与 AI 同行？ →",
+      "translation": "第十講 · 未來十年，普通人如何與 AI 同行？ →"
+    },
+    {
+      "id": 33,
+      "source": "最新",
+      "translation": "最新"
+    },
+    {
+      "id": 34,
+      "source": "RUNLU VIEW · 全部文章",
+      "translation": "RUNLU VIEW · 全部文章"
+    },
+    {
+      "id": 35,
+      "source": "审慎理解，清楚致谢。",
+      "translation": "審慎理解，清楚致謝。"
+    }
+  ]
+}

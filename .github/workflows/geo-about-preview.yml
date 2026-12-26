@@ -1,0 +1,26 @@
+name: GEO About five-language offline preview
+on:
+  pull_request:
+    paths:
+      - 'geo/about-zh-hant-candidate.json'
+      - 'geo/*language*'
+      - '.github/workflows/geo-about-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run compatibility and preview tests
+        run: |
+          node --test geo/test_core_language_compatibility.mjs
+          python3 geo/test_about_five_language_preview.py
+          python3 geo/build_about_five_language_preview.py --output /tmp/runlu-about-five-language.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runlu-about-five-language-offline
+          path: /tmp/runlu-about-five-language.html
+          retention-days: 3
+          if-no-files-found: error

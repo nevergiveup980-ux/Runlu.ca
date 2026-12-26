@@ -1,0 +1,1499 @@
+{
+  "schemaVersion": 1,
+  "status": "translation_complete_review_only",
+  "releaseApproved": false,
+  "sourcePath": "index.html",
+  "sourceBlobSha": "03c9d83688485cb1ee9c3c121335a316ca97f8b7",
+  "language": "zh-Hant",
+  "occurrences": 296,
+  "uniqueSourceCount": 208,
+  "entries": [
+    {
+      "id": 1,
+      "source": "润庐哲学",
+      "translation": "潤廬哲學"
+    },
+    {
+      "id": 2,
+      "source": "阅读",
+      "translation": "閱讀"
+    },
+    {
+      "id": 3,
+      "source": "阅读门户",
+      "translation": "閱讀入口"
+    },
+    {
+      "id": 4,
+      "source": "书籍",
+      "translation": "書籍"
+    },
+    {
+      "id": 5,
+      "source": "润庐故事",
+      "translation": "潤廬故事"
+    },
+    {
+      "id": 6,
+      "source": "短篇小说",
+      "translation": "短篇小說"
+    },
+    {
+      "id": 7,
+      "source": "诗歌",
+      "translation": "詩歌"
+    },
+    {
+      "id": 8,
+      "source": "职场文学",
+      "translation": "職場文學"
+    },
+    {
+      "id": 9,
+      "source": "润庐纪事",
+      "translation": "潤廬紀事"
+    },
+    {
+      "id": 10,
+      "source": "我们的加拿大岁月",
+      "translation": "我們的加拿大歲月"
+    },
+    {
+      "id": 11,
+      "source": "探索",
+      "translation": "探索"
+    },
+    {
+      "id": 12,
+      "source": "知识库",
+      "translation": "知識庫"
+    },
+    {
+      "id": 13,
+      "source": "前沿",
+      "translation": "前沿"
+    },
+    {
+      "id": 14,
+      "source": "生活研究所",
+      "translation": "生活研究所"
+    },
+    {
+      "id": 15,
+      "source": "观势",
+      "translation": "觀勢"
+    },
+    {
+      "id": 16,
+      "source": "健康",
+      "translation": "健康"
+    },
+    {
+      "id": 17,
+      "source": "养生",
+      "translation": "養生"
+    },
+    {
+      "id": 18,
+      "source": "音乐工作室",
+      "translation": "音樂工作室"
+    },
+    {
+      "id": 19,
+      "source": "润庐游戏天地",
+      "translation": "潤廬遊戲天地"
+    },
+    {
+      "id": 20,
+      "source": "创造",
+      "translation": "創造"
+    },
+    {
+      "id": 21,
+      "source": "创造门户",
+      "translation": "創造入口"
+    },
+    {
+      "id": 22,
+      "source": "工坊与作品",
+      "translation": "工坊與作品"
+    },
+    {
+      "id": 23,
+      "source": "数字产品",
+      "translation": "數位產品"
+    },
+    {
+      "id": 24,
+      "source": "实验室",
+      "translation": "實驗室"
+    },
+    {
+      "id": 25,
+      "source": "润庐物件",
+      "translation": "潤廬物件"
+    },
+    {
+      "id": 26,
+      "source": "更多",
+      "translation": "更多"
+    },
+    {
+      "id": 27,
+      "source": "论坛",
+      "translation": "論壇"
+    },
+    {
+      "id": 28,
+      "source": "关于润庐",
+      "translation": "關於潤廬"
+    },
+    {
+      "id": 29,
+      "source": "时间线",
+      "translation": "時間軸"
+    },
+    {
+      "id": 30,
+      "source": "此刻",
+      "translation": "此刻"
+    },
+    {
+      "id": 31,
+      "source": "联系",
+      "translation": "聯絡"
+    },
+    {
+      "id": 32,
+      "source": "登录",
+      "translation": "登入"
+    },
+    {
+      "id": 33,
+      "source": "首页",
+      "translation": "首頁"
+    },
+    {
+      "id": 34,
+      "source": "阅读与思考",
+      "translation": "閱讀與思考"
+    },
+    {
+      "id": 35,
+      "source": "阅读门户",
+      "translation": "閱讀入口"
+    },
+    {
+      "id": 36,
+      "source": "书籍",
+      "translation": "書籍"
+    },
+    {
+      "id": 37,
+      "source": "润庐故事",
+      "translation": "潤廬故事"
+    },
+    {
+      "id": 38,
+      "source": "短篇小说",
+      "translation": "短篇小說"
+    },
+    {
+      "id": 39,
+      "source": "诗歌",
+      "translation": "詩歌"
+    },
+    {
+      "id": 40,
+      "source": "职场文学",
+      "translation": "職場文學"
+    },
+    {
+      "id": 41,
+      "source": "学习与探索",
+      "translation": "學習與探索"
+    },
+    {
+      "id": 42,
+      "source": "知识库",
+      "translation": "知識庫"
+    },
+    {
+      "id": 43,
+      "source": "前沿",
+      "translation": "前沿"
+    },
+    {
+      "id": 44,
+      "source": "生活研究所",
+      "translation": "生活研究所"
+    },
+    {
+      "id": 45,
+      "source": "观势",
+      "translation": "觀勢"
+    },
+    {
+      "id": 46,
+      "source": "健康与生活",
+      "translation": "健康與生活"
+    },
+    {
+      "id": 47,
+      "source": "健康",
+      "translation": "健康"
+    },
+    {
+      "id": 48,
+      "source": "养生",
+      "translation": "養生"
+    },
+    {
+      "id": 49,
+      "source": "润庐纪事",
+      "translation": "潤廬紀事"
+    },
+    {
+      "id": 50,
+      "source": "我们的加拿大岁月",
+      "translation": "我們的加拿大歲月"
+    },
+    {
+      "id": 51,
+      "source": "音乐与游戏",
+      "translation": "音樂與遊戲"
+    },
+    {
+      "id": 52,
+      "source": "音乐工作室",
+      "translation": "音樂工作室"
+    },
+    {
+      "id": 53,
+      "source": "润庐游戏天地",
+      "translation": "潤廬遊戲天地"
+    },
+    {
+      "id": 54,
+      "source": "创造与实用工具",
+      "translation": "創造與實用工具"
+    },
+    {
+      "id": 55,
+      "source": "创造门户",
+      "translation": "創造入口"
+    },
+    {
+      "id": 56,
+      "source": "工坊与作品",
+      "translation": "工坊與作品"
+    },
+    {
+      "id": 57,
+      "source": "数字产品",
+      "translation": "數位產品"
+    },
+    {
+      "id": 58,
+      "source": "实验室",
+      "translation": "實驗室"
+    },
+    {
+      "id": 59,
+      "source": "润庐物件",
+      "translation": "潤廬物件"
+    },
+    {
+      "id": 60,
+      "source": "交流与了解润庐",
+      "translation": "交流與認識潤廬"
+    },
+    {
+      "id": 61,
+      "source": "论坛",
+      "translation": "論壇"
+    },
+    {
+      "id": 62,
+      "source": "关于润庐",
+      "translation": "關於潤廬"
+    },
+    {
+      "id": 63,
+      "source": "时间线",
+      "translation": "時間軸"
+    },
+    {
+      "id": 64,
+      "source": "此刻",
+      "translation": "此刻"
+    },
+    {
+      "id": 65,
+      "source": "联系",
+      "translation": "聯絡"
+    },
+    {
+      "id": 66,
+      "source": "润庐哲学",
+      "translation": "潤廬哲學"
+    },
+    {
+      "id": 67,
+      "source": "登录",
+      "translation": "登入"
+    },
+    {
+      "id": 68,
+      "source": "管理中心",
+      "translation": "管理中心"
+    },
+    {
+      "id": 69,
+      "source": "RUNLU PULSE · 访问统计 ↗",
+      "translation": "RUNLU PULSE · 造訪統計 ↗"
+    },
+    {
+      "id": 70,
+      "source": "润庐控制中心",
+      "translation": "潤廬控制中心"
+    },
+    {
+      "id": 71,
+      "source": "授权访问",
+      "translation": "授權存取"
+    },
+    {
+      "id": 72,
+      "source": "由内而生。",
+      "translation": "由內而生。"
+    },
+    {
+      "id": 73,
+      "source": "让生命，从内而生",
+      "translation": "讓生命，從內而生"
+    },
+    {
+      "id": 74,
+      "source": "RUNLU，润庐。",
+      "translation": "RUNLU，潤廬。"
+    },
+    {
+      "id": 75,
+      "source": "我们相信，真正的成长，发生在被滋养、被尊重的空间里。",
+      "translation": "我們相信，真正的成長，發生在受到滋養與尊重的空間裡。"
+    },
+    {
+      "id": 76,
+      "source": "润庐不是为了改变你，而是提供一个可以安住的所在——让生命，在时间中自然生长。",
+      "translation": "潤廬不是為了改變你，而是提供一個可以安住的所在——讓生命，在時間中自然生長。"
+    },
+    {
+      "id": 77,
+      "source": "阅读 →",
+      "translation": "閱讀 →"
+    },
+    {
+      "id": 78,
+      "source": "创造 →",
+      "translation": "創造 →"
+    },
+    {
+      "id": 79,
+      "source": "润庐哲学",
+      "translation": "潤廬哲學"
+    },
+    {
+      "id": 80,
+      "source": "查看作品",
+      "translation": "查看作品"
+    },
+    {
+      "id": 81,
+      "source": "探索润庐",
+      "translation": "探索潤廬"
+    },
+    {
+      "id": 82,
+      "source": "精选阅读 ↓",
+      "translation": "精選閱讀 ↓"
+    },
+    {
+      "id": 83,
+      "source": "阅读与思考",
+      "translation": "閱讀與思考"
+    },
+    {
+      "id": 84,
+      "source": "阅读门户",
+      "translation": "閱讀入口"
+    },
+    {
+      "id": 85,
+      "source": "书籍",
+      "translation": "書籍"
+    },
+    {
+      "id": 86,
+      "source": "润庐故事",
+      "translation": "潤廬故事"
+    },
+    {
+      "id": 87,
+      "source": "短篇小说",
+      "translation": "短篇小說"
+    },
+    {
+      "id": 88,
+      "source": "诗歌",
+      "translation": "詩歌"
+    },
+    {
+      "id": 89,
+      "source": "职场文学",
+      "translation": "職場文學"
+    },
+    {
+      "id": 90,
+      "source": "学习与探索",
+      "translation": "學習與探索"
+    },
+    {
+      "id": 91,
+      "source": "知识库",
+      "translation": "知識庫"
+    },
+    {
+      "id": 92,
+      "source": "前沿",
+      "translation": "前沿"
+    },
+    {
+      "id": 93,
+      "source": "生活研究所",
+      "translation": "生活研究所"
+    },
+    {
+      "id": 94,
+      "source": "观势",
+      "translation": "觀勢"
+    },
+    {
+      "id": 95,
+      "source": "健康与生活",
+      "translation": "健康與生活"
+    },
+    {
+      "id": 96,
+      "source": "健康",
+      "translation": "健康"
+    },
+    {
+      "id": 97,
+      "source": "养生",
+      "translation": "養生"
+    },
+    {
+      "id": 98,
+      "source": "润庐纪事",
+      "translation": "潤廬紀事"
+    },
+    {
+      "id": 99,
+      "source": "我们的加拿大岁月",
+      "translation": "我們的加拿大歲月"
+    },
+    {
+      "id": 100,
+      "source": "音乐与游戏",
+      "translation": "音樂與遊戲"
+    },
+    {
+      "id": 101,
+      "source": "音乐工作室",
+      "translation": "音樂工作室"
+    },
+    {
+      "id": 102,
+      "source": "润庐游戏天地",
+      "translation": "潤廬遊戲天地"
+    },
+    {
+      "id": 103,
+      "source": "创造与实用工具",
+      "translation": "創造與實用工具"
+    },
+    {
+      "id": 104,
+      "source": "创造门户",
+      "translation": "創造入口"
+    },
+    {
+      "id": 105,
+      "source": "工坊与作品",
+      "translation": "工坊與作品"
+    },
+    {
+      "id": 106,
+      "source": "数字产品",
+      "translation": "數位產品"
+    },
+    {
+      "id": 107,
+      "source": "实验室",
+      "translation": "實驗室"
+    },
+    {
+      "id": 108,
+      "source": "润庐物件",
+      "translation": "潤廬物件"
+    },
+    {
+      "id": 109,
+      "source": "交流与了解润庐",
+      "translation": "交流與認識潤廬"
+    },
+    {
+      "id": 110,
+      "source": "论坛",
+      "translation": "論壇"
+    },
+    {
+      "id": 111,
+      "source": "关于润庐",
+      "translation": "關於潤廬"
+    },
+    {
+      "id": 112,
+      "source": "时间线",
+      "translation": "時間軸"
+    },
+    {
+      "id": 113,
+      "source": "此刻",
+      "translation": "此刻"
+    },
+    {
+      "id": 114,
+      "source": "联系",
+      "translation": "聯絡"
+    },
+    {
+      "id": 115,
+      "source": "快速前往",
+      "translation": "快速前往"
+    },
+    {
+      "id": 116,
+      "source": "最新内容",
+      "translation": "最新內容"
+    },
+    {
+      "id": 117,
+      "source": "作品",
+      "translation": "作品"
+    },
+    {
+      "id": 118,
+      "source": "前沿",
+      "translation": "前沿"
+    },
+    {
+      "id": 119,
+      "source": "书籍",
+      "translation": "書籍"
+    },
+    {
+      "id": 120,
+      "source": "数字作品",
+      "translation": "數位作品"
+    },
+    {
+      "id": 121,
+      "source": "联系",
+      "translation": "聯絡"
+    },
+    {
+      "id": 122,
+      "source": "感恩，仍有重新出发的机会",
+      "translation": "感恩，仍有重新出發的機會"
+    },
+    {
+      "id": 123,
+      "source": "阅读感恩节随笔 →",
+      "translation": "閱讀感恩節隨筆 →"
+    },
+    {
+      "id": 124,
+      "source": "精选阅读",
+      "translation": "精選閱讀"
+    },
+    {
+      "id": 125,
+      "source": "润庐纪事",
+      "translation": "潤廬紀事"
+    },
+    {
+      "id": 126,
+      "source": "全部润庐纪事 →",
+      "translation": "全部潤廬紀事 →"
+    },
+    {
+      "id": 127,
+      "source": "RUNLU 羊毛针织帽 · 五顶深灰色实物",
+      "translation": "RUNLU 羊毛針織帽 · 五頂深灰色實物"
+    },
+    {
+      "id": 128,
+      "source": "五顶统一深灰色针织帽，配红金圆形润庐徽章，记录真实成品与赠礼心意。",
+      "translation": "五頂統一深灰色的針織帽，搭配紅金圓形潤廬徽章，記錄真實成品與贈禮心意。"
+    },
+    {
+      "id": 129,
+      "source": "一个长周末，三次突破",
+      "translation": "一個長週末，三次突破"
+    },
+    {
+      "id": 130,
+      "source": "一个游戏、一本书，以及一条新的工作路径。",
+      "translation": "一個遊戲、一本書，以及一條新的工作路徑。"
+    },
+    {
+      "id": 131,
+      "source": "雪落在感恩节之前",
+      "translation": "雪落在感恩節之前"
+    },
+    {
+      "id": 132,
+      "source": "卡尔加里的第一场雪 · 2026年10月11日",
+      "translation": "卡加利的第一場雪 · 2026年10月11日"
+    },
+    {
+      "id": 133,
+      "source": "RUNLU 的哲学",
+      "translation": "RUNLU 的哲學"
+    },
+    {
+      "id": 134,
+      "source": "一滴为润，两檐成庐。",
+      "translation": "一滴為潤，兩簷成廬。"
+    },
+    {
+      "id": 135,
+      "source": "似莲，似书，似翼，亦似初升。",
+      "translation": "似蓮，似書，似翼，亦似初升。"
+    },
+    {
+      "id": 136,
+      "source": "所见不同，所生由心。",
+      "translation": "所見不同，所生由心。"
+    },
+    {
+      "id": 137,
+      "source": "真正的成长，并非来自催促。",
+      "translation": "真正的成長，並非來自催促。"
+    },
+    {
+      "id": 138,
+      "source": "润庐，并不是为了改变你。它只是提供一个可以安住的所在——让生命在被滋养的状态中，慢慢显露本来的样子。",
+      "translation": "潤廬，並不是為了改變你。它只是提供一個可以安住的所在——讓生命在受到滋養的狀態中，慢慢顯露本來的樣子。"
+    },
+    {
+      "id": 139,
+      "source": "我们相信，真正长久的成长，并非来自催促、比较或外力推动，而是发生在被尊重、被承载的空间里。",
+      "translation": "我們相信，真正長久的成長，並非來自催促、比較或外力推動，而是發生在受到尊重與承載的空間裡。"
+    },
+    {
+      "id": 140,
+      "source": "庐，是安身之处；润，是持续滋养。",
+      "translation": "廬，是安身之處；潤，是持續滋養。"
+    },
+    {
+      "id": 141,
+      "source": "当空间足够安静，当时间足够温柔，生命，自会向内扎根，向上生长。",
+      "translation": "當空間足夠安靜，當時間足夠溫柔，生命，自會向內扎根，向上生長。"
+    },
+    {
+      "id": 142,
+      "source": "我们所做之事",
+      "translation": "我們所做之事"
+    },
+    {
+      "id": 143,
+      "source": "我们创造可以滋养生命的事物与空间。",
+      "translation": "我們創造可以滋養生命的事物與空間。"
+    },
+    {
+      "id": 144,
+      "source": "我们的方式",
+      "translation": "我們的方式"
+    },
+    {
+      "id": 145,
+      "source": "克制、耐心与尊重。",
+      "translation": "克制、耐心與尊重。"
+    },
+    {
+      "id": 146,
+      "source": "原则",
+      "translation": "原則"
+    },
+    {
+      "id": 147,
+      "source": "少，而准确。",
+      "translation": "少，而準確。"
+    },
+    {
+      "id": 148,
+      "source": "滋养，而非刺激。",
+      "translation": "滋養，而非刺激。"
+    },
+    {
+      "id": 149,
+      "source": "我们寻找那些能够在时间中，安静支持生命的事物。",
+      "translation": "我們尋找那些能夠在時間中，安靜支持生命的事物。"
+    },
+    {
+      "id": 150,
+      "source": "尊重本来的样子。",
+      "translation": "尊重本來的樣子。"
+    },
+    {
+      "id": 151,
+      "source": "在塑造之前，先倾听材料、人与空间本来的状态。",
+      "translation": "在塑造之前，先傾聽材料、人與空間本來的狀態。"
+    },
+    {
+      "id": 152,
+      "source": "为长期使用而做。",
+      "translation": "為長期使用而做。"
+    },
+    {
+      "id": 153,
+      "source": "形式真正的考验，不是第一眼，而是长期相处。",
+      "translation": "形式真正的考驗，不是第一眼，而是長期相處。"
+    },
+    {
+      "id": 154,
+      "source": "让时间验证选择。",
+      "translation": "讓時間驗證選擇。"
+    },
+    {
+      "id": 155,
+      "source": "比起一时被看见，我们更在意什么能够留下来。",
+      "translation": "比起一時被看見，我們更在意什麼能夠留下來。"
+    },
+    {
+      "id": 156,
+      "source": "让想法，在真实使用中成形。",
+      "translation": "讓想法，在真實使用中成形。"
+    },
+    {
+      "id": 157,
+      "source": "RUNLU Studio 是理念变成实用系统的地方——从真实环境出发，在使用中被观察、修正，并被耐心地不断完善。",
+      "translation": "RUNLU Studio 是理念變成實用系統的地方——從真實環境出發，在使用中受到觀察、修正，並耐心地不斷完善。"
+    },
+    {
+      "id": 158,
+      "source": "一套贯通地材业务全流程的运营系统。",
+      "translation": "一套貫通地材業務全流程的營運系統。"
+    },
+    {
+      "id": 159,
+      "source": "把销售、订单、采购、供应商、仓库作业、估价、售后、发票与收款，连接在同一条连续的业务记录中。",
+      "translation": "把銷售、訂單、採購、供應商、倉庫作業、估價、售後、發票與收款，連接在同一條連續的業務紀錄中。"
+    },
+    {
+      "id": 160,
+      "source": "V1.0 公测版 · 免费体验",
+      "translation": "V1.0 公測版 · 免費體驗"
+    },
+    {
+      "id": 161,
+      "source": "查看项目 →",
+      "translation": "查看專案 →"
+    },
+    {
+      "id": 162,
+      "source": "为真实仓库工作而生的现场操作系统。",
+      "translation": "為真實倉庫工作而生的現場作業系統。"
+    },
+    {
+      "id": 163,
+      "source": "库存、收货、发货、作业、扫描、语音智能与实时云端数据，被整合进一个真正用于日常工作的系统。",
+      "translation": "庫存、收貨、出貨、作業、掃描、智慧語音與即時雲端資料，整合在一個真正用於日常工作的系統中。"
+    },
+    {
+      "id": 164,
+      "source": "持续运行中",
+      "translation": "持續運作中"
+    },
+    {
+      "id": 165,
+      "source": "查看项目 →",
+      "translation": "查看專案 →"
+    },
+    {
+      "id": 166,
+      "source": "一套为针灸与中医诊所设计的从容工作流原型。",
+      "translation": "一套為針灸與中醫診所設計的從容工作流程原型。"
+    },
+    {
+      "id": 167,
+      "source": "把患者端、医护端、结构化问询、预约申请、日历工作与实验性语音辅助，围绕真实私人诊所的需要连接起来。",
+      "translation": "把患者端、醫護端、結構化問詢、預約申請、行事曆作業與實驗性語音輔助，依照真實私人診所的需求連接起來。"
+    },
+    {
+      "id": 168,
+      "source": "诊所工作流原型 · 开发中",
+      "translation": "診所工作流程原型 · 開發中"
+    },
+    {
+      "id": 169,
+      "source": "查看项目 →",
+      "translation": "查看專案 →"
+    },
+    {
+      "id": 170,
+      "source": "简单发票，细致自动化。",
+      "translation": "簡單發票，細緻自動化。"
+    },
+    {
+      "id": 171,
+      "source": "一个面向 iPhone 的原生发票工作台，为稳定、重复的日常开票而设计——支持离线工作、文件导出、分享与订阅管理。",
+      "translation": "一個專為 iPhone 打造的原生發票工作台，為穩定、重複的日常開立發票作業而設計——支援離線工作、檔案匯出、分享與訂閱管理。"
+    },
+    {
+      "id": 172,
+      "source": "App Store · 已审核通过并在加拿大发布",
+      "translation": "App Store · 已通過審核並在加拿大發布"
+    },
+    {
+      "id": 173,
+      "source": "查看产品 →",
+      "translation": "查看產品 →"
+    },
+    {
+      "id": 174,
+      "source": "一个让市场观察与决策过程更有纪律的个人研究原型。",
+      "translation": "一個讓市場觀察與決策過程更有紀律的個人研究原型。"
+    },
+    {
+      "id": 175,
+      "source": "从一个真实的个人使用场景出发，整理市场背景并复盘判断。当前版本用于个人使用，正在探索更通用的版本。",
+      "translation": "從真實的個人使用情境出發，整理市場背景並回顧判斷。當前版本供個人使用，正在探索更通用的版本。"
+    },
+    {
+      "id": 176,
+      "source": "个人原型 · 开发中",
+      "translation": "個人原型 · 開發中"
+    },
+    {
+      "id": 177,
+      "source": "查看项目 →",
+      "translation": "查看專案 →"
+    },
+    {
+      "id": 178,
+      "source": "一款从多年真实记录中生长出来的私人生活账本。",
+      "translation": "一款從多年真實紀錄中生長出來的私人生活帳本。"
+    },
+    {
+      "id": 179,
+      "source": "快速录入收入与支出、条目记忆联想、熟悉的表格视图、长期统计与加密设备同步——无需连接银行。",
+      "translation": "快速輸入收入與支出、項目記憶聯想、熟悉的表格檢視、長期統計與加密裝置同步——無須連接銀行。"
+    },
+    {
+      "id": 180,
+      "source": "私人应用 · 正在使用",
+      "translation": "私人應用程式 · 使用中"
+    },
+    {
+      "id": 181,
+      "source": "查看项目 →",
+      "translation": "查看專案 →"
+    },
+    {
+      "id": 182,
+      "source": "一份会陪你记住的列表。",
+      "translation": "一份會陪你記住的清單。"
+    },
+    {
+      "id": 183,
+      "source": "一款快速、本地优先的 iPhone 列表工具，带有 Memory、Quick Picks、重复项保护、智能数量与自动补全——无需账户、没有广告、没有订阅。",
+      "translation": "一款快速、本機優先的 iPhone 清單工具，具備 Memory、Quick Picks、重複項目保護、智慧數量與自動完成——無須帳號、沒有廣告、沒有訂閱。"
+    },
+    {
+      "id": 184,
+      "source": "App Store · 已提交审核 · 2026-10-03",
+      "translation": "App Store · 已提交審核 · 2026-10-03"
+    },
+    {
+      "id": 185,
+      "source": "查看产品 →",
+      "translation": "查看產品 →"
+    },
+    {
+      "id": 186,
+      "source": "装进口袋里的地材现场工具箱。",
+      "translation": "裝進口袋裡的地材現場工具箱。"
+    },
+    {
+      "id": 187,
+      "source": "一款免费的 iPhone 地材工具，覆盖地毯裁切、卷材余量、片材、LVP 与瓷砖数量、垫层、胶粘剂、楼梯、砂浆、填缝剂及多房间材料规划。",
+      "translation": "一款免費的 iPhone 地材工具，涵蓋地毯裁切、卷材餘量、片材、LVP 與磁磚數量、墊層、黏著劑、樓梯、砂漿、填縫劑及多房間材料規劃。"
+    },
+    {
+      "id": 188,
+      "source": "App Store · 免费 · 现已上线",
+      "translation": "App Store · 免費 · 現已上架"
+    },
+    {
+      "id": 189,
+      "source": "查看产品 →",
+      "translation": "查看產品 →"
+    },
+    {
+      "id": 190,
+      "source": "此刻的润庐",
+      "translation": "此刻的潤廬"
+    },
+    {
+      "id": 191,
+      "source": "几件事，认真地慢慢生长。",
+      "translation": "幾件事，認真地慢慢生長。"
+    },
+    {
+      "id": 192,
+      "source": "RUNLU 羊毛针织帽 · 五顶深灰色实物",
+      "translation": "RUNLU 羊毛針織帽 · 五頂深灰色實物"
+    },
+    {
+      "id": 193,
+      "source": "感恩节 · 2026年10月11日",
+      "translation": "感恩節 · 2026年10月11日"
+    },
+    {
+      "id": 194,
+      "source": "一个长周末，三次突破",
+      "translation": "一個長週末，三次突破"
+    },
+    {
+      "id": 195,
+      "source": "CSU 研究原型 · 链路打通",
+      "translation": "CSU 研究原型 · 串接完成"
+    },
+    {
+      "id": 196,
+      "source": "《玻璃王座》中文版",
+      "translation": "《玻璃王座》中文版"
+    },
+    {
+      "id": 197,
+      "source": "中文版 · 已上架 Apple Books · 51家书店 · 2026年10月13日",
+      "translation": "中文版 · 已上架 Apple Books · 51家書店 · 2026年10月13日"
+    },
+    {
+      "id": 198,
+      "source": "英文版 · 已上架 Apple Books",
+      "translation": "英文版 · 已上架 Apple Books"
+    },
+    {
+      "id": 199,
+      "source": "V1.0 · 40关 · 两个世界 · 已正式上架 App Store",
+      "translation": "V1.0 · 40關 · 兩個世界 · 已正式上架 App Store"
+    },
+    {
+      "id": 200,
+      "source": "地材软件与仓库管理",
+      "translation": "地材軟體與倉庫管理"
+    },
+    {
+      "id": 201,
+      "source": "仓库生命周期 · 实战指南 · 库存流程",
+      "translation": "倉庫生命週期 · 實務指南 · 庫存流程"
+    },
+    {
+      "id": 202,
+      "source": "V1.0 公测版 · 免费体验",
+      "translation": "V1.0 公測版 · 免費體驗"
+    },
+    {
+      "id": 203,
+      "source": "持续运行中",
+      "translation": "持續運作中"
+    },
+    {
+      "id": 204,
+      "source": "诊所工作流原型 · 开发中",
+      "translation": "診所工作流程原型 · 開發中"
+    },
+    {
+      "id": 205,
+      "source": "App Store · 已审核通过并在加拿大发布",
+      "translation": "App Store · 已通過審核並在加拿大發布"
+    },
+    {
+      "id": 206,
+      "source": "个人原型 · 开发中",
+      "translation": "個人原型 · 開發中"
+    },
+    {
+      "id": 207,
+      "source": "私人应用 · 正在使用",
+      "translation": "私人應用程式 · 使用中"
+    },
+    {
+      "id": 208,
+      "source": "早期测试",
+      "translation": "早期測試"
+    },
+    {
+      "id": 209,
+      "source": "遗忘，也许是生命的一种智慧",
+      "translation": "遺忘，也許是生命的一種智慧"
+    },
+    {
+      "id": 210,
+      "source": "LAB 001 · 下一步登记样本 002",
+      "translation": "LAB 001 · 下一步登記樣本 002"
+    },
+    {
+      "id": 211,
+      "source": "肌肉，也许是我们抵御衰老的重要储备",
+      "translation": "肌肉，也許是我們抵禦衰老的重要儲備"
+    },
+    {
+      "id": 212,
+      "source": "iOS 1.0 · 已提交审核 · US$1.99 一次性购买",
+      "translation": "iOS 1.0 · 已提交審核 · US$1.99 一次性購買"
+    },
+    {
+      "id": 213,
+      "source": "iOS 游戏 · App Store 审核通过",
+      "translation": "iOS 遊戲 · App Store 審核通過"
+    },
+    {
+      "id": 214,
+      "source": "RUNLU DIGITAL · 现已发售",
+      "translation": "RUNLU DIGITAL · 現已發售"
+    },
+    {
+      "id": 215,
+      "source": "Apple Books · 51个商店 · 网站四语连载至第10章",
+      "translation": "Apple Books · 51個商店 · 網站四語連載至第10章"
+    },
+    {
+      "id": 216,
+      "source": "重要的研究，值得被认真理解。",
+      "translation": "重要的研究，值得被認真理解。"
+    },
+    {
+      "id": 217,
+      "source": "以独立、审慎、有原始出处的方式，介绍那些可能改变我们对技术、医学与世界认知的思想。",
+      "translation": "以獨立、審慎、有原始出處的方式，介紹那些可能改變我們對科技、醫學與世界認知的思想。"
+    },
+    {
+      "id": 218,
+      "source": "阅读最新精选 →",
+      "translation": "閱讀最新精選 →"
+    },
+    {
+      "id": 219,
+      "source": "人与 AI，一起思考的安静之所。",
+      "translation": "人與 AI，一起思考的安靜之所。"
+    },
+    {
+      "id": 220,
+      "source": "关于 AI、创造、系统，以及人与技术之间那些值得慢慢讨论的问题。AI 不会默认抢着发言——只有被邀请时，它才加入。",
+      "translation": "關於 AI、創造、系統，以及人與科技之間那些值得慢慢討論的問題。AI 不會預設搶著發言——只有受到邀請時，它才加入。"
+    },
+    {
+      "id": 221,
+      "source": "仅限人类",
+      "translation": "僅限人類"
+    },
+    {
+      "id": 222,
+      "source": "邀请一个 AI",
+      "translation": "邀請一個 AI"
+    },
+    {
+      "id": 223,
+      "source": "AI 圆桌",
+      "translation": "AI 圓桌"
+    },
+    {
+      "id": 224,
+      "source": "进入 RUNLU 论坛",
+      "translation": "進入 RUNLU 論壇"
+    },
+    {
+      "id": 225,
+      "source": "热点让我发现题材，现实让我获得材料，实践让我形成观点，时间决定什么最终留下。",
+      "translation": "熱門議題讓我發現題材，現實讓我獲得素材，實踐讓我形成觀點，時間決定什麼最終留下。"
+    },
+    {
+      "id": 226,
+      "source": "关于 RUNLU",
+      "translation": "關於 RUNLU"
+    },
+    {
+      "id": 227,
+      "source": "润庐，是一处滋养生命的所在。",
+      "translation": "潤廬，是一處滋養生命的所在。"
+    },
+    {
+      "id": 228,
+      "source": "RUNLU，润庐。我们相信，真正的成长，发生在被滋养、被尊重的空间里。",
+      "translation": "RUNLU，潤廬。我們相信，真正的成長，發生在受到滋養與尊重的空間裡。"
+    },
+    {
+      "id": 229,
+      "source": "润庐不是为了改变你，而是提供一个可以安住的所在——让生命，在时间中自然生长。",
+      "translation": "潤廬不是為了改變你，而是提供一個可以安住的所在——讓生命，在時間中自然生長。"
+    },
+    {
+      "id": 230,
+      "source": "润庐纪事 →",
+      "translation": "潤廬紀事 →"
+    },
+    {
+      "id": 231,
+      "source": "润庐游戏天地",
+      "translation": "潤廬遊戲天地"
+    },
+    {
+      "id": 232,
+      "source": "民间棋、原创谜题和等待体验的新点子。",
+      "translation": "民間棋、原創謎題和等待體驗的新點子。"
+    },
+    {
+      "id": 233,
+      "source": "润庐游戏天地",
+      "translation": "潤廬遊戲天地"
+    },
+    {
+      "id": 234,
+      "source": "RUNLU DIGITAL · 现已发售",
+      "translation": "RUNLU DIGITAL · 現已發售"
+    },
+    {
+      "id": 235,
+      "source": "把实用系统，做成可以直接使用的数字产品。",
+      "translation": "把實用系統，做成可以直接使用的數位產品。"
+    },
+    {
+      "id": 236,
+      "source": "Small Business Command Center V1.1 是 RUNLU DIGITAL 的首件产品：用一个内置四语切换的联动 Excel 工作空间管理客户、发票、支出、库存、任务、现金流与月度复盘。",
+      "translation": "Small Business Command Center V1.1 是 RUNLU DIGITAL 的首件產品：用一個內建四語切換的整合式 Excel 工作空間管理客戶、發票、支出、庫存、任務、現金流與每月回顧。"
+    },
+    {
+      "id": 237,
+      "source": "现已发售 · 安全结账与交付已上线",
+      "translation": "現已發售 · 安全結帳與交付已上線"
+    },
+    {
+      "id": 238,
+      "source": "进入 RUNLU DIGITAL →",
+      "translation": "進入 RUNLU DIGITAL →"
+    },
+    {
+      "id": 239,
+      "source": "心田四季——半生风雨，余岁耕春",
+      "translation": "心田四季——半生風雨，餘歲耕春"
+    },
+    {
+      "id": 240,
+      "source": "八辑九十六首 · 简体中文电子书 · Google Books 2026年12月16日发行",
+      "translation": "八輯九十六首 · 簡體中文電子書 · Google Books 2026年12月16日發行"
+    },
+    {
+      "id": 241,
+      "source": "了解正式出版诗集",
+      "translation": "了解正式出版詩集"
+    },
+    {
+      "id": 242,
+      "source": "免费阅读精选诗歌",
+      "translation": "免費閱讀精選詩歌"
+    },
+    {
+      "id": 243,
+      "source": "Google Books 试读或购买",
+      "translation": "Google Books 試讀或購買"
+    },
+    {
+      "id": 244,
+      "source": "在 Apple Books 购买",
+      "translation": "在 Apple Books 購買"
+    },
+    {
+      "id": 245,
+      "source": "Apple Books 加拿大区：2026年12月15日发行 · CA$4.99",
+      "translation": "Apple Books 加拿大區：2026年12月15日發行 · CA$4.99"
+    },
+    {
+      "id": 246,
+      "source": "RUNLU PUBLISHING · 十二月出版",
+      "translation": "RUNLU PUBLISHING · 十二月出版"
+    },
+    {
+      "id": 247,
+      "source": "一个人，两种人生，二十年。",
+      "translation": "一個人，兩種人生，二十年。"
+    },
+    {
+      "id": 248,
+      "source": "文学小说 · 英文电子书",
+      "translation": "文學小說 · 英文電子書"
+    },
+    {
+      "id": 249,
+      "source": "了解这部新书",
+      "translation": "了解這部新書"
+    },
+    {
+      "id": 250,
+      "source": "在 Apple Books 购买",
+      "translation": "在 Apple Books 購買"
+    },
+    {
+      "id": 251,
+      "source": "在 Google Books 试读",
+      "translation": "在 Google Books 試讀"
+    },
+    {
+      "id": 252,
+      "source": "《两次判决之间的雨》",
+      "translation": "《兩次判決之間的雨》"
+    },
+    {
+      "id": 253,
+      "source": "THE NINTH TRACE · John Zhang · 第二部 · 电子书正文为英文 · 2026年12月3日发行",
+      "translation": "THE NINTH TRACE · John Zhang · 第二部 · 電子書正文為英文 · 2026年12月3日發行"
+    },
+    {
+      "id": 254,
+      "source": "了解第二部 →",
+      "translation": "了解第二部 →"
+    },
+    {
+      "id": 255,
+      "source": "在 Apple Books 购买 ↗",
+      "translation": "在 Apple Books 購買 ↗"
+    },
+    {
+      "id": 256,
+      "source": "Google Books 试读或购买 ↗",
+      "translation": "Google Books 試讀或購買 ↗"
+    },
+    {
+      "id": 257,
+      "source": "《六千万之后》 — John Zhang · 英文电子书 · 80章 · 749页 · 2026年12月1日确认在 Google Play Books 上线。",
+      "translation": "《六千萬之後》 — John Zhang · 英文電子書 · 80章 · 749頁 · 2026年12月1日確認在 Google Play Books 上架。"
+    },
+    {
+      "id": 258,
+      "source": "了解《六千万之后》 →",
+      "translation": "了解《六千萬之後》 →"
+    },
+    {
+      "id": 259,
+      "source": "在 Google Play 图书购买 ↗",
+      "translation": "在 Google Play 圖書購買 ↗"
+    },
+    {
+      "id": 260,
+      "source": "THE MAN IN THE LAST FRAME — 第一册 · 苏格兰悬疑小说 · John Zhang · 英文电子书 · 605页 · 2026年11月29日于 Google Play Books 正式发行（66个国家及地区）；现亦已在 Apple Books（51个商店）上架。",
+      "translation": "THE MAN IN THE LAST FRAME — 第一冊 · 蘇格蘭懸疑小說 · John Zhang · 英文電子書 · 605頁 · 2026年11月29日於 Google Play Books 正式發行（66個國家及地區）；現亦已在 Apple Books（51個商店）上架。"
+    },
+    {
+      "id": 261,
+      "source": "探索 THE NINTH TRACE →",
+      "translation": "探索 THE NINTH TRACE →"
+    },
+    {
+      "id": 262,
+      "source": "Google Books 试读或购买 ↗",
+      "translation": "Google Books 試讀或購買 ↗"
+    },
+    {
+      "id": 263,
+      "source": "Apple Books 试读或购买 ↗",
+      "translation": "Apple Books 試讀或購買 ↗"
+    },
+    {
+      "id": 264,
+      "source": "John Zhang 原创60章英文文学长篇《The House That Kept His Name》，现已在 Apple Books 与 Google Play Books 正式上架。",
+      "translation": "John Zhang 原創60章英文長篇文學小說《The House That Kept His Name》，現已在 Apple Books 與 Google Play Books 正式上架。"
+    },
+    {
+      "id": 265,
+      "source": "浏览 RUNLU BOOKS 润庐书架 →",
+      "translation": "瀏覽 RUNLU BOOKS 潤廬書架 →"
+    },
+    {
+      "id": 266,
+      "source": "新书 · Apple Books ↗",
+      "translation": "新書 · Apple Books ↗"
+    },
+    {
+      "id": 267,
+      "source": "新书 · Google Play Books ↗",
+      "translation": "新書 · Google Play Books ↗"
+    },
+    {
+      "id": 268,
+      "source": "John Zhang 的《如果我回来，别相信我》英文版与简体中文版现已同时登陆 Apple Books，两种版本均覆盖 51 个商店。",
+      "translation": "John Zhang 的《如果我回來，別相信我》英文版與簡體中文版現已同時登陸 Apple Books，兩種版本均涵蓋 51 個商店。"
+    },
+    {
+      "id": 269,
+      "source": "查看 RUNLU 作品页 →",
+      "translation": "查看 RUNLU 作品頁 →"
+    },
+    {
+      "id": 270,
+      "source": "英文版 · Apple Books ↗",
+      "translation": "英文版 · Apple Books ↗"
+    },
+    {
+      "id": 271,
+      "source": "简体中文版 · Apple Books ↗",
+      "translation": "簡體中文版 · Apple Books ↗"
+    },
+    {
+      "id": 272,
+      "source": "RUNLU 故事",
+      "translation": "RUNLU 故事"
+    },
+    {
+      "id": 273,
+      "source": "认真观察生活、工作与思想。",
+      "translation": "認真觀察生活、工作與思想。"
+    },
+    {
+      "id": 274,
+      "source": "关于生活、工作、创造与时间的真实故事。",
+      "translation": "關於生活、工作、創造與時間的真實故事。"
+    },
+    {
+      "id": 275,
+      "source": "阅读润庐故事 →",
+      "translation": "閱讀潤廬故事 →"
+    },
+    {
+      "id": 276,
+      "source": "润庐 · 实物作品 · 2026年11月",
+      "translation": "潤廬 · 實物作品 · 2026年11月"
+    },
+    {
+      "id": 277,
+      "source": "把热爱，织进冬天。",
+      "translation": "把熱愛，織進冬天。"
+    },
+    {
+      "id": 278,
+      "source": "五顶深灰色 RUNLU 针织帽已全部收到，红金色徽章成为冬日里的一份温暖。这是自用与赠礼的实物记录，并非商品销售。",
+      "translation": "五頂深灰色 RUNLU 針織帽已全部收到，紅金色徽章成為冬日裡的一份溫暖。這是自用與贈禮的實物紀錄，並非商品銷售。"
+    },
+    {
+      "id": 279,
+      "source": "查看针织帽实物照片 →",
+      "translation": "查看針織帽實物照片 →"
+    },
+    {
+      "id": 280,
+      "source": "继续探索",
+      "translation": "繼續探索"
+    },
+    {
+      "id": 281,
+      "source": "还有更多，值得发现。",
+      "translation": "還有更多，值得發現。"
+    },
+    {
+      "id": 282,
+      "source": "循着好奇心，探索润庐的书籍、思想与数字作品。",
+      "translation": "循著好奇心，探索潤廬的書籍、思想與數位作品。"
+    },
+    {
+      "id": 283,
+      "source": "联系与支持",
+      "translation": "聯絡與支援"
+    },
+    {
+      "id": 284,
+      "source": "安静地做，经得起时间。",
+      "translation": "安靜地做，經得起時間。"
+    },
+    {
+      "id": 285,
+      "source": "RUNLU 正在以自己的节奏，一个项目、一个项目地生长。",
+      "translation": "RUNLU 正在以自己的節奏，一個專案、一個專案地生長。"
+    },
+    {
+      "id": 286,
+      "source": "合作联系",
+      "translation": "合作聯絡"
+    },
+    {
+      "id": 287,
+      "source": "给润庐留言",
+      "translation": "給潤廬留言"
+    },
+    {
+      "id": 288,
+      "source": "支持",
+      "translation": "支援"
+    },
+    {
+      "id": 289,
+      "source": "隐私",
+      "translation": "隱私"
+    },
+    {
+      "id": 290,
+      "source": "控制中心",
+      "translation": "控制中心"
+    },
+    {
+      "id": 291,
+      "source": "润庐音乐工作室",
+      "translation": "潤廬音樂工作室"
+    },
+    {
+      "id": 292,
+      "source": "合作联系",
+      "translation": "合作聯絡"
+    },
+    {
+      "id": 293,
+      "source": "给润庐留言",
+      "translation": "給潤廬留言"
+    },
+    {
+      "id": 294,
+      "source": "保留所有权利。",
+      "translation": "保留所有權利。"
+    },
+    {
+      "id": 295,
+      "source": "控制中心",
+      "translation": "控制中心"
+    },
+    {
+      "id": 296,
+      "source": "Pulse · 访问统计 ↗",
+      "translation": "Pulse · 造訪統計 ↗"
+    }
+  ],
+  "limitations": [
+    "All frozen source attributes translated; independent language review pending.",
+    "Source snapshot may differ from current main; reconcile before preview or release.",
+    "No production or runtime approval."
+  ],
+  "translatedUnique": 208,
+  "translatedOccurrences": 296
+}

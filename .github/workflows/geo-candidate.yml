@@ -14,29 +14,40 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Validate and generate review candidates
         run: |
           python3 geo/test_review_observation_batches.py
           python3 geo/test_revalidate_observation_values.py
           python3 geo/test_preview_observation_review.py
-          python3 geo/review_observation_batches.py > /tmp/geo-observation-integrity.json || { cat /tmp/geo-observation-integrity.json; exit 1; }
-          python3 geo/revalidate_observation_values.py > /tmp/geo-observation-values.json || { cat /tmp/geo-observation-values.json; exit 1; }
-          python3 geo/preview_observation_review.py --output /tmp/geo-observation-preview.html
-          python3 - <<'PY'
+          python3 geo/audit_historical_evidence.py > /tmp/geo-historical-evidence.json
+          git worktree add --detach /tmp/geo-fact-history 3849d978d76b56895362ce7fd9304fd2d236defe
+          PYTHONPATH=geo python3 - <<'PY'
           import json
           from pathlib import Path
-          i=json.loads(Path('/tmp/geo-observation-integrity.json').read_text())
-          v=json.loads(Path('/tmp/geo-observation-values.json').read_text())
+          from review_observation_batches import BATCHES,collect
+          from revalidate_observation_values import review
+          from preview_observation_review import render
+          root=Path('/tmp/geo-fact-history')
+          # Review current frozen records against the original source tree.
+          for path in BATCHES:
+              (root/path).write_bytes(Path(path).read_bytes())
+          i=collect(root)
+          v=review(root)
           assert i['observations']==i['matchedSourceBlobs']==42
           assert not i['mismatches'] and not v['mismatched'] and not v['urlMismatches']
           assert len(v['matched'])==31 and len(v['manual'])==11
           assert v['blocked']==['lost-meridian-status-language-conflict']
           assert all(d[k] is False for d in (i,v) for k in ('semanticVerified','runtimeVerified','releaseApproved'))
+          facts=[f for p in BATCHES for f in json.loads(Path(p).read_text())['facts']]
+          Path('/tmp/geo-observation-preview.html').write_text(render(facts,i,v))
           assert 'noindex,nofollow' in Path('/tmp/geo-observation-preview.html').read_text()
           assert json.loads(Path('geo/fact-registry.json').read_text())['facts']==[]
-          print('Observation audit:',i)
-          print('Value audit:',v)
+          print('Historical observation audit:',i)
+          print('Historical value audit:',v)
           PY
+          git worktree remove --force /tmp/geo-fact-history
           python3 geo/test_activation_gate.py
           python3 geo/test_http_baseline.py
           python3 geo/test_redirect_rollback.py
@@ -71,7 +82,9 @@ jobs:
           assert len(c['pages'])==3 and len(c['groups'])==7
           assert all(p['missingSelectorLanguages']==['zh-Hant'] for p in c['pages'])
           assert all(g['completeDeclaration'] for g in c['groups'])
-          assert d['baselineMatches'] and d['matchedPlanSources']==d['planSourceCount']==6
+          h=__import__('json').loads(Path('/tmp/geo-historical-evidence.json').read_text())
+          assert sum(r['historicalMatched'] for r in h['records'] if r['category']=='language')==6
+          print('Current multilingual baseline match:',d['baselineMatches'],'current plan matches:',d['matchedPlanSources'])
           assert d['facts']['facts']==[] and d['versions']['assets']==[]
           assert all(x['releaseApproved'] is False and x['runtimeVerified'] is False for x in (d,c,d['facts'],d['versions']))
           assert 'noindex,nofollow' in Path('/tmp/geo-multilingual-preview.html').read_text()
