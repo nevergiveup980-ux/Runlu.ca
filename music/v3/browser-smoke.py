@@ -159,6 +159,9 @@ with TemporaryDirectory() as directory:
                 page.wait_for_function("document.querySelector('#status').textContent.includes('載入失敗')")
                 page.evaluate("document.querySelector('audio').currentTime=3.2")
                 page.wait_for_function("document.querySelector('#cue').textContent==='world'")
+                page.locator('#lyric-later').click()
+                page.locator('#lyric-archive-save').click()
+                page.wait_for_function("document.querySelector('#lyric-archive-status').textContent==='歌詞與偏移已儲存於本機'")
                 page.locator('#open-cinema').click()
                 assert page.locator('#movie-tools').evaluate('(d)=>d.open')
                 page.locator('#movie').set_input_files(str(movie))
@@ -226,12 +229,17 @@ with TemporaryDirectory() as directory:
                 assert page.evaluate("!document.querySelector('audio').paused")
                 page.locator('#tracks').select_option(label='second.mp3')
                 assert page.locator('#background-video').is_hidden()
+                assert page.locator('#lyrics').input_value()==''
+                assert page.locator('#lyric-offset').text_content()=='0.00 s'
                 page.locator('#tracks').select_option(label='third.mp3')
                 page.locator('#background-saved').select_option(label='second-film.mp4')
                 page.locator('#background-bind').click()
                 page.wait_for_function("document.querySelector('#background-name').textContent==='second-film.mp4'")
                 page.locator('#tracks').select_option(label='synthetic-tone.mp3')
                 page.wait_for_function("document.querySelector('#background-name').textContent==='second-film.mp4'")
+                page.wait_for_function("document.querySelector('#lyric-archive-status').textContent==='已恢復收藏歌詞和偏移'")
+                assert page.locator('#lyric-offset').text_content()=='+0.25 s'
+                assert 'world' in page.locator('#lyrics').input_value()
                 assert page.locator('#movie-list option').count()==3
                 context=page.context
                 reopened=context.new_page()
@@ -245,6 +253,18 @@ with TemporaryDirectory() as directory:
                 assert page.locator('#video').is_hidden()
                 page.wait_for_function("document.querySelector('#song-title').textContent==='third'&&document.querySelector('#background-name').textContent==='second-film.mp4'")
                 assert page.locator('#background-video').evaluate('(v)=>v.muted')
+                page.locator('#tracks').select_option(label='synthetic-tone.mp3')
+                page.wait_for_function("document.querySelector('#background-name').textContent==='second-film.mp4'&&document.querySelector('#lyric-archive-status').textContent==='已恢復收藏歌詞和偏移'")
+                assert page.locator('#lyric-offset').text_content()=='+0.25 s'
+                page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
+                page.evaluate("document.querySelector('audio').currentTime=3.5")
+                page.wait_for_function("document.querySelector('#cue').textContent==='world'")
+                page.locator('#lyric-tools summary').click()
+                film_source=page.locator('#background-video').evaluate('(v)=>v.src')
+                page.once('dialog',lambda d:d.accept())
+                page.locator('#lyric-archive-clear').click()
+                assert page.locator('#lyrics').input_value()==''
+                assert page.locator('#background-video').evaluate('(v)=>v.src')==film_source
                 page.locator('#movie-list').select_option('0')
                 page.wait_for_function("Number.isFinite(document.querySelector('#video').duration)")
                 page.evaluate("document.querySelector('#video').play()")
@@ -354,6 +374,19 @@ with TemporaryDirectory() as directory:
                 page.locator('#background-unbind').click()
                 assert page.locator('#background-video').is_hidden()
                 page.locator('#tracks').select_option(label='一首.mp3 · Temporary')
+                page.wait_for_function("document.querySelector('#background-name').textContent==='synthetic-movie.mp4'")
+                page.locator('#lyric-tools summary').click()
+                page.wait_for_function("Number.isFinite(document.querySelector('audio').duration)")
+                page.locator('#lyrics-file').set_input_files({'name':'test.lrc','mimeType':'text/plain','buffer':b'[00:01.00]local sample\n[00:03.00]'})
+                page.wait_for_function("!document.querySelector('#lyric-archive-save').disabled")
+                page.locator('#lyric-later').click()
+                page.locator('#lyric-archive-save').click()
+                assert 'session only' in page.locator('#lyric-archive-status').inner_text()
+                page.locator('#tracks').select_option(label='second.mp3 · Temporary')
+                assert page.locator('#lyrics').input_value()==''
+                page.locator('#tracks').select_option(label='一首.mp3 · Temporary')
+                page.wait_for_function("document.querySelector('#lyric-archive-status').textContent==='Session lyrics and offset restored'")
+                assert page.locator('#lyric-offset').text_content()=='+0.25 s'
                 page.wait_for_function("document.querySelector('#background-name').textContent==='synthetic-movie.mp4'")
                 page.locator('#backup-tools summary').click()
                 with page.expect_download() as downloaded:
