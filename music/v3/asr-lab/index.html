@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>RUNLU AI LYRICS · 007R</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0a1420;color:#f2ecdf}*{box-sizing:border-box}body{margin:0}main{max-width:680px;margin:auto;padding:24px 16px 40px}header{display:flex;align-items:center;gap:14px;margin-bottom:24px}.brand{border:1px solid #c6a66c;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;font:italic 30px Georgia;color:#e3c584}h1{font-size:20px;letter-spacing:2px;margin:0;color:#e3c584}header p{font-size:11px;letter-spacing:2px;color:#9eabb5;margin:4px 0}section{padding:20px 16px;border:1px solid #324451;border-radius:18px;margin:14px 0;background:#142331}h2{font-size:18px;margin:0 0 12px}p,small{line-height:1.6;color:#aebbc6}p{font-size:14px}label{display:grid;gap:8px;margin:14px 0;font-size:14px}button,input,select,textarea{font:inherit;max-width:100%;color:inherit}button,select,input[type=number]{min-height:46px;border:1px solid #52616d;border-radius:10px;background:#1d3040;padding:10px 12px}button{cursor:pointer;width:100%;margin:5px 0}button.primary{background:#e3c584;color:#111c25;border:0;font-weight:700}button:disabled{opacity:.45;cursor:default}textarea{width:100%;min-height:150px;background:#09141f;border:1px solid #435764;border-radius:10px;padding:12px;resize:vertical}#status{color:#e3c584;overflow-wrap:anywhere}#progress{width:100%;height:8px}audio{width:100%;margin-top:10px}input[type=file]{width:100%}a{color:#e3c584}footer{font-size:12px;color:#aebbc6;text-align:center}
+</style></head><body><main>
+<header><div class="brand">R</div><div><h1>RUNLU AI LYRICS</h1><p>007R · ON-DEVICE LAB</p></div></header>
+<section><h2>本机歌声识别实验</h2><p>Experimental local recognition. 首次需从 jsDelivr / Hugging Face 下载开源运行时与量化模型（权重约 77 MB，另有运行时及配置）。本页代码不上传音频；第三方运行时和模型需联网下载。请先连接 Wi-Fi。此实验仅限 20 秒片段，不代表正式歌声识别质量。</p>
+<button class="primary" id="init">下载并初始化模型 / Initialize model</button><progress id="progress" hidden max="100"></progress><p id="status" role="status">等待主动初始化 / Not initialized</p><button id="cancel" disabled>停止实验 / Stop</button></section>
+<section><h2>选择歌曲片段</h2><label>本地音频 / Local audio（≤ 12 MiB）<input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav" disabled></label>
+<label>识别语言 / Language<select id="lang"><option value="en">English</option><option value="zh">中文</option></select></label>
+<label>片段开始秒数 / Start in seconds<input id="start" type="number" min="0" max="600" step="0.1" value="0"></label>
+<audio id="audio" controls playsinline hidden></audio><button class="primary" id="recognize" disabled>识别接下来的 20 秒 / Transcribe 20 seconds</button></section>
+<section><h2>识别初稿 / Draft</h2><p>真实模型分段时间戳，非精确逐字时间；中文与真实演唱可能有较多错误。导出后可在 V3 歌词工作室导入 SRT。</p><textarea id="result" readonly placeholder="尚无识别结果 / No result"></textarea><button id="export" disabled>导出 SRT / Export SRT</button></section>
+<footer>RUNLU · PRIVATE LOCAL MEDIA LAB</footer>
+</main><script type="module" src="./lab.mjs"></script></body></html>

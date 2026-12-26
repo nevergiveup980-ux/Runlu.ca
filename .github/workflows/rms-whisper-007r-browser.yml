@@ -1,0 +1,33 @@
+name: RMS 007R browser model lab
+on:
+  push:
+    branches: [feature/rms-v3-007a-independent-preview]
+    paths:
+      - 'music/v3/asr-lab/**'
+      - '.github/workflows/rms-whisper-007r-browser.yml'
+permissions:
+  contents: read
+concurrency:
+  group: rms-whisper-007r-browser
+  cancel-in-progress: true
+jobs:
+  real-browser-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Syntax and timestamp guards
+        run: |
+          node --check music/v3/asr-lab/worker.mjs
+          node --check music/v3/asr-lab/lab.mjs
+          node --test music/v3/asr-lab/segments.test.mjs
+      - name: Install test utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends espeak-ng
+          python -m pip install playwright==1.51.0
+      - name: Actual model in Chromium with local synthetic audio
+        run: python music/v3/asr-lab/browser-test.py
