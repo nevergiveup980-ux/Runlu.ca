@@ -1,0 +1,73 @@
+[
+  {
+    "path": "assets/books/the-last-civilization/cover-en.webp",
+    "status": "verified",
+    "sha": "eb538eb94a59fadb58fa5b60740e03fffc2f1598"
+  },
+  {
+    "path": "assets/books/if-i-had-won-that-night/cover-en.webp",
+    "status": "verified",
+    "sha": "f178c3f73eb1d3d81a99bcd2c3dbab6613c6da5c"
+  },
+  {
+    "path": "assets/books/the-seasons-within/cover-zh.jpg",
+    "status": "verified",
+    "sha": "a8d5dadf16cbbd7c8940fde8f0231fe9da8ad34b"
+  },
+  {
+    "path": "assets/books/the-man-in-the-last-frame/cover-en.webp",
+    "status": "verified",
+    "sha": "dfa2621661e5b17df12f172cad34cdb756ebf446"
+  },
+  {
+    "path": "assets/books/the-days-after-the-jackpot/cover-en.webp",
+    "status": "verified",
+    "sha": "e08e61421a69dfb50ea4631335dee9b26a687e34"
+  },
+  {
+    "path": "assets/books/the-rain-between-two-verdicts/cover-en.webp",
+    "status": "verified",
+    "sha": "9a9bad129ecf97f6e60c8412a2c20afe99feb7d9"
+  },
+  {
+    "path": "book/lost-meridian/cover-flagship.jpg",
+    "status": "decode_failed",
+    "sha": "4f001851bf7c75e4c8707dfae370b03ef0821041",
+    "reason": "Exact repository blob obtained but image decoder rejected it; no embedded image."
+  },
+  {
+    "path": "assets/books/universe-within-us-en.jpg",
+    "status": "verified",
+    "sha": "1702774269f50f0c9b5a8056db36038d9466d9a3"
+  },
+  {
+    "path": "assets/books/FF7B40F9-A0DC-4E94-AB8C-C4C1B44792A2.png",
+    "status": "verified",
+    "sha": "676172b38d6cc9343d8b6b7334cca73e2b329f38"
+  },
+  {
+    "path": "after-threshold/att-cover-web-v3.webp",
+    "status": "verified",
+    "sha": "a89e501d1a3c2c0dc273391fd6e634ba6bd13f82"
+  },
+  {
+    "path": "last-one-to-leave/covers/cover-en.webp",
+    "status": "verified",
+    "sha": "f5bd3e59c1b364881dfd4ced76eef19c0f5cc3f5"
+  },
+  {
+    "path": "assets/books/universe-within-us-zh.jpg",
+    "status": "verified",
+    "sha": "a2b2242af9475fad74823893184fd85a598b2b2d"
+  },
+  {
+    "path": "night-has-warmth/cover-v2.webp",
+    "status": "verified",
+    "sha": "82e2dae52d6f6b9f088c2c3a28c9c169adfb2af0"
+  },
+  {
+    "path": "evidence/cover-apple.jpg",
+    "status": "verified",
+    "sha": "bb206274b33f55f978f3dc97895dbc407a4be528"
+  }
+]
