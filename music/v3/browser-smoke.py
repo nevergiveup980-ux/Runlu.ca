@@ -370,11 +370,14 @@ with TemporaryDirectory() as directory:
                 page.wait_for_function("document.querySelector('#background-name').textContent==='synthetic-movie.mp4'")
                 page.locator('#backup-check').click()
                 assert 'existing 1' in page.locator('#backup-status').inner_text()
+                before_invalid=page.locator('#background-video').evaluate('(v)=>v.src')
                 page.locator('#backup-text').fill('{}')
                 page.locator('#backup-check').click()
                 assert 'Invalid backup' in page.locator('#backup-status').inner_text()
                 assert page.locator('#backup-restore').is_disabled()
-                assert page.locator('#background-name').inner_text()=='synthetic-movie.mp4'
+                assert page.locator('#background-name').text_content()=='synthetic-movie.mp4'
+                assert page.locator('#background-video').evaluate('(v)=>v.src')==before_invalid
+                assert 'synthetic-movie.mp4' in page.locator('#binding-current').text_content()
             assert not errors,errors
             context.close()
             print('PASS IndexedDB blocked: '+('persistent CacheStorage fallback, Unicode and reopen' if persistent else 'temporary multi-song and film binding fallback with honest reload loss'),flush=True)
