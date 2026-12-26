@@ -454,5 +454,45 @@ with TemporaryDirectory() as directory:
             assert not errors,errors
             context.close()
             print('PASS IndexedDB blocked: '+('persistent CacheStorage fallback, Unicode and reopen' if persistent else 'temporary multi-song and film binding fallback with honest reload loss'),flush=True)
+        # MP3 metadata scan with generated fixture tags only; no user music.
+        def syncsafe(n):
+            return bytes([(n>>21)&127,(n>>14)&127,(n>>7)&127,n&127])
+        def tagged(text):
+            audio=tone.read_bytes()
+            if audio[:3]==b'ID3':
+                size=0
+                for b in audio[6:10]: size=size*128+b
+                audio=audio[10+size:]
+            payload=b'\x03eng\x00'+text.encode()
+            frame=b'USLT'+len(payload).to_bytes(4,'big')+b'\x00\x00'+payload
+            return b'ID3\x03\x00\x00'+syncsafe(len(frame))+frame+audio
+        context=browser.new_context(viewport={'width':390,'height':844})
+        page=context.new_page()
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(offline.as_uri())
+        page.locator('#file').set_input_files([
+            {'name':'embedded-timed.mp3','mimeType':'audio/mpeg','buffer':tagged('[00:01.00]spring\n[00:02.00]autumn')},
+            {'name':'embedded-plain.mp3','mimeType':'audio/mpeg','buffer':tagged('sample text\nsecond phrase')},
+            {'name':'no-lyrics.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()}])
+        page.wait_for_function("!document.querySelector('#file').disabled&&document.querySelector('#tracks').options.length===4")
+        page.locator('#open-lyrics').click()
+        page.wait_for_function("document.querySelector('#embedded-status').textContent.includes('Embedded timing found')")
+        page.wait_for_function("!document.querySelector('#lyric-archive-save').disabled")
+        page.evaluate("document.querySelector('audio').currentTime=1.2")
+        page.wait_for_function("document.querySelector('#cue').textContent==='spring'")
+        page.locator('#lyric-later').click()
+        page.locator('#lyric-archive-save').click()
+        page.locator('#tracks').select_option(label='embedded-plain.mp3')
+        page.wait_for_function("document.querySelector('#lyrics').value==='sample text\\nsecond phrase'")
+        assert page.locator('#lyric-archive-save').is_disabled()
+        page.locator('#tracks').select_option(label='no-lyrics.mp3')
+        page.wait_for_function("document.querySelector('#embedded-status').textContent.includes('No embedded lyrics')")
+        assert page.locator('#lyrics').input_value()==''
+        page.locator('#tracks').select_option(label='embedded-timed.mp3')
+        page.wait_for_function("document.querySelector('#lyric-offset').textContent==='+0.25 s'")
+        assert not errors,errors
+        context.close()
+        print('PASS embedded ID3 timed and text lyrics, no lyrics, stored offset preserved',flush=True)
         browser.close()
     server.shutdown()

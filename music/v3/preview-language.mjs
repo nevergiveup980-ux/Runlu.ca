@@ -2,6 +2,15 @@
 export const languages=Object.freeze(['en','zh','zh-Hant','fr','es']);
 export const preferenceKey='runlu_music_v3_traditional';
 const rows={
+ embeddedIdle:["Choose an MP3 to check for embedded lyrics", "选择 MP3 后检查内嵌歌词", "選擇 MP3 後檢查內嵌歌詞", "Choisissez un MP3 pour vérifier les paroles intégrées", "Elige un MP3 para buscar letra incluida"],
+ embeddedChecking:["Checking the MP3 for embedded lyrics…", "正在检查 MP3 内嵌歌词…", "正在檢查 MP3 內嵌歌詞…", "Recherche de paroles intégrées…", "Buscando letra incluida…"],
+ embeddedNone:["No embedded lyrics. Singing recognition is not installed.", "文件未含内嵌歌词；尚未安装歌声识别引擎。", "檔案未含內嵌歌詞；尚未安裝歌聲辨識引擎。", "Aucune parole intégrée ; reconnaissance du chant non installée.", "Sin letra incluida; reconocimiento del canto no instalado."],
+ embeddedPlain:["Embedded text found · generate an estimated draft or mark lines by ear", "找到内嵌文字歌词 · 可生成预估初稿或试听逐句标记", "找到內嵌文字歌詞 · 可產生預估初稿或試聽逐句標記", "Texte intégré trouvé · estimez ou marquez les phrases à l’écoute", "Letra incluida encontrada · estima o marca al escuchar"],
+ embeddedTimed:["Embedded timing found · supplied timestamps, not voice recognition", "找到内嵌时间轴 · 使用文件时间点，非歌声识别", "找到內嵌時間軸 · 使用檔案時間點，非歌聲辨識", "Repères intégrés trouvés · pas de reconnaissance du chant", "Tiempos incluidos encontrados · no es reconocimiento del canto"],
+ embeddedUnsupported:["This embedded lyric format is not supported", "暂不支持此内嵌歌词格式", "暫不支援此內嵌歌詞格式", "Format intégré non pris en charge", "Formato incluido no compatible"],
+ embeddedInvalid:["Embedded metadata could not be read; audio remains unchanged", "无法读取内嵌元数据；音频不变", "無法讀取內嵌中繼資料；音訊不變", "Métadonnées illisibles ; audio inchangé", "Metadatos ilegibles; audio sin cambios"],
+ embeddedConfirm:["Replace the current lyric draft with embedded lyrics? Saved lyrics are unchanged until you save.", "用内嵌歌词替换当前初稿？已保存歌词在主动保存前不变。", "用內嵌歌詞替換目前初稿？已儲存歌詞在主動儲存前不變。", "Remplacer le brouillon par les paroles intégrées ? La sauvegarde reste inchangée.", "¿Sustituir el borrador por la letra incluida? La copia guardada no cambia."],
+
  quickNoLyrics:["No lyrics yet · tap to create or import", "暂无歌词 · 点击制作或导入", "暫無歌詞 · 點擊製作或匯入", "Pas de paroles · créer ou importer", "Sin letra · crear o importar"],
  quickExact:["Supplied word timing available", "已载入文件逐字时间点", "已載入檔案逐字時間點", "Repères de mots disponibles", "Tiempos de palabras disponibles"],
  quickEstimate:["Lyrics ready · some or all word timings are estimated", "歌词已就绪 · 部分或全部逐字时间为预估", "歌詞已就緒 · 部分或全部逐字時間為預估", "Paroles prêtes · repères de mots en partie ou totalement estimés", "Letra lista · tiempos de palabras estimados total o parcialmente"],
