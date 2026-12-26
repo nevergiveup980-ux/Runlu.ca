@@ -14,9 +14,9 @@ assert chrome,'Chromium required'
 with tempfile.TemporaryDirectory() as temp:
     fixture=Path(temp)/'speech.wav'
     subprocess.run(['espeak-ng','-v','en-us','-s','135','-w',str(fixture),'The morning light comes through the window. We begin a new day.'],check=True)
-    server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root)))
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root.parents[2])))
     Thread(target=server.serve_forever,daemon=True).start()
-    url=f'http://127.0.0.1:{server.server_port}/index.html'
+    url=f'http://127.0.0.1:{server.server_port}/music/v3/asr-lab/index.html'
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=chrome,headless=True,args=['--no-sandbox'])
         context=browser.new_context(viewport={'width':390,'height':844})
@@ -25,10 +25,16 @@ with tempfile.TemporaryDirectory() as temp:
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(url)
         assert page.locator('#file').is_disabled()
+        for value,expected in [('zh','等待主动初始化'),('fr','Non initialisé'),('es','Sin inicializar'),('en','Not initialized')]:
+            page.locator('#language').select_option(value)
+            assert page.locator('#status').inner_text()==expected
+        page.locator('#traditional').click()
+        assert page.locator('#status').inner_text()=='等待主動初始化'
+        page.locator('#language').select_option('en')
         assert not [u for _,u in requests if u.startswith('http') and not u.startswith('http://127.0.0.1:')]
         page.locator('#init').click()
         try:
-            page.wait_for_function("!document.querySelector('#file').disabled||document.querySelector('#status').textContent.includes('失败')||document.querySelector('#status').textContent.includes('无法初始化')",timeout=240000)
+            page.wait_for_function("!document.querySelector('#file').disabled||document.querySelector('#status').textContent.includes('failed')||document.querySelector('#status').textContent.includes('Could not initialize')",timeout=240000)
             print('MODEL STATE:',page.locator('#status').inner_text(),flush=True)
             assert not page.locator('#file').is_disabled()
             before=len(requests)

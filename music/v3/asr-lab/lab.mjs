@@ -1,7 +1,15 @@
 import {asrSrt} from './segments.mjs';
 const $=id=>document.getElementById(id);
 let worker=null,ready=false,running=false,selected=null,source=null,epoch=0,offset=0,duration=0;
-function say(s){$('status').textContent=s;}
+const rows={"notReady": ["Not initialized", "等待主动初始化", "等待主動初始化", "Non initialisé", "Sin inicializar"], "stop": ["Stopped", "已停止", "已停止", "Arrêté", "Detenido"], "unsupported": ["Browser unsupported", "此浏览器不支持本机运行", "此瀏覽器不支援本機執行", "Navigateur non compatible", "Navegador no compatible"], "initFail": ["Runtime could not initialize", "模型运行失败", "模型執行失敗", "Échec du moteur", "Error del motor"], "loading": ["Loading", "正在下载", "正在下載", "Chargement", "Cargando"], "ready": ["Model ready", "模型就绪 · 请选择歌曲", "模型就緒 · 請選擇歌曲", "Modèle prêt", "Modelo listo"], "review": ["Review draft", "识别初稿已生成，请试听校对", "辨識初稿已產生，請試聽校對", "Vérifiez le brouillon", "Revisa el borrador"], "badTimes": ["No valid timestamps", "未取得可靠时间戳", "未取得可靠時間戳", "Repères non valides", "Tiempos no válidos"], "error": ["Experiment failed", "实验失败", "實驗失敗", "Échec de l’expérience", "Falló el experimento"], "initializing": ["Initializing", "正在初始化", "正在初始化", "Initialisation", "Inicializando"], "initError": ["Could not initialize", "无法初始化", "無法初始化", "Impossible d’initialiser", "No se pudo inicializar"], "selected": ["Audio selected", "已选择歌曲", "已選擇歌曲", "Audio sélectionné", "Audio seleccionado"], "badFile": ["Choose audio up to 12 MiB", "请选择不超过 12 MiB 的音频", "請選擇不超過 12 MiB 的音訊", "Choisissez un audio de 12 Mio maximum", "Elige audio de hasta 12 MiB"], "badStart": ["Invalid start", "起点无效", "起點無效", "Début invalide", "Inicio no válido"], "decode": ["Decoding locally", "解码本地音频", "解碼本機音訊", "Décodage local", "Decodificación local"], "transcribe": ["Transcribing locally · keep the page open", "本机识别中 · 请保持页面打开", "本機辨識中 · 請保持頁面開啟", "Transcription locale · gardez la page ouverte", "Transcripción local · mantén la página abierta"], "asrError": ["Could not transcribe", "无法识别", "無法辨識", "Impossible de transcrire", "No se pudo transcribir"], "blank": ["No result", "尚无识别结果", "尚無辨識結果", "Aucun résultat", "Sin resultado"]};
+let uiLanguage=window.RUNLULanguage?.get()||'en',statusKey='notReady',statusSuffix='';
+const keys=['en','zh','zh-hant','fr','es'];
+function say(key,suffix=''){statusKey=key;statusSuffix=suffix;$('status').textContent=rows[key][Math.max(0,keys.indexOf(uiLanguage))]+(suffix?' · '+suffix:'');}
+function localize(lang){uiLanguage=lang;document.documentElement.lang=({zh:'zh-CN','zh-hant':'zh-Hant'})[lang]||lang;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang==='zh-hant'?'zhHant':lang]||el.dataset.en);$('result').placeholder=rows.blank[keys.indexOf(lang)];$('traditional').setAttribute('aria-pressed',String(lang==='zh-hant'));say(statusKey,statusSuffix);}
+window.addEventListener('runlu:languagechange',e=>localize(e.detail.language));
+$('traditional').onclick=()=>{localize(uiLanguage==='zh-hant'?'zh':'zh-hant');$('language').value=uiLanguage==='zh-hant'?'':uiLanguage;};
+$('language').addEventListener('change',()=>{if(keys.includes($('language').value))localize($('language').value);});
+localize(uiLanguage);
 function controls(){
  $('init').disabled=!!worker;$('cancel').disabled=!worker;
  $('file').disabled=!ready||running;$('recognize').disabled=!ready||running||!selected;
@@ -10,47 +18,47 @@ function controls(){
 }
 function stop(){
  epoch++;worker?.terminate();worker=null;ready=false;running=false;
- $('progress').hidden=true;say('已停止 · 未生成新结果 / Stopped');controls();
+ $('progress').hidden=true;say('stop');controls();
 }
 $('cancel').onclick=stop;
 $('init').onclick=()=>{
  if(worker)return;
- if(!window.Worker||!window.WebAssembly){say('此浏览器不支持本机运行 / Browser unsupported');return;}
+ if(!window.Worker||!window.WebAssembly){say('unsupported');return;}
  const attempt=++epoch;
  try{
   worker=new Worker('./worker.mjs',{type:'module'});
-  worker.onerror=()=>{if(attempt!==epoch)return;stop();say('模型运行失败 / Runtime could not initialize');};
+  worker.onerror=()=>{if(attempt!==epoch)return;stop();say('initFail');};
   worker.onmessage=({data})=>{
    if(attempt!==epoch)return;
    if(data.type==='progress'){
     $('progress').hidden=false;if(data.progress===null)$('progress').removeAttribute('value');else $('progress').value=data.progress;
-    say('正在下载 / Loading '+(data.file||data.phase)+(data.progress!==null?' '+data.progress+'%':''));
-   }else if(data.type==='ready'){ready=true;$('progress').hidden=true;say('模型就绪 · 请选择歌曲 / Model ready');controls();}
+    say('loading',(data.file||data.phase)+(data.progress!==null?' '+data.progress+'%':''));
+   }else if(data.type==='ready'){ready=true;$('progress').hidden=true;say('ready');controls();}
    else if(data.type==='result'){
-    try{$('result').value=asrSrt(data.chunks,offset,duration);say('识别初稿已生成，请试听校对 / Review draft');}
-    catch(e){$('result').value='';say('未取得可靠时间戳 / '+e.message);}
+    try{$('result').value=asrSrt(data.chunks,offset,duration);say('review');}
+    catch(e){$('result').value='';say('badTimes');}
     running=false;controls();
    }else if(data.type==='error'){
     const msg=data.message;if(data.stage==='init')stop();else{running=false;controls();}
-    $('progress').hidden=true;say('实验失败 / '+msg);
+    $('progress').hidden=true;say('error');
    }
   };
-  say('正在初始化 / Initializing');worker.postMessage({type:'init'});controls();
- }catch(e){stop();say('无法初始化 / '+e.message);}
+  say('initializing');worker.postMessage({type:'init'});controls();
+ }catch(e){stop();say('initError');}
 };
 $('file').onchange=()=>{
  const f=$('file').files[0];selected=null;$('result').value='';
  if(source)URL.revokeObjectURL(source);source=null;$('audio').pause();$('audio').removeAttribute('src');$('audio').hidden=true;
  if(f&&f.size>0&&f.size<=12*1024*1024){
-  selected=f;source=URL.createObjectURL(f);$('audio').src=source;$('audio').hidden=false;say('已选择歌曲 / Audio selected');
- }else say('请选择不超过 12 MiB 的音频 / Choose audio up to 12 MiB');
+  selected=f;source=URL.createObjectURL(f);$('audio').src=source;$('audio').hidden=false;say('selected');
+ }else say('badFile');
  $('file').value='';controls();
 };
 $('recognize').onclick=async()=>{
  if(!worker||!ready||running||!selected)return;
  const current=epoch,begin=$('start').valueAsNumber,language=$('lang').value,file=selected;
- if(!Number.isFinite(begin)||begin<0||begin>600){say('起点无效 / Invalid start');return;}
- running=true;$('result').value='';say('解码本地音频 / Decoding locally');controls();
+ if(!Number.isFinite(begin)||begin<0||begin>600){say('badStart');return;}
+ running=true;$('result').value='';say('decode');controls();
  let ctx;
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('AudioContext unavailable');
@@ -65,8 +73,8 @@ $('recognize').onclick=async()=>{
   }
   offset=begin;duration=n/16000;
   if(current!==epoch||!worker)return;
-  say('本机识别中 · 请保持页面打开 / Transcribing locally');worker.postMessage({type:'transcribe',audio:pcm,language},[pcm.buffer]);
- }catch(e){if(current===epoch){running=false;say('无法识别 / '+e.message);controls();}}
+  say('transcribe');worker.postMessage({type:'transcribe',audio:pcm,language},[pcm.buffer]);
+ }catch(e){if(current===epoch){running=false;say('asrError');controls();}}
  finally{if(ctx)await ctx.close().catch(()=>{});}
 };
 $('export').onclick=()=>{
