@@ -1,0 +1,12 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {project,SOURCE_BLOB} from '../projection.mjs';
+import {makeIndex} from './gate.mjs';
+const [source,output]=process.argv.slice(2);
+if(!source||!output)throw Error('Usage: census.json preview.html');
+const bytes=await readFile(source);await project(bytes);
+const index=makeIndex(JSON.parse(bytes),SOURCE_BLOB);
+const gate=(await readFile(new URL('./gate.mjs',import.meta.url),'utf8')).replace(/^export /gm,'');
+const template=await readFile(new URL('./form.html',import.meta.url),'utf8');
+if(/<\/script/i.test(gate))throw Error('unsafe gate source');
+const html=template.replace('/*RDE_GATE*/',()=>gate).replace('/*RDE_INDEX*/',()=>JSON.stringify(index).replace(/</g,'\\u003c'));
+await writeFile(output,html,{flag:'wx'});
