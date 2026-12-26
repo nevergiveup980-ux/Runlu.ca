@@ -1,6 +1,7 @@
 import {createVisualController,visualModes} from './visual-controller.mjs';
 import {createSpectrumAdapter} from './audio-spectrum.mjs';
 import {lyricLines,markLine,buildEstimatedTimeline} from './lyric-calibration.mjs';
+import {draftLyricTimeline,exportLyricSrt} from './lyric-draft.mjs';
 import {createLyricArchive} from './lyric-archive.mjs';
 import {parseTimedLyrics,shiftLyricOffset} from './timed-lyrics.mjs';
 import {frameAt} from './lyric-timeline.mjs';
@@ -13,6 +14,7 @@ import {createPortableBackup,parsePortableBackup,planPortableRestore} from './po
 import {createBackgroundBindings} from './background-bindings.mjs';
 import {createPreviewLanguage,errorKey,translate} from './preview-language.mjs';
 const $=id=>document.getElementById(id),audio=$('audio'),video=$('video');
+let lyricDraftKey=null;
 let lyricOffset=0,lyricRAF=0,lyricSource='',lyricExact=0,archiveKey='archiveNone',archiveExpected=null;
 let currentTrackName='',url=null,disposeMovie=null,disposeBackground=null,lines=[],marks=[],timeline=[],reader=()=>[0,0,0],active=null;
 for(const mode of visualModes){const o=document.createElement('option');o.value=mode;o.textContent=mode;$('scene').append(o);}
@@ -232,6 +234,9 @@ audio.addEventListener('ended',()=>queueMicrotask(()=>moveTrack(1,true)));
 
 function archiveTrack(){return tracks.find(t=>t.id===selected);}
 function renderArchive(){
+ $('lyric-quick-status').textContent=translate(locale.language,timeline.length?(lyricExact===timeline.length?'quickExact':'quickEstimate'):'quickNoLyrics');
+ $('lyric-draft-status').textContent=lyricDraftKey?translate(locale.language,lyricDraftKey):'';
+ $('export-lyric-srt').disabled=busy||!timeline.length||audio.readyState<1;
  const track=archiveTrack(),saved=lyricArchive.get(track);
  $('lyric-archive-save').disabled=busy||!track||!timeline.length||audio.readyState<1;
  $('lyric-archive-clear').disabled=busy||!track||(!saved&&!timeline.length);
@@ -239,6 +244,7 @@ function renderArchive(){
 }
 function archiveStatus(key){archiveKey=key;renderArchive();}
 function resetLyrics(){
+ lyricDraftKey=null;$('draft-start').value='0';$('draft-end').value='';
  lines=[];marks=[];timeline=[];lyricSource='';lyricExact=0;lyricOffset=0;archiveExpected=null;archiveKey='archiveNone';
  $('lyrics').value='';$('cue').replaceChildren();renderedLine=null;renderLyricOffset();
 }
@@ -333,7 +339,22 @@ removeButton.onclick=async()=>{
  finally{busy=false;$('file').disabled=false;renderLibrary();}
 };
 $('spectrum').onclick=async()=>{try{reader=await adapter.attach(audio);status('spectrum');}catch(e){fail(e,'spectrumFail');}};
-$('prepare').onclick=()=>{try{lines=lyricLines($('lyrics').value);marks=lines.map(()=>null);timeline=[];lyricSource='';lyricExact=0;lyricOffset=0;archiveExpected=null;renderLyricOffset();update();archiveStatus('archiveDraft');status('ready',{n:lines.length});}catch(e){fail(e);}};
+$('open-lyrics').onclick=()=>{document.body.classList.remove('immersive');renderTransport();$('lyric-tools').open=true;$('lyric-tools').scrollIntoView({block:'start',behavior:'smooth'});};
+$('draft-lyrics').onclick=()=>{
+ try{
+  if(!url||audio.readyState<1)throw Error('Song not ready');
+  const text=$('lyrics').value;if(/^\s*\[\d+:|-->/m.test(text))throw Error('Timed lyrics');
+  const start=$('draft-start').valueAsNumber,end=$('draft-end').value===''?audio.duration:$('draft-end').valueAsNumber;
+  const draft=draftLyricTimeline(text,audio.duration,start,end);
+  if(timeline.length&&!window.confirm(translate(locale.language,'draftConfirm')))return;
+  timeline=draft;lines=draft.map(c=>c.text);marks=lines.map(()=>null);lyricSource=text;lyricExact=0;archiveExpected=null;lyricOffset=0;renderLyricOffset();renderedLine=null;update();lyricDraftKey='draftCreated';archiveStatus('archiveDraft');
+ }catch{lyricDraftKey='draftError';renderArchive();}
+};
+$('export-lyric-srt').onclick=()=>{
+ try{const text=exportLyricSrt(timeline,audio.duration,lyricOffset);const href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=href;a.download=(currentTrackName||'RUNLU-lyrics').replace(/[\\/:*?"<>|]/g,'_')+'.srt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);lyricDraftKey='draftExported';}
+ catch{lyricDraftKey='draftExportError';}renderArchive();
+};
+$('prepare').onclick=()=>{try{lyricDraftKey=null;lines=lyricLines($('lyrics').value);marks=lines.map(()=>null);timeline=[];lyricSource='';lyricExact=0;lyricOffset=0;archiveExpected=null;renderLyricOffset();update();archiveStatus('archiveDraft');status('ready',{n:lines.length});}catch(e){fail(e);}};
 $('mark').onclick=()=>{try{const i=marks.indexOf(null);if(i<0){status('allMarked');return;}marks=markLine(marks,i,audio.currentTime,audio.duration);status('marked',{n:i+1,total:lines.length});}catch(e){fail(e);}};
 $('finish').onclick=()=>{try{timeline=buildEstimatedTimeline(lines,marks,audio.duration);lyricSource=lines.join('\n');lyricExact=0;archiveExpected=null;renderedLine=null;status('complete');update();archiveStatus('archiveDraft');}catch(e){fail(e);}};
 let renderedLine=null;
@@ -343,7 +364,7 @@ function renderLyricOffset(){
 function loadTimed(text){
  try{
   if(!url||audio.readyState<1)throw Error("Song not ready");
-  const parsed=parseTimedLyrics(text,audio.duration);
+  const parsed=parseTimedLyrics(text,audio.duration);lyricDraftKey=null;
   timeline=parsed.timeline;lines=timeline.map(c=>c.text);marks=lines.map(()=>null);lyricSource=text;lyricExact=parsed.exact;archiveExpected=null;
   lyricOffset=0;renderLyricOffset();renderedLine=null;update();
   archiveStatus('archiveDraft');status(parsed.exact===timeline.length?'timedExact':parsed.exact?'timedMixed':'timedEstimated',{n:timeline.length,exact:parsed.exact});

@@ -2,6 +2,15 @@
 export const languages=Object.freeze(['en','zh','zh-Hant','fr','es']);
 export const preferenceKey='runlu_music_v3_traditional';
 const rows={
+ quickNoLyrics:["No lyrics yet · tap to create or import", "暂无歌词 · 点击制作或导入", "暫無歌詞 · 點擊製作或匯入", "Pas de paroles · créer ou importer", "Sin letra · crear o importar"],
+ quickExact:["Supplied word timing available", "已载入文件逐字时间点", "已載入檔案逐字時間點", "Repères de mots disponibles", "Tiempos de palabras disponibles"],
+ quickEstimate:["Lyrics ready · some or all word timings are estimated", "歌词已就绪 · 部分或全部逐字时间为预估", "歌詞已就緒 · 部分或全部逐字時間為預估", "Paroles prêtes · repères de mots en partie ou totalement estimés", "Letra lista · tiempos de palabras estimados total o parcialmente"],
+ draftCreated:["Estimated draft · listen and adjust before saving", "预估初稿已生成 · 请试听校准后保存", "預估初稿已產生 · 請試聽校準後儲存", "Ébauche estimée · vérifiez à l’écoute avant de sauvegarder", "Borrador estimado · escucha y ajusta antes de guardar"],
+ draftError:["Select a song, paste plain lyrics and check the vocal range", "请选择歌曲、粘贴纯文本歌词并检查演唱范围", "請選擇歌曲、貼上純文字歌詞並檢查演唱範圍", "Choisissez un titre, collez le texte et vérifiez les bornes", "Elige una canción, pega texto y revisa el intervalo"],
+ draftConfirm:["Replace the current lyric timeline with an estimated draft? Saved lyrics remain until you explicitly save.", "用预估初稿替换当前时间轴？已收藏歌词在主动保存前不会改变。", "用預估初稿替換目前時間軸？已收藏歌詞在主動储存前不會改變。", "Remplacer les repères actuels par une ébauche ? Les paroles enregistrées restent inchangées sans sauvegarde.", "¿Sustituir los tiempos actuales por un borrador? La letra guardada no cambia hasta guardar."],
+ draftExported:["SRT generated · check your downloads", "SRT 已生成 · 请检查下载", "SRT 已產生 · 請檢查下載", "SRT généré · vérifiez les téléchargements", "SRT generado · revisa las descargas"],
+ draftExportError:["Could not export current lyrics", "无法导出当前歌词", "無法匯出目前歌詞", "Impossible d’exporter les paroles", "No se pudo exportar la letra"],
+
  play:['Play','播放','播放','Lire','Reproducir'],
  pause:['Pause','暂停','暫停','Pause','Pausa'],
  previous:['Previous song','上一曲','上一曲','Titre précédent','Canción anterior'],

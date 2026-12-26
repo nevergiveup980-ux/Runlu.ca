@@ -101,3 +101,11 @@ body.immersive #background-tools{flex-shrink:0}
 #background-save-bind:not(:disabled){background:#dfbd74;color:#10202c;font-weight:700;border-color:#f5dc9b}
 
 .lyric-calibration{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}.lyric-calibration button{padding:9px 6px;font-size:12px;white-space:normal}.lyric-calibration output{font-variant-numeric:tabular-nums;color:var(--gold)}
+.lyric-shortcut{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;flex-shrink:0}
+#open-lyrics{width:100%;color:var(--gold);border-color:#8b7045;background:#172633}
+#lyric-quick-status,#lyric-draft-status{font-size:12px;line-height:1.45;margin:0;color:var(--muted);overflow-wrap:anywhere}
+#lyric-draft-status:empty{display:none}
+#lyric-tools{scroll-margin-top:12px}
+.lyric-draft-tools{display:grid;gap:10px;border:1px solid #344653;border-radius:12px;padding:12px}
+.draft-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.draft-range input{width:100%;min-width:0;padding:8px;background:#0a121b;border:1px solid #344653;border-radius:8px;color:inherit;box-sizing:border-box}

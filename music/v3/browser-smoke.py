@@ -41,7 +41,8 @@ with TemporaryDirectory() as directory:
                 page.on('request',lambda req:remote.append(req.url) if req.url.startswith(('http:','https:')) and not req.url.startswith('http://127.0.0.1:') else None)
                 page.goto(url)
                 page.locator('#scene').select_option('winter')
-                page.locator('#lyric-tools summary').click()
+                page.locator('#open-lyrics').click()
+                assert page.locator('#lyric-tools').evaluate('(d)=>d.open')
                 page.locator('#lyrics').fill('hello\nworld')
                 page.locator('#prepare').click()
                 assert page.locator('#status').inner_text()=='2 lines ready'
@@ -137,8 +138,25 @@ with TemporaryDirectory() as directory:
                 page.wait_for_function("document.querySelector('#cue').textContent==='world'")
                 page.wait_for_function("parseFloat(document.querySelector('#cue span').style.getPropertyValue('--progress'))>0")
                 assert page.locator('#cue span').count()==1
-                # Timed local lyrics: exact supplied Chinese character timings, user offset, SRT gaps, invalid import preserves current timeline.
+                # Local plain-text draft starts and ends at supplied bounds; export is line timing only.
                 page.evaluate("document.querySelector('audio').pause()")
+                page.locator('#lyrics').fill('春\n秋')
+                page.locator('#draft-start').fill('1')
+                page.locator('#draft-end').fill('3')
+                page.once('dialog',lambda dialog:dialog.accept())
+                page.locator('#draft-lyrics').click()
+                assert '預估初稿' in page.locator('#lyric-draft-status').inner_text()
+                page.evaluate("document.querySelector('audio').currentTime=2.5")
+                page.wait_for_function("document.querySelector('#cue').textContent==='秋'")
+                with page.expect_download() as download:
+                    page.locator('#export-lyric-srt').click()
+                srt=download.value.path().read_text(encoding='utf-8')
+                assert '00:00:01,000 --> 00:00:02,000' in srt and '秋' in srt
+                # Invalid range preserves current usable draft.
+                page.locator('#draft-end').fill('0')
+                page.locator('#draft-lyrics').click()
+                assert page.locator('#cue').inner_text()=='秋'
+                # Timed local lyrics: exact supplied Chinese character timings, user offset, SRT gaps, invalid import preserves current timeline.
                 page.locator('#lyrics-file').set_input_files({'name':'test.lrc','mimeType':'text/plain','buffer':'[00:01.00]<00:01.00>春<00:01.80>來<00:02.50>\n[00:03.00]'.encode()})
                 page.wait_for_function("document.querySelector('#status').textContent.includes('使用檔案逐字時間點')")
                 page.evaluate("document.querySelector('audio').currentTime=1.4")
