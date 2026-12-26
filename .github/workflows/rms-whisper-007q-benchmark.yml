@@ -1,0 +1,97 @@
+name: RMS 007Q Whisper comparative benchmark
+# Only this isolated development branch and these probe files trigger it.
+on:
+  push:
+    branches: [feature/rms-v3-007a-independent-preview]
+    paths:
+      - '.github/workflows/rms-whisper-007q-benchmark.yml'
+      - 'music/v3/whisper-benchmark.py'
+      - 'music/v3/whisper-benchmark-test.py'
+permissions:
+  contents: read
+concurrency:
+  group: rms-whisper-007q-benchmark
+  cancel-in-progress: true
+jobs:
+  synthetic-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate adapter
+        run: |
+          python3 music/v3/whisper-local-test.py
+          python3 music/v3/whisper-benchmark-test.py
+      - name: Install synthetic speech and audio utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg
+      - name: Build pinned Whisper.cpp CPU executable
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/whisper"
+          git -C "$RUNNER_TEMP/whisper" remote add origin https://github.com/ggml-org/whisper.cpp.git
+          git -C "$RUNNER_TEMP/whisper" fetch --depth 1 origin a8d002cfd879315632a579e73f0148d06959de36
+          git -C "$RUNNER_TEMP/whisper" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/whisper" rev-parse HEAD)" = a8d002cfd879315632a579e73f0148d06959de36
+          cmake -S "$RUNNER_TEMP/whisper" -B "$RUNNER_TEMP/whisper/build" -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF
+          cmake --build "$RUNNER_TEMP/whisper/build" --target whisper-cli -j 4
+
+      - name: Generate identical deterministic speech fixtures for each model
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rms-bench"
+          mkdir -p "$work"
+          espeak-ng -v en-us -s 135 -w "$work/en-1.wav" 'The morning light comes through the window. We begin a new day.'
+          espeak-ng -v en-us -s 135 -w "$work/en-2.wav" 'A quiet river flows beside the old stone bridge.'
+          espeak-ng -v cmn -s 135 -w "$work/zh-1.wav" '清晨的阳光照进窗户。我们开始新的一天。'
+          espeak-ng -v cmn -s 135 -w "$work/zh-2.wav" '河边有一座古老的石桥，远处的山静静等候。'
+          for sample in en-1 en-2 zh-1 zh-2; do
+            ffmpeg -nostdin -v error -i "$work/$sample.wav" -f lavfi -i 'anoisesrc=color=pink:amplitude=0.015:seed=737' -filter_complex '[0:a][1:a]amix=inputs=2:duration=first:normalize=0' -map_metadata -1 "$work/$sample.mp3"
+            sha256sum "$work/$sample.mp3"
+          done
+      - name: Compare three checksum-verified models on identical MP3 bytes
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/rms-bench"
+          failures=0
+          for model in tiny base small; do
+            case "$model" in
+              tiny) expected=bd577a113a864445d4c299885e0cb97d4ba92b5f;;
+              base) expected=465707469ff3a37a2b9b8d8f89f2f99de7299dac;;
+              small) expected=55356645c2b361a969dfd0ef2c5a50d530afd8d5;;
+            esac
+            file="$RUNNER_TEMP/ggml-$model.bin"
+            if ! curl --fail --location --max-time 180 --retry 0 --output "$file" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-$model.bin" || ! echo "$expected  $file" | sha1sum --check; then
+              echo "RMS_MODEL_FAILED $model download or checksum"
+              failures=$((failures+1))
+              rm -f "$file"
+              continue
+            fi
+            sha256sum "$file"
+            printf 'RMS_MODEL %s %s bytes\n' "$model" "$(wc -c < "$file")"
+            for sample in en-1 en-2 zh-1 zh-2; do
+              lang=${sample%%-*}
+              srt="$work/$model-$sample.srt"
+              timing="$work/$model-$sample.time"
+              if ! /usr/bin/time -f '%e %M' -o "$timing" python3 music/v3/whisper-local.py "$work/$sample.mp3" --language "$lang" --engine "$RUNNER_TEMP/whisper/build/bin/whisper-cli" --model "$file" --output "$srt"; then
+                echo "RMS_SAMPLE_FAILED $model $sample inference"
+                failures=$((failures+1))
+                continue
+              fi
+              python3 music/v3/whisper-benchmark.py "$sample" "$srt" --model "$model" --timing "$timing"
+              node --input-type=module - "$srt" "$work/$sample.mp3" <<'JS'
+              import fs from 'node:fs';
+              import {execFileSync} from 'node:child_process';
+              import {parseTimedLyrics} from './music/v3/timed-lyrics.mjs';
+              const [srt,mp3]=process.argv.slice(2);
+              const duration=Number(execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','default=nokey=1:noprint_wrappers=1',mp3],{encoding:'utf8'}));
+              const parsed=parseTimedLyrics(fs.readFileSync(srt,'utf8'),duration);
+              if(!parsed.timeline.length)throw Error('Empty transcript');
+              console.log('PLAYER COMPATIBLE',parsed.timeline.length,'segments, estimated word sweep');
+          JS
+            done
+            rm "$file"
+          done
+          echo 'Synthetic speech comparison only; no singing accuracy or iPhone claim.'
+          test "$failures" -eq 0
