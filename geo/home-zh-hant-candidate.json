@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "partial_translation_review_only",
+  "status": "translation_complete_review_only",
   "releaseApproved": false,
   "sourcePath": "index.html",
   "sourceBlobSha": "03c9d83688485cb1ee9c3c121335a316ca97f8b7",
@@ -1251,7 +1251,7 @@
     {
       "id": 249,
       "source": "了解这部新书",
-      "translation": null
+      "translation": "了解這部新書"
     },
     {
       "id": 250,
@@ -1261,239 +1261,239 @@
     {
       "id": 251,
       "source": "在 Google Books 试读",
-      "translation": null
+      "translation": "在 Google Books 試讀"
     },
     {
       "id": 252,
       "source": "《两次判决之间的雨》",
-      "translation": null
+      "translation": "《兩次判決之間的雨》"
     },
     {
       "id": 253,
       "source": "THE NINTH TRACE · John Zhang · 第二部 · 电子书正文为英文 · 2026年12月3日发行",
-      "translation": null
+      "translation": "THE NINTH TRACE · John Zhang · 第二部 · 電子書正文為英文 · 2026年12月3日發行"
     },
     {
       "id": 254,
       "source": "了解第二部 →",
-      "translation": null
+      "translation": "了解第二部 →"
     },
     {
       "id": 255,
       "source": "在 Apple Books 购买 ↗",
-      "translation": null
+      "translation": "在 Apple Books 購買 ↗"
     },
     {
       "id": 256,
       "source": "Google Books 试读或购买 ↗",
-      "translation": null
+      "translation": "Google Books 試讀或購買 ↗"
     },
     {
       "id": 257,
       "source": "《六千万之后》 — John Zhang · 英文电子书 · 80章 · 749页 · 2026年12月1日确认在 Google Play Books 上线。",
-      "translation": null
+      "translation": "《六千萬之後》 — John Zhang · 英文電子書 · 80章 · 749頁 · 2026年12月1日確認在 Google Play Books 上架。"
     },
     {
       "id": 258,
       "source": "了解《六千万之后》 →",
-      "translation": null
+      "translation": "了解《六千萬之後》 →"
     },
     {
       "id": 259,
       "source": "在 Google Play 图书购买 ↗",
-      "translation": null
+      "translation": "在 Google Play 圖書購買 ↗"
     },
     {
       "id": 260,
       "source": "THE MAN IN THE LAST FRAME — 第一册 · 苏格兰悬疑小说 · John Zhang · 英文电子书 · 605页 · 2026年11月29日于 Google Play Books 正式发行（66个国家及地区）；现亦已在 Apple Books（51个商店）上架。",
-      "translation": null
+      "translation": "THE MAN IN THE LAST FRAME — 第一冊 · 蘇格蘭懸疑小說 · John Zhang · 英文電子書 · 605頁 · 2026年11月29日於 Google Play Books 正式發行（66個國家及地區）；現亦已在 Apple Books（51個商店）上架。"
     },
     {
       "id": 261,
       "source": "探索 THE NINTH TRACE →",
-      "translation": null
+      "translation": "探索 THE NINTH TRACE →"
     },
     {
       "id": 262,
       "source": "Google Books 试读或购买 ↗",
-      "translation": null
+      "translation": "Google Books 試讀或購買 ↗"
     },
     {
       "id": 263,
       "source": "Apple Books 试读或购买 ↗",
-      "translation": null
+      "translation": "Apple Books 試讀或購買 ↗"
     },
     {
       "id": 264,
       "source": "John Zhang 原创60章英文文学长篇《The House That Kept His Name》，现已在 Apple Books 与 Google Play Books 正式上架。",
-      "translation": null
+      "translation": "John Zhang 原創60章英文長篇文學小說《The House That Kept His Name》，現已在 Apple Books 與 Google Play Books 正式上架。"
     },
     {
       "id": 265,
       "source": "浏览 RUNLU BOOKS 润庐书架 →",
-      "translation": null
+      "translation": "瀏覽 RUNLU BOOKS 潤廬書架 →"
     },
     {
       "id": 266,
       "source": "新书 · Apple Books ↗",
-      "translation": null
+      "translation": "新書 · Apple Books ↗"
     },
     {
       "id": 267,
       "source": "新书 · Google Play Books ↗",
-      "translation": null
+      "translation": "新書 · Google Play Books ↗"
     },
     {
       "id": 268,
       "source": "John Zhang 的《如果我回来，别相信我》英文版与简体中文版现已同时登陆 Apple Books，两种版本均覆盖 51 个商店。",
-      "translation": null
+      "translation": "John Zhang 的《如果我回來，別相信我》英文版與簡體中文版現已同時登陸 Apple Books，兩種版本均涵蓋 51 個商店。"
     },
     {
       "id": 269,
       "source": "查看 RUNLU 作品页 →",
-      "translation": null
+      "translation": "查看 RUNLU 作品頁 →"
     },
     {
       "id": 270,
       "source": "英文版 · Apple Books ↗",
-      "translation": null
+      "translation": "英文版 · Apple Books ↗"
     },
     {
       "id": 271,
       "source": "简体中文版 · Apple Books ↗",
-      "translation": null
+      "translation": "簡體中文版 · Apple Books ↗"
     },
     {
       "id": 272,
       "source": "RUNLU 故事",
-      "translation": null
+      "translation": "RUNLU 故事"
     },
     {
       "id": 273,
       "source": "认真观察生活、工作与思想。",
-      "translation": null
+      "translation": "認真觀察生活、工作與思想。"
     },
     {
       "id": 274,
       "source": "关于生活、工作、创造与时间的真实故事。",
-      "translation": null
+      "translation": "關於生活、工作、創造與時間的真實故事。"
     },
     {
       "id": 275,
       "source": "阅读润庐故事 →",
-      "translation": null
+      "translation": "閱讀潤廬故事 →"
     },
     {
       "id": 276,
       "source": "润庐 · 实物作品 · 2026年11月",
-      "translation": null
+      "translation": "潤廬 · 實物作品 · 2026年11月"
     },
     {
       "id": 277,
       "source": "把热爱，织进冬天。",
-      "translation": null
+      "translation": "把熱愛，織進冬天。"
     },
     {
       "id": 278,
       "source": "五顶深灰色 RUNLU 针织帽已全部收到，红金色徽章成为冬日里的一份温暖。这是自用与赠礼的实物记录，并非商品销售。",
-      "translation": null
+      "translation": "五頂深灰色 RUNLU 針織帽已全部收到，紅金色徽章成為冬日裡的一份溫暖。這是自用與贈禮的實物紀錄，並非商品銷售。"
     },
     {
       "id": 279,
       "source": "查看针织帽实物照片 →",
-      "translation": null
+      "translation": "查看針織帽實物照片 →"
     },
     {
       "id": 280,
       "source": "继续探索",
-      "translation": null
+      "translation": "繼續探索"
     },
     {
       "id": 281,
       "source": "还有更多，值得发现。",
-      "translation": null
+      "translation": "還有更多，值得發現。"
     },
     {
       "id": 282,
       "source": "循着好奇心，探索润庐的书籍、思想与数字作品。",
-      "translation": null
+      "translation": "循著好奇心，探索潤廬的書籍、思想與數位作品。"
     },
     {
       "id": 283,
       "source": "联系与支持",
-      "translation": null
+      "translation": "聯絡與支援"
     },
     {
       "id": 284,
       "source": "安静地做，经得起时间。",
-      "translation": null
+      "translation": "安靜地做，經得起時間。"
     },
     {
       "id": 285,
       "source": "RUNLU 正在以自己的节奏，一个项目、一个项目地生长。",
-      "translation": null
+      "translation": "RUNLU 正在以自己的節奏，一個專案、一個專案地生長。"
     },
     {
       "id": 286,
       "source": "合作联系",
-      "translation": null
+      "translation": "合作聯絡"
     },
     {
       "id": 287,
       "source": "给润庐留言",
-      "translation": null
+      "translation": "給潤廬留言"
     },
     {
       "id": 288,
       "source": "支持",
-      "translation": null
+      "translation": "支援"
     },
     {
       "id": 289,
       "source": "隐私",
-      "translation": null
+      "translation": "隱私"
     },
     {
       "id": 290,
       "source": "控制中心",
-      "translation": null
+      "translation": "控制中心"
     },
     {
       "id": 291,
       "source": "润庐音乐工作室",
-      "translation": null
+      "translation": "潤廬音樂工作室"
     },
     {
       "id": 292,
       "source": "合作联系",
-      "translation": null
+      "translation": "合作聯絡"
     },
     {
       "id": 293,
       "source": "给润庐留言",
-      "translation": null
+      "translation": "給潤廬留言"
     },
     {
       "id": 294,
       "source": "保留所有权利。",
-      "translation": null
+      "translation": "保留所有權利。"
     },
     {
       "id": 295,
       "source": "控制中心",
-      "translation": null
+      "translation": "控制中心"
     },
     {
       "id": 296,
       "source": "Pulse · 访问统计 ↗",
-      "translation": null
+      "translation": "Pulse · 造訪統計 ↗"
     }
   ],
   "limitations": [
-    "Partial candidate translation; remaining entries are null.",
-    "Taiwan-oriented written terminology; independent review pending.",
+    "All frozen source attributes translated; independent language review pending.",
+    "Source snapshot may differ from current main; reconcile before preview or release.",
     "No production or runtime approval."
   ],
-  "translatedUnique": 165,
-  "translatedOccurrences": 249
+  "translatedUnique": 208,
+  "translatedOccurrences": 296
 }
