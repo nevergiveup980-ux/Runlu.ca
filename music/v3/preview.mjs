@@ -1,6 +1,7 @@
 import {createVisualController,visualModes} from './visual-controller.mjs';
 import {createSpectrumAdapter} from './audio-spectrum.mjs';
 import {lyricLines,markLine,buildEstimatedTimeline} from './lyric-calibration.mjs';
+import {parseTimedLyrics,shiftLyricOffset} from './timed-lyrics.mjs';
 import {frameAt} from './lyric-timeline.mjs';
 import {attachMovie,validateMovie} from './movie-playback.mjs';
 import {appendMovies,movieNeighbor} from './movie-queue.mjs';
@@ -11,6 +12,7 @@ import {createPortableBackup,parsePortableBackup,planPortableRestore} from './po
 import {createBackgroundBindings} from './background-bindings.mjs';
 import {createPreviewLanguage,errorKey,translate} from './preview-language.mjs';
 const $=id=>document.getElementById(id),audio=$('audio'),video=$('video');
+let lyricOffset=0,lyricRAF=0;
 let currentTrackName='',url=null,disposeMovie=null,disposeBackground=null,lines=[],marks=[],timeline=[],reader=()=>[0,0,0],active=null;
 for(const mode of visualModes){const o=document.createElement('option');o.value=mode;o.textContent=mode;$('scene').append(o);}
 const locale=createPreviewLanguage();
@@ -243,8 +245,8 @@ function renderLibrary(){
 function loadAudio(blob,name){
  currentTrackName=name;
  active=audio;audio.pause();video.pause();if(url)URL.revokeObjectURL(url);
- url=URL.createObjectURL(blob);audio.src=url;lines=[];marks=[];timeline=[];
- $('lyrics').value='';$('cue').textContent='';playback('audioLoaded');renderTransport();
+ url=URL.createObjectURL(blob);audio.src=url;lines=[];marks=[];timeline=[];lyricOffset=0;
+ $('lyrics').value='';$('cue').textContent='';renderedLine=null;renderLyricOffset();playback('audioLoaded');renderTransport();
 }
 function chooseTrack(id){
  const track=tracks.find(t=>t.id===id);
@@ -288,17 +290,45 @@ removeButton.onclick=async()=>{
  try{
   await store.remove(id);bindings.removeTrack(id);tracks=store.list();selected=null;clearBackground();
   audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null;currentTrackName='';
-  lines=[];marks=[];timeline=[];$('lyrics').value='';$('cue').textContent='';playback('noMedia');libraryKey='libraryCount';
+  lines=[];marks=[];timeline=[];lyricOffset=0;$('lyrics').value='';$('cue').textContent='';renderedLine=null;renderLyricOffset();playback('noMedia');libraryKey='libraryCount';
  }catch{libraryKey='libraryFailed';}
  finally{busy=false;$('file').disabled=false;renderLibrary();}
 };
 $('spectrum').onclick=async()=>{try{reader=await adapter.attach(audio);status('spectrum');}catch(e){fail(e,'spectrumFail');}};
-$('prepare').onclick=()=>{try{lines=lyricLines($('lyrics').value);marks=lines.map(()=>null);timeline=[];update();status('ready',{n:lines.length});}catch(e){fail(e);}};
+$('prepare').onclick=()=>{try{lines=lyricLines($('lyrics').value);marks=lines.map(()=>null);timeline=[];lyricOffset=0;renderLyricOffset();update();status('ready',{n:lines.length});}catch(e){fail(e);}};
 $('mark').onclick=()=>{try{const i=marks.indexOf(null);if(i<0){status('allMarked');return;}marks=markLine(marks,i,audio.currentTime,audio.duration);status('marked',{n:i+1,total:lines.length});}catch(e){fail(e);}};
-$('finish').onclick=()=>{try{timeline=buildEstimatedTimeline(lines,marks,audio.duration);status('complete');update();}catch(e){fail(e);}};
+$('finish').onclick=()=>{try{timeline=buildEstimatedTimeline(lines,marks,audio.duration);renderedLine=null;status('complete');update();}catch(e){fail(e);}};
 let renderedLine=null;
+function renderLyricOffset(){
+ $('lyric-offset').textContent=(lyricOffset>0?'+':'')+lyricOffset.toFixed(2)+' s';
+}
+function loadTimed(text){
+ try{
+  if(!url||audio.readyState<1)throw Error("Song not ready");
+  const parsed=parseTimedLyrics(text,audio.duration);
+  timeline=parsed.timeline;lines=timeline.map(c=>c.text);marks=lines.map(()=>null);
+  lyricOffset=0;renderLyricOffset();renderedLine=null;update();
+  status(parsed.exact===timeline.length?'timedExact':parsed.exact?'timedMixed':'timedEstimated',{n:timeline.length,exact:parsed.exact});
+  return true;
+ }catch{status('timedInvalid');return false;}
+}
+$('lyrics-timed-load').onclick=()=>loadTimed($('lyrics').value);
+$('lyrics-file').onchange=async()=>{
+ const f=$('lyrics-file').files[0],source=url;$('lyrics-file').value='';if(!f)return;
+ try{
+  if(f.size>1024*1024)throw Error('Large file');
+  const text=await f.text();
+  if(source!==url)return;
+  if(loadTimed(text))$('lyrics').value=text;
+ }catch{if(source===url)status('timedInvalid');}
+};
+for(const [id,delta] of [['lyric-earlier',-.25],['lyric-later',.25],['lyric-reset',0]])$(id).onclick=()=>{
+ lyricOffset=delta===0?0:shiftLyricOffset(lyricOffset,delta);renderLyricOffset();update();
+};
+renderLyricOffset();
+
 const update=()=>{
- const frame=frameAt(timeline,audio.currentTime),cue=$('cue');
+ const frame=frameAt(timeline,audio.currentTime-lyricOffset),cue=$('cue');
  if(!frame){if(cue.childNodes.length)cue.replaceChildren();renderedLine=null;return;}
  if(renderedLine!==frame.index||cue.children.length!==frame.units.length){
   cue.replaceChildren(...frame.units.map(u=>{const span=document.createElement('span');span.textContent=u.text;return span;}));
@@ -306,7 +336,16 @@ const update=()=>{
  }
  frame.units.forEach((unit,i)=>{cue.children[i].style.setProperty('--progress',unit.progress*100+'%');});
 };
+function lyricTick(){
+ lyricRAF=0;update();
+ if(!audio.paused&&!audio.ended&&!document.hidden)lyricRAF=requestAnimationFrame(lyricTick);
+}
+function startLyricTick(){if(!lyricRAF&&!audio.paused&&!audio.ended&&!document.hidden)lyricRAF=requestAnimationFrame(lyricTick);}
+function stopLyricTick(){if(lyricRAF)cancelAnimationFrame(lyricRAF);lyricRAF=0;update();}
 audio.addEventListener('timeupdate',update);audio.addEventListener('seeked',update);
+audio.addEventListener('playing',startLyricTick);audio.addEventListener('pause',stopLyricTick);audio.addEventListener('ended',stopLyricTick);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLyricTick();else{update();startLyricTick();}});
+
 for(const [media,other,playing,error] of [[audio,video,'playing','audioError'],[video,audio,'moviePlaying','videoError']]){
  media.addEventListener('play',()=>{active=media;other.pause();playback(playing);});
  media.addEventListener('pause',()=>{if(active===media&&!media.ended)playback('paused');});
