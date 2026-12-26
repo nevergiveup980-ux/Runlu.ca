@@ -39,12 +39,19 @@ with tempfile.TemporaryDirectory() as temp:
             assert not page.locator('#file').is_disabled()
             before=len(requests)
             page.locator('#file').set_input_files(str(fixture))
-            page.locator('#recognize').click()
+            assert page.locator('#filename').inner_text()=='speech.wav'
+            page.wait_for_function("!document.querySelector('#fromPlayhead').disabled")
+            page.evaluate("document.querySelector('#audio').currentTime=0.5")
+            page.wait_for_function("Math.abs(document.querySelector('#audio').currentTime-0.5)<0.05")
+            page.locator('#fromPlayhead').click()
+            assert page.locator('#start').input_value()=='0.5'
+            assert page.evaluate("document.querySelector('#audio').paused")
             page.wait_for_function("!document.querySelector('#recognize').disabled",timeout=180000)
             print('RESULT STATE:',page.locator('#status').inner_text(),flush=True)
             result=page.locator('#result').input_value()
             print('MODEL OUTPUT:',result,flush=True)
             assert '-->' in result and result.strip()
+            assert result.splitlines()[1].split(' --> ')[0] >= '00:00:00,500',result
             with page.expect_download() as download:
                 page.locator('#export').click()
             assert download.value.path().read_text()==result

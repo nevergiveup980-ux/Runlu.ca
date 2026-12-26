@@ -13,6 +13,7 @@ localize(uiLanguage);
 function controls(){
  $('init').disabled=!!worker;$('cancel').disabled=!worker;
  $('file').disabled=!ready||running;$('recognize').disabled=!ready||running||!selected;
+ $('fromPlayhead').disabled=!ready||running||!selected||!Number.isFinite($('audio').duration);
  $('start').disabled=running;$('lang').disabled=running;
  $('export').disabled=running||!$('result').value;
 }
@@ -47,18 +48,28 @@ $('init').onclick=()=>{
  }catch(e){stop();say('initError');}
 };
 $('file').onchange=()=>{
- const f=$('file').files[0];selected=null;$('result').value='';
+ const f=$('file').files[0];if(!f)return;selected=null;$('result').value='';$('filename').hidden=true;$('filename').textContent='';$('start').value='0';
  if(source)URL.revokeObjectURL(source);source=null;$('audio').pause();$('audio').removeAttribute('src');$('audio').hidden=true;
  if(f&&f.size>0&&f.size<=12*1024*1024){
-  selected=f;source=URL.createObjectURL(f);$('audio').src=source;$('audio').hidden=false;say('selected');
+  selected=f;$('filename').textContent=f.name;$('filename').hidden=false;source=URL.createObjectURL(f);$('audio').src=source;$('audio').hidden=false;say('selected');
  }else say('badFile');
  $('file').value='';controls();
 };
-$('recognize').onclick=async()=>{
+$('audio').addEventListener('loadedmetadata',controls);
+$('audio').addEventListener('durationchange',controls);
+$('fromPlayhead').onclick=()=>{
+ if($('fromPlayhead').disabled)return;
+ const t=$('audio').currentTime;
+ if(!Number.isFinite(t)||t<0||t>600){say('badStart');return;}
+ $('start').value=String(Math.floor(t*10)/10);
+ recognize();
+};
+$('recognize').onclick=recognize;
+async function recognize(){
  if(!worker||!ready||running||!selected)return;
  const current=epoch,begin=$('start').valueAsNumber,language=$('lang').value,file=selected;
  if(!Number.isFinite(begin)||begin<0||begin>600){say('badStart');return;}
- running=true;$('result').value='';say('decode');controls();
+ $('audio').pause();running=true;$('result').value='';say('decode');controls();
  let ctx;
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('AudioContext unavailable');
@@ -76,7 +87,7 @@ $('recognize').onclick=async()=>{
   say('transcribe');worker.postMessage({type:'transcribe',audio:pcm,language},[pcm.buffer]);
  }catch(e){if(current===epoch){running=false;say('asrError');controls();}}
  finally{if(ctx)await ctx.close().catch(()=>{});}
-};
+}
 $('export').onclick=()=>{
  if(!$('result').value)return;
  const u=URL.createObjectURL(new Blob([$('result').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='RUNLU-ASR-draft.srt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
