@@ -333,6 +333,12 @@ with TemporaryDirectory() as directory:
                 assert page.locator('#background-video').is_hidden()
                 page.locator('#tracks').select_option(label='一首.mp3 · Temporary')
                 page.wait_for_function("document.querySelector('#background-name').textContent==='synthetic-movie.mp4'")
+                page.locator('#backup-tools summary').click()
+                with page.expect_download() as downloaded:
+                    page.locator('#backup-export').click()
+                assert downloaded.value.suggested_filename=='RUNLU-MUSIC-links.json'
+                exported=page.locator('#backup-text').input_value()
+                assert '一首.mp3' in exported and 'synthetic-movie.mp4' in exported and 'session:' not in exported
             page.reload()
             page.wait_for_function("document.querySelector('#movie-storage').textContent!=='Opening local library…'")
             assert page.locator('#movie-list option').count()==(2 if persistent else 1)
@@ -347,6 +353,28 @@ with TemporaryDirectory() as directory:
                 assert page.locator('#tracks option').nth(1).inner_text()=='一首.mp3'
                 page.locator('#play-toggle').click()
                 page.wait_for_function("document.querySelector('audio').currentTime>0.1")
+            if not persistent:
+                page.locator('#backup-tools summary').click()
+                page.locator('#backup-file').set_input_files({'name':'links.json','mimeType':'application/json','buffer':exported.encode()})
+                page.wait_for_function("document.querySelector('#backup-text').value.includes('RUNLU-MUSIC-SONG-FILM-LINKS')")
+                page.locator('#backup-check').click()
+                assert 'missing 1' in page.locator('#backup-status').inner_text()
+                page.locator('#file').set_input_files([{'name':'一首.mp3','mimeType':'audio/mpeg','buffer':tone.read_bytes()}])
+                page.wait_for_function("document.querySelector('#tracks').options.length===2&&!document.querySelector('#file').disabled")
+                page.locator('#movie').set_input_files(str(movie))
+                page.wait_for_function("document.querySelector('#movie-list').options.length===2")
+                page.locator('#backup-check').click()
+                assert 'Ready: 1' in page.locator('#backup-status').inner_text()
+                page.locator('#backup-restore').click()
+                assert 'Restored 1 (1 temporary)' in page.locator('#backup-status').inner_text()
+                page.wait_for_function("document.querySelector('#background-name').textContent==='synthetic-movie.mp4'")
+                page.locator('#backup-check').click()
+                assert 'existing 1' in page.locator('#backup-status').inner_text()
+                page.locator('#backup-text').fill('{}')
+                page.locator('#backup-check').click()
+                assert 'Invalid backup' in page.locator('#backup-status').inner_text()
+                assert page.locator('#backup-restore').is_disabled()
+                assert page.locator('#background-name').inner_text()=='synthetic-movie.mp4'
             assert not errors,errors
             context.close()
             print('PASS IndexedDB blocked: '+('persistent CacheStorage fallback, Unicode and reopen' if persistent else 'temporary multi-song and film binding fallback with honest reload loss'),flush=True)

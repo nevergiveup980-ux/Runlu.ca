@@ -7,6 +7,7 @@ import {appendMovies,movieNeighbor} from './movie-queue.mjs';
 import {createMovieStorage,maySaveMovie} from './movie-storage.mjs';
 import {validTrack,importTracks} from './local-track-library.mjs';
 import {createTrackStorage} from './track-storage.mjs';
+import {createPortableBackup,parsePortableBackup,planPortableRestore} from './portable-bindings.mjs';
 import {createBackgroundBindings} from './background-bindings.mjs';
 import {createPreviewLanguage,errorKey,translate} from './preview-language.mjs';
 const $=id=>document.getElementById(id),audio=$('audio'),video=$('video');
@@ -35,6 +36,54 @@ function registerSessionFilm(file){
 }
 function availableFilms(){return [...(movieStore?.list()||[]),...sessionFilms.values()];}
 
+let backupKey='backupIntro',backupParams={},checkedBackup=null;
+const backupText=$('backup-text');
+function backupFilms(){
+ // The cinema keeps an in-memory alias even after saving a film. Avoid treating that known alias as a different movie.
+ const aliases=new Set(movieQueue.filter(x=>x.savedId&&x.sessionId).map(x=>x.sessionId));
+ return availableFilms().filter(x=>!aliases.has(x.id));
+}
+function renderBackup(){
+ $('backup-status').textContent=translate(locale.language,backupKey,backupParams);
+ const locked=busy||bindingBusy||movieBusy||movieLoading;
+ $('backup-export').disabled=locked||!tracks.some(x=>bindings.get(x.id));
+ $('backup-check').disabled=locked||!backupText.value.trim();
+ $('backup-restore').disabled=locked||!checkedBackup||backupText.value!==checkedBackup;
+}
+function backupStatus(key,params={}){backupKey=key;backupParams=params;renderBackup();}
+backupText.oninput=()=>{checkedBackup=null;backupStatus('backupIntro');};
+$('backup-export').onclick=()=>{
+ const result=createPortableBackup(tracks,availableFilms(),id=>bindings.get(id));
+ const text=JSON.stringify(result.manifest,null,2);backupText.value=text;checkedBackup=null;
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+ link.href=url;link.download='RUNLU-MUSIC-links.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ backupStatus('backupExported',{n:result.manifest.links.length,skipped:result.skipped});
+};
+$('backup-file').onchange=async()=>{
+ const f=$('backup-file').files[0];$('backup-file').value='';checkedBackup=null;
+ if(!f)return;
+ try{if(f.size>1024*1024)throw Error('Invalid backup');backupText.value=await f.text();backupStatus('backupIntro');}
+ catch{backupStatus('backupInvalid');}
+};
+function checkBackup(){
+ const links=parsePortableBackup(backupText.value);
+ return planPortableRestore(links,tracks,backupFilms(),id=>bindings.get(id));
+}
+function backupCounts(p){return {n:p.matches.length,missing:p.missing,ambiguous:p.ambiguous,existing:p.existing};}
+$('backup-check').onclick=()=>{
+ try{const plan=checkBackup();checkedBackup=backupText.value;backupStatus('backupChecked',backupCounts(plan));}
+ catch{checkedBackup=null;backupStatus('backupInvalid');}
+};
+$('backup-restore').onclick=()=>{
+ if(checkedBackup!==backupText.value||busy||bindingBusy||movieBusy||movieLoading)return;
+ try{
+  const plan=checkBackup();let temporary=0;
+  for(const pair of plan.matches)if(!bindings.set(pair.track,pair.movie))temporary++;
+  checkedBackup=null;backupStatus('backupRestored',{...backupCounts(plan),temporary});
+  if(plan.matches.some(x=>x.track===selected))restoreBinding(selected);
+  renderBinding();
+ }catch{checkedBackup=null;backupStatus('backupInvalid');}
+};
 function renderBinding(){
  const t=(key,params)=>translate(locale.language,key,params);
  const bound=bindings.get(selected),saved=availableFilms(),previous=bindingSelect.value;
@@ -47,7 +96,7 @@ function renderBinding(){
  $('background-save-bind').disabled=!eligible||locked||!backgroundFile||(!!bound&&backgroundMovieId===bound);
  $('background-unbind').disabled=!bound||locked;
  $('binding-current').textContent=record?t('bindingCurrent',{name:record.name}):t(bound?'bindingMissing':'bindingNone');
- $('binding-status').textContent=t(bindingKey==='bindingChoose'&&!eligible?'bindingSelectSong':bindingKey);
+ $('binding-status').textContent=t(bindingKey==='bindingChoose'&&!eligible?'bindingSelectSong':bindingKey);renderBackup();
 }
 function bindingStatus(key){bindingKey=key;renderBinding();}
 
