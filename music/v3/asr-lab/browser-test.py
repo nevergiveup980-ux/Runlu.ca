@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import wave
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
@@ -14,6 +15,13 @@ assert chrome,'Chromium required'
 with tempfile.TemporaryDirectory() as temp:
     fixture=Path(temp)/'speech.wav'
     subprocess.run(['espeak-ng','-v','en-us','-s','135','-w',str(fixture),'The morning light comes through the window. We begin a new day.'],check=True)
+    whole=Path(temp)/'whole.wav'
+    # Original synthetic speech repeated with silence padding, two ~13 s windows.
+    with wave.open(str(fixture),'rb') as src:
+        params=src.getparams();data=src.readframes(src.getnframes())
+    seconds=13; padding=b'\0'*max(0,(seconds*params.framerate-params.nframes)*params.sampwidth*params.nchannels)
+    with wave.open(str(whole),'wb') as dst:
+        dst.setparams(params);dst.writeframes((data+padding)*2)
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root.parents[2])))
     Thread(target=server.serve_forever,daemon=True).start()
     url=f'http://127.0.0.1:{server.server_port}/music/v3/asr-lab/index.html'
@@ -59,6 +67,19 @@ with tempfile.TemporaryDirectory() as temp:
             with page.expect_download() as download:
                 page.locator('#export').click()
             assert download.value.path().read_text()==result
+            page.locator('#file').set_input_files(str(whole))
+            page.wait_for_function("!document.querySelector('#fullSong').disabled")
+            page.locator('#fullSong').click()
+            page.wait_for_function("!document.querySelector('#fullSong').disabled",timeout=180000)
+            print('FULL SONG:',page.locator('#songCount').inner_text(),page.locator('#status').inner_text(),flush=True)
+            full_result=page.locator('#result').input_value()
+            print('FULL OUTPUT:',full_result,flush=True)
+            assert page.locator('#songCount').inner_text().startswith('2 / 2')
+            assert page.locator('#status').inner_text().startswith('Full-song draft ready')
+            assert ' --> ' in full_result and any(line[0:12]>='00:00:13,000' for line in full_result.splitlines() if ' --> ' in line)
+            with page.expect_download() as download:
+                page.locator('#export').click()
+            assert download.value.path().read_text()==full_result
             assert not [u for m,u in requests[before:] if u.startswith('http') and not u.startswith('http://127.0.0.1:')],requests[before:]
             assert not [m for m,u in requests if m not in ('GET','HEAD') and u.startswith('http')],requests
             assert not errors,errors
