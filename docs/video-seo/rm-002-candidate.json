@@ -1,0 +1,56 @@
+{
+  "id": "RM-002",
+  "releaseState": "review-awaiting-media",
+  "publicationApproved": true,
+  "captureDate": null,
+  "capturePeriodOwnerProvided": "Before Christmas 2025",
+  "uploadDate": null,
+  "firstPublicReleaseEvidence": null,
+  "canonical": "https://runlu.ca/moments/rm-002.html",
+  "proposedMediaUrl": "https://media.runlu.ca/runlu-moments-rm-002-mo-spring.mp4",
+  "source": {
+    "filename": "IMG_5528.mp4",
+    "bytes": 10183508,
+    "sha256": "f918d188b332895d74df3d2c7d754adacabe01ba30461a99968e9ed340ba2747",
+    "durationSeconds": 16.166667,
+    "width": 512,
+    "height": 910,
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "fps": 30,
+    "audioChannels": 2,
+    "audioSampleRate": 48000
+  },
+  "poster": {
+    "path": "moments/rm-002-poster.webp",
+    "sha256": "81f594a35282bb0da7f5117f68aba911a0aff5dc2bc1defabaa5c2df15980fe0",
+    "bytes": 57900,
+    "sourceTimeSeconds": 1,
+    "width": 512,
+    "height": 910
+  },
+  "localizedTitles": {
+    "en": "Why Does Mo Spring Keep Flowing in Winter?",
+    "zh": "寒冬腊月，墨泉为何依然奔涌不息？",
+    "zh-Hant": "寒冬臘月，墨泉為何依然奔湧不息？",
+    "fr": "Pourquoi la source Mo continue-t-elle de jaillir en hiver ?",
+    "es": "¿Por qué sigue brotando el manantial Mo en invierno?"
+  },
+  "mediaVerification": null,
+  "temperatureEvidence": {
+    "plaqueRangeC": [
+      18,
+      20
+    ],
+    "localReportRangeC": [
+      16,
+      18
+    ],
+    "actualMeasurement": null
+  },
+  "sources": [
+    "https://shandong-chorography.org/database/c1a/section/12/article/89/",
+    "https://news.e23.cn/jnnews/2022-08-24/2022082400038.html",
+    "https://www.fs.usda.gov/sites/default/files/GDE_Level_I_FG_final_March2012_web.pdf#page=82"
+  ]
+}

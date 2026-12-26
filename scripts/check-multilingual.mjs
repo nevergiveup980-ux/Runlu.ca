@@ -252,7 +252,7 @@ for (const file of pages) {
   const html = fs.readFileSync(file, 'utf8');
   // Moments uses a scoped five-language selector without changing the legacy
   // four-language global switcher. Retain every other existing assertion.
-  if (['moments/index.html','moments/rm-001.html'].includes(rel)) {
+  if (['moments/index.html','moments/rm-001.html','moments/rm-002.html'].includes(rel)) {
     for (const lang of ['en','zh','zh-Hant','fr','es']) {
       if (!html.includes('value="' + lang + '"')) failures.push(rel + ': missing Moments locale ' + lang);
     }

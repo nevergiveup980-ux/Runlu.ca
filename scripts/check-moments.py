@@ -78,3 +78,30 @@ assert 'href="/moments/"' in (ROOT/'watch/index.html').read_text()
 assert not list((ROOT/'moments').glob('*.mp4'))
 assert all(v is None for v in m['distribution'].values())
 print('PASS: five-language candidate, original poster hash, publication gate, native controls, strict date provenance and sitemap gating, no video committed.')
+
+# RM-002 is a distinct review candidate; do not infer media availability or publication.
+m2=json.loads((ROOT/'docs/video-seo/rm-002-candidate.json').read_text())
+assert m2['id']=='RM-002' and m2['releaseState']=='review-awaiting-media'
+assert m2['captureDate'] is None and m2['capturePeriodOwnerProvided']=='Before Christmas 2025'
+assert m2['uploadDate'] is None and m2['firstPublicReleaseEvidence'] is None and m2['mediaVerification'] is None
+assert m2['temperatureEvidence']['actualMeasurement'] is None
+poster2=ROOT/m2['poster']['path']
+assert hashlib.sha256(poster2.read_bytes()).hexdigest()==m2['poster']['sha256']
+assert poster2.stat().st_size==m2['poster']['bytes']
+p2=Page(ROOT/'moments/rm-002.html')
+assert set(a['value'] for a in p2.of('option'))=={'en','zh','zh-Hant','fr','es'}
+for path in [ROOT/'moments/index.html',ROOT/'moments/rm-002.html']:
+ for tag,a in Page(path).tags:
+  if 'data-en' in a:
+   assert all(a.get('data-'+l) for l in ('en','zh','zh-hant','fr','es')), (path,tag,a)
+(v2,)=p2.of('video')
+assert all(k in v2 for k in ('controls','playsinline'))
+assert v2.get('poster')=='./rm-002-poster.webp' and v2.get('preload')=='none'
+assert 'src' not in v2 and 'autoplay' not in v2
+assert any(a.get('name')=='robots' and a.get('content')=='noindex,nofollow' for a in p2.of('meta'))
+assert any(a.get('href')=='./rm-002.html' for a in Page(ROOT/'moments/index.html').of('a'))
+for sitemap in ['sitemap.xml','sitemap-video.xml']:
+ assert m2['canonical'] not in (ROOT/sitemap).read_text()
+schema2=guard.Page();schema2.feed((ROOT/'moments/rm-002.html').read_text())
+assert not [v for block in schema2.blocks for v in guard.objects(json.loads(block))]
+print('PASS: RM-002 review candidate, five locales, exact poster, no media or publication claims before verification.')
