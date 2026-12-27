@@ -252,7 +252,19 @@ for (const file of pages) {
   const html = fs.readFileSync(file, 'utf8');
   // Moments uses a scoped five-language selector without changing the legacy
   // four-language global switcher. Retain every other existing assertion.
-  if (['moments/index.html','moments/rm-001.html','moments/rm-004.html'].includes(rel)) {
+  if (rel === 'moments/rm-004.html') {
+    const nativeLocales = ['zh','zh-hant','en','fr','es'];
+    const counts = [];
+    for (const lang of nativeLocales) {
+      if (!html.includes('href="#lc-' + lang + '"') || !html.includes('id="lc-' + lang + '"')) failures.push(rel + ': missing native language link ' + lang);
+      counts.push(html.split('class="rm-locale loc-' + lang + '"').length - 1);
+      if (!html.includes('loc-' + lang + '{display:inline}')) failures.push(rel + ': missing no-JS locale styling ' + lang);
+    }
+    if (counts.some(n => n < 17 || n !== counts[0])) failures.push(rel + ': incomplete five-language article');
+    if (!html.includes('src="./rm-004-language.js"')) failures.push(rel + ': missing shared language memory');
+    continue;
+  }
+  if (['moments/index.html','moments/rm-001.html','moments/rm-003.html'].includes(rel)) {
     for (const lang of ['en','zh','zh-Hant','fr','es']) {
       if (!html.includes('value="' + lang + '"')) failures.push(rel + ': missing Moments locale ' + lang);
     }

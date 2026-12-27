@@ -1,0 +1,32 @@
+{
+  "id": "RM-004",
+  "publicationApproved": true,
+  "releaseState": "public-approved-awaiting-provenance",
+  "canonical": "https://runlu.ca/moments/rm-004.html",
+  "captureDate": "2016-09-19",
+  "uploadDate": null,
+  "firstPublicReleaseEvidence": null,
+  "publicEdition": {
+    "sha256": "3a4c936bb37e7c85159aba5beea4e1c51ab6fcd6c7f570c494537d3ed72631a2",
+    "bytes": 1009290,
+    "durationSeconds": 17,
+    "width": 960,
+    "height": 296,
+    "privacy": "Cropped, vehicle detail blurred, no audio or location metadata."
+  },
+  "mediaVerification": {
+    "url": "https://media.runlu.ca/rm-004-sliding-gate-17s.mp4",
+    "verifiedUtc": "2026-12-27T11:53:05Z",
+    "httpRangeStatus": 206,
+    "contentRange": "bytes 0-1023/1009290",
+    "fullReadbackStatus": 200,
+    "contentType": "video/mp4",
+    "sha256": "3a4c936bb37e7c85159aba5beea4e1c51ab6fcd6c7f570c494537d3ed72631a2",
+    "bytes": 1009290,
+    "fullReadbackIdentical": true
+  },
+  "poster": {
+    "path": "moments/rm-004-gate.webp",
+    "sha256": "dc3658dc07584e37c5f6c5b832b124319c72230575f123e726fc091102456c89"
+  }
+}
