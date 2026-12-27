@@ -1,10 +1,17 @@
-import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues,activeCueIndex,correctCue,lyricGaps,gapRepairPlan,editTimedCue} from './segments.mjs';
+import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues,activeCueIndex,correctCue,lyricGaps,gapRepairPlan,editTimedCue,contextualGapPlan,acceptContextCues} from './segments.mjs';
 const $=id=>document.getElementById(id);
 let worker=null,ready=false,running=false,selected=null,source=null,epoch=0,offset=0,duration=0,job=null,gaps=[],repairEligible=false,repairImported=false,pendingDraft=null,draftReadId=0;
-let gapEnd=null,reviewInsert=false;
+let gapEnd=null,reviewInsert=false,third=null;
 let reviewRaw="",reviewCues=[],reviewActive=-1,reviewSelected=-1,reviewEdited=false,reviewFile=null;
 const rows={"notReady": ["Not initialized", "等待主动初始化", "等待主動初始化", "Non initialisé", "Sin inicializar"], "stop": ["Stopped", "已停止", "已停止", "Arrêté", "Detenido"], "unsupported": ["Browser unsupported", "此浏览器不支持本机运行", "此瀏覽器不支援本機執行", "Navigateur non compatible", "Navegador no compatible"], "initFail": ["Runtime could not initialize", "模型运行失败", "模型執行失敗", "Échec du moteur", "Error del motor"], "loading": ["Loading", "正在下载", "正在下載", "Chargement", "Cargando"], "ready": ["Model ready", "模型就绪 · 请选择歌曲", "模型就緒 · 請選擇歌曲", "Modèle prêt", "Modelo listo"], "review": ["Review draft", "识别初稿已生成，请试听校对", "辨識初稿已產生，請試聽校對", "Vérifiez le brouillon", "Revisa el borrador"], "badTimes": ["No valid timestamps", "未取得可靠时间戳", "未取得可靠時間戳", "Repères non valides", "Tiempos no válidos"], "error": ["Experiment failed", "实验失败", "實驗失敗", "Échec de l’expérience", "Falló el experimento"], "initializing": ["Initializing", "正在初始化", "正在初始化", "Initialisation", "Inicializando"], "initError": ["Could not initialize", "无法初始化", "無法初始化", "Impossible d’initialiser", "No se pudo inicializar"], "selected": ["Audio selected", "已选择歌曲", "已選擇歌曲", "Audio sélectionné", "Audio seleccionado"], "badFile": ["Choose audio up to 12 MiB", "请选择不超过 12 MiB 的音频", "請選擇不超過 12 MiB 的音訊", "Choisissez un audio de 12 Mio maximum", "Elige audio de hasta 12 MiB"], "badStart": ["Invalid start", "起点无效", "起點無效", "Début invalide", "Inicio no válido"], "decode": ["Decoding locally", "解码本地音频", "解碼本機音訊", "Décodage local", "Decodificación local"], "transcribe": ["Transcribing locally · keep the page open", "本机识别中 · 请保持页面打开", "本機辨識中 · 請保持頁面開啟", "Transcription locale · gardez la page ouverte", "Transcripción local · mantén la página abierta"], "asrError": ["Could not transcribe", "无法识别", "無法辨識", "Impossible de transcrire", "No se pudo transcribir"], "blank": ["No result", "尚无识别结果", "尚無辨識結果", "Aucun résultat", "Sin resultado"]};
 Object.assign(rows,{
+ thirdContext:['Third pass · listening with context','第三轮 · 带上下文识别','第三輪 · 帶上下文辨識','Troisième passe · écoute avec contexte','Tercera pasada · escucha con contexto'],
+ thirdFallback:['Third pass · retrying remaining gaps','第三轮 · 复查剩余空白','第三輪 · 複查剩餘空白','Troisième passe · passages restants','Tercera pasada · huecos restantes'],
+ thirdDone:['Third-pass draft ready · review new lyrics','第三版初稿已生成 · 请核查新增歌词','第三版初稿已產生 · 請核查新增歌詞','Troisième brouillon prêt · vérifiez les ajouts','Tercer borrador listo · revisa los añadidos'],
+ thirdBaseline:['Baseline','基准字幕','基準字幕','Base','Base'],
+ thirdAdded:['New cues','新增字幕','新增字幕','Ajouts','Nuevos segmentos'],
+ thirdRemaining:['Remaining gaps ≥ 2 s','剩余至少2秒空白','剩餘至少2秒空白','Passages restants ≥ 2 s','Huecos restantes ≥ 2 s'],
+ thirdNew:['New · review','新增 · 待核查','新增 · 待核查','Nouveau · à vérifier','Nuevo · revisar'],
  reviewTimingInvalid:['Check text and times; lyrics must not overlap or exceed the song','请检查歌词和时间，不可重叠或超出歌曲','請檢查歌詞和時間，不可重疊或超出歌曲','Vérifiez le texte et les temps, sans chevauchement ni dépassement','Revisa texto y tiempos, sin solapar ni exceder la canción'],
  reviewDeleteConfirm:['Delete this lyric segment?','删除这段歌词？','刪除這段歌詞？','Supprimer ce passage ?','¿Eliminar este fragmento?'],
  reviewPlay:['Play','播放','播放','Lire','Reproducir'],
@@ -32,7 +39,7 @@ Object.assign(rows,{
 let uiLanguage=window.RUNLULanguage?.get()||'en',statusKey='notReady',statusSuffix='';
 const keys=['en','zh','zh-hant','fr','es'];
 function say(key,suffix=''){statusKey=key;statusSuffix=suffix;$('status').textContent=rows[key][Math.max(0,keys.indexOf(uiLanguage))]+(suffix?' · '+suffix:'');$('draftStatus').textContent=$('status').textContent;}
-function localize(lang){uiLanguage=lang;document.documentElement.lang=({zh:'zh-CN','zh-hant':'zh-Hant'})[lang]||lang;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang==='zh-hant'?'zhHant':lang]||el.dataset.en);$('result').placeholder=rows.blank[keys.indexOf(lang)];$('traditional').setAttribute('aria-pressed',String(lang==='zh-hant'));say(statusKey,statusSuffix);renderGaps();renderRepairGate();updateReviewClock(true);}
+function localize(lang){uiLanguage=lang;document.documentElement.lang=({zh:'zh-CN','zh-hant':'zh-Hant'})[lang]||lang;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang==='zh-hant'?'zhHant':lang]||el.dataset.en);$('result').placeholder=rows.blank[keys.indexOf(lang)];$('traditional').setAttribute('aria-pressed',String(lang==='zh-hant'));say(statusKey,statusSuffix);renderGaps();renderRepairGate();renderThird();if(!$('reviewBox').hidden)renderReview();updateReviewClock(true);}
 window.addEventListener('runlu:languagechange',e=>localize(e.detail.language));
 $('traditional').onclick=()=>{localize(uiLanguage==='zh-hant'?'zh':'zh-hant');$('language').value=uiLanguage==='zh-hant'?'':uiLanguage;};
 $('language').addEventListener('change',()=>{if(keys.includes($('language').value))localize($('language').value);});
@@ -48,7 +55,7 @@ function renderGaps(){
   el.append(b);
  }
 }
-function resetRepair(){gaps=[];repairEligible=false;repairImported=false;pendingDraft=null;draftReadId++;$('draftFilename').textContent='';$('draftFilename').hidden=true;renderGaps();}
+function resetRepair(){third=null;renderThird();gaps=[];repairEligible=false;repairImported=false;pendingDraft=null;draftReadId++;$('draftFilename').textContent='';$('draftFilename').hidden=true;renderGaps();}
 function renderRepairGate(){
  const key=!selected||!Number.isFinite($('audio').duration)||pendingDraft?'needAudio':!repairEligible?'needDraft':!gaps.length?'noGaps':!ready?'needModel':'canRepair';
  $('repairGate').textContent=rows[key][Math.max(0,keys.indexOf(uiLanguage))];
@@ -71,11 +78,13 @@ function controls(){
  $('start').disabled=running;$('lang').disabled=running;
  $('export').disabled=running||!$('result').value;
  $('importDraft').disabled=running;
- $('repairGaps').disabled=running||!ready||!selected||!repairEligible||!gaps.length;
+ $('repairGaps').disabled=running||!ready||!selected||!repairEligible||!gaps.length||!!third;
+ $('thirdPass').disabled=$('repairGaps').disabled||!!third;
+ renderThird();
  for(const b of $('gapList').children)b.disabled=running;renderRepairGate();syncReview();
 }
 function stop(){
- const wasFull=running&&!$('fullProgress').hidden;const j=job;if(j){scanGaps(j.cues,j.total);}epoch++;worker?.terminate();worker=null;ready=false;running=false;job=null;
+ const wasFull=running&&!$('fullProgress').hidden;const j=job;if(j){scanGaps(j.cues,j.total);if(j.third)third.state='partial';}epoch++;worker?.terminate();worker=null;ready=false;running=false;job=null;
  $('progress').hidden=true;say(wasFull?'stoppedPartial':'stop');controls();
 }
 $('cancel').onclick=stop;$('stopSong').onclick=stop;
@@ -171,12 +180,17 @@ function updateSongProgress(j){
 function sendWindow(){
  const j=job;if(!j||!worker||!running)return;
  if(j.next===j.plan.length){
-  job=null;running=false;scanGaps(j.cues,j.total);say(j.repair?'repaired':j.failed.length?'partial':'fullDone',j.repair?('+'+j.added+(j.failed.length?' · ⚠ '+j.failed.length:'')):'');controls();$('draft').scrollIntoView({block:'start'});return;
+  if(j.third&&j.phase==='context'){
+   const fallback=gapRepairPlan(lyricGaps(j.total,j.cues));
+   if(fallback.length){j.phase='fallback';j.plan=fallback;j.next=0;j.failed=[];updateSongProgress(j);sendWindow();return;}
+  }
+  if(j.third){third.state='done';third.cues=j.cues;renderThird();}
+  job=null;running=false;scanGaps(j.cues,j.total);say(j.third?'thirdDone':j.repair?'repaired':j.failed.length?'partial':'fullDone',j.repair?('+'+j.added+(j.failed.length?' · ⚠ '+j.failed.length:'')):'');controls();$('draft').scrollIntoView({block:'start'});return;
  }
  const {start,n}=j.plan[j.next];
  try{
   const pcm=pcmWindow(j.decoded,start,n);
-  say(j.repair?'repairRunning':'fullRunning',(j.next+1)+' / '+j.plan.length);
+  say(j.third?(j.phase==='context'?'thirdContext':'thirdFallback'):j.repair?'repairRunning':'fullRunning',(j.next+1)+' / '+j.plan.length);
   worker.postMessage({type:'transcribe',audio:pcm,language:j.language},[pcm.buffer]);
  }catch(e){stop();}
 }
@@ -186,8 +200,8 @@ function acceptWindow(chunks){
  try{
   const cues=asrCues(chunks,start/16000,n/16000);
   if(j.repair){
-   const m=mergeRepairCues(j.cues,cues);
-   j.cues=m.cues;j.added+=m.added;$('result').value=cuesSrt(j.cues);
+   const m=j.third&&j.phase==='context'?acceptContextCues(j.cues,cues,j.plan[j.next]):mergeRepairCues(j.cues,cues);
+   j.cues=m.cues;j.added+=m.added;$('result').value=cuesSrt(j.cues);if(j.third){third.cues=j.cues;renderThird();}
    if(m.rejected||!m.added)j.failed.push(j.next);
   }else{
   // Floating-point rounding at a shared sample boundary must not overlap adjacent cues.
@@ -224,15 +238,17 @@ $('importDraft').onchange=async()=>{
   // Keep the prior valid draft unless the incoming file passes syntax and, when available, duration checks.
   const audioReady=selected&&$('audio').readyState>=1&&Number.isFinite($('audio').duration);
   const candidates=audioReady?lyricGaps(Math.floor($('audio').duration*16000),cues):[];
-  pendingDraft=audioReady?null:cues;
+  third=null;pendingDraft=audioReady?null:cues;
   $('result').value=cuesSrt(cues);repairEligible=!!audioReady;repairImported=true;gaps=candidates;
   $('draftFilename').textContent=f.name;$('draftFilename').hidden=false;
   $('fullProgress').hidden=true;$('windowInfo').hidden=true;$('draftStatus').hidden=false;
   say(audioReady?'imported':'draftWaiting');renderGaps();controls();
  }catch(e){if(id===draftReadId&&!running){$('draftStatus').hidden=false;say('invalidDraft');controls();}}
 };
-$('repairGaps').onclick=async()=>{
- if(!ready||running||!selected||!repairEligible||!gaps.length)return;
+$('repairGaps').onclick=()=>runRepair(false);
+$('thirdPass').onclick=()=>runRepair(true);
+async function runRepair(isThird){
+ if(!ready||running||!selected||!repairEligible||!gaps.length||third)return;
  if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');$('editor').scrollIntoView({block:'center'});return; }
  const current=epoch,file=selected,language=$('lang').value;let ctx;
  try{
@@ -241,13 +257,20 @@ $('repairGaps').onclick=async()=>{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('AudioContext unavailable');
   ctx=new Audio({sampleRate:16000});const decoded=await ctx.decodeAudioData(await file.arrayBuffer());
   if(current!==epoch)return;
-  const total=Math.floor(decoded.duration*16000),plan=gapRepairPlan(lyricGaps(total,cues));
+  const total=Math.floor(decoded.duration*16000),plan=isThird?contextualGapPlan(total,cues):gapRepairPlan(lyricGaps(total,cues));
   if(!plan.length){running=false;scanGaps(cues,total);say('repaired','+0');controls();return;}
-  job={plan,decoded,next:0,failed:[],cues,language,total,repair:true,added:0};
+  if(isThird)third={baseline:cues.map(c=>c.slice()),cues,total,state:'running'};
+  job={plan,decoded,next:0,failed:[],cues,language,total,repair:true,added:0,third:isThird,phase:'context'};
   updateSongProgress(job);controls();sendWindow();
  }catch(e){if(current===epoch){job=null;running=false;say('asrError');controls();}}
  finally{if(ctx)await ctx.close().catch(()=>{});}
 };
+function renderThird(){
+ const p=$('thirdSummary');p.hidden=!third;
+ if(!third)return;
+ const n=third.cues.length-third.baseline.length;
+ p.textContent=reviewLabel('thirdBaseline')+' '+third.baseline.length+' · '+reviewLabel('thirdAdded')+' '+n+' · '+reviewLabel('thirdRemaining')+' '+lyricGaps(third.total,third.cues).length;
+}
 function reviewLabel(key){return rows[key][Math.max(0,keys.indexOf(uiLanguage))];}
 function clearReview(){
  gapEnd=null;reviewInsert=false;
@@ -285,6 +308,7 @@ function renderReview(){
   const line=document.createElement('button');line.type='button';line.dataset.selected=String(i===reviewSelected);
   const time=document.createElement('small');time.textContent=formatReview(a)+' – '+formatReview(b);
   const lyric=document.createElement('span');lyric.textContent=text;line.append(time,lyric);
+  if(third&&third.cues.some(c=>c[0]===a&&c[1]===b&&c[2]===text)&&!third.baseline.some(c=>c[0]===a&&c[1]===b&&c[2]===text)){const tag=document.createElement('small');tag.textContent=reviewLabel('thirdNew');tag.style.color='#e3c584';line.append(tag);}
   line.onclick=()=>{
    if(running)return;
    if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }
@@ -349,6 +373,6 @@ $('reviewExport').onclick=()=>{if(reviewDirty()){ $('reviewFeedback').textConten
 $('export').onclick=()=>{
  if(!$('result').value)return;
  if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');$('editor').scrollIntoView({block:'center'});return; }
- const u=URL.createObjectURL(new Blob([$('result').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=reviewEdited?'RUNLU-lyrics-corrected.srt':(statusKey==='repaired'||statusKey==='imported'||repairImported)?(gaps.length?'RUNLU-ASR-repair-partial-draft.srt':'RUNLU-ASR-repair-draft.srt'):$('fullProgress').hidden?'RUNLU-ASR-draft.srt':statusKey==='fullDone'?'RUNLU-ASR-full-draft.srt':'RUNLU-ASR-partial-draft.srt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ const u=URL.createObjectURL(new Blob([$('result').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=reviewEdited?'RUNLU-lyrics-corrected.srt':third?('RUNLU-ASR-third-pass-'+(third.state==='done'?'draft':'partial')+'.srt'):(statusKey==='repaired'||statusKey==='imported'||repairImported)?(gaps.length?'RUNLU-ASR-repair-partial-draft.srt':'RUNLU-ASR-repair-draft.srt'):$('fullProgress').hidden?'RUNLU-ASR-draft.srt':statusKey==='fullDone'?'RUNLU-ASR-full-draft.srt':'RUNLU-ASR-partial-draft.srt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
 };
 controls();

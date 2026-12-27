@@ -172,6 +172,23 @@ with tempfile.TemporaryDirectory() as temp:
             assert all('\n'.join(b.splitlines()[1:]) in repaired for b in imported.strip().split('\n\n'))
             assert any(line.split(' --> ')[0]>='00:00:13,000' for line in repaired.splitlines() if ' --> ' in line)
             assert page.locator('#status').inner_text().startswith('Repair pass finished')
+            # Re-import baseline and perform contextual third pass + one strict fallback on residual gaps.
+            page.locator('#importDraft').set_input_files(str(partial))
+            page.wait_for_function("!document.querySelector('#thirdPass').disabled")
+            page.locator('#thirdPass').click()
+            page.wait_for_function("!document.querySelector('#fullSong').disabled",timeout=180000)
+            third=page.locator('#result').input_value()
+            assert page.locator('#status').inner_text().startswith('Third-pass draft ready')
+            assert all('\n'.join(b.splitlines()[1:]) in third for b in imported.strip().split('\n\n'))
+            assert len(third.strip().split('\n\n'))>len(imported.strip().split('\n\n'))
+            assert 'New cues' in page.locator('#thirdSummary').inner_text()
+            with page.expect_download() as third_download:
+                page.locator('#export').click()
+            assert third_download.value.suggested_filename=='RUNLU-ASR-third-pass-draft.srt'
+            assert third_download.value.path().read_text()==third
+            page.locator('#draftReview').click()
+            assert page.locator('#reviewLines').get_by_text('New · review',exact=True).count()>0
+            print('PASS contextual third pass, new cue markers, preserved baseline and distinct SRT export',flush=True)
             assert not [u for m,u in requests[before:] if u.startswith('http') and not u.startswith('http://127.0.0.1:')],requests[before:]
             assert not [m for m,u in requests if m not in ('GET','HEAD') and u.startswith('http')],requests
             assert not errors,errors

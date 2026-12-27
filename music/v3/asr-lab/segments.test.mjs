@@ -68,3 +68,15 @@ test('manual insertion and retiming preserve neighbors; reject overlap and song 
  for(const [a,b,t] of [[10000,19000,'x'],[12000,20000,'x'],[22000,31000,'x'],[12000,19000,' '],[19000,12000,'x']])assert.throws(()=>editTimedCue(original,-1,a,b,t,30000));
  assert.deepEqual(original,[[0,11000,'intro'],[19675,21675,'line']]);
 });
+
+import {contextualGapPlan,acceptContextCues} from './segments.mjs';
+test('contextual gap pass hears neighbors but cannot alter them or clip timestamps',()=>{
+ const existing=[[0,11000,'intro'],[19675,21675,'existing']];
+ const plan=contextualGapPlan(26000*16,existing);
+ assert.deepEqual(plan[0],{start:9500*16,n:11675*16,index:0,allowedStart:11000,allowedEnd:19675});
+ assert.ok(plan.every(w=>w.n<=320000&&w.start>=0&&w.start+w.n<=26000*16));
+ const m=acceptContextCues(existing,[[9500,12000,'crosses left'],[12000,19000,'new'],[19000,20000,'crosses right']],plan[0]);
+ assert.equal(m.added,1);assert.equal(m.rejected,2);
+ assert.deepEqual(m.cues,[[0,11000,'intro'],[12000,19000,'new'],[19675,21675,'existing']]);
+ assert.equal(contextualGapPlan(60000*16,[[0,1000,'a'],[58000,59000,'b']]).length,4);
+});

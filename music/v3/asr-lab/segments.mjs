@@ -131,3 +131,21 @@ export function editTimedCue(cues,index,start,end,text,totalMs){
  const out=cues.filter((_,i)=>i!==index).map(c=>c.slice()).concat([[start,end,t]]).sort((a,b)=>a[0]-b[0]);
  parseSrt(cuesSrt(out));return out;
 }
+
+// Third pass: hear neighboring context without granting permission to rewrite it.
+export function contextualGapPlan(total,cues){
+ const gaps=lyricGaps(total,cues),pad=24000; // 1.5 seconds either side
+ return gaps.flatMap(g=>{
+  const count=Math.ceil(g.n/272000); // <=17 seconds target; <=20 seconds input
+  return Array.from({length:count},(_,i)=>{
+   const from=g.start+Math.floor(i*g.n/count),to=g.start+Math.floor((i+1)*g.n/count);
+   const start=Math.max(0,from-pad),end=Math.min(total,to+pad);
+   return {start,n:end-start,index:g.index,allowedStart:g.start/16,allowedEnd:(g.start+g.n)/16};
+  });
+ });
+}
+export function acceptContextCues(existing,added,window){
+ const eligible=added.filter(c=>c[0]>=window.allowedStart&&c[1]<=window.allowedEnd);
+ const m=mergeRepairCues(existing,eligible);
+ return {...m,rejected:m.rejected+added.length-eligible.length};
+}
