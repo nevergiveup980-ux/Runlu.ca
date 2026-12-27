@@ -54,6 +54,11 @@ with tempfile.TemporaryDirectory() as temp:
         assert 'Initialize' in page.locator('#repairGate').inner_text()
         # Review and edit without initializing AI, preserving timestamps.
         page.locator('#openReview').click()
+        page.locator('#reviewLines button').nth(0).click()
+        page.locator('#reviewPlay').click()
+        page.wait_for_function("document.querySelectorAll('#reviewLines button')[1].getAttribute('aria-current')==='true'",timeout=10000)
+        page.locator('#reviewPlay').click()
+        assert page.evaluate("document.querySelector('#audio').paused")
         page.locator('#reviewLines button').nth(1).click()
         page.wait_for_function("Math.abs(document.querySelector('#audio').currentTime-1)<0.05")
         assert page.locator('#reviewLines button').nth(1).get_attribute('aria-current')=='true'
