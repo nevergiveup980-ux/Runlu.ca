@@ -41,9 +41,14 @@
     try {
       // Validate all six groups before changing any visible content.
       const catalog=Array.from({length:6},(_,i)=>collect(document.getElementById('season-group-0'+(i+1)),i+1));
-      let total=0;
+      let total=0, traditional=0;
       catalog.forEach(({group,entries,records},i)=>{
         const count=records.length; total+=count;
+        // Count verified extra Traditional Chinese routes separately from the original four-language index.
+        records.forEach(record=>{
+          const href=record.versions[0].href.replace(/\.html$/,'-zh-hant.html');
+          if (Array.from(record.node.querySelectorAll('a[lang="zh-Hant"]')).some(a=>a.getAttribute('href')===href)) traditional++;
+        });
         records.forEach(record=>entries.appendChild(record.node));
         languages.forEach(lang=>{
           const index=group.querySelector('.wellness-season-heading .lang-'+lang+' .wellness-compact-index');
@@ -64,10 +69,10 @@
         localize(overview.querySelector('a[href="#season-group-0'+(i+1)+'"] .wellness-season-status'),values);
       });
       localize(overview.querySelector(':scope > p'),[
-        '按季学习，也可直接选择感兴趣的主题。已发布'+total+'讲，共'+(total*4)+'个四语版本。',
-        'Read in sequence or choose a topic. '+total+' published lectures, '+(total*4)+' language editions.',
-        'Suivez les saisons ou choisissez un thème. '+total+' leçons publiées, '+(total*4)+' versions linguistiques.',
-        'Siga las temporadas o elija un tema. '+total+' lecciones publicadas, '+(total*4)+' versiones lingüísticas.'
+        '按季学习，也可直接选择感兴趣的主题。已发布'+total+'讲，共'+(total*4)+'个四语版本'+(traditional?'，另有'+traditional+'个繁体中文版本。':'。'),
+        'Read in sequence or choose a topic. '+total+' published lectures, '+(total*4)+' editions in the four standard languages'+(traditional?', plus '+traditional+' Traditional Chinese '+(traditional===1?'edition.':'editions.'):'.'),
+        'Suivez les saisons ou choisissez un thème. '+total+' leçons publiées, '+(total*4)+' versions dans les quatre langues habituelles'+(traditional?', plus '+traditional+' version'+(traditional===1?'':'s')+' en chinois traditionnel.':'.'),
+        'Siga las temporadas o elija un tema. '+total+' lecciones publicadas, '+(total*4)+' versiones en los cuatro idiomas habituales'+(traditional?', más '+traditional+' '+(traditional===1?'versión':'versiones')+' en chino tradicional.':'.')
       ]);
       overview.dataset.indexStatus='ready';
     } catch(error) {

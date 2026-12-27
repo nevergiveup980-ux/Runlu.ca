@@ -20,7 +20,13 @@ manifest = json.loads((ROOT / "docs/video-seo/vse-001a1-evidence.json").read_tex
 assert len(manifest) == 6
 ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "v": "http://www.google.com/schemas/sitemap-video/1.1"}
 entries = ET.parse(ROOT / "sitemap-video.xml").findall("s:url", ns)
-assert len(entries) == 6
+moments = json.loads((ROOT / "docs/video-seo/rm-001-candidate.json").read_text(encoding="utf-8"))
+moments_published = moments["releaseState"] == "published"
+rm3 = json.loads((ROOT / "docs/video-seo/rm-003-candidate.json").read_text())
+rm3_published = rm3["releaseState"] == "published"
+rm4 = json.loads((ROOT / "docs/video-seo/rm-004-candidate.json").read_text())
+rm4_published = rm4["releaseState"] == "published"
+assert len(entries) == 6 + int(moments_published) + int(rm3_published) + int(rm4_published)
 by_url = {e.findtext("s:loc", namespaces=ns): e for e in entries}
 regular = {e.text for e in ET.parse(ROOT / "sitemap.xml").findall("s:url/s:loc", ns)}
 assert "https://runlu.ca/watch/" in regular
@@ -59,4 +65,44 @@ for item in manifest:
     assert any(a.get("href") == ("/music/videos/" if item["page"] == "music/videos/index.html" else "/"+item["page"]) for a in page.of("a"))
     print("PASS", slug)
 assert len({item["thumbnailUrl"] for item in manifest}) == 6
-print("PASS: six watch pages, four languages, reciprocal links, sitemap and verified metadata")
+print("PASS: six legacy watch pages, four languages, reciprocal links, sitemap and verified metadata")
+if moments_published:
+    url = moments["canonical"]
+    assert url in by_url and url in regular
+    video = by_url[url].find("v:video", ns)
+    for tag, key in (("thumbnail_loc","thumbnailUrl"),("title","name"),("description","description"),("content_loc","contentUrl"),("publication_date","uploadDate")):
+        assert video.findtext("v:"+tag, namespaces=ns) == moments["videoObjectCandidate"][key]
+    page = Page("moments/rm-001.html")
+    player, = page.of("video")
+    assert player["src"] == moments["videoObjectCandidate"]["contentUrl"]
+    assert "autoplay" not in player and "controls" in player and "playsinline" in player
+    assert any(a.get("href")=="/moments/rm-001.html" for a in directory.of("a"))
+    print("PASS: RM-001 independent five-language watch page and video sitemap entry")
+
+if rm3_published:
+    url = rm3["canonical"]
+    assert url in by_url and url in regular
+    video = by_url[url].find("v:video", ns)
+    for tag, key in (("thumbnail_loc","thumbnailUrl"),("title","name"),("description","description"),("content_loc","contentUrl"),("publication_date","uploadDate")):
+        assert video.findtext("v:"+tag, namespaces=ns) == rm3["videoObjectCandidate"][key]
+    page = Page("moments/rm-003.html")
+    player, = page.of("video")
+    assert player["src"] == rm3["videoObjectCandidate"]["contentUrl"]
+    assert "autoplay" not in player and "controls" in player and "playsinline" in player
+    assert any(a.get("href")=="/moments/rm-003.html" for a in directory.of("a"))
+    print("PASS: RM-003 five-language watch page and verified publication date")
+
+if rm4_published:
+    url = rm4["canonical"]
+    assert url in by_url and url in regular
+    video = by_url[url].find("v:video", ns)
+    for tag, key in (("thumbnail_loc","thumbnailUrl"),("title","name"),("description","description"),("content_loc","contentUrl"),("publication_date","uploadDate")):
+        assert video.findtext("v:"+tag, namespaces=ns) == rm4["videoObjectCandidate"][key]
+    assert video.findtext("v:duration", namespaces=ns) == "17"
+    page = Page("moments/rm-004.html")
+    player, = page.of("video")
+    source, = page.of("source")
+    assert source["src"] == rm4["videoObjectCandidate"]["contentUrl"]
+    assert "autoplay" not in player and "controls" in player and "playsinline" in player
+    assert any(a.get("href")=="/moments/rm-004.html" for a in directory.of("a"))
+    print("PASS: RM-004 five-language watch page and verified publication date")

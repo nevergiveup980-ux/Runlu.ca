@@ -250,6 +250,35 @@ for (const file of pages) {
     continue;
   }
   const html = fs.readFileSync(file, 'utf8');
+  // Moments uses a scoped five-language selector without changing the legacy
+  // four-language global switcher. Retain every other existing assertion.
+  if (rel === 'moments/rm-004.html') {
+    const nativeLocales = ['zh','zh-hant','en','fr','es'];
+    const counts = [];
+    for (const lang of nativeLocales) {
+      if (!html.includes('href="#lc-' + lang + '"') || !html.includes('id="lc-' + lang + '"')) failures.push(rel + ': missing native language link ' + lang);
+      counts.push(html.split('class="rm-locale loc-' + lang + '"').length - 1);
+      if (!html.includes('loc-' + lang + '{display:inline}')) failures.push(rel + ': missing no-JS locale styling ' + lang);
+    }
+    if (counts.some(n => n < 17 || n !== counts[0])) failures.push(rel + ': incomplete five-language article');
+    if (!html.includes('src="./rm-004-language.js"')) failures.push(rel + ': missing shared language memory');
+    continue;
+  }
+  if (['moments/index.html','moments/rm-001.html','moments/rm-003.html'].includes(rel)) {
+    for (const lang of ['en','zh','zh-Hant','fr','es']) {
+      if (!html.includes('value="' + lang + '"')) failures.push(rel + ': missing Moments locale ' + lang);
+    }
+    const scopedTags=[...html.matchAll(/<[^>]*\bdata-en="[^"]*"[^>]*>/g)].map(m=>m[0]);
+    if (!scopedTags.length) failures.push(rel + ': missing Moments content');
+    for (const tag of scopedTags) {
+      for (const lang of ['en','zh','zh-hant','fr','es']) {
+        if (!tag.includes('data-' + lang + '="')) failures.push(rel + ': missing Moments translation ' + lang);
+      }
+    }
+    if (!html.includes('src="./moments.js"') || !html.includes('id="rm-language"')) failures.push(rel + ': missing Moments language wiring');
+    continue;
+  }
+
   for (const match of html.matchAll(/<[^!][^>]*>/g)) {
     const names=[...match[0].matchAll(/\s(data-(?:en|zh|fr|es))=/gi)].map(item=>item[1].toLowerCase());
     const duplicate=names.find((name,index)=>names.indexOf(name)!==index);

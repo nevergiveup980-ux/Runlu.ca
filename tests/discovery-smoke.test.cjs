@@ -29,7 +29,7 @@ console.log('RUNLU Discovery smoke checks passed');
 const directory = html.match(/<section class="runlu-home-directory"[\s\S]*?(?=    <nav class="runlu-quick-paths")/)?.[0];
 assert.ok(directory, 'public directory before quick paths');
 assert.equal((directory.match(/class="home-directory-group"/g)||[]).length, 6);
-const expectedDirectory = ["read.html","book/","notes.html","short-fiction.html","poetry.html","workplace-literature.html","knowledge/","frontiers.html","everyday-research/","guanshi.html","health.html","wellness.html","chronicle.html","our-canadian-years.html","music/","play/","build.html","#studio","digital.html","lab.html","goods.html","forum.html","about-runlu.html","timeline.html","#current","#contact"];
+const expectedDirectory = ["read.html","book/","notes.html","short-fiction.html","poetry.html","workplace-literature.html","knowledge/","frontiers.html","everyday-research/","guanshi.html","health.html","wellness.html","chronicle.html","our-canadian-years.html","music/","moments/","play/","build.html","#studio","digital.html","lab.html","goods.html","forum.html","about-runlu.html","timeline.html","#current","#contact"];
 const directoryLinks = [...directory.matchAll(/<li><a\b[^>]*?\bhref="([^"]+)"([^>]*)>/g)];
 assert.deepEqual(directoryLinks.map(m=>m[1]),expectedDirectory);
 const priorityLinks = [...directory.matchAll(/<li><a\s+class="home-directory-priority"\s+href="([^"]+)"/g)].map(m=>m[1]);
@@ -49,7 +49,7 @@ const directoryCss=read('runlu-home-directory.css');
 assert.match(directoryCss,/:focus-visible/);
 assert.match(directoryCss,/max-width:760px/);
 assert.match(directoryCss,/min-height:44px/);
-console.log('RDE-001: six groups, 26 local destinations and four-language labels verified');
+console.log('RDE-001: six groups, 27 local destinations and four-language labels verified');
 
 /* RDE-001B mobile menu: all original links, mirrored groups, private shortcuts. */
 const mobile = html.match(/<nav id="mobileMenu"[\s\S]*?<\/nav>/)?.[0];
@@ -77,7 +77,7 @@ const desktop=html.match(/<nav class="desktop-nav desktop-nav-v2"[\s\S]*?<\/nav>
 assert.ok(desktop);
 const desktopGroups=[...desktop.matchAll(/<div class="nav-dropdown(?: nav-dropdown-right)?">([\s\S]*?)<\/div>/g)];
 assert.equal(desktopGroups.length,4);
-const expectedDesktop=[["read.html","book/","notes.html","short-fiction.html","poetry.html","workplace-literature.html","chronicle.html","our-canadian-years.html"],["knowledge/","frontiers.html","everyday-research/","guanshi.html","health.html","wellness.html","music/","play/"],["build.html","#studio","digital.html","lab.html","goods.html"],["forum.html","about-runlu.html","timeline.html","#current","#contact","account.html"]];
+const expectedDesktop=[["read.html","book/","notes.html","short-fiction.html","poetry.html","workplace-literature.html","chronicle.html","our-canadian-years.html"],["knowledge/","frontiers.html","everyday-research/","guanshi.html","health.html","wellness.html","music/","moments/","play/"],["build.html","#studio","digital.html","lab.html","goods.html"],["forum.html","about-runlu.html","timeline.html","#current","#contact","account.html"]];
 const actualDesktop=desktopGroups.map(m=>[...m[1].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(a=>a[1]));
 assert.deepEqual(actualDesktop,expectedDesktop);
 const labelsFor = block => new Map([...block.matchAll(/<a\b([^>]*href="[^"]+"[^>]*)>/g)].map(([,attrs])=>[attrs.match(/href="([^"]+)"/)[1],['en','zh','fr','es'].map(l=>attrs.match(new RegExp('data-'+l+'="([^"]+)"'))?.[1])]));
