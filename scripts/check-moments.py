@@ -78,3 +78,35 @@ assert 'href="/moments/"' in (ROOT/'watch/index.html').read_text()
 assert not list((ROOT/'moments').glob('*.mp4'))
 assert all(v is None for v in m['distribution'].values())
 print('PASS: five-language candidate, original poster hash, publication gate, native controls, strict date provenance and sitemap gating, no video committed.')
+
+# RM-004 is an independent photo story. It does not claim video publication.
+photo=ROOT/'moments/rm-004.html'
+p=Page(photo); scoped=[a for tag,a in p.tags if 'data-en' in a]
+assert set(a['value'] for a in p.of('option'))=={'en','zh','zh-Hant','fr','es'}
+assert len(scoped)>=20 and all(all(a.get('data-'+l) for l in ('en','zh','zh-hant','fr','es')) for a in scoped)
+assert any(a.get('src')=='./moments.js' for a in p.of('script'))
+assert any(a.get('href')=='./moments.css' for a in p.of('link'))
+assert any(a.get('href')=='https://runlu.ca/moments/rm-004.html' and a.get('rel')=='canonical' for a in p.of('link'))
+assert any(a.get('href')=='./' for a in p.of('a'))
+assert any(a.get('href')=='./rm-004.html' for a in Page(ROOT/'moments/index.html').of('a'))
+assert not p.of('video')
+schema=guard.Page(); schema.feed(photo.read_text())
+sections=[json.loads(block) for block in schema.blocks]
+assert len(sections)==1 and sections[0]['@type']=='Article'
+assert 'uploadDate' not in sections[0] and 'datePublished' not in sections[0]
+ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+locs=[e.text for e in ET.parse(ROOT/'sitemap.xml').findall('s:url/s:loc',ns)]
+assert locs.count('https://runlu.ca/moments/rm-004.html')==1
+assert 'rm-004.html' not in (ROOT/'sitemap-video.xml').read_text()
+assert len(p.of('img'))==4
+for a in p.of('img'):
+ assert a.get('alt') and int(a['width'])>0 and int(a['height'])>0
+ data=(photo.parent/a['src']).read_bytes()
+ assert data[:4]==b'RIFF' and data[8:12]==b'WEBP'
+ i=12
+ while i+8<=len(data):
+  tag=data[i:i+4]; size=int.from_bytes(data[i+4:i+8],'little')
+  assert tag not in (b'EXIF',b'XMP '), 'Photo contains identifying metadata'
+  i+=8+size+(size%2)
+ assert i==len(data)
+print('PASS: RM-004 article-only five-language layout, source images without EXIF/XMP, sitemap and no unverified video metadata.')
