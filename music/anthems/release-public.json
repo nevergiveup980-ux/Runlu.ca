@@ -1,0 +1,45 @@
+{
+  "state": "published_media_verified",
+  "rightsBasis": "Owner approved release under Gemini API terms, original C2PA audio preserved; Google specific written reply pending.",
+  "uploadDateBasis": "R2 public object Last-Modified, after exact URL 404 preflight and successful public upload. Official site deployment recorded separately.",
+  "editions": {
+    "en": {
+      "video": "https://media.runlu.ca/videos/2026/ra-anthem-en-final-v3-visual.mp4",
+      "audio": "https://media.runlu.ca/videos/2026/ra-anthem-en-final-v3-original.mp3",
+      "poster": "https://media.runlu.ca/videos/2026/ra-anthem-en-final-v3-poster.jpg",
+      "sync": true,
+      "metadata": {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "RISE FROM WITHIN",
+        "description": "RISE FROM WITHIN — full RUNLU founding music film, AI-assisted music and visuals; original signed audio synchronized in the player.",
+        "thumbnailUrl": [
+          "https://media.runlu.ca/videos/2026/ra-anthem-en-final-v3-poster.jpg"
+        ],
+        "uploadDate": "2026-12-27T22:44:59Z",
+        "contentUrl": "https://media.runlu.ca/videos/2026/ra-anthem-en-final-v3-visual.mp4",
+        "duration": "PT4M50.304S",
+        "inLanguage": "en"
+      }
+    },
+    "zh": {
+      "video": "https://media.runlu.ca/videos/2026/ra-anthem-cn-final-v3-visual.mp4",
+      "audio": "https://media.runlu.ca/videos/2026/ra-anthem-cn-final-v3-original.mp3",
+      "poster": "https://media.runlu.ca/videos/2026/ra-anthem-cn-final-v3-poster.jpg",
+      "sync": true,
+      "metadata": {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "由内而生",
+        "description": "由内而生 — full RUNLU founding music film, AI-assisted music and visuals; original signed audio synchronized in the player.",
+        "thumbnailUrl": [
+          "https://media.runlu.ca/videos/2026/ra-anthem-cn-final-v3-poster.jpg"
+        ],
+        "uploadDate": "2026-12-27T22:44:57Z",
+        "contentUrl": "https://media.runlu.ca/videos/2026/ra-anthem-cn-final-v3-visual.mp4",
+        "duration": "PT4M50.568S",
+        "inLanguage": "zh-CN"
+      }
+    }
+  }
+}

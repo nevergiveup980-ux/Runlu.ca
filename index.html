@@ -268,6 +268,8 @@
           <h3 data-en="Listen &amp; play" data-zh="音乐与游戏" data-fr="Écouter et jouer" data-es="Escuchar y jugar">Listen &amp; play</h3>
           <ul>
             <li><a href="music/" data-en="Music Studio" data-zh="音乐工作室" data-fr="Studio musical" data-es="Estudio musical">Music Studio</a></li>
+            <li hidden data-anthem-entry-container><a data-anthem-entry hidden style="display:none" href="music/anthems/" data-en="RUNLU Founding Anthems" data-zh="润庐创立主题曲" data-zh-hant="潤廬創立主題曲" data-fr="Hymnes fondateurs de RUNLU" data-es="Himnos fundacionales de RUNLU">RUNLU Founding Anthems</a></li>
+            <li><a data-rcx-entry hidden href="music/christmas/" data-en="Christmas Music Films" data-zh="圣诞音乐电影" data-zh-hant="聖誕音樂電影" data-fr="Films musicaux de Noël" data-es="Películas musicales de Navidad">Christmas Music Films</a></li>
             <li><a href="moments/" data-en="RUNLU MOMENTS" data-zh="润庐 · 人间片刻" data-zh-hant="潤廬 · 人間片刻" data-fr="RUNLU MOMENTS · Instants de vie" data-es="RUNLU MOMENTS · Instantes de vida">RUNLU MOMENTS</a></li>
             <li><a href="play/" data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU">RUNLU PLAY</a></li>
           </ul>
@@ -685,7 +687,7 @@
     <div>RUNLU · 润庐</div>
     <div><a href="leave-a-note.html" data-en="Leave a Note" data-zh="给润庐留言">Leave a Note</a></div>
     <div>© <span id="year"></span> RUNLU. <span data-en="All rights reserved." data-zh="保留所有权利。" data-fr="Tous droits réservés." data-es="Todos los derechos reservados.">All rights reserved.</span> · <a href="control/" data-en="Control Center" data-zh="控制中心" data-fr="Centre de contrôle" data-es="Centro de control" aria-label="Open private RUNLU Control Center" style="border-bottom:1px solid currentColor;white-space:nowrap">Control Center</a> · <a href="https://pulse.runlu.ca/" data-en="Pulse ↗" data-zh="Pulse · 访问统计 ↗" aria-label="Open private RUNLU Pulse analytics" style="border-bottom:1px solid currentColor;white-space:nowrap">Pulse ↗</a></div>
-  <a data-rcx-entry hidden href="music/christmas/" data-en="Christmas Music Films" data-zh="圣诞音乐电影" data-zh-hant="聖誕音樂電影" data-fr="Films musicaux de Noël" data-es="Películas musicales de Navidad">Christmas Music Films</a>
+
   </footer>
 
   <!-- GA4 consent pilot paused: no visitor analytics loaded pending privacy-first replacement. -->
@@ -696,6 +698,9 @@
   <script src="script.js?v=20260907-foresight-nav-2"></script>
   <script src="commerce-config.js?v=1.1"></script>
   <script src="runlu-commerce.js?v=1.1"></script>
+  <script src="music/anthems/release.js" defer></script>
+  <script src="music/anthems/release-gate.js" defer></script>
+  <script src="music/anthems/entry.js" defer></script>
 <script type="module" src="music/christmas/christmas.mjs"></script>
 </body>
 </html>
