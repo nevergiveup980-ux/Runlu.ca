@@ -44,5 +44,14 @@ for folder in ['music/anthems','music/christmas']:
   for tag,val in [('thumbnail_loc',r['poster']),('content_loc',r['video']),('publication_date',x['uploadDate']),('title',x['name']),('description',x['description'])]:assert n.findtext('v:'+tag,namespaces=ns)==val
   all_releases.append(r);print('PASS',path,'original audio, video metadata, sitemap, five languages, no autoplay')
  assert 'sync' in (ROOT/folder/('release.js' if 'anthems' in folder else 'christmas.mjs')).read_text()
+ if 'christmas' in folder:
+  home=Page('index.html')
+  assert any('data-rcx-entry-container' in a and 'hidden' in a for a in home.of('li'))
+  for filename in ('index.html','music/index.html'):
+   page=Page(filename)
+   links=[a for a in page.of('a') if 'data-rcx-entry' in a]
+   assert len(links)==1 and links[0]['href']=='music/christmas/' and 'hidden' in links[0]
+   assert all(links[0].get('data-'+l) for l in ('en','zh','zh-hant','fr','es'))
+  assert 'if(wrapper)wrapper.hidden=false' in (ROOT/folder/'christmas.mjs').read_text()
 for k in ['video','audio','poster']:assert len({r[k] for r in all_releases})==len(all_releases)
 assert all_releases

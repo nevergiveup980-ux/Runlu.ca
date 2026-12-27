@@ -1,0 +1,51 @@
+{
+  "state": "published_media_verified",
+  "rightsBasis": "Owner accepted remaining provider and free-tier risk, exact original C2PA audio retained.",
+  "uploadDateBasis": "Public R2 object Last-Modified after exact URL 404 and upload; site deployment later.",
+  "editions": {
+    "cn": {
+      "video": "https://media.runlu.ca/videos/2026/rcx-cn-001-final-visual.mp4",
+      "audio": "https://media.runlu.ca/videos/2026/rcx-cn-001-final-original.mp3",
+      "poster": "https://media.runlu.ca/videos/2026/rcx-cn-001-final-poster.jpg",
+      "clean": null,
+      "duration": 295.128,
+      "sync": true,
+      "metadata": {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "人间有暖",
+        "description": "Chinese-language original duet • Cinematic folk pop; original signed AI-assisted audio synchronized in the player.",
+        "thumbnailUrl": [
+          "https://media.runlu.ca/videos/2026/rcx-cn-001-final-poster.jpg"
+        ],
+        "uploadDate": "2026-12-27T22:44:47Z",
+        "contentUrl": "https://media.runlu.ca/videos/2026/rcx-cn-001-final-visual.mp4",
+        "duration": "PT4M55.128S",
+        "inLanguage": "zh-CN"
+      },
+      "watchPath": "/music/christmas/rcx-cn-001.html"
+    },
+    "en": {
+      "video": "https://media.runlu.ca/videos/2026/rcx-en-001-final-visual.mp4",
+      "audio": "https://media.runlu.ca/videos/2026/rcx-en-001-final-original.mp3",
+      "poster": "https://media.runlu.ca/videos/2026/rcx-en-001-final-poster.jpg",
+      "clean": null,
+      "duration": 292.656,
+      "sync": true,
+      "metadata": {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "There Is Warmth in This World",
+        "description": "English-language original duet • Cinematic pop; original signed AI-assisted audio synchronized in the player.",
+        "thumbnailUrl": [
+          "https://media.runlu.ca/videos/2026/rcx-en-001-final-poster.jpg"
+        ],
+        "uploadDate": "2026-12-27T22:44:49Z",
+        "contentUrl": "https://media.runlu.ca/videos/2026/rcx-en-001-final-visual.mp4",
+        "duration": "PT4M52.656S",
+        "inLanguage": "en"
+      },
+      "watchPath": "/music/christmas/rcx-en-001.html"
+    }
+  }
+}
