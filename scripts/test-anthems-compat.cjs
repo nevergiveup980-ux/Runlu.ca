@@ -133,3 +133,10 @@ for(const release of [valid,{...valid,approved:false}]){
   assert.equal(link.hidden,!release.approved);assert.equal(container.hidden,!release.approved);
 }
 console.log("Home/Music/About reveal both link and wrapper only after complete dual-edition approval: PASS.");
+
+const synced={approved:true,editions:Object.fromEntries([["en","en"],["zh","cn"]].map(([id,lang])=>{const base="https://media.runlu.ca/videos/2026/ra-anthem-"+lang+"-final-v3-";return [id,{sync:true,video:base+"visual.mp4",audio:base+"original.mp3",poster:base+"poster.jpg"}]}))};
+assert.equal(gate.validate(synced).en.sync,true);
+assert.equal(gate.validate({...synced,editions:{...synced.editions,en:{...synced.editions.en,audio:null}}}),null);
+assert.equal(gate.validate({...synced,editions:{...synced.editions,en:{...synced.editions.en,audio:synced.editions.zh.audio}}}),null);
+assert.equal(gate.validate({...synced,editions:{...synced.editions,en:{...synced.editions.en,video:synced.editions.en.video+"?signed=1"}}}),null);
+console.log("Exact approved dual-stream paths and mandatory original signed audio: PASS.");

@@ -1,3 +1,2 @@
-// Public release remains locked until a separately approved asset and metadata review.
-// No private URLs, paths, film assets or unapproved metadata belong in this file.
-window.RUNLUAnthemRelease=Object.freeze({approved:false});
+// Owner-approved public release, original signed audio and full unmodified video stream.
+window.RUNLUAnthemRelease=Object.freeze({"approved":true,"editions":{"en":{"video":"https://media.runlu.ca/videos/2026/ra-anthem-en-final-v3-visual.mp4","audio":"https://media.runlu.ca/videos/2026/ra-anthem-en-final-v3-original.mp3","poster":"https://media.runlu.ca/videos/2026/ra-anthem-en-final-v3-poster.jpg","sync":true},"zh":{"video":"https://media.runlu.ca/videos/2026/ra-anthem-cn-final-v3-visual.mp4","audio":"https://media.runlu.ca/videos/2026/ra-anthem-cn-final-v3-original.mp3","poster":"https://media.runlu.ca/videos/2026/ra-anthem-cn-final-v3-poster.jpg","sync":true}}});

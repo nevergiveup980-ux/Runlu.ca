@@ -21,6 +21,12 @@
     for(const id of ids){
       if(!Object.prototype.hasOwnProperty.call(release.editions,id))return null;
       const edition=release.editions[id];
+      if(edition?.sync===true){
+        const slug="ra-anthem-"+(id==="zh"?"cn":"en")+"-final-v3-";
+        const base="https://media.runlu.ca/videos/2026/"+slug;
+        if(edition.video!==base+"visual.mp4"||edition.poster!==base+"poster.jpg"||edition.audio!==base+"original.mp3")return null;
+        editions[id]=Object.freeze({video:edition.video,poster:edition.poster,audio:edition.audio,sync:true});continue;
+      }
       if(!edition||!publicURL(edition.video,"video")||!publicURL(edition.poster,"poster"))return null;
       if(edition.audio!=null&&!publicURL(edition.audio,"audio"))return null;
       editions[id]=Object.freeze({video:edition.video,poster:edition.poster,audio:edition.audio??null});

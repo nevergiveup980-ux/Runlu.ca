@@ -7,6 +7,9 @@ import json
 import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
+if (ROOT/'music/anthems/release-public.json').exists():
+    import subprocess,sys
+    sys.exit(subprocess.call([sys.executable,str(ROOT/'scripts/check-mv-release.py')]))
 class Page(HTMLParser):
     def __init__(self,path):
         super().__init__()

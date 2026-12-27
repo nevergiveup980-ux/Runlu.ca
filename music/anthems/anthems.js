@@ -21,7 +21,8 @@
     const accessibleNames={en:"Choose site language",zh:"选择网站语言","zh-Hant":"選擇網站語言",fr:"Choisir la langue du site",es:"Elegir el idioma del sitio"};
     select.setAttribute?.("aria-label",accessibleNames[lang]);
     const attr=lang==="zh-Hant"?"data-zh-hant":"data-"+lang;
-    document.querySelectorAll("[data-en]").forEach(el=>{el.textContent=el.getAttribute(attr)||el.getAttribute("data-en");});
+    document.querySelectorAll("[data-en]").forEach(el=>{if(el.tagName!=="INPUT")el.textContent=el.getAttribute(attr)||el.getAttribute("data-en");});
+    window.RUNLUMVSync?.translate(document,lang);
     for(const card of document.querySelectorAll("[data-edition]")){
       card.querySelectorAll("[data-media]").forEach(media=>media.setAttribute("aria-label",card.dataset.mediaTitle||card.querySelector("h3")?.textContent||card.querySelector("h2")?.textContent||""));
     }
@@ -58,7 +59,7 @@
     media.hidden=false;
     if(kind==="video")card.querySelector(".media-placeholder").hidden=true;
   }
-  players.forEach(player=>player.addEventListener("play",()=>players.filter(other=>other!==player).forEach(other=>other.pause())));
+  players.forEach(player=>player.addEventListener("play",()=>{if(player.closest?.(".mv-sync-card"))return;players.filter(other=>other!==player).forEach(other=>other.pause());}));
   // Both editions must pass the same publication gate, including on a
   // single-edition watch page. No query parameter, host exception or file URL
   // enables playback. No film or audio source is assigned before user intent.
@@ -76,6 +77,12 @@
     const error=card.querySelector(".media-error");
     const video=card.querySelector('[data-media="video"]');
     const audio=card.querySelector('[data-media="audio"]');
+    if(edition.sync===true){
+      card.querySelector(".media-placeholder").hidden=true;
+      if(!window.RUNLUMVSync?.attach({card,video,audio,edition,error,controls:card.querySelector(".public-controls")})){error.hidden=false;return;}
+      window.RUNLUMVSync.translate(card,currentLanguage);
+      return;
+    }
     video.poster=edition.poster;
     video.hidden=false;
     card.querySelector(".media-placeholder").hidden=true;
