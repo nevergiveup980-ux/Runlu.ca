@@ -1,0 +1,56 @@
+{
+  "id": "RM-003",
+  "releaseState": "public-approved-awaiting-provenance",
+  "publicationApproved": true,
+  "captureDate": "2026-12-26",
+  "locationOwnerProvided": "T&T Supermarket, Calgary, Alberta, Canada",
+  "uploadDate": null,
+  "firstPublicReleaseEvidence": null,
+  "mediaVerification": {
+    "url": "https://media.runlu.ca/runlu-moments-rm-003-everyday-privacy.mp4",
+    "sha256": "d3c91f44e5b91b25177f151dd3b715257df7200dc142cdfcb7cba4a095de95bf",
+    "bytes": 1698679,
+    "contentType": "video/mp4",
+    "headStatus": 200,
+    "httpRangeStatus": 206,
+    "contentRange": "bytes 0-1023/1698679",
+    "verifiedAtUtc": "2026-12-27T06:05:33Z",
+    "objectLastModifiedUtc": "2026-12-27T06:04:40Z",
+    "storageClass": "Standard",
+    "fullReadbackIdentical": true,
+    "corsHeaderObserved": false,
+    "note": "Native HTML video playback, no crossOrigin attribute. Same-origin subtitle files; Safari playback still requires real-device acceptance."
+  },
+  "canonical": "https://runlu.ca/moments/rm-003.html",
+  "source": {
+    "name": "IMG_2848.mp4",
+    "bytes": 7436554,
+    "sha256": "13ad26b2b2098da6a7fbd85edadece6537932dd13b4a63ea51575eb4046a984d"
+  },
+  "poster": {
+    "name": "rm-003-poster.webp",
+    "bytes": 49926,
+    "sha256": "ae0ba7c1dbbe032480f6e6e9041a234516cacab0a6ed7e576ec47caf29b9b1ee"
+  },
+  "posterSourceTimeSeconds": 7.2,
+  "localizedTitles": {
+    "zh-Hans": "异乡，也有故乡的烟火",
+    "zh-Hant": "異鄉，也有故鄉的煙火",
+    "en": "A Taste of Home, Far from Home",
+    "fr": "Un goût de chez soi, loin de chez soi",
+    "es": "Un sabor a hogar, lejos de casa"
+  },
+  "videoObjectCandidate": null,
+  "distribution": {
+    "xiaohongshu": null,
+    "tiktok": null,
+    "x": null,
+    "youtube": null
+  },
+  "privacyReview": "Moving crowd regions blurred; silent; original source retained privately. Sampled visual review, not a guarantee of complete anonymization.",
+  "publicEdition": {
+    "name": "RUNLU-RM-003-Public-Privacy.mp4",
+    "bytes": 1698679,
+    "sha256": "d3c91f44e5b91b25177f151dd3b715257df7200dc142cdfcb7cba4a095de95bf"
+  }
+}
