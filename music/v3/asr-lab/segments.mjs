@@ -82,3 +82,19 @@ export function mergeRepairCues(existing,added){
  cuesSrt(cues);
  return {cues,added:accepted.length,rejected};
 }
+
+// Half-open cue intervals; a pause between cues is not singing.
+export function activeCueIndex(cues,seconds){
+ if(!Number.isFinite(seconds)||seconds<0)return -1;
+ const t=seconds*1000;let lo=0,hi=cues.length-1;
+ while(lo<=hi){const mid=(lo+hi)>>1,[a,b]=cues[mid];if(t<a)hi=mid-1;else if(t>=b)lo=mid+1;else return mid;}
+ return -1;
+}
+// Text-only correction, preserving every original time interval.
+export function correctCue(cues,index,text){
+ if(!Number.isInteger(index)||index<0||index>=cues.length||typeof text!=='string')throw Error('Invalid correction');
+ const t=text.replace(/\r\n?/g,'\n').trim().replace(/\n[ \t]*\n+/g,'\n');
+ if(!t||t.length>2000)throw Error('Invalid lyric text');
+ const out=cues.map((c,i)=>i===index?[c[0],c[1],t]:c.slice());
+ parseSrt(cuesSrt(out));return out;
+}

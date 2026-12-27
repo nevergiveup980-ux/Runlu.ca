@@ -1,8 +1,15 @@
-import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues} from './segments.mjs';
+import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues,activeCueIndex,correctCue} from './segments.mjs';
 const $=id=>document.getElementById(id);
 let worker=null,ready=false,running=false,selected=null,source=null,epoch=0,offset=0,duration=0,job=null,gaps=[],repairEligible=false,repairImported=false,pendingDraft=null,draftReadId=0;
+let reviewRaw="",reviewCues=[],reviewActive=-1,reviewSelected=-1,reviewEdited=false,reviewFile=null;
 const rows={"notReady": ["Not initialized", "等待主动初始化", "等待主動初始化", "Non initialisé", "Sin inicializar"], "stop": ["Stopped", "已停止", "已停止", "Arrêté", "Detenido"], "unsupported": ["Browser unsupported", "此浏览器不支持本机运行", "此瀏覽器不支援本機執行", "Navigateur non compatible", "Navegador no compatible"], "initFail": ["Runtime could not initialize", "模型运行失败", "模型執行失敗", "Échec du moteur", "Error del motor"], "loading": ["Loading", "正在下载", "正在下載", "Chargement", "Cargando"], "ready": ["Model ready", "模型就绪 · 请选择歌曲", "模型就緒 · 請選擇歌曲", "Modèle prêt", "Modelo listo"], "review": ["Review draft", "识别初稿已生成，请试听校对", "辨識初稿已產生，請試聽校對", "Vérifiez le brouillon", "Revisa el borrador"], "badTimes": ["No valid timestamps", "未取得可靠时间戳", "未取得可靠時間戳", "Repères non valides", "Tiempos no válidos"], "error": ["Experiment failed", "实验失败", "實驗失敗", "Échec de l’expérience", "Falló el experimento"], "initializing": ["Initializing", "正在初始化", "正在初始化", "Initialisation", "Inicializando"], "initError": ["Could not initialize", "无法初始化", "無法初始化", "Impossible d’initialiser", "No se pudo inicializar"], "selected": ["Audio selected", "已选择歌曲", "已選擇歌曲", "Audio sélectionné", "Audio seleccionado"], "badFile": ["Choose audio up to 12 MiB", "请选择不超过 12 MiB 的音频", "請選擇不超過 12 MiB 的音訊", "Choisissez un audio de 12 Mio maximum", "Elige audio de hasta 12 MiB"], "badStart": ["Invalid start", "起点无效", "起點無效", "Début invalide", "Inicio no válido"], "decode": ["Decoding locally", "解码本地音频", "解碼本機音訊", "Décodage local", "Decodificación local"], "transcribe": ["Transcribing locally · keep the page open", "本机识别中 · 请保持页面打开", "本機辨識中 · 請保持頁面開啟", "Transcription locale · gardez la page ouverte", "Transcripción local · mantén la página abierta"], "asrError": ["Could not transcribe", "无法识别", "無法辨識", "Impossible de transcrire", "No se pudo transcribir"], "blank": ["No result", "尚无识别结果", "尚無辨識結果", "Aucun résultat", "Sin resultado"]};
 Object.assign(rows,{
+ reviewPlay:['Play','播放','播放','Lire','Reproducir'],
+ reviewPause:['Pause','暂停','暫停','Pause','Pausar'],
+ reviewNoCue:['No active lyric','当前无字幕','目前無字幕','Aucune parole active','Sin letra activa'],
+ reviewApplied:['Correction applied · export to save','文字已修改 · 请导出保存','文字已修改 · 請匯出儲存','Correction appliquée · exportez pour sauvegarder','Corrección aplicada · exporta para guardar'],
+ reviewInvalid:['Enter non-empty lyric text','请输入非空歌词','請輸入非空歌詞','Saisissez des paroles non vides','Introduce una letra no vacía'],
+ reviewUnsaved:['Apply or discard the current edit before choosing another line','请先确认或取消当前修改','請先確認或取消目前修改','Appliquez ou annulez la correction actuelle','Aplica o descarta la edición actual'],
  fullRunning:['Recognizing entire song','整曲识别中','整曲辨識中','Reconnaissance de la chanson','Reconociendo toda la canción'],
  fullDone:['Full-song draft ready · review all cues','整曲初稿已生成 · 请校对','整曲初稿已產生 · 請校對','Brouillon complet à vérifier','Borrador completo para revisar'],
  partial:['Partial draft · incomplete segments','部分初稿 · 存在未完成片段','部分初稿 · 存在未完成片段','Brouillon partiel · segments incomplets','Borrador parcial · segmentos incompletos'],
@@ -22,7 +29,7 @@ Object.assign(rows,{
 let uiLanguage=window.RUNLULanguage?.get()||'en',statusKey='notReady',statusSuffix='';
 const keys=['en','zh','zh-hant','fr','es'];
 function say(key,suffix=''){statusKey=key;statusSuffix=suffix;$('status').textContent=rows[key][Math.max(0,keys.indexOf(uiLanguage))]+(suffix?' · '+suffix:'');$('draftStatus').textContent=$('status').textContent;}
-function localize(lang){uiLanguage=lang;document.documentElement.lang=({zh:'zh-CN','zh-hant':'zh-Hant'})[lang]||lang;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang==='zh-hant'?'zhHant':lang]||el.dataset.en);$('result').placeholder=rows.blank[keys.indexOf(lang)];$('traditional').setAttribute('aria-pressed',String(lang==='zh-hant'));say(statusKey,statusSuffix);renderGaps();renderRepairGate();}
+function localize(lang){uiLanguage=lang;document.documentElement.lang=({zh:'zh-CN','zh-hant':'zh-Hant'})[lang]||lang;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang==='zh-hant'?'zhHant':lang]||el.dataset.en);$('result').placeholder=rows.blank[keys.indexOf(lang)];$('traditional').setAttribute('aria-pressed',String(lang==='zh-hant'));say(statusKey,statusSuffix);renderGaps();renderRepairGate();updateReviewClock(true);}
 window.addEventListener('runlu:languagechange',e=>localize(e.detail.language));
 $('traditional').onclick=()=>{localize(uiLanguage==='zh-hant'?'zh':'zh-hant');$('language').value=uiLanguage==='zh-hant'?'':uiLanguage;};
 $('language').addEventListener('change',()=>{if(keys.includes($('language').value))localize($('language').value);});
@@ -62,7 +69,7 @@ function controls(){
  $('export').disabled=running||!$('result').value;
  $('importDraft').disabled=running;
  $('repairGaps').disabled=running||!ready||!selected||!repairEligible||!gaps.length;
- for(const b of $('gapList').children)b.disabled=running;renderRepairGate();
+ for(const b of $('gapList').children)b.disabled=running;renderRepairGate();syncReview();
 }
 function stop(){
  const wasFull=running&&!$('fullProgress').hidden;const j=job;if(j){scanGaps(j.cues,j.total);}epoch++;worker?.terminate();worker=null;ready=false;running=false;job=null;
@@ -237,8 +244,73 @@ $('repairGaps').onclick=async()=>{
  }catch(e){if(current===epoch){job=null;running=false;say('asrError');controls();}}
  finally{if(ctx)await ctx.close().catch(()=>{});}
 };
+function reviewLabel(key){return rows[key][Math.max(0,keys.indexOf(uiLanguage))];}
+function clearReview(){
+ $('reviewBox').hidden=true;$('editor').hidden=true;$('reviewFeedback').textContent='';reviewActive=-1;reviewSelected=-1;
+}
+function syncReview(){
+ const raw=$('result').value;
+ if(reviewFile!==selected||reviewRaw!==raw){
+  reviewFile=selected;reviewRaw=raw;reviewEdited=false;reviewCues=[];clearReview();
+  try{if(raw)reviewCues=parseSrt(raw);}catch(e){}
+ }
+ const valid=!running&&!!selected&&Number.isFinite($('audio').duration)&&reviewCues.length>0&&reviewCues.at(-1)[1]<=$('audio').duration*1000+50;
+ $('openReview').disabled=!valid;$('draftReview').disabled=!valid;$('reviewExport').disabled=!valid;
+ if(!valid)clearReview();
+}
+function formatReview(ms){return String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0');}
+function updateReviewClock(force=false){
+ const audio=$('audio');$('reviewPlay').textContent=reviewLabel(audio.paused?'reviewPlay':'reviewPause');
+ if($('reviewBox').hidden)return;
+ const index=activeCueIndex(reviewCues,audio.currentTime);
+ $('reviewNow').textContent=formatReview(Math.max(0,Math.floor((audio.currentTime||0)*1000)))+' · '+(index<0?reviewLabel('reviewNoCue'):(index+1)+' / '+reviewCues.length);
+ if(!force&&index===reviewActive)return;
+ reviewActive=index;
+ const list=$('reviewLines');
+ for(let i=0;i<list.children.length;i++)list.children[i].setAttribute('aria-current',String(i===index));
+ const active=list.children[index];
+ if(active&&document.activeElement!==$('reviewText')){
+  const r=active.getBoundingClientRect(),p=list.getBoundingClientRect();
+  list.scrollTop+=r.top-p.top-(list.clientHeight-r.height)/2;
+ }
+}
+function renderReview(){
+ const list=$('reviewLines');list.replaceChildren();
+ reviewCues.forEach(([a,b,text],i)=>{
+  const line=document.createElement('button');line.type='button';line.dataset.selected=String(i===reviewSelected);
+  const time=document.createElement('small');time.textContent=formatReview(a)+' – '+formatReview(b);
+  const lyric=document.createElement('span');lyric.textContent=text;line.append(time,lyric);
+  line.onclick=()=>{
+   if(running)return;
+   if(reviewSelected>=0&&$('reviewText').value!==reviewCues[reviewSelected][2]){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }
+   reviewSelected=i;$('editor').hidden=false;$('reviewText').value=reviewCues[i][2];$('reviewFeedback').textContent='';
+   for(let k=0;k<list.children.length;k++)list.children[k].dataset.selected=String(k===i);
+   $('audio').currentTime=a/1000;updateReviewClock(true);
+  };
+  list.append(line);
+ });
+ updateReviewClock(true);
+}
+function openReview(){
+ if($('openReview').disabled)return;
+ $('reviewBox').hidden=false;renderReview();$('reviewBox').scrollIntoView({block:'start'});
+}
+$('openReview').onclick=openReview;$('draftReview').onclick=openReview;
+$('closeReview').onclick=()=>{if(reviewSelected>=0&&$('reviewText').value!==reviewCues[reviewSelected][2]){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }clearReview();};
+$('reviewPlay').onclick=async()=>{const audio=$('audio');if(audio.paused){try{await audio.play();}catch(e){say('asrError');}}else audio.pause();};
+for(const event of ['timeupdate','seeked','play','pause','ended'])$('audio').addEventListener(event,()=>updateReviewClock());
+$('applyReview').onclick=()=>{
+ try{
+  const corrected=correctCue(reviewCues,reviewSelected,$('reviewText').value);
+  const raw=cuesSrt(corrected);
+  $('result').value=raw;reviewRaw=raw;reviewCues=corrected;reviewEdited=true;$('reviewText').value=corrected[reviewSelected][2];
+  $('reviewFeedback').textContent=reviewLabel('reviewApplied');renderReview();
+ }catch(e){$('reviewFeedback').textContent=reviewLabel('reviewInvalid');}
+};
+$('discardReview').onclick=()=>{if(reviewSelected>=0){$('reviewText').value=reviewCues[reviewSelected][2];$('reviewFeedback').textContent='';}};
+$('reviewExport').onclick=()=>{if(reviewSelected>=0&&$('reviewText').value!==reviewCues[reviewSelected][2]){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }$('export').click();};
 $('export').onclick=()=>{
  if(!$('result').value)return;
- const u=URL.createObjectURL(new Blob([$('result').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=(statusKey==='repaired'||statusKey==='imported'||repairImported)?(gaps.length?'RUNLU-ASR-repair-partial-draft.srt':'RUNLU-ASR-repair-draft.srt'):$('fullProgress').hidden?'RUNLU-ASR-draft.srt':statusKey==='fullDone'?'RUNLU-ASR-full-draft.srt':'RUNLU-ASR-partial-draft.srt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ const u=URL.createObjectURL(new Blob([$('result').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=reviewEdited?'RUNLU-lyrics-corrected.srt':(statusKey==='repaired'||statusKey==='imported'||repairImported)?(gaps.length?'RUNLU-ASR-repair-partial-draft.srt':'RUNLU-ASR-repair-draft.srt'):$('fullProgress').hidden?'RUNLU-ASR-draft.srt':statusKey==='fullDone'?'RUNLU-ASR-full-draft.srt':'RUNLU-ASR-partial-draft.srt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
 };
 controls();

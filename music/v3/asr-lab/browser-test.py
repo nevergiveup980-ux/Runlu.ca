@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as temp:
         assert not [u for _,u in requests if u.startswith('http') and not u.startswith('http://127.0.0.1:')]
         # SRT first — even without model or audio. Preserve on later song selection.
         initial=Path(temp)/'early.srt.txt'
-        initial.write_text('1\n00:00:00,000 --> 00:00:02,000\nTest draft\n')
+        initial.write_text('1\n00:00:00,000 --> 00:00:01,000\nTest draft\n\n2\n00:00:01,000 --> 00:00:02,000\nSecond line\n')
         page.locator('#importDraft').set_input_files(str(initial))
         page.wait_for_function("document.querySelector('#result').value.includes('Test draft')")
         assert page.locator('#repairGaps').is_disabled()
@@ -52,6 +52,26 @@ with tempfile.TemporaryDirectory() as temp:
         assert 'Test draft' in page.locator('#result').input_value()
         assert page.locator('#repairGaps').is_disabled()
         assert 'Initialize' in page.locator('#repairGate').inner_text()
+        # Review and edit without initializing AI, preserving timestamps.
+        page.locator('#openReview').click()
+        page.locator('#reviewLines button').nth(1).click()
+        page.wait_for_function("Math.abs(document.querySelector('#audio').currentTime-1)<0.05")
+        assert page.locator('#reviewLines button').nth(1).get_attribute('aria-current')=='true'
+        page.locator('#reviewText').fill('Corrected second line')
+        page.locator('#applyReview').click()
+        corrected=page.locator('#result').input_value()
+        assert '00:00:01,000 --> 00:00:02,000\nCorrected second line' in corrected
+        assert '00:00:00,000 --> 00:00:01,000\nTest draft' in corrected
+        with page.expect_download() as download:
+            page.locator('#reviewExport').click()
+        assert download.value.path().read_text()==corrected
+        assert download.value.suggested_filename=='RUNLU-lyrics-corrected.srt'
+        page.locator('#reviewText').fill('Unsaved')
+        page.locator('#discardReview').click()
+        assert page.locator('#reviewText').input_value()=='Corrected second line'
+        page.locator('#closeReview').click()
+        assert page.locator('#reviewBox').is_hidden()
+        print('PASS synchronized lyric seek, text-only correction, discard and export before model initialization',flush=True)
         # Audio first also works before model initialization.
         page.locator('#file').set_input_files(str(fixture))
         page.wait_for_function("document.querySelector('#audio').readyState>=1")

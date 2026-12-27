@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues} from './segments.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues,activeCueIndex,correctCue} from './segments.mjs';
 test('real timestamps offset into full song',()=>{assert.match(asrSrt([{timestamp:[.5,2.5],text:'test'}],10,3),/00:00:10,500 --> 00:00:12,500/);});
 test('reject missing or invented timing',()=>{for(const chunks of [[],[{timestamp:[0,null],text:'hi'}],[{timestamp:[2,3],text:'a'},{timestamp:[1,2],text:'b'}]])assert.throws(()=>asrSrt(chunks,0,4));});
 
@@ -34,4 +34,18 @@ test('empty window detection, smaller repair windows and original cue preservati
  assert.equal(m.added,1);assert.equal(m.rejected,1);
  assert.deepEqual(m.cues,[[0,3000,'first'],[20000,23000,'repair'],[40000,43000,'last']]);
  assert.throws(()=>missingWindows(2*16000,original));
+});
+
+test('synchronized cue boundaries return no lyric during gaps',()=>{
+ const cues=[[1000,2000,'a'],[3000,4000,'b'],[4000,5000,'c']];
+ assert.deepEqual([0,1,1.999,2,2.8,3,4,5,NaN].map(t=>activeCueIndex(cues,t)),[-1,0,0,-1,-1,1,2,-1,-1]);
+});
+test('text correction preserves all times and other words, rejects blanks',()=>{
+ const cues=[[0,1000,'a'],[1500,2000,'b']];
+ const changed=correctCue(cues,1,'new\n\nline');
+ assert.deepEqual(changed,[[0,1000,'a'],[1500,2000,'new\nline']]);
+ assert.equal(cues[1][2],'b');
+ assert.throws(()=>correctCue(cues,1,'   '));
+ assert.throws(()=>correctCue(cues,3,'x'));
+ assert.deepEqual(parseSrt(cuesSrt(changed)),changed);
 });
