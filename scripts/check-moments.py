@@ -83,9 +83,8 @@ print('PASS: five-language candidate, original poster hash, publication gate, na
 # inherited or fabricated site-publication date before verified deployment.
 rm3=json.loads((ROOT/'docs/video-seo/rm-003-candidate.json').read_text())
 assert rm3['id']=='RM-003' and rm3['publicationApproved'] is True
-assert rm3['releaseState']=='public-approved-awaiting-provenance'
-assert rm3['captureDate']=='2026-12-26' and rm3['uploadDate'] is None
-assert rm3['firstPublicReleaseEvidence'] is None and rm3['videoObjectCandidate'] is None
+assert rm3['releaseState'] in ('public-approved-awaiting-provenance','published')
+assert rm3['captureDate']=='2026-12-26'
 rm3page=Page(ROOT/'moments/rm-003.html')
 rm3video,=rm3page.of('video')
 assert all(k in rm3video for k in ('controls','playsinline','muted'))
@@ -98,9 +97,23 @@ assert hashlib.sha256((ROOT/'moments/rm-003-poster.webp').read_bytes()).hexdiges
 assert set(a['srclang'] for a in rm3page.of('track'))=={'en','zh-Hans','zh-Hant','fr','es'}
 for track in rm3page.of('track'):
  assert (ROOT/'moments'/track['src'][2:]).read_text().count('-->')==4
-assert any(a.get('name')=='robots' and a.get('content')=='noindex,nofollow' for a in rm3page.of('meta'))
-assert not any(a.get('type')=='application/ld+json' for a in rm3page.of('script'))
 assert any(a.get('href')=='./rm-003.html' for a in Page(ROOT/'moments/index.html').of('a'))
-assert 'runlu.ca/moments/rm-003.html' not in (ROOT/'sitemap-video.xml').read_text()
-assert 'runlu.ca/moments/rm-003.html' not in (ROOT/'sitemap.xml').read_text()
-print('PASS: RM-003 owner-approved media, poster hash, captions and provenance lock')
+rm3schema=guard.Page();rm3schema.feed((ROOT/'moments/rm-003.html').read_text())
+rm3objects=[v for b in rm3schema.blocks for v in guard.objects(json.loads(b))]
+if rm3['releaseState']=='published':
+ assert any(a.get('name')=='robots' and a.get('content')=='index,follow' for a in rm3page.of('meta'))
+ proof3=rm3['firstPublicReleaseEvidence']
+ assert guard.validate_date(rm3['uploadDate']) is None
+ assert rm3['uploadDate']==proof3['verifiedFirstPublicationUtc']==rm3['videoObjectCandidate']['uploadDate']
+ assert proof3['productionCommit'] and proof3['productionWorkflow'] and proof3['productionDeploymentId'] and proof3['deployJobId']
+ assert rm3objects==[rm3['videoObjectCandidate']]
+ assert rm3['canonical'] in (ROOT/'sitemap.xml').read_text()
+ assert rm3['canonical'] in (ROOT/'sitemap-video.xml').read_text()
+ assert 'href="/moments/rm-003.html"' in (ROOT/'watch/index.html').read_text()
+else:
+ assert rm3['uploadDate'] is None and rm3['firstPublicReleaseEvidence'] is None and rm3['videoObjectCandidate'] is None
+ assert any(a.get('name')=='robots' and a.get('content')=='noindex,nofollow' for a in rm3page.of('meta'))
+ assert not rm3objects
+ assert rm3['canonical'] not in (ROOT/'sitemap.xml').read_text()
+ assert rm3['canonical'] not in (ROOT/'sitemap-video.xml').read_text()
+print('PASS: RM-003 owner-approved media, poster hash, captions and publication provenance')

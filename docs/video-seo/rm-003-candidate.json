@@ -1,11 +1,21 @@
 {
   "id": "RM-003",
-  "releaseState": "public-approved-awaiting-provenance",
+  "releaseState": "published",
   "publicationApproved": true,
   "captureDate": "2026-12-26",
   "locationOwnerProvided": "T&T Supermarket, Calgary, Alberta, Canada",
-  "uploadDate": null,
-  "firstPublicReleaseEvidence": null,
+  "uploadDate": "2026-12-27T06:09:07Z",
+  "firstPublicReleaseEvidence": {
+    "verifiedFirstPublicationUtc": "2026-12-27T06:09:07Z",
+    "productionCommit": "3b489b433ae865e0435d517e02d9aa6bb61c80f7",
+    "productionWorkflow": "https://github.com/nevergiveup980-ux/Runlu.ca/actions/runs/52066845923",
+    "productionDeploymentId": 8875953548,
+    "productionDeploymentStatusSource": "https://api.github.com/repos/nevergiveup980-ux/Runlu.ca/deployments/8875953548/statuses",
+    "productionDeploymentStatusId": 25923388883,
+    "deployJobId": 160992505528,
+    "publicPagesVerifiedAtUtc": "2026-12-27T06:09:29Z",
+    "publicationScope": "First formal RUNLU website release of this exact video edition; raw object placement is not publication."
+  },
   "mediaVerification": {
     "url": "https://media.runlu.ca/runlu-moments-rm-003-everyday-privacy.mp4",
     "sha256": "d3c91f44e5b91b25177f151dd3b715257df7200dc142cdfcb7cba4a095de95bf",
@@ -40,7 +50,16 @@
     "fr": "Un goût de chez soi, loin de chez soi",
     "es": "Un sabor a hogar, lejos de casa"
   },
-  "videoObjectCandidate": null,
+  "videoObjectCandidate": {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "A Taste of Home, Far from Home",
+    "description": "A real grocery-store moment in Calgary, Canada, and a reflection on belonging across cultures. Privacy-protected silent edition.",
+    "thumbnailUrl": "https://runlu.ca/moments/rm-003-poster.webp",
+    "uploadDate": "2026-12-27T06:09:07Z",
+    "duration": "PT11.833S",
+    "contentUrl": "https://media.runlu.ca/runlu-moments-rm-003-everyday-privacy.mp4"
+  },
   "distribution": {
     "xiaohongshu": null,
     "tiktok": null,
