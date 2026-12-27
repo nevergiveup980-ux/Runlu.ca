@@ -32,7 +32,8 @@ with tempfile.TemporaryDirectory() as temp:
         context.on('request',lambda r:requests.append((r.method,r.url)))
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(url)
-        assert page.locator('#file').is_disabled()
+        assert page.locator('#file').is_enabled()
+        assert page.locator('#importDraft').is_enabled()
         for value,expected in [('zh','等待主动初始化'),('fr','Non initialisé'),('es','Sin inicializar'),('en','Not initialized')]:
             page.locator('#language').select_option(value)
             assert page.locator('#status').inner_text()==expected
@@ -40,11 +41,29 @@ with tempfile.TemporaryDirectory() as temp:
         assert page.locator('#status').inner_text()=='等待主動初始化'
         page.locator('#language').select_option('en')
         assert not [u for _,u in requests if u.startswith('http') and not u.startswith('http://127.0.0.1:')]
+        # SRT first — even without model or audio. Preserve on later song selection.
+        initial=Path(temp)/'early.srt.txt'
+        initial.write_text('1\n00:00:00,000 --> 00:00:02,000\nTest draft\n')
+        page.locator('#importDraft').set_input_files(str(initial))
+        page.wait_for_function("document.querySelector('#result').value.includes('Test draft')")
+        assert page.locator('#repairGaps').is_disabled()
+        page.locator('#file').set_input_files(str(whole))
+        page.wait_for_function("document.querySelector('#gapList').children.length===1")
+        assert 'Test draft' in page.locator('#result').input_value()
+        assert page.locator('#repairGaps').is_disabled()
+        assert 'Initialize' in page.locator('#repairGate').inner_text()
+        # Audio first also works before model initialization.
+        page.locator('#file').set_input_files(str(fixture))
+        page.wait_for_function("document.querySelector('#audio').readyState>=1")
+        assert not page.locator('#result').input_value()
+        page.locator('#importDraft').set_input_files(str(initial))
+        page.wait_for_function("document.querySelector('#result').value.includes('Test draft')")
+        assert page.locator('#recognize').is_disabled()
         page.locator('#init').click()
         try:
-            page.wait_for_function("!document.querySelector('#file').disabled||document.querySelector('#status').textContent.includes('failed')||document.querySelector('#status').textContent.includes('Could not initialize')",timeout=240000)
+            page.wait_for_function("!document.querySelector('#fromPlayhead').disabled||document.querySelector('#status').textContent.includes('failed')||document.querySelector('#status').textContent.includes('Could not initialize')",timeout=240000)
             print('MODEL STATE:',page.locator('#status').inner_text(),flush=True)
-            assert not page.locator('#file').is_disabled()
+            assert not page.locator('#fromPlayhead').is_disabled()
             before=len(requests)
             page.locator('#file').set_input_files(str(fixture))
             assert page.locator('#filename').inner_text()=='speech.wav'
