@@ -78,3 +78,29 @@ assert 'href="/moments/"' in (ROOT/'watch/index.html').read_text()
 assert not list((ROOT/'moments').glob('*.mp4'))
 assert all(v is None for v in m['distribution'].values())
 print('PASS: five-language candidate, original poster hash, publication gate, native controls, strict date provenance and sitemap gating, no video committed.')
+
+# RM-003: owner-approved native media, five localized captions, and no
+# inherited or fabricated site-publication date before verified deployment.
+rm3=json.loads((ROOT/'docs/video-seo/rm-003-candidate.json').read_text())
+assert rm3['id']=='RM-003' and rm3['publicationApproved'] is True
+assert rm3['releaseState']=='public-approved-awaiting-provenance'
+assert rm3['captureDate']=='2026-12-26' and rm3['uploadDate'] is None
+assert rm3['firstPublicReleaseEvidence'] is None and rm3['videoObjectCandidate'] is None
+rm3page=Page(ROOT/'moments/rm-003.html')
+rm3video,=rm3page.of('video')
+assert all(k in rm3video for k in ('controls','playsinline','muted'))
+assert 'autoplay' not in rm3video and rm3video['preload']=='none'
+assert rm3video['src']==rm3['mediaVerification']['url']
+assert rm3['mediaVerification']['sha256']==rm3['publicEdition']['sha256']
+assert rm3['mediaVerification']['bytes']==rm3['publicEdition']['bytes']
+assert rm3['mediaVerification']['headStatus']==200 and rm3['mediaVerification']['httpRangeStatus']==206 and rm3['mediaVerification']['fullReadbackIdentical']
+assert hashlib.sha256((ROOT/'moments/rm-003-poster.webp').read_bytes()).hexdigest()==rm3['poster']['sha256']
+assert set(a['srclang'] for a in rm3page.of('track'))=={'en','zh-Hans','zh-Hant','fr','es'}
+for track in rm3page.of('track'):
+ assert (ROOT/'moments'/track['src'][2:]).read_text().count('-->')==4
+assert any(a.get('name')=='robots' and a.get('content')=='noindex,nofollow' for a in rm3page.of('meta'))
+assert not any(a.get('type')=='application/ld+json' for a in rm3page.of('script'))
+assert any(a.get('href')=='./rm-003.html' for a in Page(ROOT/'moments/index.html').of('a'))
+assert 'runlu.ca/moments/rm-003.html' not in (ROOT/'sitemap-video.xml').read_text()
+assert 'runlu.ca/moments/rm-003.html' not in (ROOT/'sitemap.xml').read_text()
+print('PASS: RM-003 owner-approved media, poster hash, captions and provenance lock')
