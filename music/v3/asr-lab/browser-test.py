@@ -1,5 +1,6 @@
 """Real Chromium probe with synthetic speech, not user music."""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -14,7 +15,11 @@ chrome=shutil.which('google-chrome') or shutil.which('chromium') or shutil.which
 assert chrome,'Chromium required'
 with tempfile.TemporaryDirectory() as temp:
     fixture=Path(temp)/'speech.wav'
-    subprocess.run(['espeak-ng','-v','en-us','-s','135','-w',str(fixture),'The morning light comes through the window. We begin a new day.'],check=True)
+    if os.environ.get('RUNLU_UI_ONLY')=='1':
+        with wave.open(str(fixture),'wb') as tone:
+            tone.setparams((1,2,16000,0,'NONE','not compressed'));tone.writeframes(b'\0\0'*16000*6)
+    else:
+        subprocess.run(['espeak-ng','-v','en-us','-s','135','-w',str(fixture),'The morning light comes through the window. We begin a new day.'],check=True)
     whole=Path(temp)/'whole.wav'
     # Original synthetic speech repeated with silence padding, two ~13 s windows.
     with wave.open(str(fixture),'rb') as src:
@@ -77,6 +82,32 @@ with tempfile.TemporaryDirectory() as temp:
         page.locator('#closeReview').click()
         assert page.locator('#reviewBox').is_hidden()
         print('PASS synchronized lyric seek, text-only correction, discard and export before model initialization',flush=True)
+        # Actual uncovered interval, manual insert, bounded audition, reject overlap and retime.
+        page.locator('#gapList button').first.click()
+        assert page.locator('#reviewStart').input_value()=='2.000'
+        page.locator('#reviewStart').fill('2.100')
+        page.locator('#reviewEnd').fill('3.100')
+        page.locator('#reviewText').fill('Manually restored line')
+        page.locator('#auditionReview').click()
+        page.wait_for_function("document.querySelector('#audio').paused && document.querySelector('#audio').currentTime>=3.1",timeout=10000)
+        page.locator('#applyReview').click()
+        manual=page.locator('#result').input_value()
+        assert '00:00:02,100 --> 00:00:03,100\nManually restored line' in manual
+        assert '00:00:01,000 --> 00:00:02,000\nCorrected second line' in manual
+        page.locator('#reviewStart').fill('1.500')
+        page.locator('#applyReview').click()
+        assert page.locator('#result').input_value()==manual
+        assert 'overlap' in page.locator('#reviewFeedback').inner_text()
+        page.locator('#discardReview').click()
+        page.locator('#reviewStart').fill('2.200')
+        page.locator('#applyReview').click()
+        assert '00:00:02,200 --> 00:00:03,100' in page.locator('#result').input_value()
+        page.locator('#closeReview').click()
+        print('PASS gap selection, bounded audition, manual insertion, overlap rejection and retiming',flush=True)
+        if os.environ.get('RUNLU_UI_ONLY')=='1':
+            browser.close()
+            server.shutdown()
+            raise SystemExit(0)
         # Audio first also works before model initialization.
         page.locator('#file').set_input_files(str(fixture))
         page.wait_for_function("document.querySelector('#audio').readyState>=1")
@@ -130,17 +161,16 @@ with tempfile.TemporaryDirectory() as temp:
             partial=Path(temp)/'partial.srt.txt'
             partial.write_text('\n\n'.join(first)+'\n')
             page.locator('#importDraft').set_input_files(str(partial))
-            page.wait_for_function("document.querySelector('#gapList').children.length===1")
-            assert page.locator('#gapList button').inner_text().startswith('#2')
+            page.wait_for_function("document.querySelector('#gapList').children.length>=1")
+            assert page.locator('#gapList button').first.inner_text().startswith('#1')
             imported=page.locator('#result').input_value()
             page.locator('#repairGaps').click()
             page.wait_for_function("!document.querySelector('#fullSong').disabled",timeout=180000)
             repaired=page.locator('#result').input_value()
             print('REPAIR:',page.locator('#status').inner_text(),page.locator('#songCount').inner_text(),flush=True)
             print('REPAIRED:',repaired,flush=True)
-            assert repaired.startswith(imported+'\n')
-            assert any(line.startswith('00:00:13,') for line in repaired.splitlines() if ' --> ' in line)
-            assert page.locator('#gapList').locator('button').count()==0
+            assert all('\n'.join(b.splitlines()[1:]) in repaired for b in imported.strip().split('\n\n'))
+            assert any(line.split(' --> ')[0]>='00:00:13,000' for line in repaired.splitlines() if ' --> ' in line)
             assert page.locator('#status').inner_text().startswith('Repair pass finished')
             assert not [u for m,u in requests[before:] if u.startswith('http') and not u.startswith('http://127.0.0.1:')],requests[before:]
             assert not [m for m,u in requests if m not in ('GET','HEAD') and u.startswith('http')],requests

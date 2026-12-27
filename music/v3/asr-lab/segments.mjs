@@ -98,3 +98,36 @@ export function correctCue(cues,index,text){
  const out=cues.map((c,i)=>i===index?[c[0],c[1],t]:c.slice());
  parseSrt(cuesSrt(out));return out;
 }
+
+// Scan actual uncovered intervals, including gaps inside an otherwise recognized window.
+export function lyricGaps(total,cues,minMs=2000){
+ planWindows(total);cuesSrt(cues);
+ const end=Math.floor(total/16);
+ if(cues.some(c=>c[1]>end+50))throw Error('Draft exceeds selected audio');
+ if(!Number.isInteger(minMs)||minMs<100)throw Error('Invalid gap threshold');
+ const out=[];let pos=0;
+ for(const [a,b] of cues.concat([[end,end]])){
+  const stop=Math.min(a,end);
+  if(stop-pos>=minMs)out.push({start:pos*16,n:(stop-pos)*16,index:out.length});
+  pos=Math.max(pos,Math.min(b,end));
+ }
+ return out;
+}
+export function gapRepairPlan(gaps){
+ return gaps.flatMap(g=>{
+  const count=Math.ceil(g.n/160000);
+  return Array.from({length:count},(_,i)=>{
+   const a=Math.floor(i*g.n/count),b=Math.floor((i+1)*g.n/count);
+   return {start:g.start+a,n:b-a,index:g.index};
+  });
+ });
+}
+// Explicit user timing only. Reject overlap/out-of-bounds; do not move neighboring cues.
+export function editTimedCue(cues,index,start,end,text,totalMs){
+ if(!Number.isInteger(index)||index < -1||index>=cues.length||
+   !Number.isInteger(start)||!Number.isInteger(end)||start<0||end<=start||end>totalMs||
+   typeof text!=='string'||!text.trim()||text.length>2000)throw Error('Invalid lyric interval');
+ const t=text.replace(/\r\n?/g,'\n').trim().replace(/\n[ \t]*\n+/g,'\n');
+ const out=cues.filter((_,i)=>i!==index).map(c=>c.slice()).concat([[start,end,t]]).sort((a,b)=>a[0]-b[0]);
+ parseSrt(cuesSrt(out));return out;
+}

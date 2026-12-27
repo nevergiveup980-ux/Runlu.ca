@@ -49,3 +49,22 @@ test('text correction preserves all times and other words, rejects blanks',()=>{
  assert.throws(()=>correctCue(cues,3,'x'));
  assert.deepEqual(parseSrt(cuesSrt(changed)),changed);
 });
+
+import {lyricGaps,gapRepairPlan,editTimedCue} from './segments.mjs';
+test('detect real gaps even inside occupied windows, head and tail; split without loss',()=>{
+ const cues=[[1000,11000,'intro'],[19675,21675,'line'],[40000,43000,'last']];
+ const gaps=lyricGaps(60*16000,cues);
+ assert.deepEqual(gaps.map(g=>[g.start/16,g.n/16]),[[11000,8675],[21675,18325],[43000,17000]]);
+ const plan=gapRepairPlan(gaps);
+ for(const g of gaps){const p=plan.filter(w=>w.index===g.index);assert.equal(p[0].start,g.start);assert.equal(p.reduce((n,w)=>n+w.n,0),g.n);assert.ok(p.every(w=>w.n<=160000));assert.equal(p.at(-1).start+p.at(-1).n,g.start+g.n);}
+ assert.deepEqual(lyricGaps(10*16000,[[3000,7000,'line']]).map(g=>g.n/16),[3000,3000]);
+ assert.deepEqual(lyricGaps(10*16000,[[0,9000,'line']]),[]);
+});
+test('manual insertion and retiming preserve neighbors; reject overlap and song bounds',()=>{
+ const original=[[0,11000,'intro'],[19675,21675,'line']];
+ const inserted=editTimedCue(original,-1,12000,19000,'new',30000);
+ assert.deepEqual(inserted,[[0,11000,'intro'],[12000,19000,'new'],[19675,21675,'line']]);
+ assert.deepEqual(editTimedCue(inserted,1,12300,18900,'changed',30000),[[0,11000,'intro'],[12300,18900,'changed'],[19675,21675,'line']]);
+ for(const [a,b,t] of [[10000,19000,'x'],[12000,20000,'x'],[22000,31000,'x'],[12000,19000,' '],[19000,12000,'x']])assert.throws(()=>editTimedCue(original,-1,a,b,t,30000));
+ assert.deepEqual(original,[[0,11000,'intro'],[19675,21675,'line']]);
+});

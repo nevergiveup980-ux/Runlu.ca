@@ -1,13 +1,16 @@
-import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues,activeCueIndex,correctCue} from './segments.mjs';
+import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues,activeCueIndex,correctCue,lyricGaps,gapRepairPlan,editTimedCue} from './segments.mjs';
 const $=id=>document.getElementById(id);
 let worker=null,ready=false,running=false,selected=null,source=null,epoch=0,offset=0,duration=0,job=null,gaps=[],repairEligible=false,repairImported=false,pendingDraft=null,draftReadId=0;
+let gapEnd=null,reviewInsert=false;
 let reviewRaw="",reviewCues=[],reviewActive=-1,reviewSelected=-1,reviewEdited=false,reviewFile=null;
 const rows={"notReady": ["Not initialized", "等待主动初始化", "等待主動初始化", "Non initialisé", "Sin inicializar"], "stop": ["Stopped", "已停止", "已停止", "Arrêté", "Detenido"], "unsupported": ["Browser unsupported", "此浏览器不支持本机运行", "此瀏覽器不支援本機執行", "Navigateur non compatible", "Navegador no compatible"], "initFail": ["Runtime could not initialize", "模型运行失败", "模型執行失敗", "Échec du moteur", "Error del motor"], "loading": ["Loading", "正在下载", "正在下載", "Chargement", "Cargando"], "ready": ["Model ready", "模型就绪 · 请选择歌曲", "模型就緒 · 請選擇歌曲", "Modèle prêt", "Modelo listo"], "review": ["Review draft", "识别初稿已生成，请试听校对", "辨識初稿已產生，請試聽校對", "Vérifiez le brouillon", "Revisa el borrador"], "badTimes": ["No valid timestamps", "未取得可靠时间戳", "未取得可靠時間戳", "Repères non valides", "Tiempos no válidos"], "error": ["Experiment failed", "实验失败", "實驗失敗", "Échec de l’expérience", "Falló el experimento"], "initializing": ["Initializing", "正在初始化", "正在初始化", "Initialisation", "Inicializando"], "initError": ["Could not initialize", "无法初始化", "無法初始化", "Impossible d’initialiser", "No se pudo inicializar"], "selected": ["Audio selected", "已选择歌曲", "已選擇歌曲", "Audio sélectionné", "Audio seleccionado"], "badFile": ["Choose audio up to 12 MiB", "请选择不超过 12 MiB 的音频", "請選擇不超過 12 MiB 的音訊", "Choisissez un audio de 12 Mio maximum", "Elige audio de hasta 12 MiB"], "badStart": ["Invalid start", "起点无效", "起點無效", "Début invalide", "Inicio no válido"], "decode": ["Decoding locally", "解码本地音频", "解碼本機音訊", "Décodage local", "Decodificación local"], "transcribe": ["Transcribing locally · keep the page open", "本机识别中 · 请保持页面打开", "本機辨識中 · 請保持頁面開啟", "Transcription locale · gardez la page ouverte", "Transcripción local · mantén la página abierta"], "asrError": ["Could not transcribe", "无法识别", "無法辨識", "Impossible de transcrire", "No se pudo transcribir"], "blank": ["No result", "尚无识别结果", "尚無辨識結果", "Aucun résultat", "Sin resultado"]};
 Object.assign(rows,{
+ reviewTimingInvalid:['Check text and times; lyrics must not overlap or exceed the song','请检查歌词和时间，不可重叠或超出歌曲','請檢查歌詞和時間，不可重疊或超出歌曲','Vérifiez le texte et les temps, sans chevauchement ni dépassement','Revisa texto y tiempos, sin solapar ni exceder la canción'],
+ reviewDeleteConfirm:['Delete this lyric segment?','删除这段歌词？','刪除這段歌詞？','Supprimer ce passage ?','¿Eliminar este fragmento?'],
  reviewPlay:['Play','播放','播放','Lire','Reproducir'],
  reviewPause:['Pause','暂停','暫停','Pause','Pausar'],
  reviewNoCue:['No active lyric','当前无字幕','目前無字幕','Aucune parole active','Sin letra activa'],
- reviewApplied:['Correction applied · export to save','文字已修改 · 请导出保存','文字已修改 · 請匯出儲存','Correction appliquée · exportez pour sauvegarder','Corrección aplicada · exporta para guardar'],
+ reviewApplied:['Correction applied · export to save','歌词已修改 · 请导出保存','歌詞已修改 · 請匯出儲存','Correction appliquée · exportez pour sauvegarder','Corrección aplicada · exporta para guardar'],
  reviewInvalid:['Enter non-empty lyric text','请输入非空歌词','請輸入非空歌詞','Saisissez des paroles non vides','Introduce una letra no vacía'],
  reviewUnsaved:['Apply or discard the current edit before choosing another line','请先确认或取消当前修改','請先確認或取消目前修改','Appliquez ou annulez la correction actuelle','Aplica o descarta la edición actual'],
  fullRunning:['Recognizing entire song','整曲识别中','整曲辨識中','Reconnaissance de la chanson','Reconociendo toda la canción'],
@@ -20,7 +23,7 @@ Object.assign(rows,{
  needAudio:['Choose the matching audio to check gaps','导入对应歌曲后即可检测缺段','匯入對應歌曲後即可檢查缺段','Choisissez le fichier audio correspondant','Elige el audio correspondiente'],
  needDraft:['Import the existing SRT draft or recognize the whole song','导入已有初稿，或先识别整首歌曲','匯入已有初稿，或先辨識整首歌曲','Importez le SRT ou reconnaissez la chanson','Importa el SRT o reconoce toda la canción'],
  needModel:['Initialize the model to recognize gaps','初始化模型后即可补识别','初始化模型後即可補辨識','Initialisez le modèle pour compléter les passages','Inicializa el modelo para reparar los fragmentos'],
- noGaps:['No entirely empty candidate windows · review lyrics','未发现整段空白 · 仍需校对歌词','未發現整段空白 · 仍需校對歌詞','Aucun passage entièrement vide · vérifiez les paroles','Sin fragmentos totalmente vacíos · revisa la letra'],
+ noGaps:['No uncovered interval of 2 seconds or longer · review lyrics','未发现至少2秒的空白 · 仍需校对歌词','未發現至少2秒的空白 · 仍需校對歌詞','Aucun passage vide de 2 s ou plus · vérifiez les paroles','Sin fragmentos vacíos de 2 s o más · revisa la letra'],
  canRepair:['Ready to repair empty windows','可以补识别空白片段','可以補辨識空白片段','Prêt à reconnaître les passages vides','Listo para reparar los fragmentos vacíos'],
  invalidDraft:['Invalid or mismatched SRT draft','SRT 格式无效或超出歌曲长度','SRT 格式無效或超出歌曲長度','SRT invalide ou incompatible','SRT no válido o incompatible'],
  emptyWindows:['Empty candidate windows','无字幕候选片段','無字幕候選片段','Passages vides à vérifier','Fragmentos vacíos por revisar'],
@@ -40,8 +43,8 @@ function renderGaps(){
  $('gapStatus').textContent=rows.emptyWindows[Math.max(0,keys.indexOf(uiLanguage))]+' · '+gaps.length;
  for(const g of gaps){
   const b=document.createElement('button');b.type='button';b.disabled=running;
-  b.textContent='#'+(g.index+1)+' · '+(g.start/16000).toFixed(1)+' – '+((g.start+g.n)/16000).toFixed(1)+' s';
-  b.onclick=()=>{if(!running){$('audio').currentTime=g.start/16000;$('audio').scrollIntoView({block:'center'});}};
+  b.textContent='#'+(g.index+1)+' · '+formatReview(g.start/16)+' – '+formatReview((g.start+g.n)/16);
+  b.onclick=()=>{if(!running&&!reviewDirty()){openReview();selectEditor(-1,g.start/16,(g.start+g.n)/16);$('editor').scrollIntoView({block:'center'});}else if(reviewDirty()){$('reviewFeedback').textContent=reviewLabel('reviewUnsaved');$('editor').scrollIntoView({block:'center'});}};
   el.append(b);
  }
 }
@@ -58,7 +61,7 @@ function bindPendingDraft(){
  }catch(e){gaps=[];repairEligible=false;renderGaps();say('invalidDraft');}
 }
 function scanGaps(cues,total){
- repairEligible=true;gaps=missingWindows(total,cues);renderGaps();
+ repairEligible=true;gaps=lyricGaps(total,cues);renderGaps();
 }
 function controls(){
  $('init').disabled=!!worker;$('cancel').disabled=!worker;
@@ -220,7 +223,7 @@ $('importDraft').onchange=async()=>{
   if(id!==draftReadId||running)return;
   // Keep the prior valid draft unless the incoming file passes syntax and, when available, duration checks.
   const audioReady=selected&&$('audio').readyState>=1&&Number.isFinite($('audio').duration);
-  const candidates=audioReady?missingWindows(Math.floor($('audio').duration*16000),cues):[];
+  const candidates=audioReady?lyricGaps(Math.floor($('audio').duration*16000),cues):[];
   pendingDraft=audioReady?null:cues;
   $('result').value=cuesSrt(cues);repairEligible=!!audioReady;repairImported=true;gaps=candidates;
   $('draftFilename').textContent=f.name;$('draftFilename').hidden=false;
@@ -230,6 +233,7 @@ $('importDraft').onchange=async()=>{
 };
 $('repairGaps').onclick=async()=>{
  if(!ready||running||!selected||!repairEligible||!gaps.length)return;
+ if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');$('editor').scrollIntoView({block:'center'});return; }
  const current=epoch,file=selected,language=$('lang').value;let ctx;
  try{
   const cues=$('result').value?parseSrt($('result').value):[];
@@ -237,7 +241,7 @@ $('repairGaps').onclick=async()=>{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('AudioContext unavailable');
   ctx=new Audio({sampleRate:16000});const decoded=await ctx.decodeAudioData(await file.arrayBuffer());
   if(current!==epoch)return;
-  const total=Math.floor(decoded.duration*16000),plan=repairWindows(missingWindows(total,cues));
+  const total=Math.floor(decoded.duration*16000),plan=gapRepairPlan(lyricGaps(total,cues));
   if(!plan.length){running=false;scanGaps(cues,total);say('repaired','+0');controls();return;}
   job={plan,decoded,next:0,failed:[],cues,language,total,repair:true,added:0};
   updateSongProgress(job);controls();sendWindow();
@@ -246,6 +250,7 @@ $('repairGaps').onclick=async()=>{
 };
 function reviewLabel(key){return rows[key][Math.max(0,keys.indexOf(uiLanguage))];}
 function clearReview(){
+ gapEnd=null;reviewInsert=false;
  $('reviewBox').hidden=true;$('editor').hidden=true;$('reviewFeedback').textContent='';reviewActive=-1;reviewSelected=-1;
 }
 function syncReview(){
@@ -260,7 +265,7 @@ function syncReview(){
 }
 function formatReview(ms){return String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0');}
 function updateReviewClock(force=false){
- const audio=$('audio');$('reviewPlay').textContent=reviewLabel(audio.paused?'reviewPlay':'reviewPause');
+ const audio=$('audio');if(gapEnd!==null&&audio.currentTime>=gapEnd){gapEnd=null;audio.pause();} $('reviewPlay').textContent=reviewLabel(audio.paused?'reviewPlay':'reviewPause');
  if($('reviewBox').hidden)return;
  const index=activeCueIndex(reviewCues,audio.currentTime);
  $('reviewNow').textContent=formatReview(Math.max(0,Math.floor((audio.currentTime||0)*1000)))+' · '+(index<0?reviewLabel('reviewNoCue'):(index+1)+' / '+reviewCues.length);
@@ -282,8 +287,8 @@ function renderReview(){
   const lyric=document.createElement('span');lyric.textContent=text;line.append(time,lyric);
   line.onclick=()=>{
    if(running)return;
-   if(reviewSelected>=0&&$('reviewText').value!==reviewCues[reviewSelected][2]){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }
-   reviewSelected=i;$('editor').hidden=false;$('reviewText').value=reviewCues[i][2];$('reviewFeedback').textContent='';
+   if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }
+   selectEditor(i,a,b);
    for(let k=0;k<list.children.length;k++)list.children[k].dataset.selected=String(k===i);
    $('audio').currentTime=a/1000;updateReviewClock(true);
   };
@@ -296,21 +301,54 @@ function openReview(){
  $('reviewBox').hidden=false;renderReview();$('reviewBox').scrollIntoView({block:'start'});
 }
 $('openReview').onclick=openReview;$('draftReview').onclick=openReview;
-$('closeReview').onclick=()=>{if(reviewSelected>=0&&$('reviewText').value!==reviewCues[reviewSelected][2]){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }clearReview();};
-$('reviewPlay').onclick=async()=>{const audio=$('audio');if(audio.paused){try{await audio.play();}catch(e){say('asrError');}}else audio.pause();};
+$('closeReview').onclick=()=>{if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }clearReview();};
+$('reviewPlay').onclick=async()=>{gapEnd=null;const audio=$('audio');if(audio.paused){try{await audio.play();}catch(e){say('asrError');}}else audio.pause();};
 for(const event of ['timeupdate','seeked','play','pause','ended'])$('audio').addEventListener(event,()=>updateReviewClock());
+function reviewDirty(){
+ if(!reviewInsert&&reviewSelected<0)return false;
+ const c=reviewCues[reviewSelected];
+ return reviewInsert?!!$('reviewText').value.trim():$('reviewText').value!==c[2]||Math.round($('reviewStart').valueAsNumber*1000)!==c[0]||Math.round($('reviewEnd').valueAsNumber*1000)!==c[1];
+}
+function selectEditor(i,a,b){
+ const audio=$('audio');gapEnd=null;audio.pause();reviewSelected=i;reviewInsert=i<0;
+ $('editor').hidden=false;$('reviewText').value=i>=0?reviewCues[i][2]:'';
+ $('reviewStart').value=(a/1000).toFixed(3);$('reviewEnd').value=(b/1000).toFixed(3);
+ $('reviewFeedback').textContent='';$('deleteReview').disabled=i<0||reviewCues.length<2;
+ audio.currentTime=a/1000;renderReview();
+}
+$('newReview').onclick=()=>{
+ if(reviewDirty()){$('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return;}
+ const a=Math.floor($('audio').currentTime*1000),end=Math.floor($('audio').duration*1000);
+ selectEditor(-1,a,Math.min(a+2000,end));
+};
+$('auditionReview').onclick=async()=>{
+ const a=$('reviewStart').valueAsNumber,b=$('reviewEnd').valueAsNumber,audio=$('audio');
+ if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<=a||b>audio.duration){$('reviewFeedback').textContent=reviewLabel('reviewTimingInvalid');return;}
+ gapEnd=b;audio.currentTime=a;try{await audio.play();}catch(e){gapEnd=null;say('asrError');}
+};
+function commitReview(cues, index){
+ const raw=cuesSrt(cues);$('result').value=raw;reviewRaw=raw;reviewCues=cues;reviewEdited=true;
+ scanGaps(cues,Math.floor($('audio').duration*16000));controls();
+ if(index>=0)selectEditor(index,cues[index][0],cues[index][1]);
+ else{reviewSelected=-1;reviewInsert=false;$('editor').hidden=true;renderReview();}
+ $('reviewFeedback').textContent=reviewLabel('reviewApplied');
+}
 $('applyReview').onclick=()=>{
  try{
-  const corrected=correctCue(reviewCues,reviewSelected,$('reviewText').value);
-  const raw=cuesSrt(corrected);
-  $('result').value=raw;reviewRaw=raw;reviewCues=corrected;reviewEdited=true;$('reviewText').value=corrected[reviewSelected][2];
-  $('reviewFeedback').textContent=reviewLabel('reviewApplied');renderReview();
- }catch(e){$('reviewFeedback').textContent=reviewLabel('reviewInvalid');}
+  const a=Math.round($('reviewStart').valueAsNumber*1000),b=Math.round($('reviewEnd').valueAsNumber*1000);
+  const corrected=editTimedCue(reviewCues,reviewSelected,a,b,$('reviewText').value,Math.floor($('audio').duration*1000));
+  commitReview(corrected,corrected.findIndex(c=>c[0]===a&&c[1]===b));
+ }catch(e){$('reviewFeedback').textContent=reviewLabel('reviewTimingInvalid');}
 };
-$('discardReview').onclick=()=>{if(reviewSelected>=0){$('reviewText').value=reviewCues[reviewSelected][2];$('reviewFeedback').textContent='';}};
-$('reviewExport').onclick=()=>{if(reviewSelected>=0&&$('reviewText').value!==reviewCues[reviewSelected][2]){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }$('export').click();};
+$('deleteReview').onclick=()=>{
+ if(reviewSelected<0||reviewCues.length<2||!window.confirm(reviewLabel('reviewDeleteConfirm')))return;
+ commitReview(reviewCues.filter((_,i)=>i!==reviewSelected),-1);
+};
+$('discardReview').onclick=()=>{if(reviewInsert){reviewInsert=false;reviewSelected=-1;$('editor').hidden=true;renderReview();}else if(reviewSelected>=0){const c=reviewCues[reviewSelected];selectEditor(reviewSelected,c[0],c[1]);}};
+$('reviewExport').onclick=()=>{if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }$('export').click();};
 $('export').onclick=()=>{
  if(!$('result').value)return;
+ if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');$('editor').scrollIntoView({block:'center'});return; }
  const u=URL.createObjectURL(new Blob([$('result').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=reviewEdited?'RUNLU-lyrics-corrected.srt':(statusKey==='repaired'||statusKey==='imported'||repairImported)?(gaps.length?'RUNLU-ASR-repair-partial-draft.srt':'RUNLU-ASR-repair-draft.srt'):$('fullProgress').hidden?'RUNLU-ASR-draft.srt':statusKey==='fullDone'?'RUNLU-ASR-full-draft.srt':'RUNLU-ASR-partial-draft.srt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
 };
 controls();
