@@ -117,3 +117,39 @@ else:
  assert rm3['canonical'] not in (ROOT/'sitemap.xml').read_text()
  assert rm3['canonical'] not in (ROOT/'sitemap-video.xml').read_text()
 print('PASS: RM-003 owner-approved media, poster hash, captions and publication provenance')
+
+# RM-004: approved native language links and compressed privacy-safe film.
+from collections import Counter
+rm4=json.loads((ROOT/'docs/video-seo/rm-004-candidate.json').read_text())
+assert rm4['id']=='RM-004' and rm4['publicationApproved'] is True
+p=Page(ROOT/'moments/rm-004.html'); v,=p.of('video'); source,=p.of('source')
+assert all(a in v for a in ('controls','playsinline','muted')) and 'autoplay' not in v
+assert v['preload']=='none' and source['type']=='video/mp4'
+assert source['src']==rm4['mediaVerification']['url']
+assert rm4['mediaVerification']['contentType']=='video/mp4' and rm4['mediaVerification']['httpRangeStatus']==206 and rm4['mediaVerification']['fullReadbackStatus']==200
+assert rm4['mediaVerification']['sha256']==rm4['publicEdition']['sha256'] and rm4['mediaVerification']['bytes']==rm4['publicEdition']['bytes'] and rm4['mediaVerification']['fullReadbackIdentical']
+assert rm4['mediaVerification']['contentRange']=='bytes 0-1023/'+str(rm4['publicEdition']['bytes'])
+assert v['poster']=='./rm-004-gate.webp' and hashlib.sha256((ROOT/rm4['poster']['path']).read_bytes()).hexdigest()==rm4['poster']['sha256']
+locales={'zh','zh-hant','en','fr','es'}
+assert {a['href'][4:] for a in p.of('a') if a.get('href','').startswith('#lc-')}==locales
+assert {a['id'][3:] for a in p.of('span') if a.get('id','').startswith('lc-')}==locales
+counts=Counter(a['class'].split()[-1][4:] for a in p.of('span') if a.get('class','').startswith('rm-locale '))
+assert set(counts)==locales and len(set(counts.values()))==1 and min(counts.values())>=17
+assert any(a.get('src')=='./rm-004-language.js' for a in p.of('script'))
+assert any(a.get('href')=='./' for a in p.of('a')) and any(a.get('href')=='./rm-004.html' for a in Page(ROOT/'moments/index.html').of('a'))
+assert any(a.get('rel')=='canonical' and a.get('href')==rm4['canonical'] for a in p.of('link'))
+assert len(p.of('img'))==3
+for img in p.of('img')+[{'src':v['poster'],'alt':'gate','width':v['width'],'height':v['height']}]:
+ assert img['alt'] and int(img['width'])>0 and int(img['height'])>0
+ data=(ROOT/'moments'/img['src']).read_bytes(); assert data[:4]==b'RIFF' and data[8:12]==b'WEBP'
+ i=12
+ while i+8<=len(data):
+  tag=data[i:i+4]; size=int.from_bytes(data[i+4:i+8],'little'); assert tag not in (b'EXIF',b'XMP ')
+  i+=8+size+(size%2)
+ assert i==len(data)
+schema=guard.Page();schema.feed((ROOT/'moments/rm-004.html').read_text())
+sections=[json.loads(block) for block in schema.blocks]
+assert len(sections)==1 and sections[0]['@type']=='Article' and 'uploadDate' not in sections[0] and 'datePublished' not in sections[0]
+assert rm4['releaseState']=='public-approved-awaiting-provenance' and rm4['uploadDate'] is None and rm4['firstPublicReleaseEvidence'] is None
+assert rm4['canonical'] in (ROOT/'sitemap.xml').read_text() and rm4['canonical'] not in (ROOT/'sitemap-video.xml').read_text()
+print('PASS: RM-004 real verified media, five native locales, privacy-safe photos and strict publication provenance')
