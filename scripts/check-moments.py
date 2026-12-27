@@ -149,7 +149,15 @@ for img in p.of('img')+[{'src':v['poster'],'alt':'gate','width':v['width'],'heig
  assert i==len(data)
 schema=guard.Page();schema.feed((ROOT/'moments/rm-004.html').read_text())
 sections=[json.loads(block) for block in schema.blocks]
-assert len(sections)==1 and sections[0]['@type']=='Article' and 'uploadDate' not in sections[0] and 'datePublished' not in sections[0]
-assert rm4['releaseState']=='public-approved-awaiting-provenance' and rm4['uploadDate'] is None and rm4['firstPublicReleaseEvidence'] is None
-assert rm4['canonical'] in (ROOT/'sitemap.xml').read_text() and rm4['canonical'] not in (ROOT/'sitemap-video.xml').read_text()
+assert len(sections)==2 and sections[0]['@type']=='Article' and 'uploadDate' not in sections[0] and 'datePublished' not in sections[0]
+assert rm4['releaseState']=='published'
+proof4=rm4['firstPublicReleaseEvidence']
+assert guard.validate_date(rm4['uploadDate']) is None
+assert rm4['uploadDate']==proof4['verifiedFirstPublicationUtc']==rm4['videoObjectCandidate']['uploadDate']=='2026-12-27T11:57:42Z'
+assert proof4['productionDeploymentId']==8880455747 and proof4['productionDeploymentStatusId']==25938806148
+assert proof4['productionCommit']=='3f165ba07d07e9b751ab5ff1a6866501d063c490'
+assert sections[1]==rm4['videoObjectCandidate'] and sections[1]['contentUrl']==source['src']
+assert sections[1]['duration']=='PT17S' and rm4['publicEdition']['durationSeconds']==17
+assert rm4['canonical'] in (ROOT/'sitemap.xml').read_text() and rm4['canonical'] in (ROOT/'sitemap-video.xml').read_text()
+assert 'href="/moments/rm-004.html"' in (ROOT/'watch/index.html').read_text()
 print('PASS: RM-004 real verified media, five native locales, privacy-safe photos and strict publication provenance')

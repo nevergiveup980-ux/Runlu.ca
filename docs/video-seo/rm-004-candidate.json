@@ -1,11 +1,21 @@
 {
   "id": "RM-004",
   "publicationApproved": true,
-  "releaseState": "public-approved-awaiting-provenance",
+  "releaseState": "published",
   "canonical": "https://runlu.ca/moments/rm-004.html",
   "captureDate": "2016-09-19",
-  "uploadDate": null,
-  "firstPublicReleaseEvidence": null,
+  "uploadDate": "2026-12-27T11:57:42Z",
+  "firstPublicReleaseEvidence": {
+    "verifiedFirstPublicationUtc": "2026-12-27T11:57:42Z",
+    "productionCommit": "3f165ba07d07e9b751ab5ff1a6866501d063c490",
+    "productionWorkflow": "https://github.com/nevergiveup980-ux/Runlu.ca/actions/runs/52104836097",
+    "productionDeploymentId": 8880455747,
+    "productionDeploymentStatusSource": "https://api.github.com/repos/nevergiveup980-ux/Runlu.ca/deployments/8880455747/statuses",
+    "productionDeploymentStatusId": 25938806148,
+    "deployJobId": 161114259325,
+    "publicPagesVerifiedAtUtc": "2026-12-27T13:41:46Z",
+    "publicationScope": "First confirmed successful formal RUNLU website deployment of this exact 17-second edition; distinct from camera capture, object upload and Git commit time."
+  },
   "publicEdition": {
     "sha256": "3a4c936bb37e7c85159aba5beea4e1c51ab6fcd6c7f570c494537d3ed72631a2",
     "bytes": 1009290,
@@ -28,5 +38,22 @@
   "poster": {
     "path": "moments/rm-004-gate.webp",
     "sha256": "dc3658dc07584e37c5f6c5b832b124319c72230575f123e726fc091102456c89"
+  },
+  "videoObjectCandidate": {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "A Decade Ago, I Built a Sliding Gate",
+    "description": "A real 17-second silent excerpt of a wooden sliding gate designed and built by its owner in 2016, demonstrating the gate in motion.",
+    "thumbnailUrl": "https://runlu.ca/moments/rm-004-gate.webp",
+    "uploadDate": "2026-12-27T11:57:42Z",
+    "duration": "PT17S",
+    "contentUrl": "https://media.runlu.ca/rm-004-sliding-gate-17s.mp4"
+  },
+  "localizedTitles": {
+    "zh-Hans": "十年前，我亲手做了一扇滑动门",
+    "zh-Hant": "十年前，我親手做了一扇滑動門",
+    "en": "A Decade Ago, I Built a Sliding Gate",
+    "fr": "Il y a dix ans, j’ai fabriqué un portail coulissant",
+    "es": "Hace diez años, construí una puerta corredera"
   }
 }
