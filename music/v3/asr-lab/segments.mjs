@@ -149,3 +149,30 @@ export function acceptContextCues(existing,added,window){
  const m=mergeRepairCues(existing,eligible);
  return {...m,rejected:m.rejected+added.length-eligible.length};
 }
+
+// Quality pass: remove only punctuation/symbol-only cues; leave all text and timing intact.
+export function splitNonLexical(cues){
+ const kept=[],removed=[];
+ for(const c of cues)(/[\p{L}\p{N}]/u.test(c[2])?kept:removed).push(c.slice());
+ return {kept,removed};
+}
+// Speech-band enhancement, not vocal separation. Same sample count and timestamps.
+export function presencePcm(input,rate=16000){
+ if(!(input instanceof Float32Array)||rate!==16000)throw Error('Invalid PCM');
+ const high=1-Math.exp(-2*Math.PI*180/rate),low=1-Math.exp(-2*Math.PI*3800/rate);
+ const out=new Float32Array(input.length);let dc=0,band=0,peak=0;
+ for(let i=0;i<input.length;i++){const x=input[i];dc+=high*(x-dc);band+=low*(x-dc-band);out[i]=band;peak=Math.max(peak,Math.abs(band));}
+ const gain=peak?Math.min(2,.95/peak):1;
+ for(let i=0;i<out.length;i++)out[i]*=gain;
+ return out;
+}
+const comparable=t=>t.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+export function compareGapCandidates(existing,raw,enhanced,window){
+ const eligible=cs=>splitNonLexical(cs).kept.filter(c=>c[0]>=window.allowedStart&&c[1]<=window.allowedEnd);
+ const a=eligible(raw),b=eligible(enhanced);
+ const matches=(x,y)=>comparable(x[2])===comparable(y[2])&&Math.abs(x[0]-y[0])<=1500&&Math.abs(x[1]-y[1])<=1500&&Math.min(x[1],y[1])-Math.max(x[0],y[0])>=.5*Math.min(x[1]-x[0],y[1]-y[0]);
+ const agreed=a.filter(x=>{const ys=b.filter(y=>matches(x,y));return ys.length===1&&a.filter(z=>matches(z,ys[0])).length===1;});
+ const m=mergeRepairCues(existing,agreed);
+ const added=m.cues.filter(c=>!existing.some(x=>x[0]===c[0]&&x[1]===c[1]&&x[2]===c[2]));
+ return {...m,accepted:added,raw:a,enhanced:b,unmatchedRaw:a.filter(x=>!added.some(c=>c===x)),unmatchedEnhanced:b.filter(y=>!added.some(x=>matches(x,y)))};
+}

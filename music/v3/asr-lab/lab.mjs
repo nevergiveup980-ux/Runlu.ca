@@ -1,10 +1,16 @@
-import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues,activeCueIndex,correctCue,lyricGaps,gapRepairPlan,editTimedCue,contextualGapPlan,acceptContextCues} from './segments.mjs';
+import {asrSrt,asrCues,cuesSrt,planWindows,parseSrt,missingWindows,repairWindows,mergeRepairCues,activeCueIndex,correctCue,lyricGaps,gapRepairPlan,editTimedCue,contextualGapPlan,acceptContextCues,splitNonLexical,presencePcm,compareGapCandidates} from './segments.mjs';
 const $=id=>document.getElementById(id);
 let worker=null,ready=false,running=false,selected=null,source=null,epoch=0,offset=0,duration=0,job=null,gaps=[],repairEligible=false,repairImported=false,pendingDraft=null,draftReadId=0;
-let gapEnd=null,reviewInsert=false,third=null;
+let gapEnd=null,reviewInsert=false,third=null,fourth=null;
 let reviewRaw="",reviewCues=[],reviewActive=-1,reviewSelected=-1,reviewEdited=false,reviewFile=null;
 const rows={"notReady": ["Not initialized", "等待主动初始化", "等待主動初始化", "Non initialisé", "Sin inicializar"], "stop": ["Stopped", "已停止", "已停止", "Arrêté", "Detenido"], "unsupported": ["Browser unsupported", "此浏览器不支持本机运行", "此瀏覽器不支援本機執行", "Navigateur non compatible", "Navegador no compatible"], "initFail": ["Runtime could not initialize", "模型运行失败", "模型執行失敗", "Échec du moteur", "Error del motor"], "loading": ["Loading", "正在下载", "正在下載", "Chargement", "Cargando"], "ready": ["Model ready", "模型就绪 · 请选择歌曲", "模型就緒 · 請選擇歌曲", "Modèle prêt", "Modelo listo"], "review": ["Review draft", "识别初稿已生成，请试听校对", "辨識初稿已產生，請試聽校對", "Vérifiez le brouillon", "Revisa el borrador"], "badTimes": ["No valid timestamps", "未取得可靠时间戳", "未取得可靠時間戳", "Repères non valides", "Tiempos no válidos"], "error": ["Experiment failed", "实验失败", "實驗失敗", "Échec de l’expérience", "Falló el experimento"], "initializing": ["Initializing", "正在初始化", "正在初始化", "Initialisation", "Inicializando"], "initError": ["Could not initialize", "无法初始化", "無法初始化", "Impossible d’initialiser", "No se pudo inicializar"], "selected": ["Audio selected", "已选择歌曲", "已選擇歌曲", "Audio sélectionné", "Audio seleccionado"], "badFile": ["Choose audio up to 12 MiB", "请选择不超过 12 MiB 的音频", "請選擇不超過 12 MiB 的音訊", "Choisissez un audio de 12 Mio maximum", "Elige audio de hasta 12 MiB"], "badStart": ["Invalid start", "起点无效", "起點無效", "Début invalide", "Inicio no válido"], "decode": ["Decoding locally", "解码本地音频", "解碼本機音訊", "Décodage local", "Decodificación local"], "transcribe": ["Transcribing locally · keep the page open", "本机识别中 · 请保持页面打开", "本機辨識中 · 請保持頁面開啟", "Transcription locale · gardez la page ouverte", "Transcripción local · mantén la página abierta"], "asrError": ["Could not transcribe", "无法识别", "無法辨識", "Impossible de transcrire", "No se pudo transcribir"], "blank": ["No result", "尚无识别结果", "尚無辨識結果", "Aucun résultat", "Sin resultado"]};
 Object.assign(rows,{
+ fourthRaw:['Quality pass · original mix','第四轮 · 原始混音','第四輪 · 原始混音','Qualité · mix original','Calidad · mezcla original'],
+ fourthEnhanced:['Quality pass · speech-band enhancement','第四轮 · 人声频段增强','第四輪 · 人聲頻段增強','Qualité · bande vocale','Calidad · realce vocal'],
+ fourthDone:['Quality-pass draft ready · review candidates','第四版初稿已生成 · 请核查候选','第四版初稿已產生 · 請核查候選','Brouillon qualité prêt · vérifiez les candidats','Borrador de calidad listo · revisa candidatos'],
+ fourthRemoved:['Symbols removed','无效符号已过滤','無效符號已過濾','Symboles retirés','Símbolos eliminados'],
+ fourthAgreed:['Agreed additions','双路一致新增','雙路一致新增','Ajouts concordants','Añadidos coincidentes'],
+ fourthReview:['Unmatched candidates','待核查候选','待核查候選','Candidats à vérifier','Candidatos a revisar'],
  thirdContext:['Third pass · listening with context','第三轮 · 带上下文识别','第三輪 · 帶上下文辨識','Troisième passe · écoute avec contexte','Tercera pasada · escucha con contexto'],
  thirdFallback:['Third pass · retrying remaining gaps','第三轮 · 复查剩余空白','第三輪 · 複查剩餘空白','Troisième passe · passages restants','Tercera pasada · huecos restantes'],
  thirdDone:['Third-pass draft ready · review new lyrics','第三版初稿已生成 · 请核查新增歌词','第三版初稿已產生 · 請核查新增歌詞','Troisième brouillon prêt · vérifiez les ajouts','Tercer borrador listo · revisa los añadidos'],
@@ -39,7 +45,7 @@ Object.assign(rows,{
 let uiLanguage=window.RUNLULanguage?.get()||'en',statusKey='notReady',statusSuffix='';
 const keys=['en','zh','zh-hant','fr','es'];
 function say(key,suffix=''){statusKey=key;statusSuffix=suffix;$('status').textContent=rows[key][Math.max(0,keys.indexOf(uiLanguage))]+(suffix?' · '+suffix:'');$('draftStatus').textContent=$('status').textContent;}
-function localize(lang){uiLanguage=lang;document.documentElement.lang=({zh:'zh-CN','zh-hant':'zh-Hant'})[lang]||lang;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang==='zh-hant'?'zhHant':lang]||el.dataset.en);$('result').placeholder=rows.blank[keys.indexOf(lang)];$('traditional').setAttribute('aria-pressed',String(lang==='zh-hant'));say(statusKey,statusSuffix);renderGaps();renderRepairGate();renderThird();if(!$('reviewBox').hidden)renderReview();updateReviewClock(true);}
+function localize(lang){uiLanguage=lang;document.documentElement.lang=({zh:'zh-CN','zh-hant':'zh-Hant'})[lang]||lang;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang==='zh-hant'?'zhHant':lang]||el.dataset.en);$('result').placeholder=rows.blank[keys.indexOf(lang)];$('traditional').setAttribute('aria-pressed',String(lang==='zh-hant'));say(statusKey,statusSuffix);renderGaps();renderRepairGate();renderThird();renderFourth();if(!$('reviewBox').hidden)renderReview();updateReviewClock(true);}
 window.addEventListener('runlu:languagechange',e=>localize(e.detail.language));
 $('traditional').onclick=()=>{localize(uiLanguage==='zh-hant'?'zh':'zh-hant');$('language').value=uiLanguage==='zh-hant'?'':uiLanguage;};
 $('language').addEventListener('change',()=>{if(keys.includes($('language').value))localize($('language').value);});
@@ -55,7 +61,7 @@ function renderGaps(){
   el.append(b);
  }
 }
-function resetRepair(){third=null;renderThird();gaps=[];repairEligible=false;repairImported=false;pendingDraft=null;draftReadId++;$('draftFilename').textContent='';$('draftFilename').hidden=true;renderGaps();}
+function resetRepair(){third=null;fourth=null;renderThird();renderFourth();gaps=[];repairEligible=false;repairImported=false;pendingDraft=null;draftReadId++;$('draftFilename').textContent='';$('draftFilename').hidden=true;renderGaps();}
 function renderRepairGate(){
  const key=!selected||!Number.isFinite($('audio').duration)||pendingDraft?'needAudio':!repairEligible?'needDraft':!gaps.length?'noGaps':!ready?'needModel':'canRepair';
  $('repairGate').textContent=rows[key][Math.max(0,keys.indexOf(uiLanguage))];
@@ -78,13 +84,16 @@ function controls(){
  $('start').disabled=running;$('lang').disabled=running;
  $('export').disabled=running||!$('result').value;
  $('importDraft').disabled=running;
- $('repairGaps').disabled=running||!ready||!selected||!repairEligible||!gaps.length||!!third;
- $('thirdPass').disabled=$('repairGaps').disabled||!!third;
+ $('repairGaps').disabled=running||!ready||!selected||!repairEligible||!gaps.length||!!third||!!fourth;
+ $('thirdPass').disabled=$('repairGaps').disabled||!!third||!!fourth;
+ $('fourthPass').disabled=running||!ready||!selected||!repairEligible||!!third||!!fourth||!$('result').value;
+ $('fourthReport').disabled=running||!fourth;
+ renderFourth();
  renderThird();
  for(const b of $('gapList').children)b.disabled=running;renderRepairGate();syncReview();
 }
 function stop(){
- const wasFull=running&&!$('fullProgress').hidden;const j=job;if(j){scanGaps(j.cues,j.total);if(j.third)third.state='partial';}epoch++;worker?.terminate();worker=null;ready=false;running=false;job=null;
+ const wasFull=running&&!$('fullProgress').hidden;const j=job;if(j){scanGaps(j.cues,j.total);if(j.third)third.state='partial';if(j.fourth){fourth.state='partial';fourth.cues=j.cues;}}epoch++;worker?.terminate();worker=null;ready=false;running=false;job=null;
  $('progress').hidden=true;say(wasFull?'stoppedPartial':'stop');controls();
 }
 $('cancel').onclick=stop;$('stopSong').onclick=stop;
@@ -184,19 +193,31 @@ function sendWindow(){
    const fallback=gapRepairPlan(lyricGaps(j.total,j.cues));
    if(fallback.length){j.phase='fallback';j.plan=fallback;j.next=0;j.failed=[];updateSongProgress(j);sendWindow();return;}
   }
+  if(j.fourth){fourth.state='done';fourth.cues=j.cues;renderFourth();}
   if(j.third){third.state='done';third.cues=j.cues;renderThird();}
-  job=null;running=false;scanGaps(j.cues,j.total);say(j.third?'thirdDone':j.repair?'repaired':j.failed.length?'partial':'fullDone',j.repair?('+'+j.added+(j.failed.length?' · ⚠ '+j.failed.length:'')):'');controls();$('draft').scrollIntoView({block:'start'});return;
+  job=null;running=false;scanGaps(j.cues,j.total);say(j.fourth?'fourthDone':j.third?'thirdDone':j.repair?'repaired':j.failed.length?'partial':'fullDone',j.repair?('+'+j.added+(j.failed.length?' · ⚠ '+j.failed.length:'')):'');controls();$('draft').scrollIntoView({block:'start'});return;
  }
  const {start,n}=j.plan[j.next];
  try{
-  const pcm=pcmWindow(j.decoded,start,n);
-  say(j.third?(j.phase==='context'?'thirdContext':'thirdFallback'):j.repair?'repairRunning':'fullRunning',(j.next+1)+' / '+j.plan.length);
+  let pcm=pcmWindow(j.decoded,start,n);
+  if(j.fourth&&j.variant==='enhanced')pcm=presencePcm(pcm);
+  say(j.fourth?(j.variant==='raw'?'fourthRaw':'fourthEnhanced'):j.third?(j.phase==='context'?'thirdContext':'thirdFallback'):j.repair?'repairRunning':'fullRunning',(j.next+1)+' / '+j.plan.length);
   worker.postMessage({type:'transcribe',audio:pcm,language:j.language},[pcm.buffer]);
  }catch(e){stop();}
 }
 function acceptWindow(chunks){
  const j=job;if(!j||!running)return;
  const {start,n}=j.plan[j.next];
+ if(j.fourth){
+  let candidates=[],error=false;
+  try{candidates=asrCues(chunks,start/16000,n/16000);}catch(e){error=true;}
+  if(j.variant==='raw'){j.raw=candidates;j.rawError=error;j.variant='enhanced';setTimeout(()=>{if(job===j)sendWindow();},0);return;}
+  const m=compareGapCandidates(j.cues,j.raw,candidates,j.plan[j.next]);
+  fourth.windows.push({window:j.plan[j.next],raw:j.raw,enhanced:candidates,rawError:j.rawError,enhancedError:error,accepted:m.accepted,unmatchedRaw:m.unmatchedRaw,unmatchedEnhanced:m.unmatchedEnhanced});
+  j.cues=m.cues;j.added+=m.added;fourth.cues=j.cues;$('result').value=cuesSrt(j.cues);renderFourth();
+  if(j.rawError||error)j.failed.push(j.next);
+  j.variant='raw';j.next++;updateSongProgress(j);setTimeout(()=>{if(job===j)sendWindow();},0);return;
+ }
  try{
   const cues=asrCues(chunks,start/16000,n/16000);
   if(j.repair){
@@ -238,7 +259,7 @@ $('importDraft').onchange=async()=>{
   // Keep the prior valid draft unless the incoming file passes syntax and, when available, duration checks.
   const audioReady=selected&&$('audio').readyState>=1&&Number.isFinite($('audio').duration);
   const candidates=audioReady?lyricGaps(Math.floor($('audio').duration*16000),cues):[];
-  third=null;pendingDraft=audioReady?null:cues;
+  third=null;fourth=null;pendingDraft=audioReady?null:cues;
   $('result').value=cuesSrt(cues);repairEligible=!!audioReady;repairImported=true;gaps=candidates;
   $('draftFilename').textContent=f.name;$('draftFilename').hidden=false;
   $('fullProgress').hidden=true;$('windowInfo').hidden=true;$('draftStatus').hidden=false;
@@ -248,7 +269,7 @@ $('importDraft').onchange=async()=>{
 $('repairGaps').onclick=()=>runRepair(false);
 $('thirdPass').onclick=()=>runRepair(true);
 async function runRepair(isThird){
- if(!ready||running||!selected||!repairEligible||!gaps.length||third)return;
+ if(!ready||running||!selected||!repairEligible||!gaps.length||third||fourth)return;
  if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');$('editor').scrollIntoView({block:'center'});return; }
  const current=epoch,file=selected,language=$('lang').value;let ctx;
  try{
@@ -264,6 +285,39 @@ async function runRepair(isThird){
   updateSongProgress(job);controls();sendWindow();
  }catch(e){if(current===epoch){job=null;running=false;say('asrError');controls();}}
  finally{if(ctx)await ctx.close().catch(()=>{});}
+};
+$('fourthPass').onclick=async()=>{
+ if($('fourthPass').disabled)return;
+ if(reviewDirty()){$('reviewFeedback').textContent=reviewLabel('reviewUnsaved');$('editor').scrollIntoView({block:'center'});return;}
+ const current=epoch,file=selected,language=$('lang').value;let ctx;
+ try{
+  const baseline=parseSrt($('result').value),{kept,removed}=splitNonLexical(baseline);
+  if(!kept.length)throw Error('No lexical cues');
+  $('audio').pause();running=true;$('fullProgress').hidden=false;$('songProgress').value=0;$('songCount').textContent='';$('draftStatus').hidden=false;say('decode');controls();
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  ctx=new Audio({sampleRate:16000});const decoded=await ctx.decodeAudioData(await file.arrayBuffer());
+  if(current!==epoch)return;
+  const total=Math.floor(decoded.duration*16000),plan=contextualGapPlan(total,kept);
+  fourth={baseline,removed,cues:kept,total,state:'running',windows:[]};
+  $('result').value=cuesSrt(kept);
+  job={plan,decoded,next:0,failed:[],cues:kept,language,total,repair:true,added:0,fourth:true,variant:'raw'};
+  if(plan.length)updateSongProgress(job);
+  controls();sendWindow();
+ }catch(e){if(current===epoch){if(fourth)fourth.state='partial';job=null;running=false;say('asrError');controls();}}
+ finally{if(ctx)await ctx.close().catch(()=>{});}
+};
+function renderFourth(){
+ const p=$('fourthSummary'),details=$('fourthCandidates');p.hidden=!fourth;details.hidden=!fourth;
+ if(!fourth){details.textContent='';return;}
+ const added=fourth.windows.flatMap(w=>w.accepted),unmatched=fourth.windows.reduce((n,w)=>n+w.unmatchedRaw.length+w.unmatchedEnhanced.length,0);
+ p.textContent=reviewLabel('fourthRemoved')+' '+fourth.removed.length+' · '+reviewLabel('fourthAgreed')+' '+added.length+' · '+reviewLabel('fourthReview')+' '+unmatched+' · '+reviewLabel('thirdRemaining')+' '+lyricGaps(fourth.total,fourth.cues).length;
+ const line=(c)=>formatReview(c[0])+' – '+formatReview(c[1])+' · '+c[2];
+ details.textContent=fourth.windows.map(w=>formatReview(w.window.allowedStart)+' – '+formatReview(w.window.allowedEnd)+'\n'+reviewLabel('fourthRaw')+':\n'+w.raw.map(line).join('\n')+'\n'+reviewLabel('fourthEnhanced')+':\n'+w.enhanced.map(line).join('\n')+'\n'+reviewLabel('fourthAgreed')+':\n'+w.accepted.map(line).join('\n')).join('\n\n');
+}
+$('fourthReport').onclick=()=>{
+ if(!fourth||running)return;
+ const report={version:'007Y',method:'same-model original vs speech-band enhanced; no source separation',...fourth};
+ const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='RUNLU-ASR-fourth-pass-evidence.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
 };
 function renderThird(){
  const p=$('thirdSummary');p.hidden=!third;
@@ -308,7 +362,7 @@ function renderReview(){
   const line=document.createElement('button');line.type='button';line.dataset.selected=String(i===reviewSelected);
   const time=document.createElement('small');time.textContent=formatReview(a)+' – '+formatReview(b);
   const lyric=document.createElement('span');lyric.textContent=text;line.append(time,lyric);
-  if(third&&third.cues.some(c=>c[0]===a&&c[1]===b&&c[2]===text)&&!third.baseline.some(c=>c[0]===a&&c[1]===b&&c[2]===text)){const tag=document.createElement('small');tag.textContent=reviewLabel('thirdNew');tag.style.color='#e3c584';line.append(tag);}
+  if((fourth&&fourth.windows.some(w=>w.accepted.some(c=>c[0]===a&&c[1]===b&&c[2]===text)))||(third&&third.cues.some(c=>c[0]===a&&c[1]===b&&c[2]===text)&&!third.baseline.some(c=>c[0]===a&&c[1]===b&&c[2]===text))){const tag=document.createElement('small');tag.textContent=reviewLabel('thirdNew');tag.style.color='#e3c584';line.append(tag);}
   line.onclick=()=>{
    if(running)return;
    if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');return; }
@@ -373,6 +427,6 @@ $('reviewExport').onclick=()=>{if(reviewDirty()){ $('reviewFeedback').textConten
 $('export').onclick=()=>{
  if(!$('result').value)return;
  if(reviewDirty()){ $('reviewFeedback').textContent=reviewLabel('reviewUnsaved');$('editor').scrollIntoView({block:'center'});return; }
- const u=URL.createObjectURL(new Blob([$('result').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=reviewEdited?'RUNLU-lyrics-corrected.srt':third?('RUNLU-ASR-third-pass-'+(third.state==='done'?'draft':'partial')+'.srt'):(statusKey==='repaired'||statusKey==='imported'||repairImported)?(gaps.length?'RUNLU-ASR-repair-partial-draft.srt':'RUNLU-ASR-repair-draft.srt'):$('fullProgress').hidden?'RUNLU-ASR-draft.srt':statusKey==='fullDone'?'RUNLU-ASR-full-draft.srt':'RUNLU-ASR-partial-draft.srt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ const u=URL.createObjectURL(new Blob([$('result').value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=reviewEdited?'RUNLU-lyrics-corrected.srt':fourth?('RUNLU-ASR-fourth-pass-'+(fourth.state==='done'?'draft':'partial')+'.srt'):third?('RUNLU-ASR-third-pass-'+(third.state==='done'?'draft':'partial')+'.srt'):(statusKey==='repaired'||statusKey==='imported'||repairImported)?(gaps.length?'RUNLU-ASR-repair-partial-draft.srt':'RUNLU-ASR-repair-draft.srt'):$('fullProgress').hidden?'RUNLU-ASR-draft.srt':statusKey==='fullDone'?'RUNLU-ASR-full-draft.srt':'RUNLU-ASR-partial-draft.srt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
 };
 controls();

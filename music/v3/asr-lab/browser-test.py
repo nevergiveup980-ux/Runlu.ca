@@ -189,6 +189,30 @@ with tempfile.TemporaryDirectory() as temp:
             page.locator('#draftReview').click()
             assert page.locator('#reviewLines').get_by_text('New · review',exact=True).count()>0
             print('PASS contextual third pass, new cue markers, preserved baseline and distinct SRT export',flush=True)
+            # Fourth pass: import baseline with two intentionally meaningless symbols.
+            quality_input=Path(temp)/'quality.srt.txt'
+            quality_input.write_text(imported+'\n99\n00:00:20,000 --> 00:00:20,040\n(\n\n100\n00:00:20,500 --> 00:00:21,000\n)\n')
+            page.locator('#importDraft').set_input_files(str(quality_input))
+            page.wait_for_function("!document.querySelector('#fourthPass').disabled")
+            page.locator('#fourthPass').click()
+            page.wait_for_function("!document.querySelector('#fullSong').disabled",timeout=180000)
+            quality=page.locator('#result').input_value()
+            assert page.locator('#status').inner_text().startswith('Quality-pass draft ready')
+            assert all('\n'.join(b.splitlines()[1:]) in quality for b in imported.strip().split('\n\n'))
+            assert 'Symbols removed 2' in page.locator('#fourthSummary').inner_text()
+            with page.expect_download() as quality_download:
+                page.locator('#export').click()
+            assert quality_download.value.suggested_filename=='RUNLU-ASR-fourth-pass-draft.srt'
+            assert quality_download.value.path().read_text()==quality
+            with page.expect_download() as report_download:
+                page.locator('#fourthReport').click()
+            import json
+            report=json.loads(report_download.value.path().read_text())
+            assert report['version']=='007Y' and report['state']=='done'
+            assert len(report['removed'])==2 and len(report['windows'])>0
+            assert all('raw' in w and 'enhanced' in w and 'accepted' in w for w in report['windows'])
+            assert report_download.value.suggested_filename=='RUNLU-ASR-fourth-pass-evidence.json'
+            print('PASS quality pass symbol filtering, dual actual model inference, baseline preservation, independent SRT and report',flush=True)
             assert not [u for m,u in requests[before:] if u.startswith('http') and not u.startswith('http://127.0.0.1:')],requests[before:]
             assert not [m for m,u in requests if m not in ('GET','HEAD') and u.startswith('http')],requests
             assert not errors,errors

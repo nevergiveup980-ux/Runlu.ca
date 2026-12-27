@@ -80,3 +80,28 @@ test('contextual gap pass hears neighbors but cannot alter them or clip timestam
  assert.deepEqual(m.cues,[[0,11000,'intro'],[12000,19000,'new'],[19675,21675,'existing']]);
  assert.equal(contextualGapPlan(60000*16,[[0,1000,'a'],[58000,59000,'b']]).length,4);
 });
+
+import {splitNonLexical,presencePcm,compareGapCandidates} from './segments.mjs';
+test('quality pass filters only symbol-only cues, preserves exact original lexical cues',()=>{
+ const src=[[0,1000,'[音乐]'],[1000,2000,'('],[2000,3000,'你好！'],[3000,4000,'）'],[4000,5000,'2026']];
+ const {kept,removed}=splitNonLexical(src);
+ assert.deepEqual(kept,[src[0],src[2],src[4]]);assert.deepEqual(removed,[src[1],src[3]]);
+ assert.equal(src.length,5);
+});
+test('speech-band enhancement preserves samples and bounds, attenuates low-frequency tone',()=>{
+ const input=Float32Array.from({length:16000},(_,i)=>.4*Math.sin(2*Math.PI*50*i/16000)+.2*Math.sin(2*Math.PI*1000*i/16000));
+ const copy=input.slice(),output=presencePcm(input);
+ assert.deepEqual(input,copy);assert.equal(input.length,output.length);assert.ok(output.every(x=>Number.isFinite(x)&&Math.abs(x)<=1));
+ const power=(x,f)=>Math.abs(x.reduce((n,v,i)=>n+v*Math.sin(2*Math.PI*f*i/16000),0));
+ assert.ok(power(output,50)/power(output,1000)<power(input,50)/power(input,1000));
+ assert.ok(presencePcm(new Float32Array(100)).every(x=>x===0));
+});
+test('agreement uses original timestamp, prevents duplicate and unsupported candidates',()=>{
+ const old=[[0,1000,'old'],[9000,10000,'next']],w={allowedStart:1000,allowedEnd:9000};
+ const raw=[[1000,3000,'Hello!'],[3500,5000,'different'],[6000,8000,'only'],[8000,8500,'(']];
+ const enh=[[1100,3100,'hello'],[3500,5000,'another'],[8500,9500,'crosses']];
+ const m=compareGapCandidates(old,raw,enh,w);
+ assert.deepEqual(m.accepted,[raw[0]]);assert.deepEqual(m.cues,[old[0],raw[0],old[1]]);
+ assert.equal(m.unmatchedRaw.length,2);assert.equal(m.unmatchedEnhanced.length,1);
+ assert.equal(compareGapCandidates(old,raw,[],w).added,0);
+});
