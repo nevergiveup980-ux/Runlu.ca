@@ -35,3 +35,50 @@ export function planWindows(total){
   return {start,n:end-start};
  });
 }
+
+// Strict SRT import: only accept sane, ordered, non-overlapping ranges.
+export function parseSrt(input){
+ if(typeof input!=='string'||input.length>1024*1024)throw Error('Draft too large');
+ const normalized=input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
+ if(!normalized)throw Error('Empty draft');
+ const ms=s=>{
+  const m=/^(\d{2}):([0-5]\d):([0-5]\d),(\d{3})$/.exec(s);
+  if(!m)throw Error('Invalid timestamp');
+  return (+m[1]*3600 + +m[2]*60 + +m[3])*1000 + +m[4];
+ };
+ const result=normalized.split(/\n\s*\n/).map(block=>{
+  const lines=block.split('\n'),m=/^(\d{2}:\d{2}:\d{2},\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2},\d{3})$/.exec(lines[1]||'');
+  if(!/^\d+$/.test(lines[0])||!m||lines.length<3)throw Error('Invalid SRT cue');
+  return [ms(m[1]),ms(m[2]),lines.slice(2).join('\n')];
+ });
+ if(result.length>2000)throw Error('Too many cues');
+ cuesSrt(result);
+ return result;
+}
+// Only whole windows with no meaningful cue intersection; no claim they contain vocals.
+// 10 ms tolerance avoids tiny boundary rounding mismatches.
+export function missingWindows(total,cues){
+ if(cues.some(c=>c[1]>Math.ceil(total/16)+50))throw Error('Draft exceeds selected audio');
+ return planWindows(total).map((w,i)=>({...w,index:i})).filter(w=>{
+  const a=w.start/16,b=(w.start+w.n)/16;
+  return !cues.some(([x,y])=>Math.min(y,b)-Math.max(x,a)>10);
+ });
+}
+export function repairWindows(missing){
+ return missing.flatMap(w=>{
+  if(w.n<=160000)return [w];
+  const n=Math.floor(w.n/2);
+  return [{start:w.start,n,index:w.index},{start:w.start+n,n:w.n-n,index:w.index}];
+ });
+}
+// Existing cues win. Never alter their timing or text.
+export function mergeRepairCues(existing,added){
+ const accepted=[];let rejected=0;
+ for(const cue of added){
+  if(existing.concat(accepted).some(c=>cue[0]<c[1]&&cue[1]>c[0]))rejected++;
+  else accepted.push(cue);
+ }
+ const cues=existing.concat(accepted).sort((a,b)=>a[0]-b[0]);
+ cuesSrt(cues);
+ return {cues,added:accepted.length,rejected};
+}

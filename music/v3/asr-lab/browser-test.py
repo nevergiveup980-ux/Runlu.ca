@@ -80,6 +80,24 @@ with tempfile.TemporaryDirectory() as temp:
             with page.expect_download() as download:
                 page.locator('#export').click()
             assert download.value.path().read_text()==full_result
+            # Import only first-window cues and repair second window, without re-running the first.
+            blocks=full_result.strip().split('\n\n')
+            first=[block for block in blocks if block.splitlines()[1].split(' --> ')[0]<'00:00:13,000']
+            partial=Path(temp)/'partial.srt.txt'
+            partial.write_text('\n\n'.join(first)+'\n')
+            page.locator('#importDraft').set_input_files(str(partial))
+            page.wait_for_function("document.querySelector('#gapList').children.length===1")
+            assert page.locator('#gapList button').inner_text().startswith('#2')
+            imported=page.locator('#result').input_value()
+            page.locator('#repairGaps').click()
+            page.wait_for_function("!document.querySelector('#fullSong').disabled",timeout=180000)
+            repaired=page.locator('#result').input_value()
+            print('REPAIR:',page.locator('#status').inner_text(),page.locator('#songCount').inner_text(),flush=True)
+            print('REPAIRED:',repaired,flush=True)
+            assert repaired.startswith(imported+'\n')
+            assert any(line.startswith('00:00:13,') for line in repaired.splitlines() if ' --> ' in line)
+            assert page.locator('#gapList').locator('button').count()==0
+            assert page.locator('#status').inner_text().startswith('Repair pass finished')
             assert not [u for m,u in requests[before:] if u.startswith('http') and not u.startswith('http://127.0.0.1:')],requests[before:]
             assert not [m for m,u in requests if m not in ('GET','HEAD') and u.startswith('http')],requests
             assert not errors,errors
