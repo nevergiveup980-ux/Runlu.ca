@@ -100,6 +100,17 @@ summary{padding:8px;color:#f7da95}pre{white-space:pre-wrap}
 #agreement select:disabled{opacity:.6}
 #agreement #dependency{color:#ffdf98}
 @media(max-width:520px){#switches{grid-template-columns:repeat(2,minmax(0,1fr))}#agreement .actions button{padding:4px;font-size:14px}}
+.locale{display:flex!important;align-items:center;gap:8px;color:#f5dba7;margin:5px 0 10px}
+.locale select,#agreement .locale select{margin:0;width:auto;font-size:16px;padding:7px 12px;color:white;background:#0b2724;border:1px solid #719085;border-radius:8px}
+#agreementTitle{margin-right:8px}
+#options{line-height:1.45}
+#options h1{padding-right:85px}
+html:not(:lang(zh)) .seat{font-size:clamp(10px,4.5cqh,18px)}
+html:not(:lang(zh)) .seat small{font-size:.76em}
+html:not(:lang(zh)) #turnLabel{font-size:1.12em}
+html:not(:lang(zh)) #picked{font-size:.86em}
+html:not(:lang(zh)) .gouji-action-dock button{padding:2px;font-size:.9em}
+@media(min-width:680px){#agreement .locale{float:right;margin:0 0 5px 10px}#switches{clear:both}}
 </style></head><body><dialog id="agreement" aria-labelledby="agreementTitle">
 <h2 id="agreementTitle">开局约定 · 玩法设置</h2>
 <p>六席共用，发牌后锁定。点 ⓘ 查看每项玩法。</p>
@@ -662,8 +673,9 @@ const fields=attachments.map(rank=>{
  return select;
 });
 function draft(){return mode.value==='custom'?fields.map(el=>el.value).join(''):mode.value}
+const modeNames=Object.fromEntries(Array.from(mode.options,o=>[o.value,o.text]));
 function describe(rule){
- return Array.from(mode.options).find(o=>o.value===rule)?.text||
+ return modeNames[rule]||
   attachments.map((rank,i)=>'挂'+rankName(rank)+levels[rule[i]]).join('，');
 }
 function previewRule(){
@@ -693,7 +705,7 @@ $('saveRule').onclick=()=>{
  const name=$('presetName').value.trim();
  if(!name){$('notice').textContent='请先填写玩法名称。';return}
  const i=settings.presets.findIndex(p=>p.name===name);
- if(i>=0&&!confirm('已有同名玩法，确认覆盖吗？'))return;
+ if(i>=0&&!confirm(translate('已有同名玩法，确认覆盖吗？')))return;
  const index=i<0?settings.presets.length:i;
  settings.presets[index]={name,rule:draft(),options:optionsDraft()};
  listSaved();saved.value=String(index);
@@ -711,10 +723,296 @@ agreement.oncancel=e=>{if(!matchId)e.preventDefault()};
 $('backTable').onclick=()=>agreement.close();
 $('reuse').onclick=()=>{saved.value='';usePreset(settings.last,settings.options)};
 $('begin').onclick=()=>{
- if(played.length&&!gameOver&&!confirm('确定新开一局吗？当前对局进度将丢失。'))return;
+ if(played.length&&!gameOver&&!confirm(translate('确定新开一局吗？当前对局进度将丢失。')))return;
  pointRule=draft();rules=optionsDraft();settings.last=pointRule;settings.options=rules;persist();
  $('locked').textContent='本局约定（已锁定） · '+summary(rules)+(rules.point?'。挂牌：'+describe(pointRule):'');
  $('notice').textContent='';agreement.close();shell.style.visibility='visible';deal();
 };
+
+// Keep engine messages and rule identifiers independent of the displayed locale.
+const messages={
+"润庐够级 · 六边形牌桌":["RUNLU Gouji · Hex table", "RUNLU Gouji · Table hexagonale", "RUNLU Gouji · Mesa hexagonal"],
+"开局约定 · 玩法设置":["Match rules", "Règles de la partie", "Reglas de la partida"],
+"六席共用，发牌后锁定。点 ⓘ 查看每项玩法。":["Same rules for all six players. Locked after dealing. Tap ⓘ for details.", "Règles communes aux six joueurs, fixées à la donne. Touchez ⓘ pour en savoir plus.", "Las reglas se fijan al repartir para los seis jugadores. Pulsa ⓘ para ver detalles."],
+"挂牌算不算开点？":["Do attachments count for opening?", "Les ajouts permettent-ils d’ouvrir ?", "¿Los añadidos permiten abrir?"],
+"挂牌均不算（原版）":["No attachments (original)", "Sans ajouts (origine)", "Sin añadidos (original)"],
+"主牌自然够级后，挂牌也算":["Only if the base qualifies alone", "Si la base suffit à elle seule", "Si la base basta por sí sola"],
+"挂 2 算，挂王不算":["Allow 2s only", "Uniquement les 2", "Solo los 2"],
+"挂 2、挂王都算":["Allow 2s and jokers", "Les 2 et les jokers", "Los 2 y los comodines"],
+"自定义":["Custom", "Personnaliser", "Personalizar"],
+"常用玩法":["Presets", "Favoris", "Favoritos"],
+"选择已保存的约定":["Choose saved rules", "Choisir des règles enregistrées", "Elegir reglas guardadas"],
+"赢下本轮才开点。混挂须每种都允许，纯 2、纯王不开点。":["Win the trick to open. Each attachment must be allowed. A play of only 2s or only jokers cannot open.", "Gagnez le pli pour ouvrir. Chaque ajout doit être permis. Les 2 ou jokers seuls ne suffisent pas.", "Gana la baza para abrir. Cada añadido debe estar permitido. No se abre solo con doses o comodines."],
+"其他玩法 · 待约定":["Other rules · pending", "Autres règles à définir", "Otras reglas por definir"],
+"以下玩法尚未接入，不参与本局。":["These rules are not implemented.", "Ces règles ne sont pas disponibles.", "Estas reglas aún no están disponibles."],
+"基础玩法　开点发 4、憋 3、买 3、买 4、革命":["Basic · Opening with 4, holding 3, buying 3 or 4, revolution", "Base · Ouverture avec un 4, réserve du 3, achat de 3 ou 4, révolution", "Básicas · Abrir con 4, reservar el 3, comprar 3 o 4, revolución"],
+"特殊规则　闷牌":["Special · Blockade", "Spécial · Blocage", "Especial · Bloqueo"],
+"进贡与结算　点贡、烧贡、闷贡、落贡、还贡、双扣":["Tributes · Opening, burn, blockade, last place, return and double loss", "Tributs · Ouverture, brûlage, blocage, dernière place, retour et double défaite", "Tributos · Apertura, quema, bloqueo, último lugar, devolución y doble derrota"],
+"保存为常用玩法":["Save as preset", "Ajouter aux favoris", "Guardar como favorito"],
+"保存到本机":["Save locally", "Enregistrer ici", "Guardar aquí"],
+"恢复默认":["Reset", "Par défaut", "Restablecer"],
+"返回牌桌":["Back", "Retour", "Volver"],
+"沿用上局":["Last rules", "Dernières règles", "Reglas anteriores"],
+"确认发牌":["Deal cards", "Distribuer", "Repartir"],
+"玩法名称":["Preset name", "Nom du favori", "Nombre del favorito"],
+"例如：老朋友局":["e.g. Friends", "Ex. Entre amis", "Ej. Amigos"],
+"关闭":["Close", "Fermer", "Cerrar"],
+"润庐 · 够级":["RUNLU GOUJI", "RUNLU GOUJI", "RUNLU GOUJI"],
+"六人对局 · 两个联邦 · 三组对门":["6 players · 2 teams · 3 rival pairs", "6 joueurs · 2 équipes · 3 duels", "6 jugadores · 2 equipos · 3 duelos"],
+"玩法说明":["How to play", "Comment jouer", "Cómo jugar"],
+"每局四副牌，每人发 36 张。普通牌须同点，可带 2 或王。接牌时张数须相同，主牌点数须更高，还需满足带牌限制。其他玩家都过牌后，重新领牌。":["Four decks, 36 cards each. Play one rank with optional 2s or jokers. Match the card count, beat the base rank and respect attachment limits. A new trick starts when all others pass.", "Quatre jeux, 36 cartes chacun. Jouez un rang avec des 2 ou jokers facultatifs. Répondez avec autant de cartes et un rang supérieur en respectant les limites des ajouts. Quand tous les autres passent, un nouveau pli commence.", "Cuatro barajas, 36 cartas por jugador. Juega un valor con doses o comodines opcionales. Iguala la cantidad y supera el valor base respetando los límites de añadidos. Cuando los demás pasan, empieza otra baza."],
+"当前为简化版山东够级，带牌及纯 2、纯王的比较规则仍在试验。你是 0 号，其余五席由本机控制。电脑牌手参考公开余牌数、联邦完牌情况和残局进度，不查看对手手牌。":["Simplified Shandong Gouji. Rules for attachments, 2s and jokers are experimental. You play seat 0. Five local bots use public counts, team finishes and game phase, never hidden cards.", "Gouji simplifié du Shandong. Règles expérimentales pour les ajouts, les 2 et les jokers. Vous êtes au siège 0. Les cinq robots utilisent les comptes publics, les arrivées et la phase de jeu, jamais les cartes cachées.", "Gouji simplificado de Shandong. Reglas experimentales para añadidos, doses y comodines. Ocupas el asiento 0. Los cinco rivales virtuales usan cantidades públicas, llegadas y fase del juego, nunca cartas ocultas."],
+"等待领牌":["New trick", "Nouveau pli", "Nueva baza"],
+"我的手牌":["My hand", "Ma main", "Mi mano"],
+"取消选择":["Clear", "Désélectionner", "Desmarcar"],
+"选同点牌":["Same rank", "Même rang", "Mismo valor"],
+"倒序排列":["Descending", "Décroissant", "Descendente"],
+"正序排列":["Ascending", "Croissant", "Ascendente"],
+"提示":["Hint", "Indice", "Pista"],
+"轻点选牌，再点取消。花色仅供辨认，不影响大小。":["Tap to select or deselect. Suits are decorative.", "Touchez pour sélectionner ou désélectionner. Les couleurs sont décoratives.", "Toca para seleccionar o desmarcar. Los palos son decorativos."],
+"出牌":["Play", "Jouer", "Jugar"],
+"过牌":["Pass", "Passer", "Pasar"],
+"约定新局":["New match", "Nouvelle partie", "Nueva partida"],
+"烧牌（试验功能）":["Burn (experimental)", "Brûlage expérimental", "Quema experimental"],
+"完整烧牌顺序":["Full burn sequence", "Séquence complète", "Secuencia completa"],
+"每行填写一手，牌点用空格隔开，须用完全部手牌。王可直接填写“小王”或“大王”。":["One play per line. Separate ranks with spaces. Use all cards. SJ and BJ denote low and high jokers.", "Une combinaison par ligne. Séparez les rangs par des espaces. Utilisez toutes les cartes. SJ et BJ désignent le petit et le grand joker.", "Una jugada por línea. Separa valores con espacios y usa todas las cartas. SJ y BJ indican comodín menor y mayor."],
+"检查并提交烧牌":["Check and burn", "Vérifier et brûler", "Verificar y quemar"],
+"设备检测":["Device check", "Test de l’appareil", "Prueba del dispositivo"],
+"屏幕与触控":["Screen and touch", "Écran et tactile", "Pantalla y tacto"],
+"检测当前可视区域和触控布局。检测数据仅保留在本机。":["Check screen and touch layout locally.", "Vérification locale de l’écran et des zones tactiles.", "Verifica localmente la pantalla y las zonas táctiles."],
+"开始检测":["Run check", "Tester", "Comprobar"],
+"尚未检测":["Not checked", "Pas encore testé", "Sin comprobar"],
+"对局记录":["Match log", "Historique", "Historial"],
+"规则状态":["Rule status", "État des règles", "Estado de reglas"],
+"开点与烧牌":["Opening and burn", "Ouverture et brûlage", "Apertura y quema"],
+"离线对局，无需账号或联网。金队为 0、2、4 号，蓝队为 1、3、5 号。你的对门是 3 号。":["Offline, no account required. Gold 0/2/4 · Blue 1/3/5. Your rival is 3.", "Hors ligne, sans compte. Or 0/2/4 · Bleu 1/3/5. Votre adversaire est le 3.", "Sin conexión ni cuenta. Oro 0/2/4 · Azul 1/3/5. Tu rival es el 3."],
+"本局结束":["Game over", "Partie terminée", "Fin de partida"],
+"名次":["Place", "Place", "Puesto"],
+"玩家":["Player", "Joueur", "Jugador"],
+"联邦":["Team", "Équipe", "Equipo"],
+"开点记录":["Opening", "Ouverture", "Apertura"],
+"根据实际完牌顺序与已记录的开点状态生成。烧牌、闷牌和积分尚未建立可靠结算规则，因此不显示推测数据。":["Actual finish order and openings only. Burn, blockade and points are not scored yet.", "Seuls les arrivées et les ouvertures sont affichées. Brûlage, blocage et points ne sont pas encore comptés.", "Solo se muestran llegadas y aperturas reales. Aún no se puntúan la quema ni el bloqueo."],
+"沿用约定再来一局":["Play again", "Rejouer", "Jugar de nuevo"],
+"查看牌桌":["View table", "Voir la table", "Ver mesa"],
+"开点":["Opening", "Ouverture", "Apertura"],
+"让牌":["Yield", "Céder", "Ceder"],
+"烧牌":["Burn", "Brûlage", "Quema"],
+"死够级":["Dead Gouji", "Gouji mort", "Gouji muerto"],
+"接风":["Relay", "Relais", "Relevo"],
+"四户乱缠":["Final four", "Quatre joueurs", "Cuatro finales"],
+"符合挂牌约定的够级牌赢下本轮后开点。关闭后不记开点，也不能烧牌。":["Win a trick with a qualifying Gouji to open. Turning this off also disables burning.", "Gagnez un pli avec un Gouji admissible pour ouvrir. Sans ouverture, pas de brûlage.", "Gana una baza con un Gouji válido para abrir. Sin apertura no hay quema."],
+"对门可先让其他玩家检查烧牌，再回来应牌。关闭后直接由对门应牌或过牌。":["The rival can let others try a burn before responding. Otherwise they respond or pass directly.", "Le rival peut laisser les autres tenter un brûlage avant de répondre. Sinon il répond ou passe directement.", "El rival puede dejar que otros intenten quemar antes de responder. Si no, responde o pasa directamente."],
+"已开点的非对门玩家可在让牌时提交完整烧牌顺序，必须一次验证通过并用完手牌。":["After a yield, an opened non-rival can burn by submitting a valid sequence using all remaining cards.", "Après une cession, un autre joueur ayant ouvert peut brûler avec une suite valide utilisant toute sa main.", "Tras una cesión, un jugador que haya abierto y no sea el rival puede quemar con una secuencia válida que use toda su mano."],
+"头科最后一手为够级牌时，开启后只许对门应牌或过牌。关闭后按普通够级流程处理。":["If the first finisher ends with Gouji, only the rival can respond or pass. Otherwise normal Gouji rules apply.", "Si le premier termine par un Gouji, seul son rival répond ou passe. Sinon, règles habituelles.", "Si el primero termina con Gouji, solo su rival responde o pasa. Si se desactiva, rigen las reglas normales."],
+"领牌者已经完牌时，优先由同联邦下一家领牌。关闭后顺次交给下一位在场玩家。四户乱缠期间一律顺次领牌。":["If the leader has finished, the next teammate leads. When off or in the final four, the next active player leads.", "Si le meneur a terminé, le coéquipier suivant entame. Sinon ou à quatre, le joueur actif suivant entame.", "Si quien sale ya terminó, sale el siguiente compañero. Si se desactiva o quedan cuatro, sale el siguiente jugador activo."],
+"第二家完牌后解除够级牌的对门限制，停止开点和烧牌。关闭后保留原有对门规则直到结束。":["After two finish, end rival restrictions, opening and burning. Turn off to keep rival rules until the end.", "Après deux arrivées, fin des restrictions de rival, des ouvertures et du brûlage. Désactivez pour garder les règles de rival.", "Tras dos llegadas se eliminan las restricciones de rival, la apertura y la quema. Desactiva para mantener las reglas de rival."],
+"开启":["On", "Oui", "Sí"],
+"停用":["Off", "Non", "No"],
+"说明":[" help", " · aide", " · ayuda"],
+"烧牌需要同时开启开点和让牌，当前已关闭。":["Burn is off. Enable opening and yield first.", "Brûlage désactivé. Activez l’ouverture et la cession.", "Quema desactivada. Activa la apertura y la cesión."],
+"五张 10 挂大王":["Five 10s + BJ", "Cinq 10 + BJ", "Cinco 10 + BJ"],
+"单 K 挂 2":["K + 2", "K + 2", "K + 2"],
+"单 Q 挂小王":["Q + SJ", "Q + SJ", "Q + SJ"],
+"自然够级才算":["Natural only", "Naturel uniquement", "Solo natural"],
+"够级就算":["Any Gouji", "Tout Gouji", "Cualquier Gouji"],
+"不算":["No", "Non", "No"],
+"算":["Yes", "Oui", "Sí"],
+"挂":["With ", "Avec ", "Con "],
+"小王":["SJ", "SJ", "SJ"],
+"大王":["BJ", "BJ", "BJ"],
+"本局关闭烧牌":["Burn off", "Brûlage désactivé", "Quema desactivada"],
+"不开点":["Off", "Non", "No"],
+"已开点":["Open", "Ouvert", "Abierto"],
+"待开点":["Pending", "Attente", "Pend."],
+"封点":["Closed", "Fermé", "Cerrado"],
+"未开点":["Not yet", "Non", "Sin abrir"],
+"等待死够级应牌":["Waiting for Dead Gouji", "Attente du Gouji mort", "Esperando Gouji muerto"],
+"残局已停止烧牌":["No burns in endgame", "Pas de brûlage en finale", "Sin quema al final"],
+"当前没有够级牌":["No Gouji target", "Aucun Gouji", "Sin Gouji"],
+"当前不能挑战":["Cannot challenge now", "Défi impossible", "No puedes desafiar"],
+"尚未开点":["Open first", "Ouvrez d’abord", "Abre primero"],
+"对门应牌不能烧牌":["Rivals cannot burn", "Le rival ne peut pas brûler", "El rival no puede quemar"],
+"可以提交完整烧牌顺序":["Ready for a burn sequence", "Séquence de brûlage autorisée", "Puedes enviar la secuencia"],
+"请填写烧牌顺序":["Enter a sequence", "Saisissez une suite", "Escribe una secuencia"],
+"手牌无效":["Invalid hand", "Main invalide", "Mano inválida"],
+"须用完全部手牌":["Use all cards", "Utilisez toute la main", "Usa todas las cartas"],
+"还没轮到你":["Not your turn", "Pas votre tour", "No es tu turno"],
+"当前不能行动":["Cannot act", "Action impossible", "Acción no disponible"],
+"等待对门应牌":["Waiting for rival", "Attente du rival", "Esperando al rival"],
+"暂无可领出的牌":["No legal lead", "Aucune entame", "Sin salida válida"],
+"所选牌不符合规则":["Invalid play", "Jeu invalide", "Jugada no válida"],
+"手牌中没有这张牌":["Card missing", "Carte absente", "Falta una carta"],
+"当前不能让牌":["Cannot yield", "Cession impossible", "No puedes ceder"],
+"当前不能过牌":["Cannot pass", "Impossible de passer", "No puedes pasar"],
+"领牌时不能过牌":["Leader must play", "L’entame est obligatoire", "Debes salir"],
+"死够级只能由对门应牌":["Only the rival can respond", "Seul le rival peut répondre", "Solo responde el rival"],
+"完牌记录重复":["Duplicate finish", "Arrivée en double", "Llegada duplicada"],
+"不符合接牌规则":[" invalid reply", " réponse invalide", " respuesta inválida"],
+"须带王":[" joker required", " joker requis", " requiere comodín"],
+"用到了手中没有的牌或重复用了同一张牌":[" missing or reused card", " carte absente ou réutilisée", " carta ausente o repetida"],
+"牌数校验失败":["Card count error", "Erreur de comptage", "Error de recuento"],
+"请检查当前牌局状态":["Check match state", "Vérifiez la partie", "Revisa la partida"],
+"号的开点牌被压住":[" opening beaten", " ouverture battue", " apertura superada"],
+"号烧牌":[" burns", " brûle", " quema"],
+"号完牌，名次为":[" finishes #", " termine nº ", " termina en puesto "],
+"新局开始，共 216 张，每人 36 张":["216 cards · 36 each", "216 cartes · 36 chacun", "216 cartas · 36 por jugador"],
+"你的烧牌资格":["Your burn status", "Votre brûlage", "Estado de quema"],
+"烧牌须整套验证通过后一次提交":["Submit the entire valid sequence at once", "Validez la suite entière en une fois", "Envía toda la secuencia válida de una vez"],
+"等待":["Waiting for ", "Attente de ", "Esperando a "],
+"我 · 0号":["You · 0", "Vous · 0", "Tú · 0"],
+"我":["You", "Vous", "Tú"],
+"号玩家":[" · Player", " · Joueur", " · Jugador"],
+"已选":["Selected", "Sélection", "Selección"],
+"轮到":["Turn", "Tour", "Turno"],
+"够级牌":["Gouji", "Gouji", "Gouji"],
+"号出牌":[" played", " a joué", " jugó"],
+"显示前16张":["first 16", "16 premières", "primeras 16"],
+"等待出牌":["Waiting", "En attente", "Esperando"],
+"完牌顺序":["Finish order", "Arrivées", "Llegadas"],
+"菜单":["Menu", "Menu", "Menú"],
+"仅限":["Only ", "Seulement ", "Solo "],
+"号应牌或过牌":[" can play or pass", " peut jouer ou passer", " puede jugar o pasar"],
+"六席名次已定，可再开一局。":["All places decided. Play again?", "Classement final. Rejouer ?", "Clasificación final. ¿Otra partida?"],
+"对门专属够级：你不能接这手牌，系统将自动过牌。":["Rival only. Passing automatically.", "Réservé au rival. Passe automatique.", "Solo el rival. Pase automático."],
+"轮到你了。选同一点数的普通牌，可带 2 或王。":["Your turn. Pick one rank and optionally add 2s or jokers.", "À vous. Choisissez un rang, avec des 2 ou jokers si voulu.", "Tu turno. Elige un valor y añade doses o comodines si quieres."],
+"电脑牌手正在出牌…":["Bots playing…", "Les robots jouent…", "Los rivales juegan…"],
+"无法接牌，自动过牌":["Auto-pass", "Passe automatique", "Pase automático"],
+"号开点成功":[" opened", " a ouvert", " abrió"],
+"号开点失败":[" failed to open", " ouverture ratée", " no abrió"],
+"进入四人残局":["Final four started", "Début de la finale à quatre", "Empieza la fase de cuatro"],
+"号完牌，由":[" finished, next ", " a terminé, suite ", " terminó, sigue "],
+"号领牌":[" leads", " entame", " sale"],
+"本轮获胜":["Trick winner", "Pli gagné par", "Gana la baza"],
+"下家领牌":["Next lead", "Prochaine entame", "Siguiente salida"],
+"第二家完牌":["Second finish", "Deuxième arrivée", "Segunda llegada"],
+"最终名次":["Final places", "Classement", "Clasificación"],
+"让牌结束：回到对门":["Yield over · Rival", "Fin de cession · Rival", "Fin de cesión · Rival"],
+"应牌":[" responds", " répond", " responde"],
+"对门已过牌或完牌，领牌权交回":["Rival passed or finished. Lead returns to ", "Rival passé ou sorti. Entame à ", "El rival pasó o terminó. Sale "],
+"号尝试开点":[" tries to open", " tente d’ouvrir", " intenta abrir"],
+"号压住了":[" beat ", " a battu ", " superó a "],
+"号应对":[" faces ", " face à ", " contra "],
+"号让牌，后续玩家依次检查烧牌":[" yields · checking burns", " cède · contrôle des brûlages", " cede · comprobando quemas"],
+"死够级过牌":["Dead Gouji pass", "Passe sur Gouji mort", "Pase en Gouji muerto"],
+"号过牌":[" passed", " passe", " pasa"],
+"电脑等待":["Bot waiting", "Robot en attente", "Rival en espera"],
+"没有能接的牌，可以过牌。":["No reply. You can pass.", "Pas de réponse. Passez.", "Sin respuesta. Puedes pasar."],
+"建议出牌":["Suggested play", "Conseil", "Sugerencia"],
+"点“出牌”确认":["Tap Play to confirm", "Touchez Jouer pour confirmer", "Pulsa Jugar para confirmar"],
+"可视区域":["Viewport", "Zone visible", "Área visible"],
+"屏幕方向":["Orientation", "Orientation", "Orientación"],
+"单张牌尺寸":["Card size", "Taille des cartes", "Tamaño de carta"],
+"宽高均达到 44 像素":["At least 44 × 44 px", "Au moins 44 × 44 px", "Mínimo 44 × 44 px"],
+"手牌区可横向滚动":["Hand scroll", "Défilement de la main", "Desplazamiento de mano"],
+"页面横向溢出":["Horizontal overflow", "Débordement horizontal", "Desbordamiento horizontal"],
+"桌面宽度":["Table width", "Largeur de table", "Ancho de mesa"],
+"支持触控":["Touch", "Tactile", "Táctil"],
+"是":["Yes", "Oui", "Sí"],
+"否":["No", "Non", "No"],
+"横屏":["Landscape", "Paysage", "Horizontal"],
+"竖屏":["Portrait", "Portrait", "Vertical"],
+"未知":["Unknown", "Inconnu", "Desconocido"],
+"不可用":["Unavailable", "Indisponible", "No disponible"],
+"无法测量":["Not measurable", "Non mesurable", "No medible"],
+"像素":["px", "px", "px"],
+"请重新选牌":["Select again", "Sélectionnez à nouveau", "Vuelve a elegir"],
+"无法出牌":["Cannot play", "Impossible de jouer", "No puedes jugar"],
+"无法过牌":["Cannot pass", "Passe impossible", "No puedes pasar"],
+"烧牌成功":["Burn complete", "Brûlage réussi", "Quema completada"],
+"无法烧牌":["Cannot burn", "Brûlage impossible", "No puedes quemar"],
+"出牌操作":["Actions", "Actions", "Acciones"],
+"六人完牌":["All finished", "Tous ont terminé", "Todos terminaron"],
+"实际完牌顺序（正式胜负计分规则待完善）":["Finish order · scoring pending", "Arrivées · points à définir", "Llegadas · puntuación pendiente"],
+"金队":["Gold", "Or", "Oro"],
+"蓝队":["Blue", "Bleu", "Azul"],
+"未记录开点":["Not opened", "Non ouvert", "Sin abrir"],
+"不要":["Pass", "Passe", "Paso"],
+"点按放大":["Tap to enlarge", "Agrandir", "Ampliar"],
+"本机存储不可用，约定仅在当前页面有效。":["Storage unavailable. Session only.", "Stockage indisponible. Session uniquement.", "Sin almacenamiento. Solo esta sesión."],
+"无法写入本机，约定仅在当前页面有效。":["Save failed. Session only.", "Échec de sauvegarde. Session uniquement.", "No se guardó. Solo esta sesión."],
+"请先填写玩法名称。":["Enter a preset name.", "Nommez le favori.", "Escribe un nombre."],
+"已有同名玩法，确认覆盖吗？":["Overwrite this preset?", "Remplacer ce favori ?", "¿Reemplazar este favorito?"],
+"已保存":["Saved", "Enregistré", "Guardado"],
+"确认前，本局仍按原约定进行。":["Current rules apply until you confirm.", "Les règles actuelles restent en vigueur jusqu’à confirmation.", "Las reglas actuales siguen vigentes hasta confirmar."],
+"确定新开一局吗？当前对局进度将丢失。":["Start over and lose this match?", "Recommencer et perdre cette partie ?", "¿Reiniciar y perder esta partida?"],
+"本局约定（已锁定）":["Match rules (locked)", "Règles fixées", "Reglas fijadas"],
+"挂牌":["Attachments", "Ajouts", "Añadidos"],
+"横屏显示全部手牌":["Landscape shows all cards", "Toutes les cartes en paysage", "Todas las cartas en horizontal"],
+"移动设备检测":["Mobile check", "Test mobile", "Prueba móvil"],
+"号":[" ", " ", " "],
+"张":[" cards", " cartes", " cartas"],
+"第":["#", "nº ", "n.º "],
+"名":["", "", ""],
+"手":[" · ", " · ", " · "]
+};
+const locales={zh:'中文',en:'English',fr:'Français',es:'Español'};
+const languageKey='runlu.gouji.language';
+let language='zh';
+try{
+ const requested=localStorage.getItem(languageKey)||localStorage.getItem('runlu_site_language');
+ if(Object.hasOwn(locales,requested))language=requested;
+}catch{}
+const phrases=new RegExp(Object.keys(messages).sort((a,b)=>b.length-a.length).join('|'),'gu');
+function translate(source){
+ if(language==='zh'||!/[一-龥]/.test(source))return source;
+ const i=['en','fr','es'].indexOf(language);
+ const seat=/^(\d)号玩家$/.exec(source);
+ if(seat)return ['Player ','Joueur ','Jugador '][i]+seat[1];
+ return source.replace(phrases,key=>messages[key][i])
+  .replaceAll('：',': ').replaceAll('。','. ').replaceAll('，',', ').replaceAll('（',' (').replaceAll('）',')')
+  .replaceAll('「',' “').replaceAll('」','”').replace(/ +/g,' ');
+}
+const selectors=[];
+for(const target of [$('agreementTitle'),panel.querySelector('header')]){
+ const label=document.createElement('label'),select=document.createElement('select');
+ label.className='locale';
+ for(const [code,name] of Object.entries(locales))select.add(new Option(name,code));
+ label.append(document.createTextNode(''),select);
+ if(target.id)target.before(label);else target.after(label);
+ selectors.push(select);
+ select.onchange=()=>{
+  language=select.value;
+  try{localStorage.setItem(languageKey,language)}catch{}
+  applyLanguage();
+ };
+}
+// Retain source strings on each node so a language change never requires a new deal.
+const sources=new WeakMap();
+function localize(node){
+ if(node.nodeType===3){
+  const parent=node.parentElement;
+  if(!parent||parent.closest('script,style,.locale,textarea,svg,#saved option:not([value=""])'))return;
+  if(!sources.has(node)&&!/[一-龥]/.test(node.data))return;
+  if(!sources.has(node))sources.set(node,node.data);
+  let source=sources.get(node);
+  if(source==='关闭'&&(parent.tagName==='OPTION'||parent.id==='locked'))source='停用';
+  if(parent.id==='locked'&&language!=='zh')source=source.replaceAll('关闭',' · 停用').replaceAll('开启',' · 开启');
+  const value=language==='zh'?sources.get(node):translate(source);
+  if(node.data!==value)node.data=value;
+  return;
+ }
+ if(node.nodeType!==1||node.matches('script,style,svg,.locale'))return;
+ for(const attr of ['aria-label','placeholder']){
+  if(!node.hasAttribute(attr))continue;
+  const original=node.getAttribute(attr);
+  const key='data-original-'+attr;
+  if(!node.hasAttribute(key))node.setAttribute(key,original);
+  const value=translate(node.getAttribute(key));
+  if(value!==original)node.setAttribute(attr,value);
+ }
+ for(const child of node.childNodes)localize(child);
+}
+function applyLanguage(){
+ document.documentElement.lang=language==='zh'?'zh-CN':language;
+ for(const select of selectors){
+  select.value=language;
+  select.parentElement.firstChild.data=({zh:'语言',en:'Language',fr:'Langue',es:'Idioma'})[language];
+ }
+ localize(document.querySelector('title'));localize(document.body);
+}
+new MutationObserver(changes=>{
+ for(const change of changes)for(const added of change.addedNodes)if(added.isConnected)localize(added);
+}).observe(document.body,{childList:true,subtree:true});
 openAgreement();
+applyLanguage();
 </script></body></html>
