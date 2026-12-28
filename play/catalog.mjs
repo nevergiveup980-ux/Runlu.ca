@@ -30,7 +30,7 @@ export const words = {
   beta: ['Free browser beta', '免费网页版测试', 'Bêta gratuite dans le navigateur', 'Beta gratuita en el navegador'],
   ios: ['Available on the App Store', '已在 App Store 上架', 'Disponible sur l’App Store', 'Disponible en el App Store'],
   paidIos: ['App Store · Paid app', 'App Store · 付费下载', 'App Store · App payante', 'App Store · App de pago'],
-  goujiBeta: ['Browser beta · Access may be required', '网页版测试 · 可能需要登录', 'Bêta dans le navigateur · Accès éventuellement requis', 'Beta en el navegador · Puede requerir acceso'],
+  goujiBeta: ['Browser beta · Chinese', '网页版测试 · 中文', 'Bêta web · En chinois', 'Beta web · En chino'],
   openBeta: ['Open beta', '打开测试版', 'Ouvrir la bêta', 'Abrir la beta'],
   testing: ['In development · iPhone testing pending', '开发测试中 · 待 iPhone 验收', 'En développement · Essai sur iPhone en attente', 'En desarrollo · Pendiente de pruebas en iPhone'],
   home: ['Back to RUNLU', '返回润庐首页', 'Retour à RUNLU', 'Volver a RUNLU'],
@@ -83,7 +83,7 @@ export const games = [
   {
     id: 'gouji', category: 'cards', status: 'goujiBeta',
     title: ['RUNLU GOUJI', '润庐够级', 'RUNLU GOUJI', 'RUNLU GOUJI'],
-    summary: ['A six-seat browser adaptation of the traditional card game Gouji. The existing build is a mobile beta.', '传统牌戏够级的六座网页版，现有版本用于手机测试。', 'Une adaptation à six places du jeu de cartes traditionnel Gouji. La version actuelle est une bêta mobile.', 'Una adaptación para navegador del juego tradicional de cartas Gouji para seis puestos. La versión actual es una beta móvil.'],
-    links: [['openBeta', 'https://runlu-gouji.vercel.app/']],
+    summary: ['Play Gouji against five computer players. Choose the rules before dealing. Landscape recommended.', '与五位电脑牌手同桌，发牌前可约定开点、让牌和烧牌等玩法。建议横屏游玩。', 'Jouez au Gouji contre cinq adversaires virtuels. Choisissez les règles avant la donne. Mode paysage conseillé.', 'Juega al Gouji contra cinco rivales virtuales. Elige las reglas antes de repartir. Se recomienda el modo horizontal.'],
+    links: [['openBeta', 'gouji/']],
   },
 ];

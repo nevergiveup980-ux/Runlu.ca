@@ -22,7 +22,7 @@ RUNLU PLAY 使用原有 `/play/` 地址。栏目聚合游戏、测试版本与�
 | RUNLU SHIFT | 原创，已发行的 iPhone 付费 App | [Apple 商品页](https://apps.apple.com/app/runlu-shift/id6821770917)；`/runlu-shift.html`、`/support/shift/`、`/privacy/shift/` 保留。 | 原数字产品展示图 |
 | Just Fit | 益智，已发行的 iPhone App | [Apple 商品页](https://apps.apple.com/app/id6813957942)；前三关免费，其余关卡在 App 内解锁。原介绍、支持与隐私页保留。 | 原数字产品展示图 |
 | RUNLU TWIST · 脑筋急转弯 | 益智，开发测试 | [候选版本 PR #375](https://github.com/nevergiveup980-ux/Runlu.ca/pull/375)。较早的 Build 3 送审记录和 Build 5 待实机验证属不同阶段。未确认正式上架，展示现有隐私页，无下载按钮。 | 原数字产品展示图 |
-| RUNLU GOUJI · 够级 | 传统棋牌，现有网页版测试 | [现有 Vercel 别名](https://runlu-gouji.vercel.app/)指向分仓 `nevergiveup980-ux/runlu-gouji` 的 V6.3 移动测试构建，生产分支提交 `c52106c`。V10 测试分支另有预览，未替换已有入口。Vercel 项目配置了访问保护，是否可匿名进入待实机确认。 | V6.3 实际牌桌截图 |
+| RUNLU GOUJI · 够级 | 中文单机网页测试版 | [官网入口](gouji/) 与 nevergiveup980-ux/runlu-gouji 提交 3545e96 的 index.html 一致。 | V6.3 实际牌桌截图 |
 
 本次检查覆盖目标仓库已跟踪页面、产品与支持页面、可核实的未发布 PR、App Store 商品页及够级分仓。游戏实验室承接原反馈入口，并连接已有通用原型页 `/lab.html`。原 `/play/index.html`、`#feedback-title`、`#game-title`、`#heritage-title`，以及数字页 `#runlu-twist`、`#runlu-shift` 均保留。未删除游戏地址、产品介绍、支持、隐私或 App Store 商品页。
 
