@@ -250,14 +250,14 @@ for (const file of pages) {
     continue;
   }
   const html = fs.readFileSync(file, 'utf8');
-  // Standalone Chinese game. Its four-language catalog entry must disclose the game language.
+  // Standalone Gouji uses its own persistent language controls in both dialogs.
   if (rel === 'play/gouji/index.html') {
-    for (const token of ['lang="zh-CN"', '开局约定', '确认发牌', '玩法说明', '设备检测']) {
+    for (const token of ['lang="zh-CN"', '开局约定', '确认发牌', '玩法说明', '设备检测', "zh:'中文'", "en:'English'", "fr:'Français'", "es:'Español'", 'runlu.gouji.language', 'applyLanguage()']) {
       if (!html.includes(token)) failures.push(rel + ': missing ' + token);
     }
     const hub = fs.readFileSync(path.join(root, 'play/index.html'), 'utf8');
     const card = hub.match(/<article[^>]+id="gouji"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
-    for (const token of ['href="gouji/"', 'Chinese', '中文', 'chinois', 'chino']) {
+    for (const token of ['href="gouji/"', '4 languages', '中英法西', '4 langues', '4 idiomas']) {
       if (!card.includes(token)) failures.push('Gouji catalog missing ' + token);
     }
     continue;

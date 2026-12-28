@@ -30,7 +30,7 @@ export const words = {
   beta: ['Free browser beta', '免费网页版测试', 'Bêta gratuite dans le navigateur', 'Beta gratuita en el navegador'],
   ios: ['Available on the App Store', '已在 App Store 上架', 'Disponible sur l’App Store', 'Disponible en el App Store'],
   paidIos: ['App Store · Paid app', 'App Store · 付费下载', 'App Store · App payante', 'App Store · App de pago'],
-  goujiBeta: ['Browser beta · Chinese', '网页版测试 · 中文', 'Bêta web · En chinois', 'Beta web · En chino'],
+  goujiBeta: ['Browser beta · 4 languages', '网页版测试 · 中英法西', 'Bêta web · 4 langues', 'Beta web · 4 idiomas'],
   openBeta: ['Open beta', '打开测试版', 'Ouvrir la bêta', 'Abrir la beta'],
   testing: ['In development · iPhone testing pending', '开发测试中 · 待 iPhone 验收', 'En développement · Essai sur iPhone en attente', 'En desarrollo · Pendiente de pruebas en iPhone'],
   home: ['Back to RUNLU', '返回润庐首页', 'Retour à RUNLU', 'Volver a RUNLU'],
