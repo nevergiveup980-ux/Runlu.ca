@@ -250,6 +250,18 @@ for (const file of pages) {
     continue;
   }
   const html = fs.readFileSync(file, 'utf8');
+  // Standalone Chinese game. Its four-language catalog entry must disclose the game language.
+  if (rel === 'play/gouji/index.html') {
+    for (const token of ['lang="zh-CN"', '开局约定', '确认发牌', '玩法说明', '设备检测']) {
+      if (!html.includes(token)) failures.push(rel + ': missing ' + token);
+    }
+    const hub = fs.readFileSync(path.join(root, 'play/index.html'), 'utf8');
+    const card = hub.match(/<article[^>]+id="gouji"[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
+    for (const token of ['href="gouji/"', 'Chinese', '中文', 'chinois', 'chino']) {
+      if (!card.includes(token)) failures.push('Gouji catalog missing ' + token);
+    }
+    continue;
+  }
   // Moments uses a scoped five-language selector without changing the legacy
   // four-language global switcher. Retain every other existing assertion.
   if (rel === 'moments/rm-004.html') {

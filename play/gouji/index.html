@@ -1,0 +1,720 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>润庐够级 · 六边形牌桌</title><style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#061a19;color:#faf2dd;font:15px system-ui,sans-serif}
+.shell{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) clamp(78px,23dvh,172px);padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 35%,#15493e,transparent 72%),repeating-linear-gradient(115deg,#ffffff02 0 1px,transparent 1px 4px)}
+.stage{container-type:size;position:relative}
+.board,.rim,.felt,.line{position:absolute}
+.board{left:50%;top:50%;width:94.685cqh;height:82cqh;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 6px #00100d99)}
+.rim,.felt,.line{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.rim{inset:0;background:linear-gradient(120deg,#97703c,#ffe5a0 27%,#805425 52%,#f7cf80 80%,#885b25)}
+.rim:before{content:"";position:absolute;inset:.65%;clip-path:inherit;background:repeating-linear-gradient(4deg,#492b20,#764530 2px,#542d1e 4px)}
+.felt{inset:3%;background:radial-gradient(ellipse,#18734f,#09503a 68%,#00271f)}
+.felt:after{content:"";position:absolute;inset:0;opacity:.18;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.95' d='M0 0h150v150H0z'/%3E%3C/svg%3E")}
+.line{inset:2.4%;background:#e6bf73}
+.center{position:absolute;inset:40% 30%;display:grid;place-content:center;text-align:center;color:#f1dca284;font:bold 3.7cqh Georgia;letter-spacing:.5cqh}
+.center small{font:600 2.4cqh system-ui;letter-spacing:1cqh}
+.seat,.seat-play,.backs{position:absolute;transform:translate(-50%,-50%) rotate(var(--angle,0deg));text-align:center;white-space:nowrap}
+.seat{width:clamp(70px,29cqh,158px);height:clamp(32px,15cqh,68px);display:grid;align-content:center;border:1px solid #f6d78e;border-radius:2.5cqh;background:linear-gradient(#ffdf92,#d5a955);color:#292012;font-size:clamp(11px,5.3cqh,21px);line-height:1.25;box-shadow:0 3px 7px #00191388}
+.team-b{background:linear-gradient(#254b79,#102746);border-color:#84aad6;color:#edf5ff}
+.seat small{font-size:.85em}
+.active{outline:2px solid #fff8cd;outline-offset:2px;box-shadow:0 0 16px #ffc752aa}
+.finished{opacity:.8}
+.backs{height:3cqh;display:flex}
+.backs i{width:3.4cqh;border:1px solid #ffefce;border-radius:2px;background:repeating-linear-gradient(45deg,#17355a 0 2px,#416188 2px 3px);margin:0 -.45cqh}
+.backs.gold i{background:repeating-linear-gradient(45deg,#946123 0 2px,#c89952 2px 3px)}
+.seat-play{display:flex;align-items:center;font:bold clamp(10px,4.6cqh,21px) system-ui}
+.play-strip{display:flex;align-items:center;min-height:10cqh;border:0;padding:0;background:none}
+.mini{display:grid;align-content:center;justify-items:center;width:5.7cqh;height:8.6cqh;background:linear-gradient(120deg,#fffef9,#fff1d9);color:#192435;border-radius:.85cqh;box-shadow:0 .4cqh .8cqh #002c2399,inset 0 0 0 .25cqh #d6cbb5;font:bold 3.85cqh/1 Arial,sans-serif}
+.mini.red{color:#bc202c}
+.mini small{font:normal .87em/1 Georgia,serif}
+.play-strip .mini+.mini{margin-left:calc(var(--pitch) - 5.7cqh)}
+.play-strip .mini:not(:last-child)>*{width:min(100%,var(--pitch));justify-self:start;overflow:visible}
+.play-strip .mini:not(:last-child){font-size:min(3.85cqh,calc(var(--pitch) * .86))}
+#playedFaces{display:flex;gap:5px;flex-wrap:wrap;margin-top:16px}
+#playedFaces .mini{width:44px;height:64px;font-size:26px;border-radius:6px;box-shadow:none}
+.pass-label{color:#e3e9ce}
+aside,nav{position:absolute;top:4%;bottom:3%;width:min(26cqw,calc(50cqw - 55cqh));display:flex;flex-direction:column;gap:2cqh;font-size:clamp(12px,5cqh,22px)}
+aside{left:2%}nav{right:2%;align-items:stretch}
+h1{margin:0;color:#edce88;font:600 clamp(12px,min(6cqh,2.4cqw),32px) Georgia;letter-spacing:.08em}
+#turnLabel{margin-top:auto;font-size:1.45em;font-weight:700}
+#pile{color:#dbc38e}
+#trickCards{display:flex;flex-wrap:wrap;gap:3px}
+.trick-card{background:ivory;color:#152923;border-radius:3px;padding:1px 3px}
+#trickOwner{display:none}
+#picked{margin-top:auto;color:#efddae}
+button,summary{cursor:pointer;touch-action:manipulation}
+button{background:#163e38;border:1px solid #64887a;color:#fff9e6;font-family:inherit;font-size:inherit;font-weight:600;border-radius:10px;min-height:clamp(35px,12cqh,58px);padding:3px 8px}
+button:disabled:not(.card){opacity:.52;cursor:default}
+#menu{align-self:end}#menu.burn{color:#ffdc74;border-color:#ffdc74}
+.gouji-action-dock{display:grid;grid-template-columns:1fr 1fr;gap:1.5cqh;margin-top:auto}
+#play,#yieldGouji{grid-column:1/-1;color:#30260f;background:linear-gradient(#ffe4a1,#d8a84e);border-color:#ffdd89}
+.hand{position:relative;container-type:size}
+.cards{display:flex;justify-content:center;align-items:end;height:100%;padding-bottom:3cqh}
+.card{position:relative;padding:0;flex:none;width:var(--w);min-height:0;height:80cqh;background:linear-gradient(120deg,#fffdf6,#f4ebda);border:1px solid #aeaa9d;border-radius:6px;color:#192435;box-shadow:-1px 1px 3px #001b1840;font:bold var(--font) Arial;touch-action:manipulation}
+.card:last-child .card-corner{max-width:100%}.card+.card{margin-left:calc(var(--step) - var(--w))}
+.card-corner{position:absolute;top:4%;left:0;width:min(100%,var(--step));display:grid;justify-items:center;line-height:1.08}
+.card:not(:last-child) .card-center{display:none}.card-center{font-size:1.55em;position:absolute;bottom:5%;right:10%}
+.red{color:#bf2830}
+.joker{color:#192435}
+.joker.big{color:#bd1830}
+.mini.joker{display:block}
+.joker svg{display:block;width:100%;height:100%}
+.play-strip .mini.joker:not(:last-child)>svg{width:100%;overflow:hidden}
+.card.joker svg{position:absolute;inset:0}
+.card.joker:not(:last-child) svg{width:min(100%,calc(var(--step) * 2.8))}
+.trick-card.joker{width:21px;height:31px;padding:0}
+.selected{transform:translateY(-16cqh);background:#ffe79e;border-color:#eab744;box-shadow:inset 0 3px #f3ac0f}
+dialog,.result-panel{background:#102f2b;color:inherit;border:1px solid #bf9e61;border-radius:16px;width:min(92vw,560px);max-height:90dvh;overflow:auto;padding:18px}
+dialog::backdrop,.result-overlay{background:#001311cc}
+.result-overlay{position:fixed;inset:0;display:grid;place-items:center}
+table{width:100%;text-align:center}.gold{color:#ffda8b}.blue{color:#99caff}
+dialog button,.result-actions button{min-height:42px;margin:3px}
+details,footer,#status,#finish,#selectionHint{margin:12px 0;overflow-wrap:anywhere}
+summary{padding:8px;color:#f7da95}pre{white-space:pre-wrap}
+#dismissPlay,#close{float:right;position:sticky;top:0}
+@media(max-aspect-ratio:3/2){.stage{height:100%;max-height:60vw;margin:auto 0;width:100%}.shell{grid-template-rows:1fr min(22dvh,140px)}}
+@media(orientation:portrait){.shell{width:100dvh;height:100vw;transform-origin:top left;transform:translateX(100vw) rotate(90deg);grid-template-rows:1fr 23vw;padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)}.stage{max-height:60dvh}}
+#agreement{width:min(94vw,710px);padding:16px 20px;line-height:1.45}
+#agreement h2{margin:0;color:#f3d594;font:700 21px system-ui}
+#agreement p{margin:6px 0;color:#cbdfd5;font-size:14px}
+#agreement select,#agreement input{max-width:100%;min-width:0;border:1px solid #719085;background:#092521;color:ivory;border-radius:8px;padding:7px;font:16px system-ui}
+#agreement select{width:100%;margin-top:4px}
+#agreement label{display:block;flex:1;color:#f6dfad;font-size:14px}
+#agreement .row{display:flex;align-items:center;gap:10px;margin:9px 0}
+#agreement input{flex:1}
+#agreement details{margin:6px 0;border-top:1px solid #49665c}
+#agreement summary{padding:7px 0}
+#agreement button{margin:0;min-height:40px}
+#agreement .actions{display:flex;gap:8px;justify-content:end;position:sticky;bottom:-16px;background:#102f2b;padding:8px 0}
+#agreement #begin{background:#efcd86;color:#162920;padding:0 24px}
+#agreement #example{color:#ffdf98}
+#locked{border-left:3px solid #e3be75;padding-left:10px;line-height:1.6}
+@media(max-width:520px){#agreement .row{flex-direction:column;align-items:stretch}}
+#switches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px}
+#switches button{min-height:26px;padding:0 6px;background:none;border:0;color:#ffdf98;font-size:18px}
+#switches select{margin:0;padding:5px}
+#switches .help{grid-column:1/-1;border-left:2px solid #ffdf98;padding-left:9px}
+#agreement .actions{flex-wrap:wrap}
+#agreement #defaults{margin-right:auto}
+#agreement select:disabled{opacity:.6}
+#agreement #dependency{color:#ffdf98}
+@media(max-width:520px){#switches{grid-template-columns:repeat(2,minmax(0,1fr))}#agreement .actions button{padding:4px;font-size:14px}}
+</style></head><body><dialog id="agreement" aria-labelledby="agreementTitle">
+<h2 id="agreementTitle">开局约定 · 玩法设置</h2>
+<p>六席共用，发牌后锁定。点 ⓘ 查看每项玩法。</p>
+<div id="switches"></div>
+<p id="dependency"></p>
+<div class="row">
+<label>挂牌算不算开点？<select id="mode">
+<option value="000">挂牌均不算（原版）</option>
+<option value="111">主牌自然够级后，挂牌也算</option>
+<option value="200">挂 2 算，挂王不算</option>
+<option value="222">挂 2、挂王都算</option>
+<option value="custom">自定义</option></select></label>
+<label>常用玩法<select id="saved"><option value="">选择已保存的约定</option></select></label>
+</div>
+<div id="custom" class="row" hidden></div>
+<p id="example" aria-live="polite"></p>
+<p id="pointNote">赢下本轮才开点。混挂须每种都允许，纯 2、纯王不开点。</p>
+<details><summary>其他玩法 · 待约定</summary>
+<p>以下玩法尚未接入，不参与本局。</p>
+<p>基础玩法　开点发 4、憋 3、买 3、买 4、革命</p>
+<p>特殊规则　闷牌</p>
+<p>进贡与结算　点贡、烧贡、闷贡、落贡、还贡、双扣</p>
+</details>
+<details id="saveBox"><summary>保存为常用玩法</summary>
+<div class="row"><input id="presetName" maxlength="18" aria-label="玩法名称" placeholder="例如：老朋友局"><button id="saveRule">保存到本机</button></div></details>
+<p id="notice" role="status"></p>
+<div class="actions"><button id="defaults">恢复默认</button><button id="backTable">返回牌桌</button><button id="reuse">沿用上局</button><button id="begin">确认发牌</button></div>
+</dialog><main class="shell" style="visibility:hidden"><dialog id="inspectPlay" aria-labelledby="playedTitle"><button id="dismissPlay">关闭</button><strong id="playedTitle"></strong><div id="playedFaces"></div></dialog><dialog id="options"><button id="close">关闭</button><header><h1>润庐 · 够级</h1><p>六人对局 · 两个联邦 · 三组对门</p></header><p id="locked"></p><details class="rules-disclosure"><summary>玩法说明</summary><p>每局四副牌，每人发 36 张。普通牌须同点，可带 2 或王。接牌时张数须相同，主牌点数须更高，还需满足带牌限制。其他玩家都过牌后，重新领牌。</p><p>当前为简化版山东够级，带牌及纯 2、纯王的比较规则仍在试验。你是 0 号，其余五席由本机控制。电脑牌手参考公开余牌数、联邦完牌情况和残局进度，不查看对手手牌。</p></details></dialog><div class="board" id="board"><div class="seat" id="seat3"></div><div class="seat" id="seat4"></div><div class="seat" id="seat5"></div><div class="seat" id="seat2"></div><div class="seat" id="seat1"></div><div class="seat" id="seat0"></div><div class="center"><div id="turnLabel"></div><div class="pile" id="pile">等待领牌</div><div class="trick-view" id="trickView" aria-live="polite"><div class="trick-cards" id="trickCards"></div><div class="trick-owner" id="trickOwner"></div></div><div id="finish"></div></div></div><section class="hand"><h2>我的手牌 <small id="count"></small></h2><div class="hand-tools"><button id="clearSelection" type="button">取消选择</button><button id="selectRank" type="button">选同点牌</button><button id="sortHand" type="button">倒序排列</button><button id="hintMove" type="button">提示</button><span class="selection-hint" id="selectionHint" aria-live="polite">已选 0 张</span></div><div class="poker-note">轻点选牌，再点取消。花色仅供辨认，不影响大小。</div><div class="cards" id="cards" aria-label="我的手牌，横屏显示全部手牌"></div><div class="status" id="status" aria-live="polite"></div><button class="action" id="play">出牌</button><button class="action secondary" id="pass">过牌</button><button class="action secondary" id="new">约定新局</button><details class="advanced-panel"><summary>烧牌（试验功能）</summary><div style="margin-top:12px"><label for="burnSequence"><strong>完整烧牌顺序</strong></label><p style="margin:5px 0">每行填写一手，牌点用空格隔开，须用完全部手牌。王可直接填写“小王”或“大王”。</p><textarea id="burnSequence" rows="3" style="width:100%;background:#f8f7e9;color:#18251e;border-radius:8px;padding:9px" placeholder="K K 小王&#10;A A 大王"></textarea><button class="action secondary" id="burnSubmit">检查并提交烧牌</button><div id="burnFeedback" role="status" aria-live="polite"></div></div></details></section><details class="device-check" aria-label="移动设备检测"><summary>设备检测</summary><h3>屏幕与触控</h3><p>检测当前可视区域和触控布局。检测数据仅保留在本机。</p><button class="action secondary" type="button" id="checkDevice">开始检测</button><pre id="deviceReport" role="status" aria-live="polite">尚未检测</pre></details><details class="advanced-panel"><summary>对局记录</summary><div class="log" id="log" aria-live="polite"></div></details><details class="advanced-panel" aria-label="规则状态"><summary>规则状态</summary><section style="padding:12px;background:#15372f;border-radius:12px;margin:12px 0"><strong>开点与烧牌</strong><p id="ruleStatus" style="margin:7px 0">查看各家开点情况和自己的烧牌资格。</p></section></details><footer>离线对局，无需账号或联网。金队为 0、2、4 号，蓝队为 1、3、5 号。你的对门是 3 号。</footer></main><div class="result-overlay" id="matchResults" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-panel"><h2 id="resultTitle">本局结束</h2><p id="resultSubtitle"></p><table class="result-table"><thead><tr><th>名次</th><th>玩家</th><th>联邦</th><th>开点记录</th></tr></thead><tbody id="resultRows"></tbody></table><p style="font-size:12px">根据实际完牌顺序与已记录的开点状态生成。烧牌、闷牌和积分尚未建立可靠结算规则，因此不显示推测数据。</p><div class="result-actions"><button id="resultAgain">沿用约定再来一局</button><button class="secondary" id="resultClose">查看牌桌</button></div></div></div><script>
+'use strict';
+const RANKS=['3','4','5','6','7','8','9','10','J','Q','K','A','2','SJ','BJ'];
+let hands=[],played=[],finished=[],passes=new Set(),owner=null,pile=null,current=0,selected=new Set(),events=[],busy=false,gameOver=false,opened=new Set(),pointCandidate=null,endgame=false,deadWindow=null;
+const $=id=>document.getElementById(id),idx=c=>RANKS.indexOf(c),next=s=>{for(let i=1;i<=6;i++){const n=(s+i)%6;if(!finished.includes(n))return n}return null};
+function rankName(rank){return rank==='SJ'?'小王':rank==='BJ'?'大王':rank}
+function reasonName(code){
+ const messages={
+  BURN_OFF:'本局关闭烧牌',POINT_OFF:'不开点',OPENED:'已开点',PENDING:'待开点',CLOSED:'封点',UNOPENED:'未开点',
+  DEAD_GOUJI_RESPONSE_PENDING:'等待死够级应牌',ENDGAME_CLOSED:'残局已停止烧牌',NO_GOUJI_TARGET:'当前没有够级牌',
+  NOT_ACTIVE_CHALLENGER:'当前不能挑战',POINT_NOT_OPENED:'尚未开点',RIVAL_RESPONSE_NOT_BURN:'对门应牌不能烧牌',
+  ELIGIBLE_FOR_FULL_SEQUENCE_CHECK:'可以提交完整烧牌顺序',EMPTY_SEQUENCE:'请填写烧牌顺序',INVALID_HAND:'手牌无效',
+  HAND_NOT_EXHAUSTED:'须用完全部手牌',NOT_YOUR_TURN:'还没轮到你',NOT_ACTIVE:'当前不能行动',
+  DEAD_GOUJI_RESERVED:'等待对门应牌',NO_LEAD_CANDIDATE:'暂无可领出的牌',
+  'Illegal move':'所选牌不符合规则','Card not owned':'手牌中没有这张牌','Not a Gouji yield turn':'当前不能让牌',
+  'Illegal pass turn':'当前不能过牌','Cannot pass an open lead':'领牌时不能过牌','Only rival may resolve Dead Gouji':'死够级只能由对门应牌',
+  'Dead Gouji response pending':'等待死够级应牌','Duplicate finish':'完牌记录重复'
+ };
+ const step=/^(ILLEGAL_STEP|INTERMEDIATE_JOKER_REQUIRED|CARD_NOT_OWNED_OR_REUSED)_(\d+)$/.exec(code);
+ if(step)return '第'+step[2]+'手'+({ILLEGAL_STEP:'不符合接牌规则',INTERMEDIATE_JOKER_REQUIRED:'须带王',CARD_NOT_OWNED_OR_REUSED:'用到了手中没有的牌或重复用了同一张牌'})[step[1]];
+ if(/^(Card|Rank) conservation failure/.test(code))return '牌数校验失败';
+ return messages[code]||'请检查当前牌局状态';
+}
+function log(s){events.unshift(s);events=events.slice(0,100);$('log').innerHTML=events.map(x=>'<div>'+escapeHtml(x.replace(/SJ/g,'小王').replace(/BJ/g,'大王'))+'</div>').join('')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function rival(s){return (s+3)%6}
+// Experimental RUNLU Standard subset: ordinary 3..A base + attached 2/SJ/BJ.
+// Pure 2 and pure jokers remain playable as homogeneous groups; cross-family
+// comparisons are intentionally disallowed until their local rules are agreed.
+function shape(cards){
+ if(!cards||!cards.length)return null;
+ const count={};for(const c of cards){if(idx(c)<0)return null;count[c]=(count[c]||0)+1}
+ const ordinary=Object.keys(count).filter(c=>idx(c)<=idx('A'));
+ if(ordinary.length>1)return null;
+ if(ordinary.length===1)return {base:ordinary[0],family:'ordinary',size:cards.length,attached:cards.length-count[ordinary[0]]};
+ if(Object.keys(count).length!==1)return null;
+ const base=Object.keys(count)[0];return {base,family:base,size:cards.length,attached:0};
+}
+// Keep this provisional comparator aligned with multi_hand.compare (Python).
+const GOUJI_THRESHOLDS={'10':5,'J':4,'Q':3,'K':2,'A':2};
+function beats(previous,challenge){
+ const a=shape(previous),b=shape(challenge);
+ if(!a||!b||a.size!==b.size||a.family!=='ordinary'||b.family!=='ordinary')return false;
+ if(idx(b.base)<=idx(a.base))return false;
+ const power=c=>c.filter(x=>x==='SJ'||x==='BJ').map(x=>x==='SJ'?1:2).sort();
+ const needed=power(previous),offered=power(challenge);
+ if(offered.length<needed.length)return false;
+ const matched=needed.length?offered.slice(-needed.length):[];
+ return needed.every((n,i)=>matched[i]>=n);
+}
+function isGouji(cards){
+ const sh=shape(cards);if(!sh)return false;
+ if(sh.family!=='ordinary')return true; // pure power; comparator still fail-closed
+ const threshold=GOUJI_THRESHOLDS[sh.base];
+ const count=cards.filter(x=>x===sh.base||x==='2').length;
+ return cards.includes('SJ')||cards.includes('BJ')||!!threshold&&count>=threshold;
+}
+// One digit per attachment (2, small joker, big joker): never, natural only, any Gouji.
+const attachments=['2','SJ','BJ'];
+let pointRule='000';
+const defaults=Object.freeze({point:true,yielding:true,burn:true,dead:true,relay:true,four:true});
+let rules=defaults;
+function normalizeRules(input){
+ const result={...defaults};
+ for(const key of Object.keys(defaults))if(typeof input?.[key]==='boolean')result[key]=input[key];
+ result.burn=result.burn&&result.point&&result.yielding;
+ return Object.freeze(result);
+}
+function isPointEligible(cards,rule=pointRule){
+ const sh=shape(cards);if(!sh||sh.family!=='ordinary')return false;
+ const threshold=GOUJI_THRESHOLDS[sh.base];
+ const natural=!!threshold&&cards.filter(x=>x===sh.base).length>=threshold;
+ if(!sh.attached)return natural;
+ return isGouji(cards)&&attachments.every((rank,i)=>
+  !cards.includes(rank)||rule[i]==='2'||(rule[i]==='1'&&natural));
+}
+
+// RUNLU Standard provisional burn qualification. This is a read-only gate:
+// full multi-step Burn is validated atomically before any cards are spent.
+function burnEligibility(seat){
+ if(!rules.burn)return "BURN_OFF";
+ if(deadWindow)return 'DEAD_GOUJI_RESPONSE_PENDING';
+ if(endgame)return 'ENDGAME_CLOSED';
+ if(pile===null||owner===null||!isGouji(pile))return 'NO_GOUJI_TARGET';
+ if(seat===owner||finished.includes(seat))return 'NOT_ACTIVE_CHALLENGER';
+ if(!opened.has(seat))return 'POINT_NOT_OPENED';
+ if(rival(owner)===seat)return 'RIVAL_RESPONSE_NOT_BURN';
+ return 'ELIGIBLE_FOR_FULL_SEQUENCE_CHECK';
+}
+// Validate an entire proposed Burn against a snapshot. Never mutate input.
+// RUNLU Standard provisional: first step beats the target, each intermediate
+// step includes a Joker, every step beats the previous and all cards are used.
+function validateBurnSequence(seat, sequence, hand=hands[seat]){
+ const gate=burnEligibility(seat);
+ if(gate!=='ELIGIBLE_FOR_FULL_SEQUENCE_CHECK')return {ok:false,reason:gate};
+ if(!Array.isArray(sequence)||!sequence.length)return {ok:false,reason:'EMPTY_SEQUENCE'};
+ if(!Array.isArray(hand))return {ok:false,reason:'INVALID_HAND'};
+ const remaining=hand.slice();let previous=pile;
+ for(let i=0;i<sequence.length;i++){
+  const step=sequence[i];
+  if(!Array.isArray(step)||!step.length||!beats(previous,step))return {ok:false,reason:'ILLEGAL_STEP_'+(i+1)};
+  if(i<sequence.length-1&&!step.some(c=>c==='SJ'||c==='BJ'))return {ok:false,reason:'INTERMEDIATE_JOKER_REQUIRED_'+(i+1)};
+  for(const card of step){const index=remaining.indexOf(card);if(index<0)return {ok:false,reason:'CARD_NOT_OWNED_OR_REUSED_'+(i+1)};remaining.splice(index,1)}
+  previous=step;
+ }
+ if(remaining.length)return {ok:false,reason:'HAND_NOT_EXHAUSTED'};
+ return {ok:true,reason:'COMPLETE',last:sequence[sequence.length-1].slice()};
+}
+function parseBurnSequence(text){return String(text).split(/\n|;/).map(line=>line.trim()).filter(Boolean).map(line=>line.split(/[\s,]+/).filter(Boolean).map(c=>c.toUpperCase()));}
+function commitBurnSequence(seat,sequence){
+ if(gameOver||current!==seat||busy)throw Error('NOT_YOUR_TURN');
+ const result=validateBurnSequence(seat,sequence);
+ if(!result.ok)throw Error(result.reason);
+ const snapshot=hands[seat].slice();
+ // All checks above precede the first mutation: one atomic commit.
+ hands[seat]=[];played.push(...snapshot);
+ if(pointCandidate!==null&&pointCandidate!==seat){log(pointCandidate+'号的开点牌被压住');pointCandidate=null}
+ owner=seat;pile=result.last;passes.clear();goujiYield=null;selected.clear();
+ log(seat+'号烧牌：'+sequence.map(step=>step.join(' ')).join(' -> '));
+ if(!finished.includes(seat)){finished.push(seat);log(seat+'号完牌，名次为'+finished.length+'（烧牌）')}
+ audit();afterMove(seat);
+ return result;
+}
+function pointStatus(seat){
+ if(!rules.point)return "POINT_OFF";
+ if(opened.has(seat))return 'OPENED';
+ if(pointCandidate===seat)return 'PENDING';
+ return endgame?'CLOSED':'UNOPENED';
+}
+function rivalLocked(s){return !endgame&&pile&&isGouji(pile)&&owner!==null&&rival(owner)!==s&&!finished.includes(rival(owner))}
+let seatActions=Array(6).fill(null),goujiYield=null;
+let matchId=0;
+function scheduleMove(callback,delay){
+ const id=matchId;
+ setTimeout(()=>{if(id===matchId)callback()},delay);
+}
+function deal(){matchId++;let deck=[];for(const r of RANKS)for(let n=0;n<(r==='SJ'||r==='BJ'?4:16);n++)deck.push(r);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}hands=Array.from({length:6},(_,i)=>deck.slice(i*36,(i+1)*36).sort((a,b)=>idx(a)-idx(b)));played=[];finished=[];passes=new Set();owner=null;pile=null;current=0;selected=new Set();events=[];busy=false;gameOver=false;opened=new Set();pointCandidate=null;endgame=false;deadWindow=null;goujiYield=null;seatActions=Array(6).fill(null);log('新局开始，共 216 张，每人 36 张');render()}
+function legal(cards,s=current){if(pile&&passes.has(s))return false;if(goujiYield&&goujiYield.phase==='scan')return false;if(deadWindow&&s!==deadWindow.responder)return false;if(!shape(cards)||rivalLocked(s))return false;if(!pile)return true;return beats(pile,cards)}
+// Vector artwork stays sharp on the table, in the hand and in the enlarged view.
+function drawJoker(face,rank){
+ face.classList.add('joker');
+ face.classList.toggle('big',rank==='BJ');
+ face.innerHTML=`<svg viewBox="0 0 60 90" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
+ <text font-family="Georgia,serif" font-weight="bold" font-size="16" text-anchor="middle" x="9 9 9 9 9" y="17 32 47 62 77">JOKER</text>
+ <path d="M24 41Q20 20 35 30Q32 11 47 12Q40 19 44 30Q60 19 55 42Q51 34 48 42Z"/>
+ <circle cx="46" cy="11" r="3"/><circle cx="23" cy="41" r="3"/><circle cx="55" cy="42" r="3"/>
+ <path d="M26 40Q38 33 51 40Q52 57 39 64Q26 58 26 40Z" fill="#fffae9" stroke="currentColor" stroke-width="2.5"/>
+ <path d="M29 42L36 46L33 49ZM48 42L41 46L44 49ZM32 52Q39 56 46 52Q39 64 32 52ZM21 60L34 64L39 68L44 64L56 60L51 74L45 70L39 81L32 70L27 74Z"/>
+ </svg>`;
+}
+function render(){const yieldBtn=document.getElementById('yieldGouji');if(yieldBtn){yieldBtn.hidden=!(goujiYield&&goujiYield.phase==='decision'&&goujiYield.rival===0&&current===0);yieldBtn.disabled=busy||gameOver} const rs=$('ruleStatus');if(rs)rs.textContent=Array.from({length:6},(_,i)=>i+'号'+reasonName(pointStatus(i))).join(' · ')+'。你的烧牌资格：'+reasonName(burnEligibility(0))+'。烧牌须整套验证通过后一次提交。'+(deadWindow?'死够级：等待'+deadWindow.responder+'号应牌。':'');for(let s=0;s<6;s++){let el=$('seat'+s);el.className='seat '+(s%2===0?'team-a':'team-b')+(s===current?' active':'')+(finished.includes(s)?' finished':'');el.setAttribute('data-avatar',s===0?'我':String(s));el.innerHTML='<strong>'+(s===0?'我 · 0号':s+'号玩家')+'</strong><small>'+hands[s].length+'张 · '+(finished.includes(s)?'第'+(finished.indexOf(s)+1)+'名':opened.has(s)?'开点':!rules.point?'不开点':pointCandidate===s?'待开点':endgame?'封点':'未开点')+'</small>'} renderSeatActions(); $('picked').textContent='已选 '+selected.size+' / '+hands[0].length; $('turnLabel').textContent=gameOver?'本局结束':'轮到 '+current+'号';$('pile').textContent=pile?(isGouji(pile)?'够级牌 · ':'')+pile.length+'张 · '+owner+'号出牌':'等待领牌';{const row=$('trickCards'),who=$('trickOwner');if(row&&who){row.replaceChildren();if(pile){pile.slice(0,16).forEach(rank=>{const c=document.createElement('span');c.className='trick-card'+((rank==='SJ'||rank==='BJ')?' special':'');if(rank==='SJ'||rank==='BJ')drawJoker(c,rank);else c.textContent=rank;row.appendChild(c)});who.textContent=' '+owner+' 号出牌 · '+pile.length+' 张'+(pile.length>16?'（显示前16张）':'')}else who.textContent='等待出牌';}}$('finish').textContent=finished.length?'完牌顺序：'+finished.map((s,i)=>(i+1)+'. '+s+'号').join(' · '):'';$('count').textContent='('+hands[0].length+' 张)';const hint=$('selectionHint');if(hint)hint.textContent='已选 '+selected.size+' 张'+(selected.size?' · '+[...selected].sort((a,b)=>a-b).map(i=>rankName(hands[0][i])).join(' '):'');const clearBtn=$('clearSelection');if(clearBtn)clearBtn.disabled=!selected.size;const hintBtn=$('hintMove');if(hintBtn)hintBtn.disabled=gameOver||current!==0||busy;const sortBtn=$('sortHand');if(sortBtn)sortBtn.disabled=busy||gameOver;const rankBtn=$('selectRank');if(rankBtn)rankBtn.disabled=!selected.size||gameOver||current!==0||busy;$('cards').innerHTML='';hands[0].forEach((c,i)=>{let b=document.createElement('button');b.className='card'+(selected.has(i)?' selected':'');const suitSymbols=['♠','♥','♣','♦'];const suit=suitSymbols[i%4];const joker=(c==='SJ'||c==='BJ');const red=!joker&&(suit==='♥'||suit==='♦');b.className+=' '+(joker?'joker':red?'red':'black');if(joker)drawJoker(b,c);else b.innerHTML='<span class="card-corner"><span>'+c+'</span><span class="card-suit">'+suit+'</span></span><span class="card-center">'+suit+'</span>';if(b.setAttribute){b.setAttribute('aria-pressed',selected.has(i)?'true':'false');b.setAttribute('aria-label','第'+(i+1)+'张，'+rankName(c));}b.disabled=gameOver||current!==0||busy;b.onclick=()=>{selected.has(i)?selected.delete(i):selected.add(i);render()};$('cards').appendChild(b)});fitHand();let choice=[...selected].map(i=>hands[0][i]);$('play').disabled=busy||gameOver||current!==0||!legal(choice);$('pass').disabled=busy||gameOver||current!==0||!pile;const burnButton=$('burnSubmit');if(burnButton)burnButton.disabled=busy||gameOver||current!==0||burnEligibility(0)!=='ELIGIBLE_FOR_FULL_SEQUENCE_CHECK';$('menu').classList.toggle('burn',!burnButton.disabled);$('menu').textContent=burnButton.disabled?'☰ 菜单':'☰ 烧牌';$('status').textContent=deadWindow?'死够级：仅限'+deadWindow.responder+'号应牌或过牌。':gameOver?'六席名次已定，可再开一局。':current===0?(rivalLocked(0)?'对门专属够级：你不能接这手牌，系统将自动过牌。':'轮到你了。选同一点数的普通牌，可带 2 或王。'):'电脑牌手正在出牌…';}
+function audit(){const all=hands.flat().concat(played);if(all.length!==216)throw Error('Card conservation failure: '+all.length);for(const r of RANKS){const count=all.filter(x=>x===r).length;if(count!==(r==='SJ'||r==='BJ'?4:16))throw Error('Rank conservation failure '+r)}if(new Set(finished).size!==finished.length)throw Error('Duplicate finish')}
+function schedulePlayerTurn(){
+ if(current!==0||gameOver||busy)return;
+ if(goujiYield&&goujiYield.phase==='decision'&&goujiYield.rival===0)return;
+ // A locked non-rival cannot legally respond. Preserve the player's right to
+ // attempt an eligible burn; otherwise pass automatically rather than strand UI.
+ if(pile && ((rivalLocked(0)&&burnEligibility(0)!=='ELIGIBLE_FOR_FULL_SEQUENCE_CHECK') || !botCandidates(hands[0],pile).some(cards=>legal(cards,0)))){
+  selected.clear();render();
+  busy=true;render();
+  scheduleMove(()=>{busy=false;if(current===0&&!gameOver&&pile&&(rivalLocked(0)||!botCandidates(hands[0],pile).some(cards=>legal(cards,0)))){log('无法接牌，自动过牌');doPass(0)}},1200);
+ }
+}
+function advance(s){current=next(s);if(pile&&passes.size){let guard=0;while(current!==null&&passes.has(current)&&guard++<6)current=next(current)}if(current===null){gameOver=true;return}render();if(current!==0){busy=true;render();scheduleMove(botStep,1900)}else schedulePlayerTurn()}
+// Experimental RUNLU relay (接风): after a finished trick winner, give the
+// next active teammate first lead; if no teammate remains, rotate normally.
+// This is explicitly provisional, not a claim about every Shandong variant.
+function relayLead(winner){
+ if(!finished.includes(winner))return winner;
+ if(!rules.relay||endgame)return next(winner);
+ for(let step=1;step<=6;step++){
+  const seat=(winner+step)%6;
+  if(seat%2===winner%2&&!finished.includes(seat))return seat;
+ }
+ return next(winner);
+}
+function settle(){if(deadWindow)throw Error('Dead Gouji response pending');const win=owner;if(pointCandidate!==null){if(win===pointCandidate){opened.add(win);log(win+'号开点成功')}else log(pointCandidate+'号开点失败');pointCandidate=null;}if(rules.four&&finished.length>=2&&!endgame){endgame=true;log('进入四人残局')}const lead=relayLead(win);if(finished.includes(win)&&lead!==null)log('接风：'+win+'号完牌，由'+lead+'号领牌');log('本轮获胜：'+win+(lead!==win?'，下家领牌：'+lead:''));owner=null;pile=null;passes.clear();goujiYield=null;/* Keep each seat's last played cards visible across a settled trick. */if(lead===null){gameOver=true;return}current=lead;render();if(current!==0){busy=true;render();scheduleMove(botStep,1900)}else schedulePlayerTurn()}
+function afterMove(s){audit();if(!deadWindow&&rules.four&&finished.length>=2&&!endgame){endgame=true;log('第二家完牌，进入四人残局')}if(deadWindow){current=deadWindow.responder;render();if(current!==0){busy=true;scheduleMove(botStep,1900)}return;}if(finished.length===6){if(pointCandidate!==null){if(owner===pointCandidate){opened.add(owner);log(owner+'号开点成功')}pointCandidate=null;}gameOver=true;log('最终名次：'+finished.map((x,i)=>(i+1)+'='+x).join(', '));render();showMatchResults();return}const active=Array.from({length:6},(_,i)=>i).filter(i=>!finished.includes(i));if(goujiYield&&goujiYield.phase==='scan'){const y=goujiYield;let candidate=next(s);while(candidate!==null&&candidate!==y.rival&&candidate!==y.owner&&finished.includes(candidate))candidate=next(candidate);if(candidate===y.rival||candidate===y.owner||candidate===null){goujiYield.phase='response';current=y.rival;log('让牌结束：回到对门 '+current+' 应牌');render();if(current!==0){busy=true;render();scheduleMove(botStep,1900)}else schedulePlayerTurn();return}current=candidate;render();if(current!==0){busy=true;render();scheduleMove(botStep,1900)}else schedulePlayerTurn();return}if(pile&&!endgame&&isGouji(pile)&&owner!==null){const opposite=rival(owner);if(finished.includes(opposite)||passes.has(opposite)){log('对门已过牌或完牌，领牌权交回'+owner);settle();return}current=opposite;if(rules.yielding&&(!goujiYield||goujiYield.owner!==owner))goujiYield={owner,rival:opposite,phase:'decision'};render();if(current!==0){busy=true;render();scheduleMove(botStep,1900)}else schedulePlayerTurn();return}if(pile&&active.every(i=>i===owner||passes.has(i))){settle();return}advance(s)}
+function doPlay(s,cards){if(current!==s||finished.includes(s)||!legal(cards,s))throw Error('Illegal move');const copy=hands[s].slice();for(const c of cards){const i=copy.indexOf(c);if(i<0)throw Error('Card not owned');copy.splice(i,1)}hands[s]=copy;played.push(...cards);if(pointCandidate!==null&&pointCandidate!==s){log(pointCandidate+'号的开点牌被压住');pointCandidate=null;}owner=s;pile=cards.slice();passes.clear();goujiYield=null;recordSeatAction(s,'PLAY',cards);log(s+'号出牌：'+cards.join(' '));if(rules.point&&!endgame&&!opened.has(s)&&isPointEligible(cards)){pointCandidate=s;log(s+'号尝试开点')}else pointCandidate=null;selected.clear();if(deadWindow&&s===deadWindow.responder){log('死够级：'+s+'号压住了'+deadWindow.finisher);deadWindow=null;}if(!copy.length){finished.push(s);log(s+'号完牌，名次为'+finished.length);if(rules.dead&&!endgame&&finished.length<2&&isGouji(cards)&&!finished.includes(rival(s))){deadWindow={finisher:s,responder:rival(s)};log('死够级：'+rival(s)+'号应对'+s)}}afterMove(s)}
+function doYield(s){if(!rules.yielding||!goujiYield||goujiYield.phase!=='decision'||goujiYield.rival!==s||current!==s)throw Error('Not a Gouji yield turn');goujiYield.phase='scan';recordSeatAction(s,'YIELD');log(s+'号让牌，后续玩家依次检查烧牌');const nextSeat=next(s);if(nextSeat===null||nextSeat===goujiYield.owner){goujiYield.phase='response';current=s;render();return}current=nextSeat;render();if(current!==0){busy=true;render();scheduleMove(botStep,1900)}else schedulePlayerTurn()}
+function doPass(s){if(gameOver||current!==s||finished.includes(s))throw Error('Illegal pass turn');if(!pile)throw Error('Cannot pass an open lead');if(deadWindow){if(s!==deadWindow.responder)throw Error('Only rival may resolve Dead Gouji');log('死够级过牌：'+s);deadWindow=null;}if(goujiYield&&goujiYield.rival===s)goujiYield=null;passes.add(s);recordSeatAction(s,'PASS');log(s+'号过牌');afterMove(s)}
+// Enumerate bounded same-rank groups with optional 2/Joker attachments.
+// Preserve scarce special cards where an ordinary-only legal move exists.
+function botCandidates(hand, target){
+ const sizes=target?[target.length]:[1,2,3,4];
+ const out=[], seen=new Set();
+ const specials=['2','SJ','BJ'];
+ for(const size of sizes){
+  for(const rank of RANKS.slice(0,idx('A')+1)){
+   const baseCount=hand.filter(c=>c===rank).length;
+   for(let ordinary=1;ordinary<=Math.min(baseCount,size);ordinary++){
+    const remaining=size-ordinary;
+    if(remaining>2)continue; // conservative: max two attachments
+    for(let twos=0;twos<=Math.min(remaining,hand.filter(c=>c==='2').length);twos++){
+     for(let small=0;small<=Math.min(remaining-twos,hand.filter(c=>c==='SJ').length);small++){
+      const big=remaining-twos-small;
+      if(big>hand.filter(c=>c==='BJ').length)continue;
+      const cards=[...Array(ordinary).fill(rank),...Array(twos).fill('2'),...Array(small).fill('SJ'),...Array(big).fill('BJ')];
+      const key=cards.join(',');
+      if(!seen.has(key)){seen.add(key);out.push(cards)}
+     }
+    }
+   }
+  }
+ }
+ // Pure special groups are valid leads under the current provisional rules.
+ // Without these, bots can become stuck with only 2/Jokers remaining.
+ if(!target){for(const rank of specials){
+   const available=hand.filter(c=>c===rank).length;
+   for(let n=1;n<=Math.min(4,available);n++){
+     const cards=Array(n).fill(rank),key=cards.join(',');
+     if(!seen.has(key)){seen.add(key);out.push(cards)}
+   }
+ }}
+ return out;
+}
+// Experimental team-aware scoring; all choices still pass through legal().
+// Teams alternate seats. Do not spend scarce cards just to beat a teammate.
+function teamPressure(seat){
+ // Public information only: remaining card counts and completed finishes.
+ const allies=[], enemies=[];
+ for(let s=0;s<6;s++){
+   if(s===seat||finished.includes(s))continue;
+   (s%2===seat%2?allies:enemies).push(hands[s]?.length??Infinity);
+ }
+ return {allyMin:allies.length?Math.min(...allies):Infinity,
+         enemyMin:enemies.length?Math.min(...enemies):Infinity,
+         allyFinished:finished.filter(s=>s%2===seat%2).length,
+         enemyFinished:finished.filter(s=>s%2!==seat%2).length};
+}
+function botScore(cards, hand, seat, target, pileOwner=owner){
+ const sh=shape(cards);
+ const jokers=cards.filter(c=>c==='SJ'||c==='BJ').length;
+ const twos=cards.filter(c=>c==='2').length;
+ const finishes=cards.length===hand.length;
+ const teammate=target!==null&&pileOwner!==null&&pileOwner%2===seat%2;
+ const opponent=target!==null&&pileOwner!==null&&!teammate;
+ const rivalOwner=target!==null&&pileOwner!==null&&rival(seat)===pileOwner;
+ const ownerCards=pileOwner===null?Infinity:(hands[pileOwner]?.length??Infinity);
+ const allyNear=teammate&&ownerCards<=2;
+ const enemyNear=opponent&&ownerCards<=2;
+ const pressure=teamPressure(seat);
+ const dangerous=pressure.enemyMin<=2;
+ const teamAhead=pressure.allyFinished>pressure.enemyFinished;
+ // Scores are heuristics, not formal Gouji rules.
+ let score=0;
+ if(target){
+   score-=idx(sh.base)*3; // weakest sufficient response
+   score-=jokers*42+twos*10;
+   if(teammate)score-=130;
+   if(allyNear)score-=170;
+   if(enemyNear)score+=95;
+   if(opponent)score+=20;
+   if(rivalOwner)score+=12;
+   if(finishes)score+=190;
+   if(endgame&&dangerous&&opponent)score+=65;
+   if(endgame&&teamAhead&&teammate)score-=45;
+ }else{
+   score+=cards.length*17;
+   score-=idx(sh.base)*2;
+   score-=jokers*38+twos*9;
+   if(finishes)score+=190;
+   // Endgame: shed more cards when enemies are near finishing; still
+   // discourage wasteful joker leads and prefer a finishing move.
+   if(endgame&&dangerous)score+=cards.length*13;
+   if(endgame&&pressure.allyMin<=2&&!dangerous)score-=cards.length*4;
+ }
+ return score;
+}
+function chooseBotMove(hand, seat, target){
+ const moves=botCandidates(hand,target).filter(cards=>legal(cards,seat));
+ if(!moves.length)return null;
+ // If a teammate already owns the pile, let them keep it unless this
+ // move empties our hand. This is deliberately conservative cooperation.
+ if(target&&owner!==null&&owner%2===seat%2){
+   const finishers=moves.filter(cards=>cards.length===hand.length);
+   if(!finishers.length)return null;
+   finishers.sort((a,b)=>botScore(b,hand,seat,target)-botScore(a,hand,seat,target));
+   return finishers[0];
+ }
+ // An opponent with 1-2 cards is close to finishing. Try to intercept
+ // even with an attachment, but never bypass legal() or Gouji restrictions.
+ if(target&&owner!==null&&owner%2!==seat%2&&(hands[owner]?.length??Infinity)<=2){
+   const strongest=moves.filter(cards=>cards.length===hand.length);
+   if(strongest.length){strongest.sort((a,b)=>botScore(b,hand,seat,target)-botScore(a,hand,seat,target));return strongest[0]}
+ }
+ moves.sort((a,b)=>botScore(b,hand,seat,target)-botScore(a,hand,seat,target)
+    || a.join(',').localeCompare(b.join(',')));
+ return moves[0];
+}
+// Conservative automated Burn: bounded endgame search, never inspect other hands.
+// Only attempt a full-hand sequence when the challenger is already point-open.
+// Bounded, memoized full-hand Burn planner. Search only our own cards;
+// validation and the atomic commit remain the final authority.
+function botBurnPlan(seat){
+ if(burnEligibility(seat)!=='ELIGIBLE_FOR_FULL_SEQUENCE_CHECK')return null;
+ const hand=hands[seat];if(hand.length>12)return null;
+ const failed=new Set();let nodes=0;const NODE_LIMIT=8000;
+ const search=(remaining,target,steps)=>{
+  if(!remaining.length)return steps.length?steps:null;
+  if(++nodes>NODE_LIMIT)return null;
+  const key=remaining.slice().sort((a,b)=>idx(a)-idx(b)).join(',')+'|'+target.slice().sort((a,b)=>idx(a)-idx(b)).join(',');
+  if(failed.has(key))return null;
+  const moves=botCandidates(remaining,target).filter(cards=>beats(target,cards));
+  // Prefer moves that reduce the remaining hand, with deterministic ties.
+  moves.sort((a,b)=>b.length-a.length||a.join(',').localeCompare(b.join(',')));
+  for(const cards of moves){
+   if(cards.length<remaining.length&&!cards.some(c=>c==='SJ'||c==='BJ'))continue;
+   const rest=remaining.slice();for(const c of cards)rest.splice(rest.indexOf(c),1);
+   const result=search(rest,cards,steps.concat([cards]));if(result)return result;
+  }
+  failed.add(key);return null;
+ };
+ const result=search(hand,pile,[]);
+ return result&&validateBurnSequence(seat,result).ok?result:null;
+}
+// Resolve every automated turn against the live rule window. A pending
+// dead-Gouji response has priority over all ordinary or burn decisions.
+function botDecision(seat){
+ if(gameOver||finished.includes(seat)||seat!==current)return {kind:'WAIT',reason:'NOT_ACTIVE'};
+ if(deadWindow&&deadWindow.responder!==seat)return {kind:'WAIT',reason:'DEAD_GOUJI_RESERVED'};
+ if(goujiYield&&goujiYield.phase==='decision'&&goujiYield.rival===seat)return {kind:'YIELD',reason:'RIVAL_YIELDS'};
+ if(goujiYield&&goujiYield.phase==='scan'){const burnPlan=botBurnPlan(seat);return burnPlan?{kind:'BURN',sequence:burnPlan,reason:'YIELD_BURN'}:{kind:'PASS',reason:'YIELD_NO_BURN'}}
+ const burn=botBurnPlan(seat);if(burn)return {kind:'BURN',sequence:burn,reason:'ATOMIC_BURN'};
+ const move=chooseBotMove(hands[seat],seat,pile);
+ if(move)return {kind:'PLAY',cards:move,reason:deadWindow?'DEAD_GOUJI_RESPONSE':'NORMAL'};
+ if(pile)return {kind:'PASS',reason:deadWindow?'DEAD_GOUJI_PASS':'NO_LEGAL_MOVE'};
+ return {kind:'WAIT',reason:'NO_LEAD_CANDIDATE'};
+}
+function botStep(){
+ busy=false;
+ if(gameOver||current===0){render();return}
+ const seat=current, decision=botDecision(seat);
+ if(decision.kind==='YIELD')doYield(seat);
+ else if(decision.kind==='BURN')commitBurnSequence(seat,decision.sequence);
+ else if(decision.kind==='PLAY')doPlay(seat,decision.cards);
+ else if(decision.kind==='PASS')doPass(seat);
+ else {log('电脑等待：'+seat+' · '+reasonName(decision.reason));render()}
+}
+// V5.9: visual hand ordering does not change card ownership or the rules.
+let handDescending=false;
+function reverseHandOrder(){if(busy||gameOver)return;hands[0].reverse();handDescending=!handDescending;selected.clear();$('sortHand').textContent=handDescending?'正序排列':'倒序排列';render()}
+function suggestLegalMove(){if(busy||gameOver||current!==0)return null;const candidates=botCandidates(hands[0],pile).filter(cards=>legal(cards,0));if(!candidates.length){selected.clear();render();$('status').textContent=pile?'没有能接的牌，可以过牌。':'暂无可领出的牌。';return null}
+ candidates.sort((a,b)=>a.length-b.length||idx(shape(a).base)-idx(shape(b).base)||a.join(',').localeCompare(b.join(',')));
+ const proposal=candidates[0],unused=new Set(hands[0].map((_,i)=>i)),indexes=[];
+ for(const rank of proposal){const i=[...unused].find(j=>hands[0][j]===rank);if(i===undefined)throw Error('Hint card ownership mismatch');unused.delete(i);indexes.push(i)}
+ selected=new Set(indexes);render();$('status').textContent='建议出牌：'+proposal.map(rankName).join(' ')+'。点“出牌”确认。';return proposal}
+function mobileDiagnostics(){
+ const viewport=typeof window!=='undefined'?window:null;
+ const width=viewport&&typeof viewport.innerWidth==='number'?viewport.innerWidth:null;
+ const height=viewport&&typeof viewport.innerHeight==='number'?viewport.innerHeight:null;
+ const tray=$('cards');const board=$('board');
+ const measure=el=>el&&typeof el.getBoundingClientRect==='function'?el.getBoundingClientRect():null;
+ const card=tray&&tray.querySelector?tray.querySelector('.card'):null;
+ const r=measure(card),br=measure(board);
+ const trayOverflow=tray&&typeof tray.scrollWidth==='number'&&typeof tray.clientWidth==='number'?tray.scrollWidth>tray.clientWidth:null;
+ const docWidth=typeof document!=='undefined'&&document.documentElement?document.documentElement.scrollWidth:null;
+ const horizontalPageOverflow=width!==null&&docWidth!==null?docWidth>width+2:null;
+ const checks={viewport:width===null?'not available':width+' × '+height,orientation:width===null?'unknown':width>height?'landscape':'portrait',cardTapTarget:r?Math.round(r.width)+' × '+Math.round(r.height)+' px':'not measurable',cardAtLeast44px:r?r.width>=44&&r.height>=44:null,handTrayScrollable:trayOverflow,pageHorizontalOverflow:horizontalPageOverflow,boardWidth:br?Math.round(br.width)+' px':'not measurable',touchCapable:viewport&&viewport.navigator?Number(viewport.navigator.maxTouchPoints||0)>0:null};
+ const labels={viewport:'可视区域',orientation:'屏幕方向',cardTapTarget:'单张牌尺寸',cardAtLeast44px:'宽高均达到 44 像素',handTrayScrollable:'手牌区可横向滚动',pageHorizontalOverflow:'页面横向溢出',boardWidth:'桌面宽度',touchCapable:'支持触控'};
+ const values={true:'是',false:'否',landscape:'横屏',portrait:'竖屏',unknown:'未知','not available':'不可用','not measurable':'无法测量'};
+ const report=Object.entries(checks).map(([k,v])=>labels[k]+'：'+(v===null?'不可用':values[v]||String(v).replace(' px',' 像素'))).join('\n');
+ const el=$('deviceReport');if(el)el.textContent=report;
+ return checks;
+}
+$('sortHand').onclick=reverseHandOrder;$('checkDevice').onclick=mobileDiagnostics;$('hintMove').onclick=suggestLegalMove;
+$('clearSelection').onclick=()=>{selected.clear();render()};$('selectRank').onclick=()=>{if(!selected.size)return;const first=hands[0][Math.min(...selected)];hands[0].forEach((c,i)=>{if(c===first)selected.add(i)});render()};$('play').onclick=()=>{const cards=[...selected].sort((a,b)=>a-b).map(i=>hands[0][i]);if(!legal(cards,0)){$('status').textContent='所选牌不符合规则，请重新选牌。';return}try{doPlay(0,cards)}catch(e){$('status').textContent='无法出牌：'+reasonName(e.message)}};$('pass').onclick=()=>{try{doPass(0)}catch(e){$('status').textContent='无法过牌：'+reasonName(e.message)}};$('burnSubmit').onclick=()=>{try{commitBurnSequence(0,parseBurnSequence($('burnSequence').value.replace(/小王/g,'SJ').replace(/大王/g,'BJ')));$('burnFeedback').textContent='烧牌成功。'}catch(e){$('burnFeedback').textContent='无法烧牌：'+reasonName(e.message)}};$('new').onclick=()=>{panel.close();openAgreement()};
+
+const shell=document.querySelector('.shell'), panel=$('options'), board=$('board');
+const hand=document.querySelector('.hand');
+panel.append(...hand.children,...shell.querySelectorAll(':scope > details,footer'));
+hand.append($('cards'));
+const stage=document.createElement('section');
+stage.className='stage';
+stage.innerHTML=`<aside><h1>润庐 · 够级</h1><div id="picked"></div></aside>
+<nav><button id="menu">☰ 菜单</button><div class="gouji-action-dock" aria-label="出牌操作"></div></nav>`;
+shell.insertBefore(stage,hand);
+stage.append(board);
+$('picked').before($('turnLabel'),$('pile'),$('trickView'));
+panel.insertBefore($('finish'),panel.querySelector('h2'));
+board.querySelector('.center').innerHTML='RUNLU<small>GOUJI</small>';
+board.insertAdjacentHTML('afterbegin','<div class="rim"></div><div class="line"></div><div class="felt"></div>');
+const dock=stage.querySelector('.gouji-action-dock');
+dock.append($('hintMove'),$('pass'),$('play'));
+$('hintMove').textContent='提示';
+$('pass').textContent='过牌';
+$('play').textContent='出牌';
+$('menu').onclick=()=>panel.showModal();
+$('close').onclick=()=>panel.close();
+for(const id of ['clearSelection','selectRank','sortHand'])$(id).addEventListener('click',()=>panel.close());
+
+function fitHand(){
+ const tray=$('cards'), n=tray.childElementCount;
+ const width=Math.min(118,Math.max(44,tray.clientHeight*.62));
+ const step=Math.min(width+3,(tray.clientWidth-width-2)/Math.max(1,n-1));
+ tray.style.setProperty('--w',width+'px');
+ tray.style.setProperty('--step',step+'px');
+ tray.style.setProperty('--font',Math.min(step*.73,tray.clientHeight*.29,32)+'px');
+}
+new ResizeObserver(fitHand).observe($('cards'));
+
+// Seat 0 points down. The apothem is half the board height.
+function place(node,seat,radius,parallel){
+ const theta=seat*Math.PI/3;
+ node.style.left=(50+radius*Math.sin(theta)*Math.sqrt(3)/2)+'%';
+ node.style.top=(50+radius*Math.cos(theta))+'%';
+ if(parallel)node.style.setProperty('--angle',[0,-60,60,0,-60,60][seat]+'deg');
+}
+for(let s=0;s<6;s++){
+ place($('seat'+s),s,50,false);
+ for(const kind of ['backs','seatPlay']){
+  const node=document.createElement('div');
+  node.id=kind+s;
+  node.className=kind==='backs'?'backs'+(s%2?'':' gold'):'seat-play';
+  place(node,s,kind==='backs'?(s===3?37:28):(s%3?19:23),true);
+  board.append(node);
+ }
+}
+
+document.getElementById('resultClose').onclick=()=>document.getElementById('matchResults').hidden=true;
+document.getElementById('resultAgain').onclick=()=>{document.getElementById('matchResults').hidden=true;deal()};
+function showMatchResults(){
+ if(!gameOver||finished.length!==6)return;
+ const d=document.getElementById('matchResults');
+ document.getElementById('resultTitle').textContent='本局结束 · 六人完牌';
+ document.getElementById('resultSubtitle').textContent='实际完牌顺序（正式胜负计分规则待完善）';
+ document.getElementById('resultRows').innerHTML=finished.map((seat,i)=>'<tr class="'+(seat%2===0?'gold':'blue')+'"><td>'+(i+1)+'</td><td>'+seat+'号'+(seat===0?' · 我':'')+'</td><td>'+(seat%2===0?'金队':'蓝队')+'</td><td>'+(!rules.point?'不开点':opened.has(seat)?'已开点':'未记录开点')+'</td></tr>').join('');
+ d.hidden=false;
+}
+
+function recordSeatAction(seat,kind,cards){
+ if(!seatActions)seatActions=Array(6).fill(null);
+ seatActions[seat]={kind,cards:cards?cards.slice():[]};
+}
+function renderSeatActions(){
+ for(let s=0;s<6;s++){
+  $('backs'+s).innerHTML=s?' <i></i>'.repeat(Math.min(5,hands[s].length)):'';
+  const el=$('seatPlay'+s);
+  el.replaceChildren();
+  const action=owner===s&&pile?{kind:'PLAY',cards:pile}:seatActions[s];
+  if(!action)continue;
+  if(['PASS','YIELD'].includes(action.kind)){
+   el.textContent=action.kind==='PASS'?'不要':'让牌';
+   continue;
+  }
+  const strip=document.createElement('button');
+  strip.className='play-strip';
+  const cards=action.cards;
+  const title=s+'号出牌 · '+cards.length+'张';
+  strip.setAttribute('aria-label',title+'，点按放大');
+  strip.style.setProperty('--pitch',Math.min(6.1,(s%3?10:16)/Math.max(1,cards.length-1))+'cqh');
+  // The engine stores ranks only. Suits follow the hand's decorative convention.
+  cards.forEach((rank,i)=>{
+   const joker=rank==='SJ'||rank==='BJ';
+   const face=document.createElement('span');
+   face.className='mini'+((joker?rank==='BJ':i%2)?' red':'');
+   face.dataset.rank=rank;
+   if(joker){drawJoker(face,rank);strip.append(face);return}
+   const value=document.createElement('b'),suit=document.createElement('small');
+   value.textContent=rank;
+   suit.textContent=['♠','♥','♣','♦'][i%4];
+   face.append(value,suit);
+   strip.append(face);
+  });
+  strip.onclick=()=>{
+   $('playedTitle').textContent=title;
+   $('playedFaces').replaceChildren(...Array.from(strip.children,face=>face.cloneNode(true)));
+   $('inspectPlay').showModal();
+  };
+  el.append(strip);
+ }
+}
+(function(){const btn=document.createElement('button');btn.id='yieldGouji';btn.textContent='让牌';btn.hidden=true;btn.style.cssText='position:static;flex:1;background:#e7bd66;color:#172c22;padding:8px 12px;border-radius:9px;font-weight:800';btn.onclick=()=>{try{doYield(0)}catch(e){document.getElementById('status').textContent=reasonName(e.message)}};document.querySelector('.gouji-action-dock').appendChild(btn)})();
+$('dismissPlay').onclick=()=>$('inspectPlay').close();
+const storageKey='runlu.gouji.agreements.v1';
+const validRule=value=>typeof value==='string'&&/^[012]{3}$/.test(value);
+const agreement=$('agreement'), mode=$('mode'), saved=$('saved');
+const levels=['不算','自然够级才算','够级就算'];
+const settings={last:null,presets:[]};
+try{
+ const data=JSON.parse(localStorage.getItem(storageKey));
+ if(validRule(data?.last)){settings.last=data.last;settings.options=normalizeRules(data.options)}
+ if(Array.isArray(data?.presets))settings.presets=data.presets.filter(p=>typeof p?.name==='string'&&validRule(p.rule));
+}catch{ $('notice').textContent='本机存储不可用，约定仅在当前页面有效。' }
+function persist(){
+ try{localStorage.setItem(storageKey,JSON.stringify(settings));return true}
+ catch{ $('notice').textContent='无法写入本机，约定仅在当前页面有效。';return false }
+}
+const features={
+ point:['开点','符合挂牌约定的够级牌赢下本轮后开点。关闭后不记开点，也不能烧牌。'],
+ yielding:['让牌','对门可先让其他玩家检查烧牌，再回来应牌。关闭后直接由对门应牌或过牌。'],
+ burn:['烧牌','已开点的非对门玩家可在让牌时提交完整烧牌顺序，必须一次验证通过并用完手牌。'],
+ dead:['死够级','头科最后一手为够级牌时，开启后只许对门应牌或过牌。关闭后按普通够级流程处理。'],
+ relay:['接风','领牌者已经完牌时，优先由同联邦下一家领牌。关闭后顺次交给下一位在场玩家。四户乱缠期间一律顺次领牌。'],
+ four:['四户乱缠','第二家完牌后解除够级牌的对门限制，停止开点和烧牌。关闭后保留原有对门规则直到结束。']
+};
+const switches={};
+const help=document.createElement('p');
+help.className='help';help.hidden=true;
+for(const [key,[name,description]] of Object.entries(features)){
+ const box=document.createElement('div'),label=document.createElement('label'),button=document.createElement('button');
+ const select=switches[key]=document.createElement('select');
+ select.id='rule-'+key;label.htmlFor=select.id;label.textContent=name;label.style.display='inline';
+ select.add(new Option('开启','on'));select.add(new Option('关闭','off'));
+ button.textContent='ⓘ';button.setAttribute('aria-label',name+'说明');
+ button.onclick=()=>{
+  help.hidden=!help.hidden&&help.dataset.key===key;
+  help.dataset.key=key;help.textContent=name+' · '+description;
+  if(!help.hidden)help.scrollIntoView({block:'nearest'});
+ };
+ select.onchange=()=>{saved.value='';previewRule()};
+ box.append(label,button,select);$('switches').append(box);
+}
+$('switches').append(help);
+function optionsDraft(){
+ return normalizeRules(Object.fromEntries(Object.entries(switches).map(([k,el])=>[k,el.value==='on'])));
+}
+function usePreset(rule,options){
+ const normalized=normalizeRules(options);
+ for(const [key,el] of Object.entries(switches))el.value=normalized[key]?'on':'off';
+ choose(rule);
+}
+function summary(options){
+ return Object.entries(features).map(([key,[name]])=>name+(options[key]?'开启':'关闭')).join(' · ');
+}
+$('defaults').onclick=()=>{saved.value='';usePreset('000',defaults)};
+const fields=attachments.map(rank=>{
+ const label=document.createElement('label'),select=document.createElement('select');
+ label.textContent='挂'+rankName(rank);
+ levels.forEach((text,i)=>select.add(new Option(text,String(i))));
+ label.append(select);$('custom').append(label);
+ select.onchange=()=>{saved.value='';previewRule()};
+ return select;
+});
+function draft(){return mode.value==='custom'?fields.map(el=>el.value).join(''):mode.value}
+function describe(rule){
+ return Array.from(mode.options).find(o=>o.value===rule)?.text||
+  attachments.map((rank,i)=>'挂'+rankName(rank)+levels[rule[i]]).join('，');
+}
+function previewRule(){
+ const options=optionsDraft();
+ mode.disabled=!options.point;
+ switches.burn.disabled=!options.point||!options.yielding;
+ if(switches.burn.disabled)switches.burn.value='off';
+ $('dependency').textContent=switches.burn.disabled?'烧牌需要同时开启开点和让牌，当前已关闭。':'';
+ $('pointNote').hidden=$('example').hidden=!options.point;
+ $('custom').hidden=!options.point||mode.value!=='custom';
+ const rule=draft();
+ $('example').textContent=[['五张 10 挂大王',['10','10','10','10','10','BJ']],['单 K 挂 2',['K','2']],['单 Q 挂小王',['Q','SJ']]]
+  .map(([text,cards])=>text+'：'+(isPointEligible(cards,rule)?'算':'不算')).join('　');
+}
+function choose(rule){
+ mode.value=Array.from(mode.options).some(o=>o.value===rule)?rule:'custom';
+ fields.forEach((el,i)=>el.value=rule[i]);
+ previewRule();
+}
+function listSaved(){
+ saved.length=1;
+ settings.presets.forEach((p,i)=>saved.add(new Option(p.name,String(i))));
+}
+mode.onchange=()=>{saved.value='';if(mode.value!=='custom')choose(mode.value);else previewRule()};
+saved.onchange=()=>{if(saved.value!==''){const p=settings.presets[Number(saved.value)];usePreset(p.rule,p.options)}};
+$('saveRule').onclick=()=>{
+ const name=$('presetName').value.trim();
+ if(!name){$('notice').textContent='请先填写玩法名称。';return}
+ const i=settings.presets.findIndex(p=>p.name===name);
+ if(i>=0&&!confirm('已有同名玩法，确认覆盖吗？'))return;
+ const index=i<0?settings.presets.length:i;
+ settings.presets[index]={name,rule:draft(),options:optionsDraft()};
+ listSaved();saved.value=String(index);
+ if(persist())$('notice').textContent='已保存「'+name+'」。';
+};
+function openAgreement(){
+ listSaved();help.hidden=true;usePreset(settings.last||'000',settings.options);
+ $('reuse').hidden=!settings.last;
+ $('backTable').hidden=!matchId;
+ if(matchId)$('notice').textContent='确认前，本局仍按原约定进行。';
+ $('saveBox').open=false;$('presetName').value='';
+ agreement.showModal();agreement.scrollTop=0;
+}
+agreement.oncancel=e=>{if(!matchId)e.preventDefault()};
+$('backTable').onclick=()=>agreement.close();
+$('reuse').onclick=()=>{saved.value='';usePreset(settings.last,settings.options)};
+$('begin').onclick=()=>{
+ if(played.length&&!gameOver&&!confirm('确定新开一局吗？当前对局进度将丢失。'))return;
+ pointRule=draft();rules=optionsDraft();settings.last=pointRule;settings.options=rules;persist();
+ $('locked').textContent='本局约定（已锁定） · '+summary(rules)+(rules.point?'。挂牌：'+describe(pointRule):'');
+ $('notice').textContent='';agreement.close();shell.style.visibility='visible';deal();
+};
+openAgreement();
+</script></body></html>
