@@ -111,8 +111,50 @@ html:not(:lang(zh)) #turnLabel{font-size:1.12em}
 html:not(:lang(zh)) #picked{font-size:.86em}
 html:not(:lang(zh)) .gouji-action-dock button{padding:2px;font-size:.9em}
 @media(min-width:680px){#agreement .locale{float:right;margin:0 0 5px 10px}#switches{clear:both}}
-</style></head><body><dialog id="agreement" aria-labelledby="agreementTitle">
-<h2 id="agreementTitle">开局约定 · 玩法设置</h2>
+#guide{width:min(94vw,850px);padding:14px 18px;line-height:1.45}
+#guide .locale{float:right;margin:0 0 6px 6px}
+#guideTitle{font-size:17px;letter-spacing:.02em;margin:6px 0;color:#edcd88}
+#lesson{clear:both;display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:center;border-top:1px solid #527067;padding:10px 0}
+#lesson h3{margin:0;color:#f3d69c;font-size:19px}
+#lesson p{margin:7px 0}
+#guide .foot{display:flex;justify-content:flex-end;align-items:center;position:sticky;bottom:-14px;background:#102f2b;padding:6px 0;gap:5px}
+#guide .foot button{margin:0;min-height:42px}
+#guideExit{margin-right:auto!important}
+#guideNext{background:#f0cb7d;color:#102e27}
+.map{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;padding:10px 7%;height:184px;text-align:center;font-size:14px}
+.map:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#1e704f,#124132 70%);clip-path:polygon(22% 0,78% 0,100% 50%,78% 100%,22% 100%,0 50%)}
+.map b{background:#ecc679;color:#282115;border-radius:9px;padding:6px 0}
+.map .blueSeat{background:#22416a;color:white;border:1px solid #8eaed1}
+.map b:nth-child(2){transform:translateY(-18px)}
+.map b:nth-child(5){transform:translateY(18px);outline:2px solid ivory}
+.ranks{color:#ffe1a4;font-weight:bold;word-spacing:3px}
+.practice{text-align:center}
+.practice button{padding:5px;min-height:44px}
+.practice [aria-pressed=true]{outline:2px solid #fbd584}
+.sampleCard{display:inline-grid;background:ivory;color:#132331;font:bold 18px/1 Arial;width:30px;padding:5px 0;border-radius:4px;margin:1px}
+.sampleCard:nth-child(even){color:#bb1924}
+#readGuide{float:right;min-height:36px;margin:0 5px}
+#reviewGuide{margin:0}
+@media(max-width:680px){
+ #lesson{grid-template-columns:1fr;gap:8px}
+ .map{height:152px;font-size:12px}
+ #guide .locale{float:none}
+ #guide .foot{font-size:14px;flex-wrap:wrap}
+ #readGuide{float:none;margin-bottom:5px}
+}
+@media(max-height:450px) and (min-width:560px){
+ #guide{font-size:14px;padding:10px 14px;max-height:96dvh}
+ #lesson{grid-template-columns:1fr 1.25fr;gap:12px}
+ #guide .locale{float:right}
+ #guide .foot{bottom:-10px}
+ .map{height:158px;font-size:12px}
+ .sampleCard{width:23px}
+}
+</style></head><body><dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle"></h2><div id="lesson"></div>
+<div class="foot"><button id="guideExit"></button><button id="guideBack" >←</button><button id="guideNext"></button></div>
+</dialog><dialog id="agreement" aria-labelledby="agreementTitle">
+<button id="readGuide"></button><h2 id="agreementTitle">开局约定 · 玩法设置</h2>
 <p>六席共用，发牌后锁定。点 ⓘ 查看每项玩法。</p>
 <div id="switches"></div>
 <p id="dependency"></p>
@@ -138,7 +180,7 @@ html:not(:lang(zh)) .gouji-action-dock button{padding:2px;font-size:.9em}
 <div class="row"><input id="presetName" maxlength="18" aria-label="玩法名称" placeholder="例如：老朋友局"><button id="saveRule">保存到本机</button></div></details>
 <p id="notice" role="status"></p>
 <div class="actions"><button id="defaults">恢复默认</button><button id="backTable">返回牌桌</button><button id="reuse">沿用上局</button><button id="begin">确认发牌</button></div>
-</dialog><main class="shell" style="visibility:hidden"><dialog id="inspectPlay" aria-labelledby="playedTitle"><button id="dismissPlay">关闭</button><strong id="playedTitle"></strong><div id="playedFaces"></div></dialog><dialog id="options"><button id="close">关闭</button><header><h1>润庐 · 够级</h1><p>六人对局 · 两个联邦 · 三组对门</p></header><p id="locked"></p><details class="rules-disclosure"><summary>玩法说明</summary><p>每局四副牌，每人发 36 张。普通牌须同点，可带 2 或王。接牌时张数须相同，主牌点数须更高，还需满足带牌限制。其他玩家都过牌后，重新领牌。</p><p>当前为简化版山东够级，带牌及纯 2、纯王的比较规则仍在试验。你是 0 号，其余五席由本机控制。电脑牌手参考公开余牌数、联邦完牌情况和残局进度，不查看对手手牌。</p></details></dialog><div class="board" id="board"><div class="seat" id="seat3"></div><div class="seat" id="seat4"></div><div class="seat" id="seat5"></div><div class="seat" id="seat2"></div><div class="seat" id="seat1"></div><div class="seat" id="seat0"></div><div class="center"><div id="turnLabel"></div><div class="pile" id="pile">等待领牌</div><div class="trick-view" id="trickView" aria-live="polite"><div class="trick-cards" id="trickCards"></div><div class="trick-owner" id="trickOwner"></div></div><div id="finish"></div></div></div><section class="hand"><h2>我的手牌 <small id="count"></small></h2><div class="hand-tools"><button id="clearSelection" type="button">取消选择</button><button id="selectRank" type="button">选同点牌</button><button id="sortHand" type="button">倒序排列</button><button id="hintMove" type="button">提示</button><span class="selection-hint" id="selectionHint" aria-live="polite">已选 0 张</span></div><div class="poker-note">轻点选牌，再点取消。花色仅供辨认，不影响大小。</div><div class="cards" id="cards" aria-label="我的手牌，横屏显示全部手牌"></div><div class="status" id="status" aria-live="polite"></div><button class="action" id="play">出牌</button><button class="action secondary" id="pass">过牌</button><button class="action secondary" id="new">约定新局</button><details class="advanced-panel"><summary>烧牌（试验功能）</summary><div style="margin-top:12px"><label for="burnSequence"><strong>完整烧牌顺序</strong></label><p style="margin:5px 0">每行填写一手，牌点用空格隔开，须用完全部手牌。王可直接填写“小王”或“大王”。</p><textarea id="burnSequence" rows="3" style="width:100%;background:#f8f7e9;color:#18251e;border-radius:8px;padding:9px" placeholder="K K 小王&#10;A A 大王"></textarea><button class="action secondary" id="burnSubmit">检查并提交烧牌</button><div id="burnFeedback" role="status" aria-live="polite"></div></div></details></section><details class="device-check" aria-label="移动设备检测"><summary>设备检测</summary><h3>屏幕与触控</h3><p>检测当前可视区域和触控布局。检测数据仅保留在本机。</p><button class="action secondary" type="button" id="checkDevice">开始检测</button><pre id="deviceReport" role="status" aria-live="polite">尚未检测</pre></details><details class="advanced-panel"><summary>对局记录</summary><div class="log" id="log" aria-live="polite"></div></details><details class="advanced-panel" aria-label="规则状态"><summary>规则状态</summary><section style="padding:12px;background:#15372f;border-radius:12px;margin:12px 0"><strong>开点与烧牌</strong><p id="ruleStatus" style="margin:7px 0">查看各家开点情况和自己的烧牌资格。</p></section></details><footer>离线对局，无需账号或联网。金队为 0、2、4 号，蓝队为 1、3、5 号。你的对门是 3 号。</footer></main><div class="result-overlay" id="matchResults" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-panel"><h2 id="resultTitle">本局结束</h2><p id="resultSubtitle"></p><table class="result-table"><thead><tr><th>名次</th><th>玩家</th><th>联邦</th><th>开点记录</th></tr></thead><tbody id="resultRows"></tbody></table><p style="font-size:12px">根据实际完牌顺序与已记录的开点状态生成。烧牌、闷牌和积分尚未建立可靠结算规则，因此不显示推测数据。</p><div class="result-actions"><button id="resultAgain">沿用约定再来一局</button><button class="secondary" id="resultClose">查看牌桌</button></div></div></div><script>
+</dialog><main class="shell" style="visibility:hidden"><dialog id="inspectPlay" aria-labelledby="playedTitle"><button id="dismissPlay">关闭</button><strong id="playedTitle"></strong><div id="playedFaces"></div></dialog><dialog id="options"><button id="close">关闭</button><header><h1>润庐 · 够级</h1><p>六人对局 · 两个联邦 · 三组对门</p></header><button id="reviewGuide"></button><p id="locked"></p><details class="rules-disclosure"><summary>玩法说明</summary><p>每局四副牌，每人发 36 张。普通牌须同点，可带 2 或王。接牌时张数须相同，主牌点数须更高，还需满足带牌限制。其他玩家都过牌后，重新领牌。</p><p>当前为简化版山东够级，带牌及纯 2、纯王的比较规则仍在试验。你是 0 号，其余五席由本机控制。电脑牌手参考公开余牌数、联邦完牌情况和残局进度，不查看对手手牌。</p></details></dialog><div class="board" id="board"><div class="seat" id="seat3"></div><div class="seat" id="seat4"></div><div class="seat" id="seat5"></div><div class="seat" id="seat2"></div><div class="seat" id="seat1"></div><div class="seat" id="seat0"></div><div class="center"><div id="turnLabel"></div><div class="pile" id="pile">等待领牌</div><div class="trick-view" id="trickView" aria-live="polite"><div class="trick-cards" id="trickCards"></div><div class="trick-owner" id="trickOwner"></div></div><div id="finish"></div></div></div><section class="hand"><h2>我的手牌 <small id="count"></small></h2><div class="hand-tools"><button id="clearSelection" type="button">取消选择</button><button id="selectRank" type="button">选同点牌</button><button id="sortHand" type="button">倒序排列</button><button id="hintMove" type="button">提示</button><span class="selection-hint" id="selectionHint" aria-live="polite">已选 0 张</span></div><div class="poker-note">轻点选牌，再点取消。花色仅供辨认，不影响大小。</div><div class="cards" id="cards" aria-label="我的手牌，横屏显示全部手牌"></div><div class="status" id="status" aria-live="polite"></div><button class="action" id="play">出牌</button><button class="action secondary" id="pass">过牌</button><button class="action secondary" id="new">约定新局</button><details class="advanced-panel"><summary>烧牌（试验功能）</summary><div style="margin-top:12px"><label for="burnSequence"><strong>完整烧牌顺序</strong></label><p style="margin:5px 0">每行填写一手，牌点用空格隔开，须用完全部手牌。王可直接填写“小王”或“大王”。</p><textarea id="burnSequence" rows="3" style="width:100%;background:#f8f7e9;color:#18251e;border-radius:8px;padding:9px" placeholder="K K 小王&#10;A A 大王"></textarea><button class="action secondary" id="burnSubmit">检查并提交烧牌</button><div id="burnFeedback" role="status" aria-live="polite"></div></div></details></section><details class="device-check" aria-label="移动设备检测"><summary>设备检测</summary><h3>屏幕与触控</h3><p>检测当前可视区域和触控布局。检测数据仅保留在本机。</p><button class="action secondary" type="button" id="checkDevice">开始检测</button><pre id="deviceReport" role="status" aria-live="polite">尚未检测</pre></details><details class="advanced-panel"><summary>对局记录</summary><div class="log" id="log" aria-live="polite"></div></details><details class="advanced-panel" aria-label="规则状态"><summary>规则状态</summary><section style="padding:12px;background:#15372f;border-radius:12px;margin:12px 0"><strong>开点与烧牌</strong><p id="ruleStatus" style="margin:7px 0">查看各家开点情况和自己的烧牌资格。</p></section></details><footer>离线对局，无需账号或联网。金队为 0、2、4 号，蓝队为 1、3、5 号。你的对门是 3 号。</footer></main><div class="result-overlay" id="matchResults" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-panel"><h2 id="resultTitle">本局结束</h2><p id="resultSubtitle"></p><table class="result-table"><thead><tr><th>名次</th><th>玩家</th><th>联邦</th><th>开点记录</th></tr></thead><tbody id="resultRows"></tbody></table><p style="font-size:12px">根据实际完牌顺序与已记录的开点状态生成。烧牌、闷牌和积分尚未建立可靠结算规则，因此不显示推测数据。</p><div class="result-actions"><button id="resultAgain">沿用约定再来一局</button><button class="secondary" id="resultClose">查看牌桌</button></div></div></div><script>
 'use strict';
 const RANKS=['3','4','5','6','7','8','9','10','J','Q','K','A','2','SJ','BJ'];
 let hands=[],played=[],finished=[],passes=new Set(),owner=null,pile=null,current=0,selected=new Set(),events=[],busy=false,gameOver=false,opened=new Set(),pointCandidate=null,endgame=false,deadWindow=null;
@@ -947,7 +989,8 @@ const messages={
 };
 const locales={zh:'中文',en:'English',fr:'Français',es:'Español'};
 const languageKey='runlu.gouji.language';
-let language='zh';
+const browserLanguage=navigator.language.split('-')[0];
+let language=Object.hasOwn(locales,browserLanguage)?browserLanguage:'en';
 try{
  const requested=localStorage.getItem(languageKey)||localStorage.getItem('runlu_site_language');
  if(Object.hasOwn(locales,requested))language=requested;
@@ -963,7 +1006,7 @@ function translate(source){
   .replaceAll('「',' “').replaceAll('」','”').replace(/ +/g,' ');
 }
 const selectors=[];
-for(const target of [$('agreementTitle'),panel.querySelector('header')]){
+for(const target of [$('guideTitle'),$('agreementTitle'),panel.querySelector('header')]){
  const label=document.createElement('label'),select=document.createElement('select');
  label.className='locale';
  for(const [code,name] of Object.entries(locales))select.add(new Option(name,code));
@@ -1008,11 +1051,93 @@ function applyLanguage(){
   select.value=language;
   select.parentElement.firstChild.data=({zh:'语言',en:'Language',fr:'Langue',es:'Idioma'})[language];
  }
+ drawGuide();
  localize(document.querySelector('title'));localize(document.body);
 }
 new MutationObserver(changes=>{
  for(const change of changes)for(const added of change.addedNodes)if(added.isConnected)localize(added);
 }).observe(document.body,{childList:true,subtree:true});
-openAgreement();
+const guideCopy={
+ zh:[
+ '认识够级','试一手','基本规则','进入玩法设置','返回','下一步','新手指南',
+ '六个人，两队，谁先出完？','够级是山东的团队扑克牌游戏。四副牌，每人 36 张。尽早打完手牌，也要帮队友争取先出完。这一版按出完顺序排名。',
+ '你','队友','对门','你坐在下方的 0 号位。金色的 2 号、4 号是队友。蓝色的 3 号正对着你，是你的对门。其余五席都是电脑。',
+ '桌上是一对 7，你怎么接？','点一组牌试试。出牌张数要相同，点数要更大。花色不分大小。','单张 9 比 7 大，但少了一张。再试试。','对了！一对 8 正好压住一对 7。','张数对了，但 6 比 7 小。再试试。',
+ '你先领牌。轻点同点数的牌，再点“出牌”。跟牌时可以点“过牌”，领牌时不能过。点“提示”只会帮你选牌。其他人都过牌后，通常由最后出牌的人重新领牌。',
+ '普通牌从小到大','什么是够级牌？','以下每组都达到够级门槛。按默认规则，通常只有正对面的玩家能接。','2 和王可作带牌。带王的普通牌也算够级。按默认约定，用不带 2 或王的够级牌赢下这一轮，才算“开点”。','第一局建议保留默认设置，点“确认发牌”。想了解让牌、烧牌等规则，点设置旁的 ⓘ。'],
+ en:[
+ 'Meet Gouji','Try a play','Basic rules','Match settings','Back','Next','Quick guide',
+ 'Six players. Two teams. Race to go out.','Gouji is a team card game from Shandong, China. Four decks give each player 36 cards. Empty your hand early and help your teammates do the same. This version ranks players by finishing order.',
+ 'You','Ally','Rival','You sit at the bottom, in seat 0. Gold seats 2 and 4 are your teammates. Blue seat 3, directly across from you, is your special rival. Five bots fill the other seats.',
+ 'Can you beat a pair of 7s?','Tap a choice. Match the number of cards and play a higher rank. Suits don’t matter.','A 9 is higher, but you need two cards. Try again.','Yes! Two 8s beat two 7s.','Right number of cards, but 6 is lower than 7. Try again.',
+ 'You lead first. Tap cards of one rank, then Play. You can Pass when responding, never when leading. Hint selects cards for you. When everyone else passes, the last player to play usually leads again.',
+ 'Ordinary ranks, low to high','What makes a Gouji?','Each group below qualifies. Under default rules, usually only your rival across the table can beat it.',
+ 'You can add 2s or jokers to a group. Adding a joker also makes it a Gouji. By default, winning a trick with a Gouji without added 2s or jokers earns “Opening”.',
+ 'For your first game, keep the defaults and tap Deal cards. Tap ⓘ beside any setting to learn about Yield, Burn and other options.'],
+ fr:[
+ 'Le Gouji','À vous de jouer','Les règles','Réglages','Retour','Suite','Guide rapide',
+ 'Six joueurs, deux équipes. Qui finira en premier ?','Le Gouji vient du Shandong, en Chine. On joue avec quatre jeux, soit 36 cartes par personne. Videz votre main au plus vite et aidez vos partenaires à faire de même. Le classement suit l’ordre d’arrivée.',
+ 'Vous','Allié','Rival','Vous êtes en bas, au siège 0. Les sièges dorés 2 et 4 sont vos alliés. Le joueur bleu 3, juste en face, est votre rival attitré. Les cinq autres joueurs sont des robots.',
+ 'Comment battre une paire de 7 ?','Touchez une réponse. Il faut autant de cartes et un rang supérieur. La couleur ne compte pas.','Le 9 est plus fort, mais il faut deux cartes. Réessayez.','Bravo ! Deux 8 battent deux 7.','Le nombre est bon, mais le 6 est plus faible. Réessayez.',
+ 'Vous commencez. Touchez des cartes de même rang, puis Jouer. Vous pouvez passer en réponse, jamais à l’entame. Indice sélectionne des cartes. Si tous les autres passent, le dernier à avoir joué entame généralement le pli suivant.',
+ 'Du plus faible au plus fort','Qu’est-ce qu’un Gouji ?','Chaque groupe ci-dessous est un Gouji. Par défaut, seul votre rival en face peut généralement le battre.',
+ 'Vous pouvez ajouter des 2 ou des jokers. Un joker ajouté suffit à former un Gouji. Par défaut, pour obtenir l’ouverture, gagnez le pli avec un Gouji sans ajout de 2 ni de joker.',
+ 'Pour débuter, gardez les réglages et touchez Distribuer. Touchez ⓘ pour découvrir la cession, le brûlage et les autres options.'],
+ es:[
+ 'Conoce el Gouji','Practica','Reglas básicas','Configurar partida','Volver','Siguiente','Guía rápida',
+ 'Seis jugadores, dos equipos. ¿Quién acaba primero?','El Gouji es un juego de equipo de Shandong, China. Cuatro barajas dan 36 cartas por persona. Intenta quedarte sin cartas pronto y ayuda a tus compañeros a hacer lo mismo. El orden de llegada determina los puestos.',
+ 'Tú','Aliado','Rival','Estás abajo, en el asiento 0. Los asientos dorados 2 y 4 son tus aliados. El jugador azul 3, justo enfrente, es tu rival directo. La máquina controla los otros cinco asientos.',
+ '¿Cómo superas una pareja de sietes?','Toca una opción. Juega la misma cantidad de cartas de un valor superior. El palo no importa.','El 9 es mayor, pero necesitas dos cartas. Inténtalo de nuevo.','¡Bien! Dos ochos superan a dos sietes.','La cantidad es correcta, pero el 6 es menor. Inténtalo de nuevo.',
+ 'Tú sales primero. Toca cartas del mismo valor y pulsa Jugar. Puedes pasar al responder, nunca al salir. Pista solo selecciona cartas. Si todos los demás pasan, quien jugó en último lugar suele volver a salir.',
+ 'De menor a mayor','¿Qué es un Gouji?','Cada grupo de abajo es un Gouji. Por defecto, solo tu rival de enfrente suele poder superarlo.',
+ 'Puedes añadir doses o comodines. Añadir un comodín también forma un Gouji. Por defecto, para lograr la apertura, gana una baza con un Gouji sin doses ni comodines añadidos.',
+ 'En tu primera partida, deja las opciones predeterminadas y pulsa Repartir. Toca ⓘ para conocer la cesión, la quema y las demás opciones.']
+};
+const guide=$('guide'),guideKey='runlu.gouji.intro.v1';
+let page=0,answer=-1;
+function drawGuide(){
+ const t=guideCopy[language];
+ $('readGuide').textContent=$('reviewGuide').textContent=t[6];
+ $('guideTitle').textContent=(page+1)+' / 3 · '+t[page];
+ $('guideExit').textContent=agreement.open||panel.open?t[4]:t[3];
+ $('guideNext').textContent=page===2?$('guideExit').textContent:t[5]+' →';
+ $('guideBack').hidden=!page;
+ $('guideBack').title=['上一步','Previous','Précédent','Anterior'][Object.keys(locales).indexOf(language)];
+ $('guideExit').hidden=page===2;
+ const body=$('lesson');
+ const cards=(rank,n)=>Array.from({length:n},(_,i)=>`<span class="sampleCard">${rank}<small>${i%2?'♥':'♠'}</small></span>`).join('');
+ if(page===0){
+  body.innerHTML=`<div class="map" aria-label="0 · 2 · 4 / 1 · 3 · 5">${[4,3,2,5,0,1].map(s=>`<b class="${s%2?'blueSeat':''}">${s} ${s===0?t[9]:s===3?t[11]:s%2?'':t[10]}</b>`).join('')}</div><div><h3>${t[7]}</h3><p>${t[8]}</p><p>${t[12]}</p></div>`;
+ }else if(page===1){
+  body.innerHTML=`<div class="practice"><div>${cards(7,2)}</div><div>${[[9,1],[8,2],[6,2]].map(([r,n],i)=>`<button data-answer="${i}" aria-pressed="${answer===i}">${cards(r,n)}</button>`).join('')}</div><p role="status">${answer<0?t[14]:t[15+answer]}</p></div><div><h3>${t[13]}</h3><p>${t[18]}</p></div>`;
+  body.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+   answer=i;
+   body.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+   body.querySelector('[role=status]').textContent=t[15+i];
+  });
+ }else{
+  body.innerHTML=`<div><h3>${t[19]}</h3><p class="ranks">${RANKS.slice(0,12).join(' ')}</p><h3>${t[20]}</h3><p>${t[21]}</p><p class="ranks">${Object.entries(GOUJI_THRESHOLDS).map(([r,n])=>n+' × '+r).join('　')}</p></div><div><p>${t[22]}</p><p>${t[23]}</p></div>`;
+ }
+ guide.scrollTop=0;
+}
+function visitGuide(){
+ page=0;answer=-1;drawGuide();guide.showModal();
+}
+function leaveGuide(){
+ guide.close();
+ if(!agreement.open&&!panel.open){
+  try{localStorage.setItem(guideKey,'seen')}catch{}
+  openAgreement();
+ }
+}
+$('guideNext').onclick=()=>{if(page===2)return leaveGuide();page++;drawGuide()};
+$('guideBack').onclick=()=>{page--;drawGuide()};
+$('guideExit').onclick=leaveGuide;
+guide.oncancel=e=>{e.preventDefault();leaveGuide()};
+$('readGuide').onclick=$('reviewGuide').onclick=visitGuide;
 applyLanguage();
+let seen=false;
+try{seen=localStorage.getItem(guideKey)==='seen'}catch{}
+if(seen)openAgreement();else visitGuide();
+
 </script></body></html>
