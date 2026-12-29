@@ -1,0 +1,45 @@
+{
+  "releaseState": "published",
+  "ownerApprovedPublicRelease": true,
+  "ownerConfirmedRights": true,
+  "videoSource": "byte-identical 720p master copies; AI-assisted narration/music; original scientific illustration distinct from field footage",
+  "archiveOriginalsRetained": true,
+  "editions": [
+    {
+      "pagePath": "/watch/dongying-bird-waves-zh.html",
+      "videoObject": {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "东营鸟浪 — 黄河口的生命之舞",
+        "description": "在黄河奔向渤海的地方，成群候鸟聚散、转向、翱翔。一段亲历故事，带我们探寻群鸟飞行与湿地生态背后的科学。",
+        "thumbnailUrl": "https://runlu.ca/documentaries/media/cn-poster.jpg",
+        "uploadDate": "2026-12-29T19:18:25Z",
+        "contentUrl": "https://media.runlu.ca/videos/2026/runlu-doc-dongying-bird-waves-zh-720p.mp4",
+        "duration": "PT9M18.5S",
+        "inLanguage": "zh-CN",
+        "url": "https://runlu.ca/watch/dongying-bird-waves-zh.html"
+      },
+      "bytes": 80192619,
+      "sha256": "f9826e5725ab5b959c31c9e2009de6ae94421096f200464a7cbd3c22818fa3b1",
+      "durationSeconds": 558.5
+    },
+    {
+      "pagePath": "/watch/dongying-bird-waves-en.html",
+      "videoObject": {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "Bird Waves of Dongying — The Dance of Life at the Yellow River Estuary",
+        "description": "Where the Yellow River meets the Bohai Sea, migratory birds gather, turn and sweep across the sky. A personal encounter leads us into the science of collective flight and wetland ecology.",
+        "thumbnailUrl": "https://runlu.ca/documentaries/media/en-poster.jpg",
+        "uploadDate": "2026-12-29T19:18:24Z",
+        "contentUrl": "https://media.runlu.ca/videos/2026/runlu-doc-dongying-bird-waves-en-720p.mp4",
+        "duration": "PT9M2.5S",
+        "inLanguage": "en",
+        "url": "https://runlu.ca/watch/dongying-bird-waves-en.html"
+      },
+      "bytes": 79342827,
+      "sha256": "3e52444290c1cea3d5ca909332d376b46b64697e91262feb57a0b3afbfa8e948",
+      "durationSeconds": 542.5
+    }
+  ]
+}
