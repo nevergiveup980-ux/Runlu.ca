@@ -130,5 +130,5 @@ if additional_docs:
         for tag,key in (("thumbnail_loc","thumbnailUrl"),("title","name"),("description","description"),("content_loc","contentUrl"),("publication_date","uploadDate")):
             assert video.findtext("v:"+tag,namespaces=ns)==d[key]
     assert "https://runlu.ca/documentaries/" in regular
-    assert any(a.get("href")=="/documentaries/" for a in Page("index.html").of("a"))
+    assert any(a.get("href")=="documentaries/" for a in Page("index.html").of("a"))
     print("PASS: RUNLU DOCS two verified five-language watch pages and archive manifest")
