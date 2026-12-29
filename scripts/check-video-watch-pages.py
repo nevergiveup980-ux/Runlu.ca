@@ -29,7 +29,9 @@ rm4_published = rm4["releaseState"] == "published"
 additional_mv = sum(len(json.loads((ROOT / d / "release-public.json").read_text())["editions"]) for d in ("music/anthems","music/christmas") if (ROOT / d / "release-public.json").exists())
 rbf = json.loads((ROOT / "docs/brand-film/RBF-001A-candidate.json").read_text())
 additional_rbf = len(rbf["editions"]) if rbf["releaseState"] == "published" else 0
-assert len(entries) == 6 + int(moments_published) + int(rm3_published) + int(rm4_published) + additional_mv + additional_rbf
+doc = json.loads((ROOT / "docs/video-seo/runlu-doc-001i-release.json").read_text())
+additional_docs = len(doc["editions"]) if doc["releaseState"] == "published" else 0
+assert len(entries) == 6 + int(moments_published) + int(rm3_published) + int(rm4_published) + additional_mv + additional_rbf + additional_docs
 by_url = {e.findtext("s:loc", namespaces=ns): e for e in entries}
 regular = {e.text for e in ET.parse(ROOT / "sitemap.xml").findall("s:url/s:loc", ns)}
 assert "https://runlu.ca/watch/" in regular
@@ -109,3 +111,24 @@ if rm4_published:
     assert "autoplay" not in player and "controls" in player and "playsinline" in player
     assert any(a.get("href")=="/moments/rm-004.html" for a in directory.of("a"))
     print("PASS: RM-004 five-language watch page and verified publication date")
+
+if additional_docs:
+    assert doc["ownerApprovedPublicRelease"] and doc["ownerConfirmedRights"]
+    assert len(doc["editions"]) == 2
+    for edition in doc["editions"]:
+        d=edition["videoObject"]; path=edition["pagePath"]
+        page=Page(path.lstrip("/")); player,=page.of("video")
+        assert player["src"] == d["contentUrl"] and player["poster"] == d["thumbnailUrl"]
+        assert "controls" in player and "playsinline" in player and "autoplay" not in player
+        assert any(a.get("href")==path for a in directory.of("a"))
+        assert any(a.get("href")=="/watch/" for a in page.of("a"))
+        assert d["url"] in regular and d["url"] in by_url
+        assert any(a.get("href")==d["url"] for a in page.of("link") if a.get("rel")=="canonical")
+        assert {a.get("value") for a in page.of("input") if a.get("name")=="language"} == {"zh-Hans","zh-Hant","en","fr","es"}
+        actual=json.loads((ROOT/path.lstrip("/")).read_text().split('<script type="application/ld+json">',1)[1].split('</script>',1)[0]); assert actual==d
+        video=by_url[d["url"]].find("v:video",ns)
+        for tag,key in (("thumbnail_loc","thumbnailUrl"),("title","name"),("description","description"),("content_loc","contentUrl"),("publication_date","uploadDate")):
+            assert video.findtext("v:"+tag,namespaces=ns)==d[key]
+    assert "https://runlu.ca/documentaries/" in regular
+    assert any(a.get("href")=="documentaries/" for a in Page("index.html").of("a"))
+    print("PASS: RUNLU DOCS two verified five-language watch pages and archive manifest")

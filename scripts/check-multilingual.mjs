@@ -56,6 +56,22 @@ const failures = [];
 for (const file of pages) {
   const rel = path.relative(root, file);
   if (excluded.has(rel) || excludedPrefixes.some(prefix => rel.startsWith(prefix))) continue;
+  // DOC-001I uses the independently accepted five-language radio/CSS interface.
+  // It interoperates through the website's same locale key and preserves an explicit Hant flag.
+  if (['documentaries/index.html','watch/dongying-bird-waves-en.html','watch/dongying-bird-waves-zh.html'].includes(rel)) {
+    const edition=fs.readFileSync(file,'utf8');
+    const locales=['zh-Hans','zh-Hant','en','fr','es'];
+    for (const [i,locale] of locales.entries()) {
+      if (!edition.includes(`id="lang${i}" value="${locale}"`)) failures.push(`${rel}: missing radio ${locale}`);
+    }
+    const translations=[...edition.matchAll(/<span class="t l(\d)" lang="([^"]+)">([\s\S]*?)<\/span>/g)];
+    if (!translations.length || translations.length%5) failures.push(`${rel}: incomplete five-language groups`);
+    for (const [i,m] of translations.entries()) if (+m[1]!==i%5 || m[2]!==locales[i%5] || !m[3].trim()) failures.push(`${rel}: missing or invalid translation at ${i+1}`);
+    if (!edition.includes('docs.js" defer') || !edition.includes('docs.css"')) failures.push(`${rel}: missing DOCS locale assets`);
+    const driver=fs.readFileSync(path.join(root,'documentaries/docs.js'),'utf8');
+    if (!driver.includes('runlu_site_language') || !driver.includes('runlu_docs_language_hant')) failures.push(`${rel}: missing shared locale interoperability`);
+    continue;
+  }
   if (rel === 'flooring-demo/index.html') {
     const edition = fs.readFileSync(file, 'utf8');
     const {locales, words} = globalThis.FlooringDemoLanguage;
