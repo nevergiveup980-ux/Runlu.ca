@@ -68,7 +68,7 @@ print('PASS: 3 pages, 5 languages, 2 decoded source-frame posters, all four gate
 
 # Pinned brand film: explicitly preserve first position in every relevant gallery.
 home=(root/'index.html').read_text()
-assert home.index('href="brand-film/"') < home.index('href="documentaries/"')
+assert home.index('<a class="field-card" data-rbf-entry hidden style="display:none" href="brand-film/"') < home.index('<a class="field-card" href="documentaries/"')
 watch=(root/'watch/index.html').read_text()
 grid=watch.split('<div class="grid">',1)[1]
 assert grid.startswith('<a class="card" data-rbf-entry hidden style="display:none" href="/brand-film/">')
