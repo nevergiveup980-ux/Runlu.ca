@@ -90,6 +90,11 @@ ${tag('p', 'philosophyLasting')}
 ${tag('p', 'philosophyPractice', 'class="philosophy-practice"')}
 ${tag('p', 'philosophyWelcome')}
 </section>
+<section class="series-philosophy" id="native-edition" aria-labelledby="native-edition-title">
+${tag('h2', 'nativeTitle', 'id="native-edition-title"')}
+${tag('p', 'nativeDescription')}
+${tag('a', 'nativeStore', 'class="back" href="https://apps.apple.com/ca/app/runlu-heritage/id6851498477"')}
+</section>
 <div class="catalog" id="menu">
 ${cards}
 ${gomokuCard}

@@ -27,7 +27,7 @@ const card = game => `<article class="game-card" id="${game.id}">
 </article>`;
 const groups = categories.slice(0, -1).map(category => `<section class="game-group" id="${category}">
   ${local('h2', words[category], category === 'heritage' ? 'id="heritage-title"' : '')}
-  ${category === 'heritage' ? local('a', words.heritageHome, 'class="collection-link" href="../heritage-games/"') + '\n  ' : ''}<div class="game-grid">
+  ${category === 'heritage' ? local('a', words.heritageHome, 'class="collection-link" href="../heritage-games/"') + '\n  <p class="heritage-native">' + local('a', words.heritageNative, 'class="collection-link" href="https://apps.apple.com/ca/app/runlu-heritage/id6851498477"') + '</p>\n  ' : ''}<div class="game-grid">
     ${games.filter(game => game.category === category).map(card).join('\n    ')}
   </div>
 </section>`).join('\n');

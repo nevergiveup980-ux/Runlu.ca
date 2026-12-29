@@ -17,6 +17,7 @@ export const words = {
   feedback: ['Feedback mailbox', '留言信箱', 'Boîte à commentaires', 'Buzón de comentarios'],
   feedbackInfo: ['Include the game and version, your device and browser, the steps you took, and the result. Feedback is voluntary and private by default.', '请提供游戏和版本、设备和浏览器、操作步骤及实际结果。反馈自愿提交，默认私密。', 'Indiquez le jeu et sa version, votre appareil et navigateur, les étapes suivies et le résultat. Les commentaires sont facultatifs et privés par défaut.', 'Indica el juego y su versión, el dispositivo y navegador, los pasos y el resultado. Los comentarios son voluntarios y privados por defecto.'],
   prototypes: ['Other RUNLU prototypes', '其他润庐原型', 'Autres prototypes RUNLU', 'Otros prototipos RUNLU'],
+  heritageNative: ['RUNLU HERITAGE · iPhone & iPad · CA$1.99 one-time purchase', 'RUNLU HERITAGE · iPhone 与 iPad · CA$1.99 一次买断', 'RUNLU HERITAGE · iPhone et iPad · Achat unique 1,99 $ CA', 'RUNLU HERITAGE · iPhone y iPad · Compra única 1.99 CAD'],
   heritageHome: ['Visit the Heritage Games collection', '进入润庐民间棋系列', 'Voir la collection des jeux du patrimoine', 'Ver la colección de juegos tradicionales'],
   free: ['Play free', '免费畅玩', 'Jouer gratuitement', 'Jugar gratis'],
   together: ['Same-screen play', '同屏对战', 'Jouer sur le même écran', 'Jugar en la misma pantalla'],
@@ -30,9 +31,9 @@ export const words = {
   beta: ['Free browser beta', '免费网页版测试', 'Bêta gratuite dans le navigateur', 'Beta gratuita en el navegador'],
   ios: ['Available on the App Store', '已在 App Store 上架', 'Disponible sur l’App Store', 'Disponible en el App Store'],
   paidIos: ['App Store · Paid app', 'App Store · 付费下载', 'App Store · App payante', 'App Store · App de pago'],
-  goujiBeta: ['Browser beta · 4 languages', '网页版测试 · 中英法西', 'Bêta web · 4 langues', 'Beta web · 4 idiomas'],
+  goujiBeta: ['Browser beta · 4 languages · iOS 1.0 awaiting Apple review', '网页版测试 · 中英法西 · iOS 1.0 正在等待苹果审核', 'Bêta web · 4 langues · iOS 1.0 en attente d’examen Apple', 'Beta web · 4 idiomas · iOS 1.0 en espera de revisión de Apple'],
   openBeta: ['Open beta', '打开测试版', 'Ouvrir la bêta', 'Abrir la beta'],
-  testing: ['In development · iPhone testing pending', '开发测试中 · 待 iPhone 验收', 'En développement · Essai sur iPhone en attente', 'En desarrollo · Pendiente de pruebas en iPhone'],
+  testing: ['iOS 1.1 awaiting Apple review · no public download verified', 'iOS 1.1 等待苹果审核 · 尚未核实公开下载', 'iOS 1.1 en attente d’examen Apple · téléchargement public non vérifié', 'iOS 1.1 en espera de revisión de Apple · descarga pública sin verificar'],
   home: ['Back to RUNLU', '返回润庐首页', 'Retour à RUNLU', 'Volver a RUNLU'],
 };
 

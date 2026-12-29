@@ -2,6 +2,9 @@ export const locales = ['en', 'zh', 'fr', 'es'];
 
 // Entries follow the same order as the RUNLU site selector.
 export const copy = {
+  nativeTitle: ['RUNLU HERITAGE · iOS 1.0', 'RUNLU HERITAGE · iOS 1.0', 'RUNLU HERITAGE · iOS 1.0', 'RUNLU HERITAGE · iOS 1.0'],
+  nativeDescription: ['iPhone and iPad offline edition · CA$1.99 one-time purchase in Canada. The browser games below remain free.', 'iPhone 和 iPad 离线版 · 加拿大 CA$1.99 一次买断。下方网页版仍可免费畅玩。', 'Édition hors ligne pour iPhone et iPad · Achat unique de 1,99 $ CA au Canada. Les jeux web ci-dessous restent gratuits.', 'Edición sin conexión para iPhone y iPad · Compra única de 1.99 CAD en Canadá. Los juegos web de abajo siguen siendo gratuitos.'],
+  nativeStore: ['View on the App Store', '前往 App Store', 'Voir sur l’App Store', 'Ver en el App Store'],
   playHub: ['Back to RUNLU PLAY', '返回润庐游戏中心', 'Retour à RUNLU PLAY', 'Volver a RUNLU PLAY'],
   back: ['Back to Heritage Games', '返回润庐民间棋', 'Retour aux jeux du patrimoine', 'Volver a Juegos tradicionales'],
   block: ['Block the Bull', '憋死牛', 'Bloquer le taureau', 'Bloquea al toro'],
