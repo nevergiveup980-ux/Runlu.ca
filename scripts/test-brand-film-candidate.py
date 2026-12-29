@@ -65,3 +65,21 @@ if published:
  for name in ('index.html','about-runlu.html','watch/index.html','music/videos/index.html'):
   assert 'brand-film/release.js?v=rbf001a-public-20261229' in (root/name).read_text()
 print('PASS: 3 pages, 5 languages, 2 decoded source-frame posters, all four gated links, correct release state, no autoplay/preload, verified metadata and no video binaries in repository')
+
+# Pinned brand film: explicitly preserve first position in every relevant gallery.
+home=(root/'index.html').read_text()
+assert home.index('href="brand-film/"') < home.index('href="documentaries/"')
+watch=(root/'watch/index.html').read_text()
+grid=watch.split('<div class="grid">',1)[1]
+assert grid.startswith('<a class="card" data-rbf-entry hidden style="display:none" href="/brand-film/">')
+assert 'href="/documentaries/"' in watch
+gallery=(root/'documentaries/index.html').read_text()
+assert gallery.index('class="card brand-featured"')<gallery.index('<article class="card">')
+p=Page(root/'documentaries/index.html')
+pinned=[a for t,a in p.tags if 'brand-featured' in a.get('class','').split()]
+assert len(pinned)==1 and 'data-rbf-entry' in pinned[0] and 'hidden' in pinned[0] and 'display:none' in pinned[0]['style']
+assert any(t=='a' and a.get('href')=='/brand-film/' for t,a in p.tags)
+for source in ('/brand-film/entry.js','/brand-film/release.js'):
+ assert any(t=='script' and a.get('src','').split('?')[0]==source for t,a in p.tags)
+assert not any(t=='video' for t,a in p.tags)
+print('PASS: pinned brand introduction on homepage, VIDEO and DOCS; existing shared gate, no duplicated media')
