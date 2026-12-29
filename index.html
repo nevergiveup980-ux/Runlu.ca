@@ -83,6 +83,10 @@
         line-height: 1.12;
       }
     }
+    @media (min-width: 861px) and (max-width: 1120px) {
+    .runlu-home .desktop-nav-v2 {gap: 10px}
+    .runlu-home .nav-group[data-runlu-media-nav] .nav-group-toggle {max-width: 138px; text-align: left; line-height: 1.2}
+  }
   </style>
 </head>
 <body class="runlu-home">
@@ -112,6 +116,13 @@
           <a href="guanshi.html" data-en="Foresight" data-zh="观势" data-fr="Prospective" data-es="Prospectiva">Foresight</a>
           <a href="health.html" data-en="Health" data-zh="健康" data-fr="Santé" data-es="Salud">Health</a>
           <a href="wellness.html" data-en="Wellness" data-zh="养生" data-fr="Bien-être" data-es="Bienestar">Wellness</a>
+        </div>
+      </div>
+      <div class="nav-group" data-runlu-media-nav>
+        <button class="nav-group-toggle" type="button" aria-expanded="false"><span data-en="Watch, listen &amp; play" data-zh="影音与游戏" data-zh-hant="影音與遊戲" data-fr="Regarder, écouter et jouer" data-es="Ver, escuchar y jugar">Watch, listen &amp; play</span><span class="nav-chevron">⌄</span></button>
+        <div class="nav-dropdown">
+          <a href="watch/" data-en="RUNLU VIDEO" data-zh="润庐视频" data-zh-hant="潤廬視頻" data-fr="Vidéos RUNLU" data-es="Vídeos RUNLU">RUNLU VIDEO</a>
+          <a href="documentaries/" data-en="RUNLU DOCS" data-zh="润庐纪录片馆" data-zh-hant="潤廬紀錄片館" data-fr="Documentaires RUNLU" data-es="Documentales RUNLU">RUNLU DOCS</a>
           <a href="music/" data-en="Music Studio" data-zh="音乐工作室" data-fr="Studio musical" data-es="Estudio musical">Music Studio</a>
           <a href="moments/" data-en="RUNLU MOMENTS" data-zh="润庐 · 人间片刻" data-zh-hant="潤廬 · 人間片刻" data-fr="RUNLU MOMENTS · Instants de vie" data-es="RUNLU MOMENTS · Instantes de vida">RUNLU MOMENTS</a>
           <a href="play/" data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU">RUNLU PLAY</a>
@@ -170,8 +181,10 @@
       <a href="chronicle.html" data-en="Chronicle" data-zh="润庐纪事" data-fr="Chronique" data-es="Crónica">Chronicle</a>
       <a href="our-canadian-years.html" data-en="Our Canadian Years" data-zh="我们的加拿大岁月" data-fr="Nos années canadiennes" data-es="Nuestros años en Canadá">Our Canadian Years</a>
     </details>
-    <details class="rde-menu-group">
-      <summary data-en="Listen &amp; play" data-zh="音乐与游戏" data-fr="Écouter et jouer" data-es="Escuchar y jugar">Listen &amp; play</summary>
+    <details class="rde-menu-group" data-runlu-media-nav>
+      <summary data-en="Watch, listen &amp; play" data-zh="影音与游戏" data-zh-hant="影音與遊戲" data-fr="Regarder, écouter et jouer" data-es="Ver, escuchar y jugar">Watch, listen &amp; play</summary>
+      <a href="watch/" data-en="RUNLU VIDEO" data-zh="润庐视频" data-zh-hant="潤廬視頻" data-fr="Vidéos RUNLU" data-es="Vídeos RUNLU">RUNLU VIDEO</a>
+      <a href="documentaries/" data-en="RUNLU DOCS" data-zh="润庐纪录片馆" data-zh-hant="潤廬紀錄片館" data-fr="Documentaires RUNLU" data-es="Documentales RUNLU">RUNLU DOCS</a>
       <a href="music/" data-en="Music Studio" data-zh="音乐工作室" data-fr="Studio musical" data-es="Estudio musical">Music Studio</a>
           <a href="moments/" data-en="RUNLU MOMENTS" data-zh="润庐 · 人间片刻" data-zh-hant="潤廬 · 人間片刻" data-fr="RUNLU MOMENTS · Instants de vie" data-es="RUNLU MOMENTS · Instantes de vida">RUNLU MOMENTS</a>
       <a href="play/" data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU">RUNLU PLAY</a>
@@ -267,14 +280,16 @@
             <li><a href="our-canadian-years.html" data-en="Our Canadian Years" data-zh="我们的加拿大岁月" data-fr="Nos années canadiennes" data-es="Nuestros años en Canadá">Our Canadian Years</a></li>
           </ul>
         </section>
-        <section class="home-directory-group">
-          <h3 data-en="Listen &amp; play" data-zh="音乐与游戏" data-fr="Écouter et jouer" data-es="Escuchar y jugar">Listen &amp; play</h3>
+        <section class="home-directory-group" data-runlu-media-nav>
+          <h3 data-en="Watch, listen &amp; play" data-zh="影音与游戏" data-zh-hant="影音與遊戲" data-fr="Regarder, écouter et jouer" data-es="Ver, escuchar y jugar">Watch, listen &amp; play</h3>
           <ul>
+            <li><a href="watch/" data-en="RUNLU VIDEO" data-zh="润庐视频" data-zh-hant="潤廬視頻" data-fr="Vidéos RUNLU" data-es="Vídeos RUNLU">RUNLU VIDEO</a></li>
+            <li><a href="documentaries/" data-en="RUNLU DOCS" data-zh="润庐纪录片馆" data-zh-hant="潤廬紀錄片館" data-fr="Documentaires RUNLU" data-es="Documentales RUNLU">RUNLU DOCS</a></li>
             <li><a href="music/" data-en="Music Studio" data-zh="音乐工作室" data-fr="Studio musical" data-es="Estudio musical">Music Studio</a></li>
-            <li hidden data-anthem-entry-container><a data-anthem-entry hidden style="display:none" href="music/anthems/" data-en="RUNLU Founding Anthems" data-zh="润庐创立主题曲" data-zh-hant="潤廬創立主題曲" data-fr="Hymnes fondateurs de RUNLU" data-es="Himnos fundacionales de RUNLU">RUNLU Founding Anthems</a></li>
-            <li hidden data-rcx-entry-container><a data-rcx-entry hidden href="music/christmas/" data-en="Christmas Music Films" data-zh="圣诞音乐电影" data-zh-hant="聖誕音樂電影" data-fr="Films musicaux de Noël" data-es="Películas musicales de Navidad">Christmas Music Films</a></li>
             <li><a href="moments/" data-en="RUNLU MOMENTS" data-zh="润庐 · 人间片刻" data-zh-hant="潤廬 · 人間片刻" data-fr="RUNLU MOMENTS · Instants de vie" data-es="RUNLU MOMENTS · Instantes de vida">RUNLU MOMENTS</a></li>
             <li><a href="play/" data-en="RUNLU PLAY" data-zh="润庐游戏天地" data-fr="Jeux RUNLU" data-es="Juegos RUNLU">RUNLU PLAY</a></li>
+            <li hidden data-anthem-entry-container><a data-anthem-entry hidden style="display:none" href="music/anthems/" data-en="RUNLU Founding Anthems" data-zh="润庐创立主题曲" data-zh-hant="潤廬創立主題曲" data-fr="Hymnes fondateurs de RUNLU" data-es="Himnos fundacionales de RUNLU">RUNLU Founding Anthems</a></li>
+            <li hidden data-rcx-entry-container><a data-rcx-entry hidden href="music/christmas/" data-en="Christmas Music Films" data-zh="圣诞音乐电影" data-zh-hant="聖誕音樂電影" data-fr="Films musicaux de Noël" data-es="Películas musicales de Navidad">Christmas Music Films</a></li>
           </ul>
         </section>
         <section class="home-directory-group">
