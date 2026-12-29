@@ -33,7 +33,7 @@
     const attr=ui==="zh-Hant"?"data-zh-hant":"data-"+ui;
     document.querySelectorAll("[data-en]").forEach(el=>{const s=el.getAttribute(attr)||el.getAttribute("data-en");if(s!==null)el.textContent=s});
     document.getElementById("privateNote").hidden=!preview;
-    document.getElementById("privateNote").textContent=strings[ui].preview;
+    document.getElementById("privateNote").textContent=preview?strings[ui].preview:"";
     showMessage(message);
     document.getElementById("selectedLabel").textContent=strings[ui].selected+" · "+films[selected].title+" · "+films[selected].duration;
     document.title=films[selected].title+" | RUNLU Brand Film";

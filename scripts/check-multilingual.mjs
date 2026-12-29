@@ -265,7 +265,7 @@ for (const file of pages) {
         if (values.length !== 1) failures.push(rel + ': missing/duplicate brand film translation ' + locale);
       }
     }
-    if (!html.includes('src="film.js"') || !html.includes('src="release.js"')) failures.push(rel + ': missing brand film locale and release wiring');
+    if (!/src="film\.js(?:\?v=rbf001a-public-20261229)?"/.test(html) || !/src="release\.js(?:\?v=rbf001a-public-20261229)?"/.test(html)) failures.push(rel + ': missing brand film locale and release wiring');
     continue;
   }
   // Standalone Gouji uses its own persistent language controls in both dialogs.
