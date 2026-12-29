@@ -2,27 +2,12 @@
   const titles={en:'The Lost Meridian | RUNLU',zh:'失落经纬 | RUNLU',fr:'Le Méridien Perdu | RUNLU',es:'El Meridiano Perdido | RUNLU'};
   const alts={en:'The Lost Meridian flagship cover',zh:'《失落经纬》镇庐之作封面',fr:'Couverture phare de Le Méridien Perdu',es:'Portada emblemática de El Meridiano Perdido'};
   const langs=['en','zh','fr','es'];
-  let loadPromise=null;
-
+  const covers={en:'cover-restored-en.avif',zh:'cover-restored-zh.avif',fr:'cover-restored-fr.avif',es:'cover-es.svg'};
   function lang(){
     const d=document.documentElement.dataset.runluLanguage;
     if(langs.includes(d))return d;
     const s=document.querySelector('[data-runlu-language-select]');
     return s&&langs.includes(s.value)?s.value:'en';
-  }
-  function coverData(l){
-    const chunks=window.RUNLU_LOST_COVER_CHUNKS?.[l];
-    return Array.isArray(chunks)&&chunks.length>=2&&chunks.every(Boolean)
-      ? 'data:image/avif;base64,'+chunks.join('')
-      : null;
-  }
-  function loadOne(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});}
-  function ensureCovers(){
-    if(langs.every(l=>coverData(l)))return Promise.resolve();
-    if(loadPromise)return loadPromise;
-    const v='20260912-final2';
-    loadPromise=Promise.all(langs.flatMap(l=>[1,2].map(n=>loadOne(`cover-chunks-${l}-${n}.js?v=${v}`)))).then(()=>undefined);
-    return loadPromise;
   }
   function ensurePlainCover(){
     let el=document.getElementById('localized-cover');
@@ -40,12 +25,12 @@
     return el;
   }
   function sync(){
-    const l=lang(),img=ensurePlainCover(),src=coverData(l);
-    if(img&&src){img.src=src;img.alt=alts[l]||alts.en;}
+    const l=lang(),img=ensurePlainCover(),src=covers[l]||covers.en;
+    if(img&&src){img.onerror=()=>{img.onerror=null;img.src=l==='en'?'cover-flagship.jpg?v=20261229-1':'cover-'+l+'.svg';};img.src=src;img.alt=alts[l]||alts.en;}
     document.title=titles[l]||titles.en;
   }
-  function boot(){sync();ensureCovers().then(sync).catch(err=>console.warn('Lost Meridian covers could not load',err));}
+  function boot(){sync();}
   boot();
-  window.addEventListener('runlu:languagechange',()=>{sync();ensureCovers().then(sync).catch(()=>{});});
+  window.addEventListener('runlu:languagechange',sync);
   window.addEventListener('pageshow',boot);
 })();

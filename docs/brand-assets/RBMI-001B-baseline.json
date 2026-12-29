@@ -1,0 +1,230 @@
+{
+  "schema": "runlu.brand-integrity.v1",
+  "asset_archive_candidate": "RUNLU LEGACY 100",
+  "audit_id": "RBMI-001B",
+  "baseline_main": "b8ad1629f49f4334fcf9ceb211de5b97bac0c8f7",
+  "accepted_candidate": "0d15953ab04ce77b0af95eaa99bc197bdc2d59a1",
+  "founder_acceptance": "2026-12-29T06:07:24-06:00",
+  "original_evidence_package": {
+    "name": "RUNLU-Brand-Asset-Candidate-Evidence.zip",
+    "sha256": "1507fa44b247dc4778bbfd2642e7324d4a1b2d5d9d58066f9995b20ec36c0067",
+    "bytes": 3194898
+  },
+  "baseline": {
+    "html_scanned": 889,
+    "cover_inventory_count": 55,
+    "live_urls": 60,
+    "live_pass": 56,
+    "live_failures": [
+      {
+        "url": "https://runlu.ca/assets/runlu-hero.png",
+        "ok": false,
+        "status": 404,
+        "mime": "text/html",
+        "error": "HTTP Error 404: Not Found"
+      },
+      {
+        "url": "https://runlu.ca/book/lost-meridian/cover-flagship.jpg",
+        "status": 200,
+        "mime": "image/jpeg",
+        "final_url": "https://runlu.ca/book/lost-meridian/cover-flagship.jpg",
+        "ok": false,
+        "error": "broken data stream when reading image file",
+        "bytes": 32667,
+        "sha256": "6e469b16a4b7cd73d77a359a7b12680c2f292089504e3df9ac3de1aaf34a088a"
+      },
+      {
+        "url": "https://runlu.ca/book/lost-meridian/cover-flagship.jpg?v=20260912-5",
+        "status": 200,
+        "mime": "image/jpeg",
+        "final_url": "https://runlu.ca/book/lost-meridian/cover-flagship.jpg?v=20260912-5",
+        "ok": false,
+        "error": "broken data stream when reading image file",
+        "bytes": 32667,
+        "sha256": "6e469b16a4b7cd73d77a359a7b12680c2f292089504e3df9ac3de1aaf34a088a"
+      },
+      {
+        "url": "https://runlu.ca/book/lost-meridian/cover-flagship.jpg?v=20260912-6",
+        "status": 200,
+        "mime": "image/jpeg",
+        "final_url": "https://runlu.ca/book/lost-meridian/cover-flagship.jpg?v=20260912-6",
+        "ok": false,
+        "error": "broken data stream when reading image file",
+        "bytes": 32667,
+        "sha256": "6e469b16a4b7cd73d77a359a7b12680c2f292089504e3df9ac3de1aaf34a088a"
+      }
+    ],
+    "missing_brand_image_references": [
+      {
+        "page": "about-runlu.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "asset-map.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "carpet-cutting-software.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "carpet-remnant-tracking.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "carpet-roll-inventory.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "chronicle/001-it-began-with-a-name.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "chronicle/002-a-map-became-a-system.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "chronicle/003-one-url-became-a-home.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "chronicle/004-from-mingli-to-guanshi.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "chronicle/005-the-long-weekend.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "chronicle/006-a-list-that-remembers.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "chronicle.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "flooring-business-os.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "flooring-inventory-management.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "flooring-software.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "forum.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "guanshi-trend-001-resistance-fades.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "guanshi-zh.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "guanshi.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "index.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "knowledge.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "life-ledger.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "lingguang-health-os.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "market-companion.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "timeline.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "warehouse-return-to-work.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "warehouse.html",
+        "kind": "og:image"
+      },
+      {
+        "page": "styles.css",
+        "kind": "css-brand"
+      }
+    ]
+  },
+  "candidate": {
+    "local_urls": 62,
+    "local_pass": 62,
+    "cover_inventory_count": 58,
+    "assets": [
+      {
+        "path": "runlu-hero.png",
+        "sha256": "37ec539ff863a8b92344c9750eaf2d8f5b19e7e7ba055867d5f931ab726fb8e0",
+        "bytes": 2791218
+      },
+      {
+        "path": "assets/runlu-hero.png",
+        "sha256": "37ec539ff863a8b92344c9750eaf2d8f5b19e7e7ba055867d5f931ab726fb8e0",
+        "bytes": 2791218
+      },
+      {
+        "path": "book/lost-meridian/cover-flagship.jpg",
+        "sha256": "c9174e4f174301bf78ee4b7ea8fd88f426b9164c08a5b67542d67749c8114517",
+        "bytes": 88079
+      },
+      {
+        "path": "book/lost-meridian/cover-restored-en.avif",
+        "sha256": "7bee9504d89e03ff98238cb7634bec707c4449a400318802b949cef627e78b7d",
+        "bytes": 15028
+      },
+      {
+        "path": "book/lost-meridian/cover-restored-zh.avif",
+        "sha256": "ceac87e9ccb27385f24e3f4cd14e244cacd01abe540c86038b0e74317af6eaa0",
+        "bytes": 15272
+      },
+      {
+        "path": "book/lost-meridian/cover-restored-fr.avif",
+        "sha256": "7ff8286c234a47b490d33309f08705fc4fb3da4aec72cae70d661ee8b3e29df8",
+        "bytes": 15227
+      },
+      {
+        "path": "book/lost-meridian/cover-es.svg",
+        "sha256": "dca164d520d349e9c2241c475f866db5cab8c99abdfd52706380a8023dadf65c",
+        "bytes": 2533
+      }
+    ]
+  },
+  "pending_restore": [
+    {
+      "id": "RBMI-ES-001",
+      "status": "OPEN",
+      "source": "book/lost-meridian/cover-chunks-es-1.js + cover-chunks-es-2.js",
+      "original_sha256": [
+        "65f9f80e3709bab7032461decf47202567c8541356e3ebb5a1f2bf1928e56d67",
+        "c935f58b172216304bf4d596941c86a128c2acaa002ca785ff23c0ffa8981466"
+      ],
+      "issue": "invalid base64; no accepted intact original identified",
+      "temporary_source": "book/lost-meridian/cover-es.svg",
+      "boundary": "retain old source; restore only verified original, no redesign"
+    }
+  ],
+  "history_preserved": true,
+  "release_state": "candidate; only founder approved review, no production authorization"
+}
