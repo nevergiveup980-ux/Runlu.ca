@@ -56,6 +56,8 @@ jobs:
         run: node scripts/check-home-quick-paths.mjs
       - name: Guard commerce buttons and Stripe links
         run: node scripts/check-commerce.mjs
+      - name: Check verified App Store release catalog
+        run: python scripts/check-app-store-release-sync.py
       - name: Check ER-001 calculator scenarios
         run: node scripts/check-everyday-research.mjs
       - name: Check ER-002 archive planner scenarios
