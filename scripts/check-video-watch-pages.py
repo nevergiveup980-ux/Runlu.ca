@@ -27,7 +27,9 @@ rm3_published = rm3["releaseState"] == "published"
 rm4 = json.loads((ROOT / "docs/video-seo/rm-004-candidate.json").read_text())
 rm4_published = rm4["releaseState"] == "published"
 additional_mv = sum(len(json.loads((ROOT / d / "release-public.json").read_text())["editions"]) for d in ("music/anthems","music/christmas") if (ROOT / d / "release-public.json").exists())
-assert len(entries) == 6 + int(moments_published) + int(rm3_published) + int(rm4_published) + additional_mv
+rbf = json.loads((ROOT / "docs/brand-film/RBF-001A-candidate.json").read_text())
+additional_rbf = len(rbf["editions"]) if rbf["releaseState"] == "published" else 0
+assert len(entries) == 6 + int(moments_published) + int(rm3_published) + int(rm4_published) + additional_mv + additional_rbf
 by_url = {e.findtext("s:loc", namespaces=ns): e for e in entries}
 regular = {e.text for e in ET.parse(ROOT / "sitemap.xml").findall("s:url/s:loc", ns)}
 assert "https://runlu.ca/watch/" in regular

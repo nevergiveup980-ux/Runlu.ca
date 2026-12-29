@@ -250,6 +250,24 @@ for (const file of pages) {
     continue;
   }
   const html = fs.readFileSync(file, 'utf8');
+  // Brand film is a scoped five-language player, not the shared four-language selector.
+  // Require the full five-language translation set and exact player wiring.
+  if (['brand-film/index.html','brand-film/zh.html','brand-film/en.html'].includes(rel)) {
+    const selector=html.match(/<select id="language"[^>]*>([\s\S]*?)<\/select>/)?.[1] || '';
+    for (const locale of ['en','zh','zh-Hant','fr','es']) {
+      if (!selector.includes('value="' + locale + '"')) failures.push(rel + ': missing brand film locale ' + locale);
+    }
+    const translated=[...html.matchAll(/<[^>]*\bdata-en="[^"]*"[^>]*>/g)].map(m=>m[0]);
+    if (translated.length < 10) failures.push(rel + ': incomplete brand film content');
+    for (const tag of translated) {
+      for (const locale of ['en','zh','zh-hant','fr','es']) {
+        const values=[...tag.matchAll(new RegExp('\\sdata-' + locale + '="([^"]+)"','g'))];
+        if (values.length !== 1) failures.push(rel + ': missing/duplicate brand film translation ' + locale);
+      }
+    }
+    if (!html.includes('src="film.js"') || !html.includes('src="release.js"')) failures.push(rel + ': missing brand film locale and release wiring');
+    continue;
+  }
   // Standalone Gouji uses its own persistent language controls in both dialogs.
   if (rel === 'play/gouji/index.html') {
     for (const token of ['lang="zh-CN"', '开局约定', '确认发牌', '玩法说明', '设备检测', "zh:'中文'", "en:'English'", "fr:'Français'", "es:'Español'", 'runlu.gouji.language', 'applyLanguage()']) {
