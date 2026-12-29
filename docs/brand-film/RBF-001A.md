@@ -1,3 +1,10 @@
+# RBF-001A · RUNLU BRAND FILM · Formal release
+Owner explicitly approved publication 2026-12-29, accepting the documented residual MUSE provider-rights risk. Production scope limited to PR #711; independent of RBMI-001B #710.
+The exact 1280×720, 25fps iCloud exports remained untouched; selected sources total 129,520,353 bytes. Each edition uses one original MP4 object in existing runlu-media at media.runlu.ca, with HTTP 200 and 206 and full SHA-256 verification. No asset re-encoding, dubbing or subtitle alteration. The recorded dates represent first verified public media availability.
+MUSE creation statement describes AI-generated music, imagery and narration, with permission to publish on RUNLU website and social platforms. No third-party asset was declared. Provider terms preserve existing rights but no unconditional commercial output grant was identified; the founder accepted the remaining uncertainty. Keep attribution and all watermarks intact; no legal guarantee. Prior lower-resolution V1.1 originals and selected exact exports remain separate; original V1 files are pending retrieval, not fabricated.
+R2 preflight: 694.45MB actual prior storage, 116 Class A and 569 Class B requests, current bill $0; additional 0.130 GB standard storage within 10 GB-month free allowance at preflight. Egress free; ongoing operation limits apply.
+
+## Prior candidate documentation (historical, preserved)
 # RBF-001A · RUNLU BRAND FILM
 **Candidate, not published.** Separate from RBMI-001B PR #710; source base b8ad1629f49f4334fcf9ceb211de5b97bac0c8f7. No alteration to original site workflows or legacy book data.
 - Three pages: bilingual entry, individual Mandarin/English watch pages. Same media URL per edition (no duplicate videos).

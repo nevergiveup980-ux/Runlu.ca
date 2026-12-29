@@ -1,25 +1,25 @@
 {
   "id": "RBF-2026-BRAND-FILM",
-  "releaseState": "candidate",
-  "approved": false,
+  "releaseState": "published",
+  "approved": true,
   "creator": "MUSE",
   "creativeDirection": "RUNLU founder",
   "technicalIntegration": "RUNLU Dot",
   "assetArchive": "RUNLU LEGACY 100 candidate",
   "sourceHistory": {
     "v1": "original files remain pending retrieval from MUSE; do not overwrite",
-    "v1.1": "retain both previously verified 910×512 sources and the distinct 1280×720 iCloud exports; founder selected the latter as formal release candidates on 2026-12-29; not public release approval"
+    "v1.1": "retain both previously verified 910×512 sources and the distinct 1280×720 iCloud exports; founder selected the latter as formal release candidates on 2026-12-29; owner explicitly authorized formal public release on 2026-12-29"
   },
   "rights": {
-    "status": "creator-statement-received-provider-documentation-pending",
+    "status": "owner-authorized-with-residual-provider-rights-risk",
     "creatorStatementDate": "2026-12-29",
-    "creatorStatementScope": "MUSE supplied the production-origin statement and permission for public website and social use; music, imagery and narration were described as AI-generated. No assertion of legal sufficiency beyond the statement.",
+    "creatorStatementScope": "MUSE supplied the production-origin statement and permission for public website and social use; music, imagery and narration were described as AI-generated. No assertion of legal sufficiency beyond the statement. Founder explicitly accepted residual risk on 2026-12-29. Provider terms preserve existing rights but no explicit unconditional commercial grant was identified; attribution and existing watermarks remain intact.",
     "require": [
-      "document specific generation services and applicable rights for music, voice and generated imagery",
-      "founder separate public release authorization"
+      "retain MUSE source declaration and provider terms evidence; recover original V1 asset when available",
+      "review any future rights claims before further reuse"
     ]
   },
-  "languageReview": "MUSE report 2026-12-29: 33 Chinese captions and 45 English captions, zero required text corrections, four intentional English presentation differences; text and timeline check, four frame samples; no ASR; founder reported real-device acceptance for prior preview; compare new actual received export before publication.",
+  "languageReview": "MUSE report 2026-12-29: 33 Chinese captions and 45 English captions, zero required text corrections, four intentional English presentation differences; text and timeline check, four frame samples; no ASR; founder reported real-device acceptance for prior preview; compare new actual received export before publication. Prior preview accepted; founder chose these exact unchanged 720p exports and authorized publication accepting remaining review risk.",
   "editions": {
     "zh": {
       "originalName": "runlu-brand-film-v1.1-fixed.mp4",
@@ -37,7 +37,7 @@
         "contentUrl": "https://media.runlu.ca/videos/2026/runlu-brand-film-v1.1-zh.mp4",
         "duration": "PT4M13S",
         "inLanguage": "zh-Hans",
-        "uploadDate": null
+        "uploadDate": "2026-12-29T15:21:07Z"
       },
       "priorVerifiedSource": {
         "originalName": "runlu-brand-film-v1.1-fixed.mp4",
@@ -51,7 +51,13 @@
       "width": 1280,
       "height": 720,
       "frameRate": 25,
-      "source": "Founder-shared iCloud export, exact received bytes retained as separate asset"
+      "source": "Founder-shared iCloud export, exact received bytes retained as separate asset",
+      "publicVerification": {
+        "httpStatus": 200,
+        "rangeStatus": 206,
+        "verifiedSHA256": "beebde995e27142000040cfaa709bc626142ad99d3fdd58c45c279155b318349",
+        "firstVerifiedPublicAvailability": "2026-12-29T15:21:07Z"
+      }
     },
     "en": {
       "originalName": "runlu-brand-film-v1.1-en-fixed.mp4",
@@ -69,7 +75,7 @@
         "contentUrl": "https://media.runlu.ca/videos/2026/runlu-brand-film-v1.1-en.mp4",
         "duration": "PT4M11S",
         "inLanguage": "en",
-        "uploadDate": null
+        "uploadDate": "2026-12-29T15:21:29Z"
       },
       "priorVerifiedSource": {
         "originalName": "runlu-brand-film-v1.1-en-fixed.mp4",
@@ -83,7 +89,13 @@
       "width": 1280,
       "height": 720,
       "frameRate": 25,
-      "source": "Founder-shared iCloud export, exact received bytes retained as separate asset"
+      "source": "Founder-shared iCloud export, exact received bytes retained as separate asset",
+      "publicVerification": {
+        "httpStatus": 200,
+        "rangeStatus": 206,
+        "verifiedSHA256": "9b15e98570103b3590c6877e934e4630154ae83f26a4add8f54c5ea2dbdf410e",
+        "firstVerifiedPublicAvailability": "2026-12-29T15:21:29Z"
+      }
     }
   }
 }

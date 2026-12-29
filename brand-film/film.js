@@ -17,7 +17,7 @@
   function safeGet(key){try{return localStorage.getItem(key)}catch{return null}}
   function safeSet(key,value){try{localStorage.setItem(key,value)}catch{}}
   const requested = new URLSearchParams(location.search).get("lang");
-  let ui = validUI.includes(requested)?requested:(validUI.includes(safeGet("runlu_brand_film_ui"))?safeGet("runlu_brand_film_ui"):(validUI.includes(safeGet("runlu_site_language"))?safeGet("runlu_site_language"):"en"));
+  let ui = validUI.includes(requested)?requested:(validUI.includes(safeGet("runlu_brand_film_ui"))?safeGet("runlu_brand_film_ui"):(validUI.includes(safeGet("runlu_site_language"))?safeGet("runlu_site_language"):(document.body.dataset.edition==="zh"?"zh":"en")));
   let selected=document.body.dataset.edition || ((ui==="zh"||ui==="zh-Hant")?"zh":"en");
   let chose=!!document.body.dataset.edition;
   let message="pending";
