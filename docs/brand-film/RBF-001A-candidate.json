@@ -1,16 +1,89 @@
 {
-  "id":"RBF-2026-BRAND-FILM",
-  "releaseState":"candidate",
-  "approved":false,
-  "creator":"MUSE",
-  "creativeDirection":"RUNLU founder",
-  "technicalIntegration":"RUNLU Dot",
-  "assetArchive":"RUNLU LEGACY 100 candidate",
-  "sourceHistory":{"v1":"retain original if provided; not available in current accessible library search","v1.1":"both immutable source originals verified in Library"},
-  "rights":{"status":"pending-final-documentation","require":["MUSE generated imagery and any stock assets","voice and music license for commercial website streaming","book covers and brand images","founder approval for formal public release"]},
-  "languageReview":"Burned-in Mandarin and English captions observed; full transcript-to-voice review pending",
-  "editions":{
-    "zh":{"originalName":"runlu-brand-film-v1.1-fixed.mp4","bytes":157903708,"sha256":"68460d34889ed0f57e09469e03f86049f29e322103acdbdeafb589c96ed5119f","durationSeconds":252.67,"posterSourceTimeSeconds":250,"watchPage":"https://runlu.ca/brand-film/zh.html","videoObjectCandidate":{"@context":"https://schema.org","@type":"VideoObject","name":"润庐 · 由内而生","description":"润庐2026品牌纪录片中文版，MUSE AI辅助创作。部分画面为人工智能生成的意象。","thumbnailUrl":"https://runlu.ca/brand-film/poster-zh.jpg","contentUrl":"https://media.runlu.ca/videos/2026/runlu-brand-film-v1.1-zh.mp4","duration":"PT4M13S","inLanguage":"zh-Hans","uploadDate":null}},
-    "en":{"originalName":"runlu-brand-film-v1.1-en-fixed.mp4","bytes":156703005,"sha256":"411c982992db9c7601de802e5ac9ea121ff09747fb2a8407dd9dda181053d518","durationSeconds":250.668333,"posterSourceTimeSeconds":248,"watchPage":"https://runlu.ca/brand-film/en.html","videoObjectCandidate":{"@context":"https://schema.org","@type":"VideoObject","name":"RUNLU · RISE FROM WITHIN","description":"RUNLU's 2026 brand documentary in English, created by MUSE with AI assistance. Some scenes are AI-generated illustrations.","thumbnailUrl":"https://runlu.ca/brand-film/poster-en.jpg","contentUrl":"https://media.runlu.ca/videos/2026/runlu-brand-film-v1.1-en.mp4","duration":"PT4M11S","inLanguage":"en","uploadDate":null}}
+  "id": "RBF-2026-BRAND-FILM",
+  "releaseState": "candidate",
+  "approved": false,
+  "creator": "MUSE",
+  "creativeDirection": "RUNLU founder",
+  "technicalIntegration": "RUNLU Dot",
+  "assetArchive": "RUNLU LEGACY 100 candidate",
+  "sourceHistory": {
+    "v1": "original files remain pending retrieval from MUSE; do not overwrite",
+    "v1.1": "retain both previously verified 910×512 sources and the distinct 1280×720 iCloud exports; founder selected the latter as formal release candidates on 2026-12-29; not public release approval"
+  },
+  "rights": {
+    "status": "creator-statement-received-provider-documentation-pending",
+    "creatorStatementDate": "2026-12-29",
+    "creatorStatementScope": "MUSE supplied the production-origin statement and permission for public website and social use; music, imagery and narration were described as AI-generated. No assertion of legal sufficiency beyond the statement.",
+    "require": [
+      "document specific generation services and applicable rights for music, voice and generated imagery",
+      "founder separate public release authorization"
+    ]
+  },
+  "languageReview": "MUSE report 2026-12-29: 33 Chinese captions and 45 English captions, zero required text corrections, four intentional English presentation differences; text and timeline check, four frame samples; no ASR; founder reported real-device acceptance for prior preview; compare new actual received export before publication.",
+  "editions": {
+    "zh": {
+      "originalName": "runlu-brand-film-v1.1-fixed.mp4",
+      "bytes": 64634076,
+      "sha256": "beebde995e27142000040cfaa709bc626142ad99d3fdd58c45c279155b318349",
+      "durationSeconds": 252.671667,
+      "posterSourceTimeSeconds": 250,
+      "watchPage": "https://runlu.ca/brand-film/zh.html",
+      "videoObjectCandidate": {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "润庐 · 由内而生",
+        "description": "润庐2026品牌纪录片中文版，MUSE AI辅助创作。部分画面为人工智能生成的意象。",
+        "thumbnailUrl": "https://runlu.ca/brand-film/poster-zh.jpg",
+        "contentUrl": "https://media.runlu.ca/videos/2026/runlu-brand-film-v1.1-zh.mp4",
+        "duration": "PT4M13S",
+        "inLanguage": "zh-Hans",
+        "uploadDate": null
+      },
+      "priorVerifiedSource": {
+        "originalName": "runlu-brand-film-v1.1-fixed.mp4",
+        "bytes": 157903708,
+        "sha256": "68460d34889ed0f57e09469e03f86049f29e322103acdbdeafb589c96ed5119f",
+        "durationSeconds": 252.67,
+        "width": 910,
+        "height": 512,
+        "frameRate": 30
+      },
+      "width": 1280,
+      "height": 720,
+      "frameRate": 25,
+      "source": "Founder-shared iCloud export, exact received bytes retained as separate asset"
+    },
+    "en": {
+      "originalName": "runlu-brand-film-v1.1-en-fixed.mp4",
+      "bytes": 64886277,
+      "sha256": "9b15e98570103b3590c6877e934e4630154ae83f26a4add8f54c5ea2dbdf410e",
+      "durationSeconds": 250.691333,
+      "posterSourceTimeSeconds": 248,
+      "watchPage": "https://runlu.ca/brand-film/en.html",
+      "videoObjectCandidate": {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "RUNLU · RISE FROM WITHIN",
+        "description": "RUNLU's 2026 brand documentary in English, created by MUSE with AI assistance. Some scenes are AI-generated illustrations.",
+        "thumbnailUrl": "https://runlu.ca/brand-film/poster-en.jpg",
+        "contentUrl": "https://media.runlu.ca/videos/2026/runlu-brand-film-v1.1-en.mp4",
+        "duration": "PT4M11S",
+        "inLanguage": "en",
+        "uploadDate": null
+      },
+      "priorVerifiedSource": {
+        "originalName": "runlu-brand-film-v1.1-en-fixed.mp4",
+        "bytes": 156703005,
+        "sha256": "411c982992db9c7601de802e5ac9ea121ff09747fb2a8407dd9dda181053d518",
+        "durationSeconds": 250.668333,
+        "width": 910,
+        "height": 512,
+        "frameRate": 30
+      },
+      "width": 1280,
+      "height": 720,
+      "frameRate": 25,
+      "source": "Founder-shared iCloud export, exact received bytes retained as separate asset"
+    }
   }
 }

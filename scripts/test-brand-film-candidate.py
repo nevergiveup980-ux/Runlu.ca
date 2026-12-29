@@ -24,8 +24,12 @@ for name in ('index.html','zh.html','en.html'):
   if 'data-en' in a: assert all(a.get('data-'+lang) for lang in ('zh','zh-hant','fr','es'))
 for lang in ('zh','en'):
  p=root/'brand-film'/f'poster-{lang}.jpg'
- with Image.open(p) as im: im.load(); assert im.size==(910,512)
- x=manifest['editions'][lang]['videoObjectCandidate']
+ with Image.open(p) as im: im.load(); assert im.size==(1280,720)
+ e=manifest['editions'][lang]
+ assert (e['width'],e['height'],e['frameRate'])==(1280,720,25)
+ assert re.fullmatch(r'[0-9a-f]{64}',e['sha256']) and e['priorVerifiedSource']['sha256']!=e['sha256']
+ assert e['bytes'] in (64634076,64886277)
+ x=e['videoObjectCandidate']
  assert x['@type']=='VideoObject' and x['uploadDate'] is None
  assert x['contentUrl'].startswith('https://media.runlu.ca/videos/2026/')
 for name in ('index.html','about-runlu.html','watch/index.html','music/videos/index.html'):
