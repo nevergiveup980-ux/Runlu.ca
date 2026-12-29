@@ -50,11 +50,18 @@ for name in ('index.html','about-runlu.html','watch/index.html','music/videos/in
  p=Page(root/name)
  entries=[a for t,a in p.tags if 'data-rbf-entry' in a]
  assert entries and all('hidden' in a and 'display:none' in a.get('style','') for a in entries)
- assert any(t=='script' and a.get('src') in ('/brand-film/entry.js','brand-film/entry.js') for t,a in p.tags)
+ assert any(t=='script' and a.get('src','').split('?')[0] in ('/brand-film/entry.js','brand-film/entry.js') for t,a in p.tags)
 assert ('approved:true' if published else 'approved:false') in (root/'brand-film/release.js').read_text()
 assert ('runlu-brand-film' in (root/'sitemap-video.xml').read_text()) is published
 assert ('https://runlu.ca/brand-film/' in (root/'sitemap.xml').read_text()) is published
 if published:
  for e in manifest['editions'].values(): assert e['watchPage'] in (root/'sitemap.xml').read_text() and e['videoObjectCandidate']['contentUrl'] in (root/'brand-film/release.js').read_text()
 assert not list((root/'brand-film').glob('*.mp4'))
+assert '.candidate[hidden]{display:none!important}' in (root/'brand-film/film.css').read_text()
+assert 'textContent=preview?strings[ui].preview:""' in (root/'brand-film/film.js').read_text()
+if published:
+ for name in ('index.html','zh.html','en.html'):
+  assert 'release.js?v=rbf001a-public-20261229' in (root/'brand-film'/name).read_text()
+ for name in ('index.html','about-runlu.html','watch/index.html','music/videos/index.html'):
+  assert 'brand-film/release.js?v=rbf001a-public-20261229' in (root/name).read_text()
 print('PASS: 3 pages, 5 languages, 2 decoded source-frame posters, all four gated links, correct release state, no autoplay/preload, verified metadata and no video binaries in repository')
