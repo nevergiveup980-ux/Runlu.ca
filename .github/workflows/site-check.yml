@@ -18,6 +18,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Install pinned brand asset decoder
+        run: python -m pip install --only-binary=:all: Pillow==13.0.0
+      - name: Validate active brand image integrity
+        run: |
+          python scripts/test-brand-assets.py
+          python scripts/check-brand-assets.py
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
