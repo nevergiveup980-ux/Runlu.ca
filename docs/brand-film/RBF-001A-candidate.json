@@ -1,0 +1,16 @@
+{
+  "id":"RBF-2026-BRAND-FILM",
+  "releaseState":"candidate",
+  "approved":false,
+  "creator":"MUSE",
+  "creativeDirection":"RUNLU founder",
+  "technicalIntegration":"RUNLU Dot",
+  "assetArchive":"RUNLU LEGACY 100 candidate",
+  "sourceHistory":{"v1":"retain original if provided; not available in current accessible library search","v1.1":"both immutable source originals verified in Library"},
+  "rights":{"status":"pending-final-documentation","require":["MUSE generated imagery and any stock assets","voice and music license for commercial website streaming","book covers and brand images","founder approval for formal public release"]},
+  "languageReview":"Burned-in Mandarin and English captions observed; full transcript-to-voice review pending",
+  "editions":{
+    "zh":{"originalName":"runlu-brand-film-v1.1-fixed.mp4","bytes":157903708,"sha256":"68460d34889ed0f57e09469e03f86049f29e322103acdbdeafb589c96ed5119f","durationSeconds":252.67,"posterSourceTimeSeconds":250,"watchPage":"https://runlu.ca/brand-film/zh.html","videoObjectCandidate":{"@context":"https://schema.org","@type":"VideoObject","name":"润庐 · 由内而生","description":"润庐2026品牌纪录片中文版，MUSE AI辅助创作。部分画面为人工智能生成的意象。","thumbnailUrl":"https://runlu.ca/brand-film/poster-zh.jpg","contentUrl":"https://media.runlu.ca/videos/2026/runlu-brand-film-v1.1-zh.mp4","duration":"PT4M13S","inLanguage":"zh-Hans","uploadDate":null}},
+    "en":{"originalName":"runlu-brand-film-v1.1-en-fixed.mp4","bytes":156703005,"sha256":"411c982992db9c7601de802e5ac9ea121ff09747fb2a8407dd9dda181053d518","durationSeconds":250.668333,"posterSourceTimeSeconds":248,"watchPage":"https://runlu.ca/brand-film/en.html","videoObjectCandidate":{"@context":"https://schema.org","@type":"VideoObject","name":"RUNLU · RISE FROM WITHIN","description":"RUNLU's 2026 brand documentary in English, created by MUSE with AI assistance. Some scenes are AI-generated illustrations.","thumbnailUrl":"https://runlu.ca/brand-film/poster-en.jpg","contentUrl":"https://media.runlu.ca/videos/2026/runlu-brand-film-v1.1-en.mp4","duration":"PT4M11S","inLanguage":"en","uploadDate":null}}
+  }
+}
