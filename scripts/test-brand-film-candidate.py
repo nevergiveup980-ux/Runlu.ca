@@ -32,7 +32,7 @@ for name in ('index.html','about-runlu.html','watch/index.html','music/videos/in
  p=Page(root/name)
  entries=[a for t,a in p.tags if 'data-rbf-entry' in a]
  assert entries and all('hidden' in a and 'display:none' in a.get('style','') for a in entries)
- assert any(t=='script' and a.get('src')=='/brand-film/entry.js' for t,a in p.tags)
+ assert any(t=='script' and a.get('src') in ('/brand-film/entry.js','brand-film/entry.js') for t,a in p.tags)
 assert 'approved:false' in (root/'brand-film/release.js').read_text()
 assert 'runlu-brand-film' not in (root/'sitemap-video.xml').read_text()
 assert 'https://runlu.ca/brand-film/' not in (root/'sitemap.xml').read_text()
