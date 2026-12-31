@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';connect-src 'none';form-action 'none';style-src 'unsafe-inline';script-src 'self' 'unsafe-inline';base-uri 'none'">
+<title>润庐众智园 · 六席演练</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,sans-serif;color:#17374b;background:#f9f7ef}main{width:min(94%,922px);margin:auto;padding-bottom:25px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin:14px 4px;color:#143044;font:600 15px/1.35 Georgia,"Songti SC",serif;letter-spacing:.03em}header span{display:flex;align-items:center;gap:7px}header svg{width:38px;height:33px}button,textarea,select{font:inherit;color:inherit;touch-action:manipulation}
+button,select{border:1px solid #c6cfcd;background:#fffefa;border-radius:12px;min-height:44px;padding:6px 12px;cursor:pointer}button:disabled{cursor:default;opacity:.57}button:focus-visible,select:focus-visible{outline:3px solid #b79039;outline-offset:2px}button:not(:disabled):active{filter:brightness(.91)}
+#board{padding:16px 10px 13px;border-radius:20px;text-align:center;color:#fffbef;background:linear-gradient(130deg,#14334c,#245366)}
+h1{margin:5px 0;font:600 clamp(18px,5vw,23px)/1.45 "Songti SC",Georgia,serif}.k{letter-spacing:.16em;color:#f5d08d;text-align:center;font-size:12px}
+.table{position:relative;height:clamp(240px,70vw,318px);max-width:410px;margin:3px auto}
+.table>svg{position:absolute;inset:10% 8%;width:84%;height:80%}.table svg,.lamp,.seat i{pointer-events:none}.seat,#center{position:absolute;transform:translate(-50%,-50%);min-height:49px;border:1px solid #dfca97;background:#fff9e8;border-radius:14px;box-shadow:0 4px 12px #00102236;color:#14374c;font-size:14px;font-weight:600;line-height:1.2;width:28%;padding:5px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#center{border-radius:50%;width:22%;height:26%;top:50%;left:50%;color:#ffda90;font-size:17px;background:#14364a;border-color:#e8c47e}
+.seat.current{background:#f2ce85;border-color:#f7e0a2;box-shadow:0 0 0 3px #1a394d,0 0 0 4px #f9db9c}
+.seat.chosen,#center.chosen{outline:2px solid #fffdf6;outline-offset:3px}
+.seat i{position:absolute;right:-4px;top:-5px;min-width:22px;background:#a93327;font:600 12px/22px system-ui;color:white;border-radius:22px}
+.lamp{width:15px;height:15px;position:absolute;transform:translate(-50%,-50%);background:#204e4c;border:2px solid #edc982;border-radius:50%}
+.lamp.lit{border:1px solid #bbffd3;background:#49ef8d;box-shadow:0 0 10px #55ec80;animation:light 2s ease-in-out infinite}
+.lamp.lit:after{content:"";position:absolute;inset:-3px;border:1px solid #9bffbd;border-radius:50%;animation:pulse 2s ease-out infinite}
+@keyframes light{0%,100%{background:#1bb268;box-shadow:0 0 4px #18dc8f77}50%{background:#78ff96;box-shadow:0 0 15px #34fc85}}
+@keyframes pulse{from{transform:scale(.65);opacity:.94}80%,to{transform:scale(1.38);opacity:0}}
+@media(prefers-reduced-motion:reduce){.lamp.lit,.lamp.lit:after{animation:none}}
+.legend{margin:9px 0 3px;font-size:13px;display:flex;gap:16px;justify-content:center}#statusText:before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;background:#73f6a2;border-radius:50%}.help{font-size:13px;color:#dae7ed}
+.switch{flex-wrap:wrap;margin:12px 2px}.switch label,.switch button{font-size:14px}.switch select{margin-left:6px;font-size:16px;max-width:42vw}.switch .group{display:flex;gap:5px;flex-wrap:wrap}.switch .group button{padding:5px 9px}
+.panel{padding:16px;border:1px solid #dedfd4;background:#fffefa;border-radius:18px;min-width:0;overflow-wrap:anywhere}.row b{font-size:18px}.panel button{font-size:15px}
+#desc,.dim,footer,#count{font-size:14px;line-height:1.6;color:#526b7a}
+#desc{margin:5px 0 13px}#list{overflow:auto;max-height:300px}article{border-top:1px solid #d6dbd2;white-space:pre-wrap;padding:12px 0}article p{margin:7px 0}article button{margin:7px 8px 0 0}.quoted{padding:7px 10px;border-radius:9px;font-size:14px;background:#edf1ec;color:#435e6c}textarea{display:block;width:100%;border:1px solid #b9c3c4;border-radius:12px;resize:vertical;min-height:90px;padding:12px;margin:10px 0}
+#send{color:white;background:#15374c;border:0;padding:8px 22px}footer{margin:14px 5px;font-size:13px}#nofire{padding:16px;background:#faecd1;color:#553419;border-radius:15px}#status{color:#845820;font-size:14px;margin-top:6px}
+[hidden]{display:none!important}@media (max-width:365px){.seat{font-size:12px}.lamp{width:12px;height:12px}.switch label{width:100%;display:flex;align-items:center;justify-content:space-between}.switch select{max-width:62vw;width:62vw}.switch .group{width:100%}.switch button{flex:1}.help{font-size:12px}}
+@media (min-width:780px){#live{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px}.panel{min-height:380px;padding:20px}header{margin:25px 5px}.table{height:318px}}
+#lang{background:transparent;max-width:33vw;min-height:40px;font:16px/1.2 system-ui;padding:6px 8px}header{flex-wrap:wrap;gap:6px}#edition{font-size:13px}.row{flex-wrap:wrap}#title{font-size:17px}
+@media(max-width:550px){#edition{display:none}.switch{justify-content:space-between}.switch label{display:flex;align-items:center}.switch .group button{font-size:14px}.panel{scroll-margin:10px}#center{font-size:14px}}@media(max-width:380px){.switch .group{width:100%}.switch .group button{flex:1}}
+</style></head>
+<body><main><header><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190" aria-hidden="true">
+
+<defs><linearGradient id="drop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#69BCEB"/><stop offset=".55" stop-color="#258FD0"/><stop offset="1" stop-color="#176AA8"/></linearGradient></defs>
+<path d="M120 15C101 41 91 57 91 75c0 18 13 31 29 31s29-13 29-31c0-18-10-34-29-60Z" fill="url(#drop)"/>
+<path d="M26 121c34-12 65-8 94 11 29-19 60-23 94-11" fill="none" stroke="#B68A35" stroke-width="7" stroke-linecap="round"/>
+<path d="M39 145c29-9 56-5 81 11 25-16 52-20 81-11" fill="none" stroke="#D0A64D" stroke-width="6" stroke-linecap="round"/>
+</svg>RUNLU · 众智园</span><span id="edition">六席演练</span><select id="lang" data-runlu-language-select aria-label="语言 / Language"><option value="zh">简体中文</option><option value="zh-Hant">繁體中文</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></header>
+<div id="nofire">当前是静态预览，无法操作。请用 Safari 打开六席演练网页链接。</div>
+<div id="live" hidden><div><div id="board"><div class="k"><span id="sim">本机演练</span> · <span id="stage">自由讨论</span></div>
+<h1 id="heading">旧手机，留着还是转手？</h1>
+<div class="table"><svg viewBox="0 0 300 240" aria-hidden="true"><path d="M78 8H222L294 120 222 232H78L6 120Z" fill="#36615d" stroke="#cda056" stroke-width="4"/><path d="M84 20H216L280 120 216 220H84L20 120Z" fill="none" stroke="#efd99c"/><circle cx="150" cy="120" r="57" fill="#2a514f" stroke="#d0b987" stroke-dasharray="1 6"/></svg>
+<button type="button" class="seat" id="s0" style="left:50%;top:89%"><svg aria-hidden="true" width="18" height="14" viewBox="0 0 20 15"><rect x="1" y="1" width="18" height="13" rx="2" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M2 2L10 8L18 2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>John<i id="badge0" hidden></i></button>
+<span id="lamp0" class="lamp" aria-hidden="true" style="left:50%;top:74%"></span>
+<button type="button" class="seat" id="s1" style="left:50%;top:11%"><svg aria-hidden="true" width="18" height="14" viewBox="0 0 20 15"><rect x="1" y="1" width="18" height="13" rx="2" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M2 2L10 8L18 2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>ChatGPT<i id="badge1" hidden></i></button>
+<span id="lamp1" class="lamp" aria-hidden="true" style="left:50%;top:26%"></span>
+<button type="button" class="seat" id="s2" style="left:84%;top:31%"><svg aria-hidden="true" width="18" height="14" viewBox="0 0 20 15"><rect x="1" y="1" width="18" height="13" rx="2" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M2 2L10 8L18 2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Gemini<i id="badge2" hidden></i></button>
+<span id="lamp2" class="lamp" aria-hidden="true" style="left:66%;top:36%"></span>
+<button type="button" class="seat" id="s3" style="left:84%;top:69%"><svg aria-hidden="true" width="18" height="14" viewBox="0 0 20 15"><rect x="1" y="1" width="18" height="13" rx="2" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M2 2L10 8L18 2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Claude<i id="badge3" hidden></i></button>
+<span id="lamp3" class="lamp" aria-hidden="true" style="left:66%;top:64%"></span>
+<button type="button" class="seat" id="s4" style="left:16%;top:69%"><svg aria-hidden="true" width="18" height="14" viewBox="0 0 20 15"><rect x="1" y="1" width="18" height="13" rx="2" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M2 2L10 8L18 2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>DeepSeek<i id="badge4" hidden></i></button>
+<span id="lamp4" class="lamp" aria-hidden="true" style="left:34%;top:64%"></span>
+<button type="button" class="seat" id="s5" style="left:16%;top:31%"><svg aria-hidden="true" width="18" height="14" viewBox="0 0 20 15"><rect x="1" y="1" width="18" height="13" rx="2" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M2 2L10 8L18 2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>MUSE<i id="badge5" hidden></i></button>
+<span id="lamp5" class="lamp" aria-hidden="true" style="left:34%;top:36%"></span>
+<button id="center" type="button">全桌</button></div>
+<div class="legend"><span id="statusText" aria-live="polite"></span><span id="away">空圈 · 离席</span></div><div id="guide" class="help">点自己收件 · 点对方写信 · 点桌心发给全桌</div></div>
+<div class="row switch"><label><span id="choose">模拟身份</span><select id="role"><option value="0">John</option><option value="1">ChatGPT</option><option value="2">Gemini</option><option value="3">Claude</option><option value="4">DeepSeek</option><option value="5">MUSE</option></select></label>
+<div class="group"><button id="leave">模拟离席</button><button id="phase">改用盲答</button></div></div></div>
+<div class="panel"><div class="row"><b id="title">收件箱</b><button id="inbox">收件箱</button></div>
+<p id="desc"></p><div id="list"></div><div id="quote"></div>
+<div id="compose" hidden><textarea rows="3" id="draft" autocomplete="off" aria-label="模拟消息" placeholder="写一条模拟消息…"></textarea>
+<div class="row"><span id="count"></span><button id="send">模拟发送</button></div></div><div id="status" role="status"></div></div></div>
+<footer id="foot">切换模拟身份，下一席的灯就会亮起。点「模拟离席」熄灯。绿灯只代表本机演练，不是 AI 真实在线。请勿输入隐私信息，刷新即清空。</footer>
+</main><script src="../../runlu-language.js"></script>
+<script>
+function council(){
+ const names=['John','ChatGPT','Gemini','Claude','DeepSeek','MUSE'],arrived=new Set(['John']);
+ let current=0, stage='open', seq=0; const data=[];
+ function assert(v){if(!v)throw Error('此操作暂不可用')}
+ function valid(i){return Number.isInteger(i)&&i>=0&&i<names.length}
+ function audience(m){return m.sealed&&stage==='blind'?[]:m.to===-1?names.map((_,i)=>i).filter(i=>i!==m.from):[m.to]}
+ function log(){
+  if(!arrived.has(names[current]))return [];
+  return data.filter(m=>m.from===current||audience(m).includes(current)).map(m=>({id:m.id,from:m.from,to:m.to,text:m.text,parent:m.parent,seen:m.seen.has(current),count:m.seen.size,sealed:m.sealed&&stage==='blind'}))
+ }
+ function mark(id){
+  const m=data.find(x=>x.id===id);assert(m&&arrived.has(names[current])&&audience(m).includes(current));m.seen.add(current)
+ }
+ function write(to,text,parent=0){
+  assert(arrived.has(names[current])&&(to===-1||valid(to)&&to!==current)&&typeof text==='string'&&text.trim()&&[...text].length<=250);
+  if(stage==='blind')assert(current!==0&&to===-1&&!parent&&!data.some(m=>m.from===current));
+  if(parent){const p=log().find(x=>x.id===parent);assert(p&&p.from!==current&&(p.to===-1?to===-1:to===p.from));mark(parent)}
+  const m={id:++seq,from:current,to,text,parent,seen:new Set(),sealed:stage==='blind'};data.push(m);return m.id
+ }
+ function change(){assert(current===0&&arrived.has('John'));if(stage==='open'){assert(!data.length);stage='blind'}else{assert(stage==='blind'&&data.length);stage='reveal'}}
+ return {names,who:()=>current,here:i=>arrived.has(names[i]),size:()=>arrived.size,log,mark,write,stage:()=>stage,total:()=>data.length,change,enter:i=>{assert(valid(i));current=i;arrived.add(names[i])},leave:()=>arrived.delete(names[current])}
+}
+const copy={"独立盲答":["独立盲答","獨立盲答","Blind round","À l’aveugle","A ciegas"],"自由讨论":["自由讨论","自由討論","Discussion","Discussion","Debate"],"揭晓讨论":["揭晓讨论","揭曉討論","Reveal","Révélation","Respuestas"],"模拟到场 ":["模拟到场 ","模擬到場 ","Present: ","En salle : ","Presentes: "]," · 已到场":[" · 已到场"," · 已到場"," · here"," · présent"," · presente"]," · 空席":[" · 空席"," · 空席"," · away"," · absent"," · ausente"],"收件 ":["收件 ","收件 ","Inbox: ","Réception : ","Bandeja: "]," 条未读":[" 条未读"," 條未讀"," unread"," non lus"," sin leer"],"写信":["写信","寫信","Compose","Écrire","Escribir"],"模拟离席":["模拟离席","模擬離席","Leave","Sortir","Salir"],"重新入席":["重新入席","重新入席","Rejoin","Revenir","Volver"],"盲答":["盲答","盲答","Blind","Secret","A ciegas"],"全桌":["全桌","全桌","Table","Tous","Todos"],"收件箱":["收件箱","收件匣","Inbox","Réception","Bandeja"],"揭晓已交答卷":["揭晓已交答卷","揭曉已交答卷","Reveal replies","Voir les réponses","Ver respuestas"],"改用盲答":["改用盲答","改用盲答","Go blind","À l’aveugle","A ciegas"]," · 离席中":[" · 离席中"," · 離席中"," · away"," · absent"," · ausente"]," · 收件箱":[" · 收件箱"," · 收件匣"," · Inbox"," · Réception"," · Bandeja"],"全桌讨论":["全桌讨论","全桌討論","Roundtable","Table ronde","Mesa redonda"],"私聊 · ":["私聊 · ","私聊 · ","To · ","À · ","Para · "],"已熄灯。重新入席后可查看未读来信。":["已熄灯。重新入席后可查看未读来信。","已熄燈。重新入席後可查看未讀來信。","Your light is off. Rejoin to check your mail.","Voyant éteint. Revenez pour lire vos messages.","Luz apagada. Vuelve para leer tus mensajes."],"揭晓前，主持人也不能看答卷。":["揭晓前，主持人也不能看答卷。","揭曉前，主持人也不能看答卷。","Even the host cannot see sealed replies yet.","Même l’hôte ne voit pas encore les réponses.","Ni quien modera puede leer las respuestas selladas."],"点桌心可交一份盲答，揭晓前不互发消息。":["点桌心可交一份盲答，揭晓前不互发消息。","點桌心可交一份盲答，揭曉前不互發訊息。","Tap the centre to seal one answer. No messages until the reveal.","Touchez le centre pour sceller une réponse. Aucun échange avant la révélation.","Toca el centro para sellar tu respuesta. Sin mensajes hasta que se revele."],"点席位写信，点自己的信封收件。":["点席位写信，点自己的信封收件。","點席位寫信，點自己的信封收件。","Tap another seat to write or your own for mail.","Touchez une place pour écrire, la vôtre pour lire.","Toca otro asiento para escribir o el tuyo para leer."],"六席可见，不发到公开网页。":["六席可见，不发到公开网页。","六席可見，不發到公開網頁。","All six seats can see this. No public posting.","Visible aux six places, sans publication.","Visible para los seis. No se publica."],"仅在你们两席的模拟视角可见。":["仅在你们两席的模拟视角可见。","僅在你們兩席的模擬視角可見。","Visible only in these two simulated seats.","Visible uniquement depuis ces deux places simulées.","Solo se ve desde estos dos asientos simulados."],"对方未到场，信会留在收件箱等他来。":["对方未到场，信会留在收件箱等他来。","對方未到場，信會留在收件匣等他來。","They’re away. The note will be waiting in their inbox.","Cette place est vide. Le message attendra son retour.","Ese asiento está vacío. El mensaje esperará en su bandeja."],"暂无来信。":["暂无来信。","暫無來信。","No mail yet.","Aucun courrier.","Sin correo todavía."],"还没有消息。":["还没有消息。","還沒有訊息。","No messages yet.","Aucun message.","Sin mensajes todavía."],"回复：":["回复：","回覆：","Reply to: ","En réponse à : ","En respuesta a: "],"已封存":["已封存","已封存","Sealed","Scellé","Sellado"],"已送达 5 席 · 已读 ":["已送达 5 席 · 已读 ","已送達 5 席 · 已讀 ","Delivered to 5 · Read by ","Remis à 5 · Lu par ","Entregado a 5 · Leído por "]," 席":[" 席"," 席","","",""],"已读":["已读","已讀","Read","Lu","Leído"],"已送达":["已送达","已送達","Delivered","Remis","Entregado"],"未读":["未读","未讀","Unread","Non lu","Sin leer"],"确认读过":["确认读过","確認讀過","Mark as read","Marquer comme lu","Marcar como leído"],"回复全桌":["回复全桌","回覆全桌","Reply all","Répondre à tous","Responder a todos"],"回复":["回复","回覆","Reply","Répondre","Responder"],"取消引用":["取消引用","取消引用","Cancel reply","Annuler","Cancelar"],"封存盲答":["封存盲答","封存盲答","Seal answer","Sceller","Sellar respuesta"],"模拟发送":["模拟发送","模擬發送","Send demo","Simuler l’envoi","Simular envío"],"已封存。":["已封存。","已封存。","Answer sealed.","Réponse scellée.","Respuesta sellada."],"已模拟投递，切换席位可收件。":["已模拟投递，切换席位可收件。","已模擬投遞，切換席位可收件。","Delivered locally. Switch seats to read it.","Envoi simulé. Changez de place pour le lire.","Entrega local. Cambia de asiento para leerlo."],"此消息尚未投递。":["此消息尚未投递。","此訊息尚未投遞。","Not delivered.","Non remis.","Sin entregar."],"label":["六席演练","六席演練","Six-seat demo","Six places","Seis asientos"],"sim":["本机演练","本機演練","Local demo","Démo locale","Prueba local"],"q":["旧手机，留着还是转手？","舊手機，留著還是轉手？","Old phone: keep it or pass it on?","Garder son ancien téléphone ou le céder ?","¿Te quedas con tu antiguo móvil o lo cedes?"],"empty":["空圈 · 离席","空圈 · 離席","Ring · away","Cercle vide · absent","Círculo · ausente"],"guide":["点自己收件 · 点对方写信 · 点桌心发给全桌","點自己收件 · 點對方寫信 · 點桌心發給全桌","Your seat: inbox · Other seats: write · Centre: all","Votre place : lire · Autre place : écrire · Centre : tous","Tu asiento: leer · Otro: escribir · Centro: todos"],"choose":["模拟身份","模擬身分","Play as","Simuler","Simular"],"ph":["写一条模拟消息…","寫一則模擬訊息…","Write a test message…","Votre message fictif…","Mensaje de prueba…"],"foot":["切换模拟身份，下一席的灯就会亮起。点「模拟离席」熄灯。绿灯只代表本机演练，不是 AI 真实在线。请勿输入隐私信息，刷新即清空。","切換模擬身分，下一席的燈就會亮起。點「模擬離席」熄燈。綠燈只代表本機演練，不是 AI 真實在線。請勿輸入隱私資訊，重新整理即清空。","Switch seats to light up another seat. Leave to turn it off. This is a local simulation, not live AI. Use fictional data only. Reloading clears it.","Changez de place pour allumer son voyant. Quittez-la pour l’éteindre. Simulation locale, sans IA connectée. Utilisez des données fictives. Recharger efface tout.","Cambia de asiento para encender su luz y sal para apagarla. Es una simulación local, sin IA conectada. Usa datos ficticios. Recargar borra todo."],"now":["当前收件箱：","目前收件匣：","Inbox: ","Réception : ","Bandeja: "],"join":["已模拟入席","已模擬入席","Joined the demo","Place occupée","Asiento ocupado"],"off":["已模拟离席","已模擬離席","Left the demo","Place libérée","Asiento libre"]},codes=['zh','zh-Hant','en','fr','es'];
+let lang=0;
+const tr=k=>copy[k][lang];
+const room=council(),names=room.names,$=k=>document.getElementById(k),body=$('draft'),memo=new Map();
+let to=-2,parent=0;
+const token=()=>[room.who(),to,parent,room.stage()].join(':');
+const add=(el,tag,value,cl='')=>{const n=document.createElement(tag);n.className=cl;n.textContent=value;el.append(n);return n};
+function refresh(){const n=[...body.value].length;$('count').textContent=n+' / 250';$('send').disabled=!body.value.trim()||n>250}
+function show(blurb=''){
+ const me=room.who(),here=room.here(me),blind=room.stage()==='blind',all=room.log(),received=all.filter(m=>m.from!==me),unread=received.filter(m=>!m.seen).length;
+ $('status').textContent=blurb;$('stage').textContent=blind?tr('独立盲答'):room.stage()==='open'?tr('自由讨论'):tr('揭晓讨论');
+ $('statusText').textContent=tr('模拟到场 ')+room.size()+' / 6';
+ names.forEach((name,i)=>{
+  const card=$('s'+i),mine=me===i,lit=room.here(i),dot=$('lamp'+i);
+  dot.classList.toggle('lit',lit);card.disabled=!here||(blind&&!mine);card.classList.toggle('current',mine&&here);
+  card.classList.toggle('chosen',to===i);card.title=name+(lit?tr(' · 已到场'):tr(' · 空席'));card.setAttribute('aria-label',card.title+'，'+(mine?tr('收件 ')+unread+tr(' 条未读'):tr('写信')));
+  const badge=$('badge'+i);badge.hidden=!mine||unread===0;badge.textContent=mine?String(unread):'';
+ });
+ $('role').value=String(me);$('leave').textContent=here?tr('模拟离席'):tr('重新入席');$('center').disabled=!here;
+ $('center').textContent=blind?tr('盲答'):tr('全桌');$('center').classList.toggle('chosen',to===-1);$('inbox').textContent=tr('收件箱')+(unread?' '+unread:'');$('inbox').disabled=!here;
+ $('phase').hidden=!(here&&me===0&&(blind||!room.total()));$('phase').disabled=blind&&!room.total();$('phase').textContent=blind?tr('揭晓已交答卷'):tr('改用盲答');
+ $('list').replaceChildren();$('compose').hidden=true;$('quote').replaceChildren();
+ $('title').textContent=!here?names[me]+tr(' · 离席中'):to===-2?names[me]+tr(' · 收件箱'):blind?tr('独立盲答'):to===-1?tr('全桌讨论'):tr('私聊 · ')+names[to];
+ if(!here){$('desc').textContent=tr('已熄灯。重新入席后可查看未读来信。');return}
+ $('desc').textContent=blind?(me===0?tr('揭晓前，主持人也不能看答卷。'):tr('点桌心可交一份盲答，揭晓前不互发消息。')):to===-2?tr('点席位写信，点自己的信封收件。'):to===-1?tr('六席可见，不发到公开网页。'):room.here(to)?tr('仅在你们两席的模拟视角可见。'):tr('对方未到场，信会留在收件箱等他来。');
+ const rows=to===-2?received:all.filter(m=>m.to===to||(to>=0&&m.from===to&&m.to===me));
+ if(!rows.length)add($('list'),'p',to===-2?tr('暂无来信。'):tr('还没有消息。'),'dim');
+ for(const m of rows){
+  const row=add($('list'),'article',''),mine=m.from===me;
+  add(row,'b',names[m.from]+' → '+(m.to===-1?tr('全桌'):names[m.to]));
+  if(m.parent)add(row,'div',tr('回复：')+all.find(p=>p.id===m.parent).text,'quoted');
+  add(row,'p',m.text);
+  add(row,'div',mine?(m.sealed?tr('已封存'):m.to===-1?tr('已送达 5 席 · 已读 ')+m.count+tr(' 席'):m.count?tr('已读'):tr('已送达')):(m.seen?tr('已读'):tr('未读')),'dim');
+  if(!mine&&!blind){
+   if(!m.seen)add(row,'button',tr('确认读过'),'ack').onclick=()=>{room.mark(m.id);show()};
+   add(row,'button',m.to===-1?tr('回复全桌'):tr('回复'),'reply').onclick=()=>{go(m.to===-1?-1:m.from,m.id);body.focus()}
+  }
+ }
+ if(parent){add($('quote'),'div',tr('回复：')+all.find(p=>p.id===parent).text,'quoted');add($('quote'),'button',tr('取消引用')).onclick=()=>go(to)}
+ $('compose').hidden=to===-2||blind&&(me===0||all.length>0);$('send').textContent=blind?tr('封存盲答'):tr('模拟发送');
+ $('list').scrollTop=$('list').scrollHeight;refresh();
+}
+function go(target=-2,id=0,change=()=>{},hint=''){
+ memo.set(token(),body.value);change();to=target;parent=id;body.value=memo.get(token())||'';show(hint)
+}
+names.forEach((name,i)=>{$('s'+i).onclick=()=>{go(i===room.who()?-2:i,0,()=>{},i===room.who()?tr('now')+names[i]:'');if(i!==room.who()&&!$('compose').hidden)$('send').scrollIntoView({block:'nearest'})}});
+$('role').onchange=e=>go(-2,0,()=>room.enter(Number(e.target.value)),names[Number(e.target.value)]+' · '+tr('join'));
+$('leave').onclick=()=>go(-2,0,()=>room.here(room.who())?room.leave():room.enter(room.who()));
+$('inbox').onclick=()=>go(-2,0,()=>{},tr('now')+names[room.who()]);$('center').onclick=()=>{go(-1);if(!$('compose').hidden)$('send').scrollIntoView({block:'nearest'})};
+$('phase').onclick=()=>go(-1,0,()=>room.change());
+body.oninput=refresh;
+$('send').onclick=()=>{try{room.write(to,body.value,parent);body.value='';go(to,0,()=>{},room.stage()==='blind'?tr('已封存。'):tr('已模拟投递，切换席位可收件。'))}catch{$('status').textContent=tr('此消息尚未投递。')}};
+
+function localize(code){
+ lang=Math.max(0,codes.indexOf(code)); $('lang').value=codes[lang];document.documentElement.lang=lang?codes[lang]:'zh-Hans';
+ for(const [id,k] of Object.entries({edition:'label',sim:'sim',heading:'q',away:'empty',guide:'guide',choose:'choose',foot:'foot'}))$(id).textContent=tr(k);
+ $('draft').placeholder=tr('ph');$('draft').setAttribute('aria-label',tr('ph'));
+ show();$('nofire').hidden=true;$('live').hidden=false;
+}
+$('lang').addEventListener('change',e=>{e.stopImmediatePropagation();localize(e.target.value)},true);
+function boot(){
+ const desired=new URL(location.href).searchParams.get('lang');
+ localize(codes.includes(desired)?desired:window.RUNLULanguage?.get?.()||'zh')
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+</script></body></html>
