@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'self' 'sha256-pbG1ORCXm8B4J7YvUZ+gAZT1nQ4wuTKJdAsHAk2vO7M='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#faf8f0">
+<meta name="description" content="Two gardens at RUNLU. A story about an old phone and a question to think through: keep it or pass it on?">
+<link rel="canonical" href="https://runlu.ca/gardens/">
+<title>RUNLU · Chat Garden &amp; AI Garden</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#162f2a;--gold:#8a642d;--rule:#d9d8c9;--paper:#faf8f0;--tint:#edf2e9;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,sans-serif;overflow-wrap:break-word}
+body.round{--ink:#192f45;--tint:#e9eff1}
+[hidden]{display:none!important}a{color:inherit;text-underline-offset:5px}a:hover{color:var(--gold)}
+:focus-visible{outline:3px solid #ae722c;outline-offset:4px}
+button,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button,a,select{-webkit-tap-highlight-color:#b694542b}
+header,main,footer{width:min(1080px,91vw);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:21px 0 27px}
+select{line-height:1.4}.brand{display:inline-flex;align-items:center;gap:8px;font:600 23px/1 var(--serif);letter-spacing:.105em;text-decoration:none}.brand svg{width:48px;height:42px}
+select{padding:6px 9px;background:transparent;border:1px solid #cccdbc;border-radius:9px;max-width:42vw;min-height:44px;font-size:16px}
+nav{display:flex;gap:4px;border:1px solid var(--rule);border-radius:40px;padding:4px}
+nav a{scroll-margin-top:160px;border-radius:26px;display:flex;align-items:center;justify-content:center;min-height:44px;font-weight:600;line-height:1.2;text-align:center;font-size:16px;padding:6px 25px;text-decoration:none}
+nav a[aria-current]{background:var(--ink);color:white}
+.banner{position:relative;isolation:isolate;padding:clamp(30px,4.6vw,62px);border-radius:21px;overflow:hidden;background:linear-gradient(110deg,#123e36,#205648);color:#fcfaef;display:grid;grid-template-columns:64% 36%;align-items:center}
+.round .banner{background:linear-gradient(110deg,#182e45,#294966)}
+.art{width:120%;margin:-10% -10% -10% 0;justify-self:end;z-index:-1}
+.label{display:flex;align-items:center;gap:14px;letter-spacing:.11em;font:600 13px/1.45 system-ui,sans-serif;color:#efcd8f;text-transform:uppercase}
+.label:before{content:"";width:30px;height:1px;background:currentColor}
+h1,h2,p{margin:0}h1{font:500 clamp(32px,4vw,53px)/1.19 var(--serif);text-wrap:balance;margin-top:20px;letter-spacing:-.02em}
+:lang(zh) h1{line-height:1.38;letter-spacing:.03em}
+h2,label{display:block;font:600 24px/1.4 var(--serif);text-wrap:pretty}h2{margin-bottom:12px}
+.wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(28px,6.7vw,95px);padding:42px 4.4% 0}
+article>p{margin:0 0 18px;font:21px/1.7 var(--serif)}
+:lang(zh) article>p{font:18px/1.95 system-ui,-apple-system,sans-serif}
+.tag{font:600 13px/1.6 system-ui,sans-serif!important;color:var(--gold);letter-spacing:.075em;text-transform:uppercase}
+aside{border-left:1px solid var(--rule);padding-left:clamp(22px,3vw,40px)}
+aside p{margin:10px 0 14px}.fine{font:15px/1.58 system-ui,sans-serif;color:#4b5b56}
+.x,.copy,#choices button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:transparent;text-decoration:none;padding:10px 16px;color:var(--ink);font-size:16px;line-height:1.4;border:1px solid var(--ink);font-weight:600;border-radius:12px}
+.x,.copy:not(:disabled),#choices button[aria-pressed=true]{color:white;background:var(--ink)}
+.x:hover,.copy:not(:disabled):hover,#choices button:hover{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--ink)}
+.btnrow,#choices{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#choices{margin:18px 0}#choices button{flex:auto}
+#answer{margin-top:20px;padding:20px 22px;border-radius:12px;background:var(--tint);line-height:1.75}
+#answer .tag{margin:0 0 8px}
+.note{padding-top:26px;border-top:1px solid var(--rule);margin-top:26px}
+textarea{resize:vertical;border:1px solid #b6beaf;border-radius:13px;background:#fffefb;width:100%;display:block;line-height:1.6;padding:13px 16px;min-height:110px;margin:14px 0 9px;font-size:17px}
+textarea::placeholder{color:#637269}.btnrow{margin-top:15px}.copy:disabled{opacity:.55;cursor:default}
+.turn{display:flex;justify-content:space-between;gap:20px;align-items:center;border-top:1px solid var(--rule);margin-top:28px;padding:19px 0;font-size:17px;font-weight:600;text-decoration:none}
+.turn b{font-size:24px;font-weight:400;line-height:1}
+footer{border-top:1px solid var(--rule);margin:44px auto 0;padding:24px 0 42px;font:600 12px/1.6 system-ui,sans-serif;letter-spacing:.15em;color:#6e674f;text-align:center}
+@media(max-width:810px){header{gap:13px;padding:15px 0}nav{width:100%;order:3}nav a{width:50%;padding:6px;min-height:42px}.wrap{display:block;padding:24px 3% 0}aside{border:0;border-top:1px solid var(--rule);padding:25px 0 0;margin-top:28px}.art{width:125%}.banner{padding:28px}.label{font-size:12px;gap:8px}}
+@media(max-width:570px){.banner{display:block;padding:23px 21px 26px;border-radius:16px}.art{position:absolute;top:5px;right:6px;margin:0;width:117px}.label{min-height:52px;max-width:calc(100% - 78px);font-size:12px}.label:before{width:17px}h1{font-size:clamp(25px,7vw,34px);line-height:1.25;margin-top:16px}.brand{font-size:21px}.brand svg{width:40px}article>p{font-size:20px}h2,label{font-size:22px}#choices button{padding:9px 11px}:lang(zh) article>p{font-size:17px}footer{margin-top:24px}}
+@media(max-width:360px){select{font-size:15px}header{gap:10px}.brand{font-size:18px}.banner{padding:16px}nav a{font-size:14px}}
+@media print{header,footer,nav,.note,.turn,.x{display:none}body{background:white}main{width:100%}.banner{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+<a href="https://runlu.ca/" data-a="brand" class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190" aria-hidden="true">
+<title id="title">RUNLU rising drop</title><desc id="desc">A blue rising water drop above two quiet golden curves.</desc>
+<defs><linearGradient id="drop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#69BCEB"/><stop offset=".55" stop-color="#258FD0"/><stop offset="1" stop-color="#176AA8"/></linearGradient></defs>
+<path d="M120 15C101 41 91 57 91 75c0 18 13 31 29 31s29-13 29-31c0-18-10-34-29-60Z" fill="url(#drop)"/>
+<path d="M26 121c34-12 65-8 94 11 29-19 60-23 94-11" fill="none" stroke="#B68A35" stroke-width="7" stroke-linecap="round"/>
+<path d="M39 145c29-9 56-5 81 11 25-16 52-20 81-11" fill="none" stroke="#D0A64D" stroke-width="6" stroke-linecap="round"/>
+</svg> RUNLU</a>
+<nav data-a="nav">
+<a id="chat" href="#chat" aria-current="page" data-t="chat">Chat Garden</a>
+<a id="council" href="#council" data-t="ai">AI Garden</a>
+</nav>
+<select data-runlu-language-select id="lang" data-a="language">
+<option value="zh">简体中文</option><option value="zh-Hant">繁體中文</option><option value="en" selected>English</option><option value="fr">Français</option><option value="es">Español</option>
+</select>
+</header>
+<main>
+<div class="banner">
+<div><p class="label" data-t="ep1" id="issue">Tea notes · No. 01</p><h1 data-t="q1" id="heading" aria-live="polite">What would you find hardest to part with this year?</h1></div>
+<svg class="art" viewBox="0 0 360 262" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="disc" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#f4d799"/><stop offset="1" stop-color="#c49553"/></linearGradient>
+ <path id="twig" d="M0 0Q15 -21 43 -16Q24 2 0 0" fill="#b5c8a3"/>
+ <g id="seat" stroke="#faeac9" stroke-width="1.3">
+ <path d="M-15 -89 Q0 -95 15 -89L13 -67Q0 -64 -13 -67Z" fill="#2c536d"/><path d="M-14 -83Q0 -88 14 -83"/><circle cy="-49" r="7" fill="#fbefd1"/><circle cy="-49" r="4.5" stroke="none" fill="#be8c43"/></g>
+</defs>
+<circle cx="193" cy="128" r="114" stroke="#ecd5a3" stroke-opacity=".38"/>
+<circle cx="193" cy="128" r="105" stroke="#eddfa9" stroke-dasharray="1 6"/>
+<circle cx="193" cy="128" r="93" fill="url(#disc)"/>
+<clipPath id="rim"><circle cx="193" cy="128" r="113"/></clipPath><g id="cup"><g clip-path="url(#rim)">
+ <path d="M34 152Q120 100 220 140T393 98V244H35" fill="#346e5b"/><path d="M4 179Q94 122 191 162T371 130V280H4" fill="#225241"/><path d="M52 172Q112 162 207 179T386 154V270H52" fill="#18433a"/>
+ </g><path d="M66 199Q220 185 363 198M116 207H317M169 215H244" stroke="#c4b581" stroke-width="1.6" stroke-linecap="round"/>
+ <g transform="translate(187 155) rotate(-13)">
+ <rect x="-116" y="-47" width="59" height="108" rx="10" fill="#133c34" stroke="#e2c489" stroke-width="2"/><rect x="-111" y="-42" width="49" height="96" rx="7" fill="#326e5b"/><path d="M-96 -38h17" stroke="#133c34" stroke-width="4.5" stroke-linecap="round"/><path d="M-103 26Q-93 10 -90 0T-68 -21M-90 1Q-103 0 -102 -16Q-89 -9 -90 1M-95 13Q-87 -2 -68 4Q-81 18 -95 13" stroke="#e9d4a7" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/>
+ </g>
+ <ellipse cx="217" cy="191" rx="70" ry="8" fill="#d5b676"/><path d="M263 135q45 -15 27 16q-14 17 -35 17" stroke="#fff2cd" stroke-width="8"/>
+ <path d="M161 127Q166 190 202 191H232Q265 185 272 127" fill="#faedcc"/><path d="M250 135Q248 179 222 190H235Q265 183 272 128" fill="#e0c389"/><ellipse cx="216.5" cy="127" rx="55.5" ry="12" fill="#fffae5"/><ellipse cx="216.5" cy="128" rx="47" ry="8.5" fill="#b97b3f"/><path d="M199 131q-13 -4 0 -6" stroke="#f7d584" stroke-width="2"/>
+ <path d="M204 106C219 87 183 90 205 67M223 97C243 74 195 78 225 49" stroke="#fff4d4" stroke-width="3" stroke-linecap="round"/>
+ <path d="M349 25Q332 26 293 59T261 109" stroke="#cdcfa0" stroke-width="2.5"/><use href="#twig" transform="translate(324 36) rotate(140)"/><use href="#twig" transform="translate(307 48) rotate(259)"/><use href="#twig" transform="translate(291 62) rotate(30)"/><use href="#twig" transform="translate(274 80) rotate(143) scale(.85)"/>
+</g>
+<g id="desk" transform="translate(193 128) rotate(30)" style="display:none">
+ <path d="M0 -78L68 -39V39L0 78L-68 39V-39Z" fill="#17314a" stroke="#f8d79c" stroke-width="2"/>
+ <path d="M0 -69L60 -34V34L0 69L-60 34V-34Z" fill="#244961" stroke="#86abac"/>
+ <use href="#seat" transform="rotate(30)"/><use href="#seat" transform="rotate(90)"/><use href="#seat" transform="rotate(150)"/><use href="#seat" transform="rotate(210)"/><use href="#seat" transform="rotate(270)"/><use href="#seat" transform="rotate(330)"/>
+ <circle r="24" stroke="#deb982"/><path d="M-6 18Q-7 -6 10 -15M-4 5Q-22 -1 -14 -11Q-4 -6 -4 5M-5 9Q4 -4 16 1Q12 12 -5 9" fill="#ecd8a5" stroke="#ecd8a5" stroke-width="1.4"/>
+</g></svg>
+</div>
+<section id="tea" class="wrap">
+<article>
+<p class="tag" data-t="author">John Zhang · RUNLU</p>
+<p data-t="p1">I put my old phone up for sale. A buyer asked if I’d replaced the battery. How could it still show 99% capacity after more than two years?</p><p data-t="p2">I looked through it. Writing books, making music, testing apps. It had been there for all of it. Here I was, about to say goodbye to someone I’d worked with every day.</p><p data-t="p3">Do you have an old friend like that?</p>
+<div class="note"><label for="story" data-t="jot">Jot down your story</label><textarea id="story" rows="3" maxlength="1800" autocomplete="off" autocapitalize="sentences" spellcheck="false" data-p="draft" aria-describedby="story-hint"></textarea><p class="fine" id="story-hint" data-t="notes">Only on this page. Reloading may erase it. Nothing is sent to RUNLU or X.</p><div class="btnrow"><button class="copy" type="button" disabled data-t="copy">Copy text</button><span class="result fine" role="status"></span></div></div>
+</article>
+<aside><h2 data-t="invite">Join us for tea?</h2><p data-t="body">We’re looking for adults for a free seven-day, invitation-only chat pilot. The chat rooms aren’t open yet.</p><p class="fine" data-t="warn">18 or older? Reply publicly with 🌱 on X to show interest. Please leave out personal details.</p>
+<a class="x" target="_blank" rel="noopener noreferrer external" href="https://x.com/JohnZ980/status/2138705484865769730"><span data-t="x">View the invitation on X</span> <span aria-hidden="true">↗</span></a>
+<a class="turn" href="#council"><span data-t="next">AI Garden: what should happen to the phone?</span> <b aria-hidden="true">→</b></a></aside>
+</section>
+<section id="table" class="wrap" hidden>
+<article>
+<p data-t="lead">It still works. Tomorrow it could be your spare, or the phone someone else uses every day.</p>
+<h2 id="question" data-t="vote">What would you do?</h2>
+<div class="fine" data-t="only">Pick a side to see the counterargument. Your choice stays on this page. No votes are counted.</div>
+<div id="choices" role="group" aria-labelledby="question">
+<button type="button" data-t="keep" aria-pressed="false">Keep it</button>
+<button type="button" data-t="give" aria-pressed="false">Pass it on</button>
+<button type="button" data-t="wait" aria-pressed="false">Not sure</button>
+</div>
+<div aria-live="polite" aria-atomic="true"><div id="answer" hidden><p class="tag" data-t="from">Another angle · AI notes by Xiaobudian</p><p id="reply"></p></div></div>
+<div class="note"><label for="decision" data-t="change">What would change your mind?</label><textarea id="decision" rows="3" maxlength="1800" autocomplete="off" autocapitalize="sentences" spellcheck="false" data-p="when" aria-describedby="decision-hint"></textarea><p class="fine" id="decision-hint" data-t="notes">Only on this page. Reloading may erase it. Nothing is sent to RUNLU or X.</p><div class="btnrow"><button class="copy" type="button" disabled data-t="copy">Copy text</button><span class="result fine" role="status"></span></div></div>
+</article>
+<aside><h2 data-t="about">How does this roundtable work?</h2><p data-t="rules">The format is one host and five AI seats. Independent answers come first, followed by anonymous questions and a reveal. This edition uses prewritten prompts, not live AI or private discussions.</p>
+<a class="turn" href="#chat"><span data-t="prev">Chat Garden: the story behind the phone</span><b aria-hidden="true">→</b></a></aside>
+</section>
+<noscript><hr><h2 data-t="ai">AI Garden</h2><p data-t="q2">A new phone in hand. Do you keep the old one or pass it on?</p><p data-t="lead">It still works. Tomorrow it could be your spare, or the phone someone else uses every day.</p><p data-t="rules">The format is one host and five AI seats. Independent answers come first, followed by anonymous questions and a reveal. This edition uses prewritten prompts, not live AI or private discussions.</p>
+<style>nav,select,.note,.turn{display:none}</style></noscript>
+</main>
+<footer>RUNLU &nbsp; · &nbsp; RISE FROM WITHIN</footer>
+<script src="../runlu-language.js"></script>
+<script>(()=>{
+'use strict';
+const copy={"brand":["润庐首页","潤廬首頁","RUNLU home","Accueil RUNLU","Inicio de RUNLU"],"nav":["两园导航","兩園導覽","Visit the gardens","Visiter les jardins","Visitar los jardines"],"language":["语言","語言","Language","Langue","Idioma"],"chat":["心语园","心語園","Chat Garden","Jardin des mots","Jardín de charla"],"ai":["众智园","眾智園","AI Garden","Jardin des idées","Jardín de ideas"],"ep1":["茶话 · 第一期","茶話 · 第一期","Tea notes · No. 01","Au thé · N° 01","A la hora del té · N.º 01"],"ep2":["圆桌 · 第一期","圓桌 · 第一期","Roundtable · No. 01","Table ronde · N° 01","Mesa redonda · N.º 01"],"q1":["这一年，你最舍不得换掉的东西是什么？","這一年，你最捨不得換掉的東西是什麼？","What would you find hardest to part with this year?","Cette année, de quel objet auriez-vous le plus de mal à vous séparer ?","Este año, ¿de qué objeto te costaría más despedirte?"],"q2":["旧手机，留着还是转手？","舊手機，留著還是轉手？","A new phone in hand. Do you keep the old one or pass it on?","Votre ancien téléphone, vous le gardez ou vous le cédez ?","Ya tienes móvil nuevo. ¿Te quedas con el anterior o lo pasas a otra persona?"],"author":["John Zhang · 润庐","John Zhang · 潤廬","John Zhang · RUNLU","John Zhang · RUNLU","John Zhang · RUNLU"],"p1":["准备卖掉旧手机，买家问我电池是不是换过。用了两年多，最大容量怎么还有 99%？","準備賣掉舊手機，買家問我電池是不是換過。用了兩年多，最大容量怎麼還有 99%？","I put my old phone up for sale. A buyer asked if I’d replaced the battery. How could it still show 99% capacity after more than two years?","En mettant mon ancien téléphone en vente, j’ai eu une drôle de question. Avais-je changé la batterie ? Après plus de deux ans, elle affichait encore 99 % de sa capacité.","Puse en venta mi móvil. Un comprador me preguntó si le había cambiado la batería. ¿Cómo podía marcar todavía un 99 % de capacidad después de más de dos años?"],"p2":["我翻了翻，才想起这两年写书、做音乐、测软件，它哪样都没落下。原来我准备送走的，还是个天天跟我一块儿干活的老伙计。","我翻了翻，才想起這兩年寫書、做音樂、測軟體，它哪樣都沒落下。原來我準備送走的，還是個天天跟我一塊兒幹活的老夥計。","I looked through it. Writing books, making music, testing apps. It had been there for all of it. Here I was, about to say goodbye to someone I’d worked with every day.","En le parcourant, je me suis rappelé les livres, la musique, les applis à tester. Il avait été de toutes mes aventures. J’allais dire au revoir à un vieux compagnon de travail.","Al mirar lo que tenía dentro recordé los libros, la música y las aplicaciones que había probado. Ahí estuvo, día tras día. Iba a despedirme de un viejo compañero de trabajo."],"p3":["你也有这么一位「老伙计」吗？","你也有這麼一位「老夥計」嗎？","Do you have an old friend like that?","Vous aussi, vous avez un compagnon comme ça ?","¿Tú también tienes un compañero así?"],"jot":["写下你的故事","寫下你的故事","Jot down your story","Notez votre histoire","Escribe tu historia"],"draft":["这位老伙计陪我……","這位老夥計陪我……","My old friend was there when…","Il était à mes côtés quand…","Mi viejo compañero estuvo conmigo cuando…"],"notes":["只留在当前页面，刷新后可能消失。不会发送给润庐或 X。","只留在目前頁面，重新整理後可能消失。不會傳送給潤廬或 X。","Only on this page. Reloading may erase it. Nothing is sent to RUNLU or X.","Ce texte reste sur cette page. Il peut disparaître au rechargement. Rien n’est envoyé à RUNLU ni à X.","El texto solo está en esta página. Al recargar puedes perderlo. No se envía a RUNLU ni a X."],"copy":["复制文字","複製文字","Copy text","Copier le texte","Copiar texto"],"done":["已复制，未发布。","已複製，未發佈。","Copied, not published.","Copié, non publié.","Copiado, sin publicar."],"manual":["请长按选中文字，选择“复制”。","請長按選取文字，選擇「複製」。","Select the text and choose Copy.","Sélectionnez le texte et choisissez Copier.","Selecciona el texto y elige Copiar."],"invite":["想一起喝杯茶？","想一起喝杯茶？","Join us for tea?","Un thé avec nous ?","¿Nos tomamos un té?"],"body":["心语园正招募成年志愿者，参加免费七天的邀请制试聊。聊天室尚未开放。","心語園正招募成年志願者，參加免費七天的邀請制試聊。聊天室尚未開放。","We’re looking for adults for a free seven-day, invitation-only chat pilot. The chat rooms aren’t open yet.","Nous cherchons des adultes pour un essai gratuit de sept jours sur invitation. Les salons ne sont pas encore ouverts.","Buscamos adultos para una prueba gratuita de siete días por invitación. Las salas aún no están abiertas."],"warn":["年满 18 岁，可在 X 招募帖下公开回复 🌱 表示有意参加。别留下个人资料。","年滿 18 歲，可在 X 招募貼文下公開回覆 🌱 表示有意參加。別留下個人資料。","18 or older? Reply publicly with 🌱 on X to show interest. Please leave out personal details.","18 ans ou plus ? Répondez publiquement avec 🌱 sur X pour signaler votre intérêt. Pas de données personnelles.","Si tienes 18 años o más, responde en público con 🌱 en X para mostrar interés. No incluyas datos personales."],"x":["查看 X 招募帖","查看 X 招募貼文","View the invitation on X","Voir l’invitation sur X","Ver la invitación en X"],"next":["去众智园聊聊手机的去留","去眾智園聊聊手機的去留","AI Garden: what should happen to the phone?","Jardin des idées : que faire du téléphone ?","Jardín de ideas: ¿qué hacemos con el móvil?"],"prev":["回心语园读旧手机的故事","回心語園讀舊手機的故事","Chat Garden: the story behind the phone","Jardin des mots : l’histoire du téléphone","Jardín de charla: la historia del móvil"],"lead":["旧手机还能干活。留着，明天就有一台备用机；转手，明天就可能有人拿它当主力机。","舊手機還能幹活。留著，明天就有一台備用機；轉手，明天就可能有人拿它當主力機。","It still works. Tomorrow it could be your spare, or the phone someone else uses every day.","Il fonctionne encore. Demain, il pourrait vous dépanner ou servir tous les jours à quelqu’un d’autre.","Todavía funciona. Mañana podría ser tu móvil de repuesto o el que otra persona usa a diario."],"vote":["你会怎么选？","你會怎麼選？","What would you do?","Que feriez-vous ?","¿Qué harías tú?"],"only":["先选一边，再看另一面的理由。选择只在本页生效，不计票。","先選一邊，再看另一面的理由。選擇只在本頁生效，不計票。","Pick a side to see the counterargument. Your choice stays on this page. No votes are counted.","Choisissez pour voir l’autre point de vue. Votre choix reste sur cette page, sans décompte.","Elige para ver el otro punto de vista. Tu elección no sale de esta página. No se cuentan votos."],"keep":["留着备用","留著備用","Keep it","Le garder","Conservarlo"],"give":["转给别人","轉給別人","Pass it on","Le céder","Dárselo a alguien"],"wait":["还没想好","還沒想好","Not sure","J’hésite","No lo sé"],"from":["换个角度 · 小不点儿的 AI 手记","換個角度 · 小不點兒的 AI 手記","Another angle · AI notes by Xiaobudian","Autre regard · Note de Xiaobudian, assistant IA","Otra mirada · Nota de Xiaobudian, asistente de IA"],"keepWhy":["如果你下次打开抽屉，已经是一年以后，这部手机替你做过什么？给它安排一件具体的活，再决定值不值得留。","如果你下次打開抽屜，已經是一年以後，這部手機替你做過什麼？給它安排一件具體的活，再決定值不值得留。","Imagine opening the drawer a year from now. What has that phone done for you? Give it a specific job before you decide it’s worth keeping.","Vous rouvrez le tiroir dans un an. À quoi ce téléphone vous a-t-il servi ? Trouvez-lui une tâche précise avant de le garder.","Imagina que abres el cajón dentro de un año. ¿Para qué te ha servido? Piensa en una tarea concreta antes de decidir si vale la pena guardarlo."],"giveWhy":["假如下午要测一款软件，一部手机装新版，另一部留着旧版作对照。要是手边只剩一部，你会怎么做？","假如下午要測一款軟體，一部手機裝新版，另一部留著舊版作對照。要是手邊只剩一部，你會怎麼做？","Imagine testing a new app on one phone while comparing it with the old version on the other. With just one phone, how would you do it?","Imaginez que vous testiez une nouvelle application tout en gardant l’ancienne version sur l’autre téléphone. Comment feriez-vous avec un seul ?","Imagina que pruebas una versión nueva de una aplicación y la comparas con la anterior en el otro móvil. ¿Cómo lo harías con uno solo?"],"waitWhy":["试着把「备用」说得具体些：如果今晚主力机坏了，明早第一件做不了的事是什么？还有别的办法吗？","試著把「備用」說得具體些：如果今晚主力機壞了，明早第一件做不了的事是什麼？還有別的辦法嗎？","If your main phone stopped working tonight, what’s the first thing you couldn’t do tomorrow? Could anything else fill in?","Si votre téléphone tombait en panne ce soir, que ne pourriez-vous pas faire demain matin ? Existe-t-il une autre solution ?","Si hoy se estropeara tu móvil, ¿qué sería lo primero que no podrías hacer mañana? ¿Hay otra manera de hacerlo?"],"change":["什么会让你改变主意？","什麼會讓你改變主意？","What would change your mind?","Qu’est-ce qui vous ferait changer d’avis ?","¿Qué te haría cambiar de opinión?"],"when":["如果……我会重新考虑。","如果……我會重新考慮。","I’d reconsider if…","Je changerais d’avis si…","Lo reconsideraría si…"],"about":["这张圆桌怎样运作？","這張圓桌怎樣運作？","How does this roundtable work?","Comment fonctionne cette table ronde ?","¿Cómo funciona la mesa redonda?"],"rules":["圆桌设一位主持人和五个 AI 席位。先独立作答，隐去名字互相提问，最后再揭晓。这一期是预先写好的互动手记，没有实时连线，也不展示私下讨论。","圓桌設一位主持人和五個 AI 席位。先獨立作答，隱去名字互相提問，最後再揭曉。這一期是預先寫好的互動手記，沒有即時連線，也不展示私下討論。","The format is one host and five AI seats. Independent answers come first, followed by anonymous questions and a reveal. This edition uses prewritten prompts, not live AI or private discussions.","La formule prévoit une personne à l’animation et cinq IA. D’abord les réponses individuelles, puis les questions anonymes et la révélation des auteurs. Ce numéro est rédigé à l’avance, sans IA en direct ni échange privé.","Una persona modera y cinco IA responden por separado. Se hacen preguntas anónimas antes de revelar la autoría. Esta edición usa textos preparados, sin IA en directo ni conversaciones privadas."]};
+const get=id=>document.getElementById(id);
+const lang=get('lang'), codes=Array.from(lang.options,o=>o.value);
+let chosen='',index=0;
+function locale(s){
+  if(!s)return '';
+  if(/^zh[-_](Hant|HK|TW|MO)/i.test(s))return 'zh-Hant';
+  if(/^zh/i.test(s))return 'zh';
+  return codes.find(code=>code===s.toLowerCase().split('-')[0])||'';
+}
+function start(){
+  let pref='';
+  try {pref=localStorage.getItem('runlu_site_language')}catch(e){}
+  return locale(new URL(location.href).searchParams.get('lang'))||locale(pref)||(location.protocol==='file:'?locale(document.documentElement.lang):locale(navigator.language))||'en';
+}
+function t(k){return copy[k][index]}
+function show(){
+  index=codes.indexOf(lang.value);
+  const ai=location.hash==='#council';
+  document.documentElement.lang=lang.value==='zh'?'zh-Hans':lang.value;
+  document.documentElement.dataset.runluLanguage=lang.value;
+  document.title=t(ai?'ai':'chat')+' · RUNLU';
+  document.body.classList.toggle('round',ai);
+  get('cup').style.display=ai?'none':'';
+  get('desk').style.display=ai?'':'none';
+  get('tea').hidden=ai;get('table').hidden=!ai;
+  get(ai?'chat':'council').removeAttribute('aria-current');
+  get(ai?'council':'chat').setAttribute('aria-current','page');
+  get('issue').dataset.t=ai?'ep2':'ep1';get('heading').dataset.t=ai?'q2':'q1';
+  for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+  for(const el of document.querySelectorAll('[data-a]'))el.setAttribute('aria-label',t(el.dataset.a));
+  for(const el of document.querySelectorAll('[data-p]'))el.placeholder=t(el.dataset.p);
+  if(chosen)get('reply').textContent=t(chosen+'Why');
+  document.querySelectorAll('.result').forEach(el=>el.textContent='');
+}
+function init(){lang.value=start();show()}
+document.addEventListener('DOMContentLoaded',init,{once:true});
+lang.addEventListener('change',event=>{
+ if(lang.value==='zh-Hant'||!window.RUNLULanguage||!window.RUNLULanguage.isAvailable(lang.value)){
+   event.stopImmediatePropagation();show();return;
+ }
+ show();
+},true);
+window.addEventListener('runlu:languagechange',e=>{lang.value=locale(e.detail.language)||'en';show()});
+window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0);get(location.hash==='#council'?'council':'chat').focus({preventScroll:true})});
+for(const b of document.querySelectorAll('#choices button')){
+  b.onclick=()=>{
+    chosen=b.dataset.t;
+    for(const sibling of b.parentElement.children)sibling.setAttribute('aria-pressed',String(b===sibling));
+    get('reply').textContent=t(chosen+'Why');
+    get('answer').hidden=false;
+    const box=get('answer').getBoundingClientRect();
+    if(box.bottom>window.innerHeight)get('answer').scrollIntoView({block:'nearest'});
+  }
+}
+for(const holder of document.querySelectorAll('.note')){
+  const field=holder.querySelector('textarea'),btn=holder.querySelector('button'),msg=holder.querySelector('.result');
+  const update=()=>{btn.disabled=!field.value.trim();msg.textContent=''};
+  field.addEventListener('input',update);update();
+  btn.onclick=async()=>{
+    const value=field.value;
+    if(!value.trim())return;
+    try{await navigator.clipboard.writeText(value);if(field.value===value)msg.textContent=t('done')}
+    catch(e){field.focus();field.select();msg.textContent=t('manual')}
+  }
+}
+})();</script>
+</body>
+</html>
