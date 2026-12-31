@@ -5,9 +5,12 @@ on:
     paths:
       - 'wellness.html'
       - 'wellness-season-06-10*.html'
+      - 'wellness-season-06-11*.html'
+      - 'wellness-season-06-12*.html'
       - 'wellness-auto-index.js'
       - 'sitemap.xml'
       - 'scripts/check-wellness-s06e10.py'
+      - 'scripts/check-wellness-s06e11-12.py'
       - 'health.html'
       - 'assets/wellness-*.svg'
       - '.github/workflows/wellness-check.yml'
@@ -15,9 +18,12 @@ on:
     paths:
       - 'wellness.html'
       - 'wellness-season-06-10*.html'
+      - 'wellness-season-06-11*.html'
+      - 'wellness-season-06-12*.html'
       - 'wellness-auto-index.js'
       - 'sitemap.xml'
       - 'scripts/check-wellness-s06e10.py'
+      - 'scripts/check-wellness-s06e11-12.py'
       - 'health.html'
       - 'assets/wellness-*.svg'
       - '.github/workflows/wellness-check.yml'
@@ -77,3 +83,5 @@ jobs:
           PY
       - name: Verify Season 6 lesson 10 multilingual release and sitemap
         run: python3 scripts/check-wellness-s06e10.py
+      - name: Verify Season 6 final two lectures and sitemap
+        run: python3 scripts/check-wellness-s06e11-12.py
