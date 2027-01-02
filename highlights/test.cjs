@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const update=require('./sync.cjs');
+const example={id:'example',href:'index.html',label:'TEST',date:'2027-01-02',titles:['One','一','Un','Uno'],publicApproved:true,stage:'preview'};
+assert.throws(()=>update([],{...example,publicApproved:false}));
+assert.throws(()=>update([],{...example,stage:'internal'}));
+assert.throws(()=>update([],{...example,href:'missing-public-target-001.html'}));
+const trial=update([],example);
+const published=update(trial,{...example,stage:'released'});
+assert.equal(published.length,1);
+assert.equal(published[0].stage,'released');
+assert(!('publicApproved' in published[0]));
+assert.deepEqual(update(published,{...example,stage:'released'}),published);
+assert.deepEqual(update(published,{id:example.id,stage:'withdrawn',publicApproved:true}),[]);
+assert.throws(()=>update(published,{...example,date:'2000-01-01'}));
+console.log('OK: approval, preview, release, replay, removal and stale events');

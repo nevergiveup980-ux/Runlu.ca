@@ -1,0 +1,12 @@
+#new-at-runlu{background:#f4f1e7;color:#183d36;scroll-margin-top:6rem}
+#new-at-runlu [hidden],#new-at-runlu[hidden]{display:none!important}
+#new-at-runlu h2{font:500 clamp(1.8rem,3vw,2.6rem)/1.3 Georgia,serif;margin:0 0 1.4rem;color:inherit}
+#new-at-runlu .rh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2rem}
+#new-at-runlu .rh-grid a{border-top:1px solid #b5bda9;padding:1.25rem 0;display:block;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+#new-at-runlu small{display:block;font:600 .74rem/1.6 system-ui;color:#6d5530;letter-spacing:.04em}
+#new-at-runlu strong{display:block;margin-top:.5rem;font:500 1.18rem/1.5 Georgia,serif}
+#new-at-runlu strong:after{content:" ↗";color:#826334}
+#new-at-runlu a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:.25em}
+#new-at-runlu summary{cursor:pointer;padding:1rem 0}
+@media(max-width:960px){#new-at-runlu .rh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#new-at-runlu .rh-grid{grid-template-columns:1fr}#new-at-runlu .rh-grid a{padding:1rem 0}}

@@ -212,7 +212,7 @@ addRunluCoreHomeEntry();
     const banner=document.createElement('div');
     banner.dataset.runluAppStoreBanner='';
     banner.style.cssText='margin:0 0 28px;padding:18px 22px;border:1px solid rgba(255,255,255,.22);border-radius:18px;background:rgba(255,255,255,.05);display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap';
-    banner.innerHTML='<strong data-en="RUNLU iOS · 4 apps available now on the App Store" data-zh="RUNLU iOS · 四款 App 现已全部在 App Store 上线" data-fr="RUNLU iOS · 4 apps maintenant disponibles sur l’App Store" data-es="RUNLU iOS · 4 apps disponibles ahora en el App Store">RUNLU iOS · 4 apps available now on the App Store</strong><a class="text-link" href="runlu-products.html" data-en="View all products →" data-zh="查看全部产品 →" data-fr="Voir tous les produits →" data-es="Ver todos los productos →">View all products →</a>';
+    banner.innerHTML='<strong data-en="RUNLU on the App Store" data-zh="润庐在 App Store" data-fr="RUNLU sur l’App Store" data-es="RUNLU en el App Store">RUNLU on the App Store</strong><a class="text-link" href="runlu-products.html" data-en="View all products →" data-zh="查看全部产品 →" data-fr="Voir tous les produits →" data-es="Ver todos los productos →">View all products →</a>';
     grid.insertAdjacentElement('beforebegin',banner);
     applyInjectedLanguage(banner);
   }
@@ -263,13 +263,6 @@ addRunluCoreHomeEntry();
 
   const current=document.querySelector('#current');
   if(current){
-    const heading=current.querySelector('.section-heading h2');
-    setText(heading,{
-      en:'Four apps live. The next chapter begins.',
-      zh:'四款 App 已上线，下一阶段开始了。',
-      fr:'Quatre apps en ligne. Le prochain chapitre commence.',
-      es:'Cuatro apps publicadas. Comienza la siguiente etapa.'
-    });
     const currentGrid=current.querySelector('.current-grid');
     const items=[...current.querySelectorAll('.current-item')];
     const byName=name=>items.find(item=>item.querySelector('span')?.textContent.trim()===name);
