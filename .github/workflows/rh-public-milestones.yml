@@ -1,0 +1,34 @@
+name: RUNLU public milestones
+on:
+  pull_request:
+    paths:
+      - 'highlights/**'
+      - '.github/workflows/rh-public-milestones.yml'
+      - 'index.html'
+      - 'digital.html'
+      - 'knowledge/**'
+      - 'music/anthems/**'
+      - 'brand-film/**'
+      - 'book/**'
+      - 'documentaries/**'
+      - 'gardens/**'
+      - 'couplets/**'
+      - 'view-*.html'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+      - name: Verify public sources and homepage
+        run: |
+          node highlights/check.cjs
+          node highlights/test.cjs
+          node highlights/sources.test.cjs
+          node highlights/integration.test.cjs
+          node highlights/browser.cjs

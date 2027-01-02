@@ -19,8 +19,17 @@
       if(date>today) continue;
       (stage==='archived'||until<=today?archive:active).push(row);
     }
-    const order=(a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id);
+    // Films already have dedicated placements. For a tie, show different sections first.
+    const featured=r=>Number(['FILM','DOCUMENTARIES'].includes(r.label));
+    const order=(a,b)=>b.date.localeCompare(a.date)||featured(a)-featured(b)||a.id.localeCompare(b.id);
     active.sort(order);
+    const seen=new Set(), repeats=new Set();
+    for(const row of active){
+      const key=row.date+'|'+row.label;
+      if(seen.has(key))repeats.add(row);
+      seen.add(key);
+    }
+    active.sort((a,b)=>b.date.localeCompare(a.date)||Number(repeats.has(a))-Number(repeats.has(b))||order(a,b));
     return {latest:active.slice(0,6),older:archive.concat(active.slice(6)).sort(order)};
   }
   if(typeof module==='object' && module.exports){module.exports=select;return}
@@ -41,7 +50,7 @@
       const i=Math.max(0,['en','zh','fr','es'].indexOf(lang));
       function card(r){
         const a=document.createElement('a'), meta=document.createElement('small'),title=document.createElement('strong');
-        a.href=r.href+(r.id==='think5'?'?lang='+['en','zh','fr','es'][i]:'');
+        a.href=r.href+(r.href.startsWith('knowledge/')&&!r.href.includes('#')?'?lang='+['en','zh','fr','es'][i]:'');
         const stage=r.until<=day?'archived':r.stage;
         meta.textContent=[r.label,copy[stage][i],r.date.replaceAll('-','.')].join('  ·  ');
         title.textContent=r.titles[i];
@@ -58,8 +67,19 @@
     window.addEventListener('pageshow',draw);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
   }
-  fetch('highlights/public.json',{cache:'no-cache'}).then(r=>{
-    if(!r.ok)throw Error('Feed unavailable');
-    return r.json();
-  }).then(mount).catch(()=>{root.querySelector("[data-rh-fallback]").hidden=false});
+  async function read(path){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),4500);
+    try{
+      const response=await fetch(path,{cache:'no-cache',redirect:'error',signal:controller.signal});
+      if(!response.ok)throw Error('Unavailable');
+      return await response.text();
+    }finally{clearTimeout(timeout)}
+  }
+  async function load(){
+    const rows=JSON.parse(await read('highlights/public.json'));
+    select(rows,'9999-12-31');
+    mount(await window.runluPublicMilestones(rows,read,select));
+  }
+  load().catch(()=>{root.querySelector('[data-rh-fallback]').hidden=false});
 })();

@@ -32,3 +32,25 @@ links and store availability separately. The check below only verifies local pat
 Run `node highlights/check.cjs && node highlights/test.cjs` before submitting.
 To roll back, revert the milestone diff or the integration commit.
 No upstream repository events or scheduled jobs are enabled by this change.
+
+## RH-001B · Source checks at page load
+
+A release still needs one reviewed public catalog entry. Registered books take
+their release date from the published shelf. The knowledge guide and app cards
+take translated titles from the public listing. The three app dates reflect
+the site listing on December 29, not a claimed first release date. The App
+Store link is checked in site markup only. THINK-5 requires its tool entry.
+The documentary checks both watch links. The brand film and anthems require
+both editions in their release switches. Other editorial rows use the catalog.
+Tie-breaking favours varied sections and avoids repeating the two pinned films.
+
+At most one additional request per distinct source per page load. Only same-site
+public source text is read. Missing, changed or timed-out sources skip their own
+cards. Check the diff on a markup change. Removing a row is authoritative.
+No source can re-create a removed row. Public catalog bytes stay public even
+when a card is hidden. For urgent removal delete the row and retire the target.
+No project repository writes or publishing credentials are needed.
+
+Run node highlights/sources.test.cjs and node highlights/integration.test.cjs
+in addition to the checks above. The read-only PR job also runs an isolated
+Chrome component test at two widths. This does not cover the full website.
