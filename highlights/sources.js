@@ -68,21 +68,98 @@
        !/href="https:\/\/(books\.apple\.com\/|play\.google\.com\/store\/books\/)/.test(card))return null;
     return row.stage==='released'?{...row,date}:row;
   }
+  // Only previously published listings are scanned. A new project opts in once,
+  // in its own public listing. No fetches of undeclared draft URLs.
+  const inputs=['knowledge/index.html','book/index.html','digital.html','documentaries/index.html','music/catalog.mjs'];
+  const langs=['en','zh','fr','es'];
+  function discover(path,source){
+    const found=[];
+    if(!source)return found;
+    const html=source.replace(/<!--[\s\S]*?-->/g,'');
+    if(/<meta\b(?=[^>]*name=["']robots["'])(?=[^>]*noindex)/i.test(html))return found;
+    function add(id,date,label,href,titles){
+      if(!date||!titles.every(t=>typeof t==='string'&&t.trim()))return;
+      found.push({id,date,stage:'released',href,label,titles});
+    }
+    if(path==='knowledge/index.html'){
+      const guides=html.match(/const GUIDES\s*=\s*\[([\s\S]*?)\]\s*;/)?.[1]||'';
+      for(const line of guides.split('\n')){
+        if(!line.includes('"homeRelease"'))continue;
+        try{
+          const g=JSON.parse(line.trim().replace(/,$/,''));
+          if(/^RK-\d{4}$/.test(g.id)&&g.status==='published'&&g.homeApproved===true)
+            add(g.id.toLowerCase(),g.homeRelease,'KNOWLEDGE','knowledge/articles/'+g.id+'.html',langs.map(l=>g.titles?.[l]));
+        }catch{continue}
+      }
+      return found;
+    }
+    if(path==='music/catalog.mjs'){
+      const list=source.match(/export const recordings\s*=\s*\[([\s\S]*?)\n\];/)?.[1]||'';
+      for(const block of list.match(/^  \{\n[\s\S]*?^  \},?$/gm)||[]){
+        const field=name=>block.match(new RegExp('^    '+name+': (.+),$','m'))?.[1];
+        if(field('homeApproved')!=='true'||field('streamingApproved')!=='true')continue;
+        try{
+          const id=JSON.parse(field('workId')),audio=JSON.parse(field('audio')),title=JSON.parse(field('title'));
+          if(/^[a-z0-9-]+$/.test(id)&&/^recordings\/[a-z0-9][a-z0-9-]*\.(mp3|m4a|ogg|wav)$/i.test(audio))
+            add('music-'+id,JSON.parse(field('homeRelease')),'MUSIC','music/?work='+id,langs.map(l=>title[l]));
+        }catch{continue}
+      }
+      return found;
+    }
+    const body=html.replace(/<(script|template|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
+    const book=path==='book/index.html',app=path==='digital.html';
+    const cards=body.match(book?/<section\b(?=[^>]*class="published-book-feature")[^>]*>[\s\S]*?<\/section>/gi:/<article\b[^>]*>[\s\S]*?<\/article>/gi)||[];
+    for(const card of cards){
+      const tag=card.split('>')[0];
+      if(!/\sdata-home-approved="true"/.test(tag)||/\shidden\b|aria-hidden="true"|display:\s*none/i.test(tag))continue;
+      const key=tag.match(/\sid="([a-z0-9-]+)"/)?.[1];
+      if(!key)continue;
+      const date=tag.match(book?/\sdata-book-release="([^"]+)"/:/\sdata-home-release="([^"]+)"/)?.[1];
+      const heading=card.match(/<h[23]\b[^>]*>/)?.[0]||'';
+      const titles=langs.map(l=>heading.split('data-'+l+'="')[1]?.split('"')[0]);
+      if(!book&&!app){
+        const title=card.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1]||'';
+        const spans=Array.from(title.matchAll(/<span[^>]* lang="([^"]+)">([^<]+)<\/span>/g));
+        langs.forEach((l,i)=>{titles[i]??=spans.find(m=>m[1]===(l==='zh'?'zh-Hans':l))?.[2]});
+      }
+      if(book||app){
+        const href=app?'digital.html#'+key:'book/#'+key;
+        if(resolve({href,stage:'released'},html))add(app?key:'book-'+key,date,app?'APPS':'BOOKS',href,titles);
+      }else{
+        const paired=['zh','en'].every(l=>card.includes('href="../watch/'+key+'-'+l+'.html"'));
+        if(paired)add('doc-'+key,date,'DOCUMENTARIES','documentaries/#'+key,titles);
+      }
+    }
+    return found;
+  }
   async function reconcile(rows,read,validate){
     const requests=new Map();
+    function get(path){
+      if(!requests.has(path))requests.set(path,Promise.resolve().then(()=>read(path)).catch(()=>null));
+      return requests.get(path);
+    }
+    const ids=new Set(rows.map(r=>r.id)),links=new Set(rows.map(r=>r.href));
+    const automatic=Promise.all(inputs.map(async path=>{
+      try{return discover(path,await get(path))}catch{return []}
+    }));
     const results=await Promise.all(rows.map(async row=>{
       try{
+        if(row.stage==='withdrawn')return null;
         validate([row],'9999-12-31');
         const path=evidence(row);
         if(!path)return row;
-        if(!requests.has(path))requests.set(path,read(path));
-        const result=resolve(row,await requests.get(path));
+        const result=resolve(row,await get(path));
         if(result)validate([result],'9999-12-31');
         return result;
       }catch{return null}
     }));
+    for(const row of (await automatic).flat()){
+      if(ids.has(row.id)||links.has(row.href))continue;
+      try{validate([row],'9999-12-31')}catch{continue}
+      ids.add(row.id);links.add(row.href);results.push(row);
+    }
     return results.filter(Boolean);
   }
-  if(typeof module==='object'&&module.exports)module.exports={reconcile,evidence};
+  if(typeof module==='object'&&module.exports)module.exports={reconcile,evidence,inputs,discover};
   else window.runluPublicMilestones=reconcile;
 })();

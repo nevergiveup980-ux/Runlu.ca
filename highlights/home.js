@@ -2,15 +2,20 @@
   'use strict';
   const validDate=d=>typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d) &&
     Number.isFinite(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
+  const validLink=href=>/^(?:[a-z0-9_-]+\/)*(?:[a-z0-9_-]+\.html|[a-z0-9_-]+\/)(?:#[\w-]+)?$/i.test(href||'') || /^music\/\?work=[a-z0-9-]+$/.test(href);
   function select(rows,today){
     const ids=new Set(), paths=new Set();
     const active=[], archive=[];
     for(const row of rows){
       const {id,stage,href,date,titles,label,until}=row;
+      if(stage==='withdrawn' && Object.keys(row).length===3 && typeof id==='string' &&
+        /^[a-z0-9-]+$/.test(id) && typeof href==='string' && validLink(href) && !ids.has(id) && !paths.has(href)){
+        ids.add(id);paths.add(href);continue;
+      }
       if(typeof id!=="string" || typeof href!=="string" || typeof label!=="string" || !/^[a-z0-9-]+$/.test(id||'') || ids.has(id) || paths.has(href) ||
          !['preview','released','updated','archived'].includes(stage) ||
          !validDate(date) || (until!==undefined && (!validDate(until)||until<=date)) ||
-         !/^(?:[a-z0-9_-]+\/)*(?:[a-z0-9_-]+\.html|[a-z0-9_-]+\/)(?:#[\w-]+)?$/i.test(href||'') ||
+         !validLink(href) ||
          !Array.isArray(titles) || titles.length!==4 || !titles.every(s=>typeof s==='string'&&s.trim()) ||
          !/^[A-Z0-9 ·-]+$/.test(label||'') ||
          Object.keys(row).some(k=>!['id','stage','href','date','titles','label','until'].includes(k)))

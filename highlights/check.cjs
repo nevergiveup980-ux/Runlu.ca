@@ -6,8 +6,9 @@ const rows=require('./public.json');
 const root=path.resolve(__dirname,'..');
 function verify(list){
   select(list,'9999-12-31');
-  for(const {href} of list){
-    const [url,anchor]=href.split('#');
+  for(const {href,stage} of list){
+    if(stage==='withdrawn')continue;
+    const [url,anchor]=href.split('?')[0].split('#');
     const html=fs.readFileSync(path.join(root,url.endsWith('/')?url+'index.html':url),'utf8');
     assert(html.includes('<title>'),href);
     if(anchor)assert(html.includes('id="'+anchor+'"')||html.includes("id='"+anchor+"'"),href);

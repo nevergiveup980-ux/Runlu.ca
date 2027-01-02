@@ -7,7 +7,7 @@ on:
       - 'index.html'
       - 'digital.html'
       - 'knowledge/**'
-      - 'music/anthems/**'
+      - 'music/**'
       - 'brand-film/**'
       - 'book/**'
       - 'documentaries/**'
@@ -31,4 +31,5 @@ jobs:
           node highlights/test.cjs
           node highlights/sources.test.cjs
           node highlights/integration.test.cjs
+          node highlights/discover.test.cjs
           node highlights/browser.cjs

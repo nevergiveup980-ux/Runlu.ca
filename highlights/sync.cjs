@@ -8,9 +8,15 @@ function update(rows,e){
   const {publicApproved,...item}=e;
   const prior=rows.find(r=>r.id===item.id);
   if(item.stage==='withdrawn'){
-    if(!prior||Object.keys(item).length!==2)throw Error('Supply only existing id and withdrawn stage');
-    return rows.filter(r=>r!==prior);
+    const link=prior?.href||item.href;
+    if(!link||Object.keys(item).some(k=>!['stage','id','href'].includes(k))||
+       (item.href&&item.href!==link))throw Error('Withdrawal needs an existing id or exact public href');
+    const blocked={id:item.id,href:link,stage:'withdrawn'};
+    const next=prior?rows.map(r=>r===prior?blocked:r):rows.concat(blocked);
+    verify(next);
+    return next;
   }
+  if(prior?.stage==='withdrawn')throw Error('Review the withdrawal before restoring');
   if(prior && item.date<prior.date)throw Error('Stale milestone');
   const next=prior?rows.map(r=>r===prior?item:r):rows.concat(item);
   verify(next);

@@ -17,7 +17,7 @@ async function run(fail){
   assert.equal(nodes['[data-rh-fallback]'].hidden,!fail);
   if(fail)return;
   const select=require('./home.js'),rows=require('./public.json');
-  const {latest,older}=select(rows,'2027-01-02');
+  const {latest,older}=select(await require('./sources.js').reconcile(rows,read,select),'2027-01-02');
   for(const lang of ['en','zh','fr','es']){
     document.documentElement.lang=lang;draw();
     const cards=nodes['[data-new]'].children;
