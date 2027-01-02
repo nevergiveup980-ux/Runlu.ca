@@ -266,6 +266,34 @@ for (const file of pages) {
     continue;
   }
   const html = fs.readFileSync(file, 'utf8');
+  // RK-0020 THINK-5 is a self-contained, session-only five-language workspace.
+  // Validate the native radio/CSS interface and isolated data flow rather than
+  // requiring the shared four-language script (which would violate its CSP).
+  if (rel === 'knowledge/tools/think5.html') {
+    const locales = [['zh','zh-Hans'],['tw','zh-Hant'],['en','en'],['fr','fr'],['es','es']];
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+    if (ids.length !== new Set(ids).size) failures.push(rel + ': duplicate IDs');
+    for (const [key,lang] of locales) {
+      const input = [...html.matchAll(/<input\b[^>]*>/g)].map(m=>m[0]).filter(t=>t.includes('id="choose-'+key+'"'));
+      if (input.length !== 1 || !['type="radio"','name="locale"','value="'+key+'"','aria-label="'].every(t=>input[0].includes(t)) || /\bdisabled\b/.test(input[0])) failures.push(rel + ': invalid language radio '+key);
+      const label = html.match(new RegExp('<label for="choose-'+key+'" lang="'+lang+'">([^<]+)</label>'))?.[1];
+      if (!label?.trim()) failures.push(rel + ': missing locale label '+key);
+      const panel = html.indexOf('<section class="language" id="lang-'+key+'" lang="'+lang+'">');
+      const next = html.indexOf('<section class="language" id="lang-', panel+1);
+      const end = next === -1 ? html.indexOf('<script>',panel) : next;
+      const copy = panel >= 0 ? html.slice(panel,end) : '';
+      if (panel < 0 || !copy.includes('<main id="'+key+'-enhanced"') || !copy.includes('<main id="'+key+'-fallback"')) failures.push(rel + ': incomplete language panel '+key);
+      for (let i=1;i<=3;i++) {
+        if (!copy.includes('id="'+key+'-p'+i+'"') || !copy.includes('id="'+key+'-fb'+i+'"')) failures.push(rel + ': missing tool '+i+' in '+key);
+      }
+      if (!copy.includes('href="../?lang='+(key==='tw'?'zh':key)+'"')) failures.push(rel + ': missing return link '+key);
+      if (!html.includes('#choose-'+key+':checked ~ #lang-'+key+'{display:block}') || !html.includes('const KEY="'+key+'";')) failures.push(rel + ': missing native/interactive language wiring '+key);
+    }
+    if ((html.match(/<input\b[^>]*name="locale"[^>]*\bchecked\b[^>]*>/g)||[]).length !== 1) failures.push(rel + ': expected one default language');
+    if ((html.match(/registry\[KEY\]=\{snapshot,restore\}/g)||[]).length !== 5 || !html.includes('registry[k].restore(registry[current].snapshot())') || !html.includes('new URLSearchParams(location.search)')) failures.push(rel + ': missing session-preserving language handoff');
+    if (!html.includes("default-src 'none'") || !html.includes("connect-src 'none'") || !html.includes("form-action 'none'") || !html.includes('name="robots" content="noindex,nofollow"') || /<script\b[^>]*\bsrc=/i.test(html) || /\bfetch\s*\(|\b(?:XMLHttpRequest|localStorage|indexedDB|WebSocket|sendBeacon)\b|document\.cookie/.test(html)) failures.push(rel + ': isolation/privacy contract violated');
+    continue;
+  }
   // Brand film is a scoped five-language player, not the shared four-language selector.
   // Require the full five-language translation set and exact player wiring.
   if (['brand-film/index.html','brand-film/zh.html','brand-film/en.html'].includes(rel)) {
